@@ -4457,6 +4457,10 @@ class _HomeScreenState extends State<HomeScreen> {
               (Statics.userDetails['DaayitvaName'] == 'Kaaryavaah' || Statics.userDetails["DaayitvaName"] == "कार्यवाह")))
             _cardTile(Statics.getLabel('searchSwayamsevakTransferLabel'), () => Navigator.of(context).pushNamed(SearchSwayamsevakTransfer.routeName)),
         ]),
+        // _cardRow([
+        //   _cardTile(Statics.getLabel('SajjanShakti'), () => Navigator.of(context).pushNamed(SearchSewaVasti.routeName)),
+        //   _cardTile(Statics.getLabel('anyaPrabhaviLok'), () => Navigator.of(context).pushNamed(SearchSwayamsevakTransfer.routeName)),
+        // ]),
         _cardRow([
           _cardTile(Statics.getLabel('Abhiyaan'), () => Navigator.of(context).pushNamed(AbhiyanScreen.routeName)),
           if (_showRjbNidhiTile(level, daayitva))

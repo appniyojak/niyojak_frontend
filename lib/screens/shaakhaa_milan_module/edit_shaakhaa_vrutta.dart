@@ -13,6 +13,7 @@ import '../../helpers/static_data.dart' as Statics;
 import '../../providers/bals.dart';
 import '../../utils/globals.dart';
 import '../../utils/multi_select_option_widget.dart';
+import '../../widgets/draft_indicator.dart';
 
 class SewaDaysGroupData {
   final int groupId;
@@ -483,6 +484,7 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
           Statics.getLabel('Vrutta'),
           style: TextStyle(fontSize: 24),
         ),
+        actions: [DraftRecordSourceBadge(source: _loadedSource), SizedBox(width: 21)],
       ),
       body: ModalProgressHUD(
           child: SingleChildScrollView(

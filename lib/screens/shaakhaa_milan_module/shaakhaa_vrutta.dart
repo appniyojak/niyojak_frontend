@@ -27,6 +27,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
   List<StaticMasterBAL?> _frequency = [];
 
   var vayogatCode = '', shaakhaaName = '';
+  int? freqId;
 
   // List<String> lst1 = ['Bhaag', 'भाग/जिल्हा', 'Nagar', 'नगर/तालुका'];
   List<String> lst2 = [
@@ -167,10 +168,11 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
       data.forEach((e) => log(jsonEncode(e?.toJson())));
       log("_frequency and lstShaakhaaVrutta bool >>>>>> ${_frequency.isNotEmpty}");
       log("_frequency and lstShaakhaaVrutta bool >>>>>> ${lstShaakhaaVrutta[0].FrequencyID}");
+      log("_frequency and lstShaakhaaVrutta bool >>>>>> ${freqId}");
       _frequency.forEach((e) => log(jsonEncode(e?.toJson())));
-      log("_frequency and lstShaakhaaVrutta bool >>>>>> ${_frequency.any((e) => e?.staticID == lstShaakhaaVrutta[0].FrequencyID)}");
+      log("_frequency and lstShaakhaaVrutta bool >>>>>> ${_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID))}");
       log("_frequency and lstShaakhaaVrutta bool >>>>>> ${_frequency.any((e) => e?.code == "Monthly")}");
-      log("_frequency and lstShaakhaaVrutta bool >>>>>> ${_frequency.any((e) => e?.staticID == lstShaakhaaVrutta[0].FrequencyID && e?.code == "Monthly")}");
+      log("_frequency and lstShaakhaaVrutta bool >>>>>> ${_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code == "Monthly")}");
       await getDetailsColumnsandRows(data);
     } else {
       if (!mounted) return;
@@ -202,7 +204,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
       Statics.createWidgetFromString(context, (lstShaakhaaVrutta[index].proudhaVyavasaayeeCount ?? 0).toString(), 60, 52, Alignment.center, isTotalRow: false),
       Statics.createWidgetFromString(context, (lstShaakhaaVrutta[index].newproudhaVyavasaayeeCount ?? 0).toString(), 60, 52, Alignment.center, isTotalRow: false),
     ];
-    if (_frequency.any((e) => e?.staticID == lstShaakhaaVrutta[0].FrequencyID && e?.code == "Monthly")) {
+    if (_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code == "Monthly")) {
       widgetArray.add(Statics.createWidgetFromString(context, (lstShaakhaaVrutta[0].matruskatiCount ?? 0).toString(), 60, 52, Alignment.center, isTotalRow: false));
       widgetArray.add(Statics.createWidgetFromString(context, (lstShaakhaaVrutta[index].newmatruskatiCount ?? 0).toString(), 60, 52, Alignment.center, isTotalRow: false));
     }
@@ -211,7 +213,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
     widgetArray.add(Statics.createWidgetFromString(context, (lstShaakhaaVrutta[index].anyaPravasiKaryakartaCount ?? 0).toString(), 60, 52, Alignment.center, isTotalRow: false));
     widgetArray.add(Statics.createWidgetFromString(context, (lstShaakhaaVrutta[index].abhyaagatCount ?? 0).toString(), 60, 52, Alignment.center, isTotalRow: false));
 
-    if (_frequency.any((e) => e?.staticID == lstShaakhaaVrutta[0].FrequencyID && e?.code != "Monthly")) {
+    if (_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code != "Monthly")) {
       if (vayogatCode == 'Proudh Vyavasaayee') {
         widgetArray.add(lstShaakhaaVrutta[index].isDoneDeepBreathing == true
             ? Statics.createWidgetFromIcon(context, Icons.check, 80, 52, Alignment.center, isTotalRow: false)
@@ -313,6 +315,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
       var vCode = vayogatList[vayogatList.indexWhere((e) => e.staticID == shaakhaa.vayogatID)].code;
       setState(() {
         vayogatCode = vCode!;
+        freqId = data.frequencyID;
         shaakhaaName = shaakhaa.geoUnitName!;
       });
     }
@@ -332,7 +335,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
     headerRow.add(Statics.createWidgetFromString(context, 'प्रौ.', 60, 56, Alignment.center, isTotalRow: false));
     headerRow.add(Statics.createWidgetFromString(context, 'नवीन प्रौ.', 60, 56, Alignment.center, isTotalRow: false));
 
-    if (_frequency.any((e) => e?.staticID == lstShaakhaaVrutta[0].FrequencyID && e?.code == "Monthly")) {
+    if (_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code == "Monthly")) {
       headerRow.add(Statics.createWidgetFromString(context, 'मातृ.', 60, 56, Alignment.center, isTotalRow: false));
       headerRow.add(Statics.createWidgetFromString(context, 'नवीन मातृ.', 60, 56, Alignment.center, isTotalRow: false));
     }
@@ -340,7 +343,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
     headerRow.add(Statics.createWidgetFromString(context, 'अन्य प्र. कार्य', 60, 56, Alignment.center, isTotalRow: false));
     headerRow.add(Statics.createWidgetFromString(context, 'अभ्यागत', 60, 56, Alignment.center, isTotalRow: false));
 
-    if (_frequency.any((e) => e?.staticID == lstShaakhaaVrutta[0].FrequencyID && e?.code != "Monthly")) {
+    if (_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code != "Monthly")) {
       if (vayogatCode == 'Proudh Vyavasaayee') {
         headerRow.add(Statics.createWidgetFromString(context, 'दीर्घश्वसन', 80, 56, Alignment.centerLeft, isTotalRow: false));
       } else if (vayogatCode == "Baal") {
@@ -471,7 +474,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
                   : _headerRow != null
                       ? HorizontalDataTable(
                           leftHandSideColumnWidth: 100,
-                          rightHandSideColumnWidth: _frequency.any((e) => e?.staticID == lstShaakhaaVrutta[0].FrequencyID && e?.code == "Monthly")
+                          rightHandSideColumnWidth: _frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code == "Monthly")
                               ? 1040
                               : (vayogatCode == 'Proudh Vyavasaayee' || vayogatCode == "Baal")
                                   ? 1660

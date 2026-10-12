@@ -2445,18 +2445,22 @@ class ShaakhaaVruttaBAL {
     praantID = map["PraantID"];
     shaakhaaID = map["ShaakhaaID"];
     vruttaDate = map["VruttaDate"] ?? map["VruttaDateStr"];
-    shishuCount = map["ShishuCount"];
-    newshishuCount = map["NewShishuCount"];
-    baalVidyaarthiCount = map["BaalVidyaarthiCount"];
-    newbaalVidyaarthiCount = map["NewBaalVidyaarthiCount"];
-    tarunVidyaarthiCount = map["TarunVidyaarthiCount"];
-    newtarunVidyaarthiCount = map["NewTarunVidyaarthiCount"];
-    tarunVyavasaayeeCount = map["TarunVyavasaayeeCount"];
-    newtarunVyavasaayeeCount = map["NewTarunVyavasaayeeCount"];
-    proudhaVyavasaayeeCount = map["ProudhaVyavasaayeeCount"];
-    newproudhaVyavasaayeeCount = map["NewProudhaVyavasaayeeCount"];
-    matruskatiCount = map["matruskatiCount"] ?? map["MatruskatiCountCount"];
-    newmatruskatiCount = map["newmatruskatiCount"] ?? map["NewMatruskatiCountCount"];
+    shishuCount = map["ShishuCount"] is int ? map["ShishuCount"] : int.tryParse(map["ShishuCount"]?.toString() ?? '');
+    newshishuCount = map["NewShishuCount"] is int ? map["NewShishuCount"] : int.tryParse(map["NewShishuCount"]?.toString() ?? '');
+    baalVidyaarthiCount = map["BaalVidyaarthiCount"] is int ? map["BaalVidyaarthiCount"] : int.tryParse(map["BaalVidyaarthiCount"]?.toString() ?? '');
+    newbaalVidyaarthiCount = map["NewBaalVidyaarthiCount"] is int ? map["NewBaalVidyaarthiCount"] : int.tryParse(map["NewBaalVidyaarthiCount"]?.toString() ?? '');
+    tarunVidyaarthiCount = map["TarunVidyaarthiCount"] is int ? map["TarunVidyaarthiCount"] : int.tryParse(map["TarunVidyaarthiCount"]?.toString() ?? '');
+    newtarunVidyaarthiCount = map["NewTarunVidyaarthiCount"] is int ? map["NewTarunVidyaarthiCount"] : int.tryParse(map["NewTarunVidyaarthiCount"]?.toString() ?? '');
+    tarunVyavasaayeeCount = map["TarunVyavasaayeeCount"] is int ? map["TarunVyavasaayeeCount"] : int.tryParse(map["TarunVyavasaayeeCount"]?.toString() ?? '');
+    newtarunVyavasaayeeCount = map["NewTarunVyavasaayeeCount"] is int ? map["NewTarunVyavasaayeeCount"] : int.tryParse(map["NewTarunVyavasaayeeCount"]?.toString() ?? '');
+    proudhaVyavasaayeeCount = map["ProudhaVyavasaayeeCount"] is int ? map["ProudhaVyavasaayeeCount"] : int.tryParse(map["ProudhaVyavasaayeeCount"]?.toString() ?? '');
+    newproudhaVyavasaayeeCount = map["NewProudhaVyavasaayeeCount"] is int ? map["NewProudhaVyavasaayeeCount"] : int.tryParse(map["NewProudhaVyavasaayeeCount"]?.toString() ?? '');
+    matruskatiCount = (map["matruskatiCount"] ?? map["MatruskatiCountCount"]) is int
+        ? (map["matruskatiCount"] ?? map["MatruskatiCountCount"])
+        : int.tryParse((map["matruskatiCount"] ?? map["MatruskatiCountCount"])?.toString() ?? '');
+    newmatruskatiCount = (map["newmatruskatiCount"] ?? map["NewMatruskatiCountCount"]) is int
+        ? (map["newmatruskatiCount"] ?? map["NewMatruskatiCountCount"])
+        : int.tryParse((map["newmatruskatiCount"] ?? map["NewMatruskatiCountCount"])?.toString() ?? '');
     abhyaagatCount = map["AbhyaagatCount"];
     pravasiKaryakartaCount = map["PravasiKaryakartaCount"];
     anyaPravasiKaryakartaCount = map["AnyaPravasiKaryakartaCount"];
