@@ -140,6 +140,8 @@ class OfflineDataApiRepo {
     String? where,
     List<Object?>? whereArgs,
     bool showInternetToast = true,
+    bool fallbackOnException = true,
+    bool Function()? skipLocalFallback,
   }) async {
     assert(keyColumns.length == keyValues.length, 'keyColumns and keyValues must match in length');
     assert((where == null) == (whereArgs == null), 'where and whereArgs must both be provided or both omitted');
@@ -147,15 +149,17 @@ class OfflineDataApiRepo {
     final lookupWhere = where ?? keyColumns.map((c) => '$c = ?').join(' AND ');
     final lookupArgs = whereArgs ?? keyValues;
 
-    log("loadWithFallback function called >>>>>>> ");
+    log("loadWithFallback function called >>>>>>> $lookupWhere \n$lookupArgs");
 
     final resolved = await _fetch<DraftRow>(
       showInternetToast: showInternetToast,
+      fallbackOnException: fallbackOnException,
+      skipLocalFallback: skipLocalFallback,
       apiCall: () async {
         final apiResult = await fetchFromApi();
         return apiResult == null ? null : (apiResult, DraftRecordSource.masterOnline);
       },
-      onApiSuccess: (row) => _cacheMasterRow(masterTableName, row.$1!, keyColumns),
+      // onApiSuccess: (row) => _cacheMasterRow(masterTableName, row.$1!, keyColumns),
       fromLocal: () async {
         // Draft checked FIRST: an offline edit in progress must win over a
         // stale synced master row, or the user's in-progress work would be
@@ -229,7 +233,7 @@ class OfflineDataApiRepo {
 
       if (res != null && (res["Status"].toString() == "200" || res["Status"].toString() == "Success")) {
         await _deleteDraftRow(draftTableName, keyColumns, keyValues, discriminatorColumn, masterTableName);
-        await _cacheMasterRow(masterTableName, formData, keyColumns);
+        // await _cacheMasterRow(masterTableName, formData, keyColumns);
         return DraftSaveResult(data: res, outcome: DraftSaveOutcome.savedToServer);
       }
 

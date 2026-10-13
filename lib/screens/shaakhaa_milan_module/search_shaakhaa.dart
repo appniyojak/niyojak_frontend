@@ -212,7 +212,7 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
     // });
 
     // Await the future resolution to get the actual list
-    List<dynamic> dataList = await _shaakhaaList!;
+    List<ShaakhaaList> dataList = await _shaakhaaList!;
 
     // Prepare the CSV headers
     List<List<dynamic>> rows = [];
@@ -233,7 +233,7 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
     header.add(Statics.getLabel('Graam'));
     header.add(Statics.getLabel('Mandal'));
     header.add(Statics.getLabel('Nagar'));
-    header.add(Statics.getLabel('Shahar'));
+    // header.add(Statics.getLabel('Shahar'));
     header.add(Statics.getLabel('Vasti'));
 
     rows.add(header);
@@ -242,33 +242,33 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
     for (var data in dataList) {
       // List<GeoUnitMasterBAL> mahanagarList = await populatelinkedMahaanagarDropdown() ;
       // List<GeoUnitMasterBAL>  vibhagList = await populatelinkedVibhaagDropdown(data.parentMahaanagarID.toString()== "0"?"":data.parentMahaanagarID.toString());
-      List<GeoUnitMasterBAL> bhagList = await populatelinkedBhaagDropdown(data["ParentVibhaagID"].toString()) ?? [];
-      List<GeoUnitMasterBAL> nagarList = await populatelinkedNagarDropdown(data["ParentBhaagID"].toString(), null);
-      List<GeoUnitMasterBAL> mandalList = await populatelinkedMandalDropdown(false, data["ParentNagarID"].toString()) ?? [];
-      List<GeoUnitMasterBAL> gramList = await populatelinkedGraamDropdown(data["ParentMandalID"].toString()) ?? [];
-      List<GeoUnitMasterBAL> vastiList = await populatelinkedVastiDropdown(false, data["ParentNagarID"].toString()) ?? [];
+      List<GeoUnitMasterBAL> bhagList = await populatelinkedBhaagDropdown(data.parentVibhaagID.toString()) ?? [];
+      List<GeoUnitMasterBAL> nagarList = await populatelinkedNagarDropdown(data.parentBhaagID.toString(), null);
+      List<GeoUnitMasterBAL> mandalList = await populatelinkedMandalDropdown(false, data.parentNagarID.toString()) ?? [];
+      List<GeoUnitMasterBAL> gramList = await populatelinkedGraamDropdown(data.parentMandalID.toString()) ?? [];
+      List<GeoUnitMasterBAL> vastiList = await populatelinkedVastiDropdown(false, data.parentNagarID.toString()) ?? [];
       // print("vibhagListvibhagList  ${jsonEncode(vibhagList)}");
 
       List<dynamic> row = [];
-      row.add(data["GeoUnitName"].toString());
-      row.add(data["VayogatCode"].toString());
-      row.add(data["IsSankalpit"].toString());
-      row.add(data["FrequencyCode"].toString());
+      row.add(data.geoUnitName.toString());
+      row.add(data.vayogatCode.toString());
+      row.add(data.isSankalpit.toString());
+      row.add(data.frequencyCode.toString());
       // row.add(data["ParentShaharID"].toString());
-      row.add(data["StartTimeStr"].toString());
-      row.add(data["EndTimeStr"].toString());
-      row.add(data["HasToli"].toString());
-      row.add(data["HasPaalak"].toString());
-      row.add(data["OptionalShaaririkVishayCode"].toString());
-      row.add(data["OtherOptionalVishay"].toString());
+      row.add(data.startTimeStr.toString());
+      row.add(data.endTimeStr.toString());
+      row.add(data.hasToli.toString());
+      row.add(data.hasPaalak.toString());
+      row.add(data.optionalShaaririkVishayCode.toString());
+      row.add(data.otherOptionalVishay.toString());
       // row.add(data["DaayitvaLevelName"].toString());
       // row.add(data["DaayitvaName"].toString());
-      row.add("${bhagList.where((element) => element.geoUnitID == data["ParentBhaagID"]).isNotEmpty ? bhagList.firstWhere((element) => element.geoUnitID == data["ParentBhaagID"]).name : "-"}");
-      row.add("${gramList.where((element) => element.geoUnitID == data["ParentGraamID"]).isNotEmpty ? gramList.firstWhere((element) => element.geoUnitID == data["ParentGraamID"]).name : "-"}");
-      row.add("${mandalList.where((element) => element.geoUnitID == data["ParentMandalID"]).isNotEmpty ? mandalList.firstWhere((element) => element.geoUnitID == data["ParentMandalID"]).name : "-"}");
-      row.add("${nagarList.where((element) => element.geoUnitID == data["ParentNagarID"]).isNotEmpty ? nagarList.firstWhere((element) => element.geoUnitID == data["ParentNagarID"]).name : "-"}");
-      row.add("${vastiList.where((element) => element.geoUnitID == data["ParentShaharID"]).isNotEmpty ? vastiList.firstWhere((element) => element.geoUnitID == data["ParentShaharID"]).name : "-"}");
-      row.add("${vastiList.where((element) => element.geoUnitID == data["ParentVastiID"]).isNotEmpty ? vastiList.firstWhere((element) => element.geoUnitID == data["ParentVastiID"]).name : "-"}");
+      row.add("${bhagList.where((element) => element.geoUnitID == data.parentBhaagID).isNotEmpty ? bhagList.firstWhere((element) => element.geoUnitID == data.parentBhaagID).name : "-"}");
+      row.add("${gramList.where((element) => element.geoUnitID == data.parentGraamID).isNotEmpty ? gramList.firstWhere((element) => element.geoUnitID == data.parentGraamID).name : "-"}");
+      row.add("${mandalList.where((element) => element.geoUnitID == data.parentMandalID).isNotEmpty ? mandalList.firstWhere((element) => element.geoUnitID == data.parentMandalID).name : "-"}");
+      row.add("${nagarList.where((element) => element.geoUnitID == data.parentNagarID).isNotEmpty ? nagarList.firstWhere((element) => element.geoUnitID == data.parentNagarID).name : "-"}");
+      // row.add("${vastiList.where((element) => element.geoUnitID == data.parentShaharID).isNotEmpty ? vastiList.firstWhere((element) => element.geoUnitID == data.parentShaharID).name : "-"}");
+      row.add("${vastiList.where((element) => element.geoUnitID == data.parentVastiID).isNotEmpty ? vastiList.firstWhere((element) => element.geoUnitID == data.parentVastiID).name : "-"}");
 
       // Mahanagar //9
       //   "${mahanagarList.where((element) =>  element.geoUnitID == data.parentMahaanagarID).isNotEmpty ? mahanagarList.firstWhere((element) => element.geoUnitID == data.parentMahaanagarID).name  : "-" }",

@@ -1471,7 +1471,7 @@ Future<int> getTableLength(String tableName) async {
 
 Future<GeoUnitMasterBAL?> getLocalVistarShaakhaaByIDGeoMaster(String geoUnitID) async {
   var result = await DatabaseHelper.getData(
-    " Select * from VistarShaakhaListMaster WHERE mapShaakhaaID=$geoUnitID;",
+    " Select * from VistarShaakhaListMaster WHERE GeoUnitID=$geoUnitID;",
   );
 
   log("GEO QUERY EXEC getLocalVistarShaakhaaByID >>>>>>>>>>>>>>> ${geoUnitID}\n ${result.length}\n ${result.firstOrNull}");
@@ -1484,7 +1484,7 @@ Future<GeoUnitMasterBAL?> getLocalVistarShaakhaaByIDGeoMaster(String geoUnitID) 
       result[0]['PraantID'],
       result[0]['LevelID'],
       result[0]['isnew'] ?? 0,
-      result[0]['anya'] ?? 0,
+      result[0]['anya'] ?? result[0]['IsAnya'] ?? result[0]['isanya'] ?? 0,
       result[0]['GeoUnitName'],
       result[0]['FullName'],
       result[0]['LevelName'],
@@ -1516,7 +1516,7 @@ Future<GeoUnitMasterBAL?> getLocalVistarShaakhaaByIDGeoMaster(String geoUnitID) 
 
 Future<ShaakhaaList?> getLocalVistarShaakhaaByID(String geoUnitID) async {
   var result = await DatabaseHelper.getData(
-    " Select * from VistarShaakhaListMaster WHERE mapShaakhaaID=$geoUnitID;",
+    " Select * from VistarShaakhaListMaster WHERE GeoUnitID=$geoUnitID;",
   );
 
   log("GEO QUERY EXEC getLocalVistarShaakhaaByID >>>>>>>>>>>>>>> ${geoUnitID}\n ${result.length}\n ${result.firstOrNull}");
@@ -5372,7 +5372,8 @@ void convertToCsv(List<List<dynamic>> rows, String fileName, BuildContext contex
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Excel file saved and opened: $_path')),
     );
-  } catch (e) {
+  } catch (e, st) {
+    log("Exception at Excel >>>>>>>>> $e", error: e, stackTrace: st);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Failed to export file: $e')),
     );
@@ -7592,23 +7593,37 @@ Future<ShaakhaaVistaarReport?> getShaakhaaSaptahReportData(BuildContext context,
 Future<List<ShaakhaaList>?> getShaakhaaSaptahListData(BuildContext context, Map<String, dynamic> inputJson) async {
   final geo = inputJson["GeoUnitID"];
 
+  final where = geo == 0
+      ? null
+      : '''
+        ParentBhaagID = ? OR ParentNagarID = ? OR ParentUpaNagarID = ?
+        OR ParentMandalID = ? OR ParentGraamID = ? OR ParentVastiID = ? OR ? IS NULL
+      ''';
+  final whereArgs = geo == 0 ? null : List.filled(7, geo);
+
   return await OfflineDataApiRepo.getList<ShaakhaaList>(
     url: urlGetShaakhaaVistarList,
     body: inputJson,
     context: context,
     // shows/pops loader
     parse: (json) => ShaakhaaVistarListRespModel.fromJson(json).shaakhaaList ?? [],
-    fromLocal: () => DatabaseHelper.getAllOfflineData<ShaakhaaList>(
-      tableName: 'VistarShaakhaListMaster',
-      fromMap: ShaakhaaList.fromJson,
-      where: geo == 0
-          ? null
-          : '''
-          ParentBhaagID = ? OR ParentNagarID = ? OR ParentUpaNagarID = ?
-          OR ParentMandalID = ? OR ParentGraamID = ? OR ParentVastiID = ? OR ? IS NULL
-      ''',
-      whereArgs: geo == 0 ? null : List.filled(7, geo),
-    ),
+    fromLocal: () async {
+      final results = await Future.wait([
+        DatabaseHelper.getAllOfflineData<ShaakhaaList>(
+          tableName: 'VistarShaakhaListMaster',
+          fromMap: ShaakhaaList.fromJson,
+          where: where,
+          whereArgs: whereArgs,
+        ),
+        DatabaseHelper.getAllOfflineData<ShaakhaaList>(
+          tableName: 'ShaakhaListMaster',
+          fromMap: ShaakhaaList.fromJson,
+          where: where,
+          whereArgs: whereArgs,
+        ),
+      ]);
+      return [...results[0], ...results[1]];
+    },
   );
 }
 

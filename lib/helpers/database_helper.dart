@@ -86,7 +86,7 @@ class DatabaseHelper {
     pkid INT, isnew INT, IsAnya INT, trail TEXT,
     ShaakhaaID INT , PraantID INT, GeoUnitID INT, GeoUnitName TEXT, FrequencyID INT, FrequencyCode TEXT, VayogatID INT,
     VayogatCode TEXT, IsSankalpit INT, ParentVastiID INT, ParentGraamID INT, ParentMandalID INT, ParentNagarID INT,
-    ParentUpaNagarID INT, ParentBhaagID INT, DayNamesOfWeek TEXT, ModifiedDate TEXT, mapShaakhaaID INT
+    ParentUpaNagarID INT, ParentBhaagID INT, DayNamesOfWeek TEXT, ModifiedDate TEXT
   )
 ''');
 
@@ -160,7 +160,6 @@ class DatabaseHelper {
         await _ensureColumn(db, 'UserDataMaster', 'isvistaruser', 'INT');
         await _ensureColumn(db, 'UserDataMaster', 'vayogatid', 'INT');
         await _ensureColumn(db, 'UserDataMaster', 'vayogatname', 'TEXT');
-        await _ensureColumn(db, 'VistarShaakhaListMaster', 'mapShaakhaaID', 'INT');
       }
     }, onCreate: (db, version) {
       print('initDatabase - database created; version:' + version.toString());
@@ -241,7 +240,7 @@ class DatabaseHelper {
     pkid INT, isnew INT, IsAnya INT, trail TEXT,
     ShaakhaaID INT , PraantID INT, GeoUnitID INT, GeoUnitName TEXT, FrequencyID INT, FrequencyCode TEXT, VayogatID INT,
     VayogatCode TEXT, IsSankalpit INT, ParentVastiID INT, ParentGraamID INT, ParentMandalID INT, ParentNagarID INT,
-    ParentUpaNagarID INT, ParentBhaagID INT, DayNamesOfWeek TEXT, ModifiedDate TEXT, mapShaakhaaID INT
+    ParentUpaNagarID INT, ParentBhaagID INT, DayNamesOfWeek TEXT, ModifiedDate TEXT
   )
 ''');
 

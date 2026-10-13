@@ -2398,6 +2398,7 @@ class ShaakhaaVruttaBAL {
   bool? isDoneSewaDays = false;
   String? SelectedSewaDaysId;
   int? FrequencyID;
+  int? isdraft;
 
   ShaakhaaVruttaBAL(
       {this.shaakhaaVruttaID,
@@ -2438,7 +2439,8 @@ class ShaakhaaVruttaBAL {
       this.AnyaBoudhikDays,
       this.isDoneSewaDays,
       this.SelectedSewaDaysId,
-      this.FrequencyID});
+      this.FrequencyID,
+      this.isdraft});
 
   ShaakhaaVruttaBAL.fromMap(Map<String, dynamic> map) {
     shaakhaaVruttaID = map["ShaakhaaVruttaID"];
@@ -2485,6 +2487,7 @@ class ShaakhaaVruttaBAL {
     isDoneSewaDays = map["IsDoneSewaDays"] == 1 || map["IsDoneSewaDays"] == true;
     SelectedSewaDaysId = map["SewaDaysId"].toString();
     FrequencyID = map["FrequencyID"];
+    isdraft = map["isdraft"];
   }
 
   Map<String, dynamic> toJson() {
@@ -2531,6 +2534,7 @@ class ShaakhaaVruttaBAL {
     data["IsDoneSewaDays"] = this.isDoneSewaDays;
     data["SewaDaysId"] = this.SelectedSewaDaysId.toString();
     data["FrequencyID"] = this.FrequencyID;
+    data["isdraft"] = this.isdraft;
     return data;
   }
 }

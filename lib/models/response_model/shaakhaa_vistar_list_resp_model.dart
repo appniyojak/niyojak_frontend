@@ -31,7 +31,8 @@ class ShaakhaaVistarListRespModel {
 
 class ShaakhaaList {
   int? shaakhaaID;
-  int? mapShaakhaaID;
+
+  // int? mapShaakhaaID;
   int? praantID;
   int? isnew;
   int? isanya;
@@ -76,11 +77,12 @@ class ShaakhaaList {
   int? parentUpaNagarID;
   int? parentNagarID;
   int? parentBhaagID;
+  int? parentVibhaagID;
   String? modifiedDate;
 
   ShaakhaaList(
       {this.shaakhaaID,
-      this.mapShaakhaaID,
+      // this.mapShaakhaaID,
       this.praantID,
       this.isnew,
       this.isanya,
@@ -125,11 +127,12 @@ class ShaakhaaList {
       this.parentUpaNagarID,
       this.parentNagarID,
       this.parentBhaagID,
+      this.parentVibhaagID,
       this.modifiedDate});
 
   ShaakhaaList.fromJson(Map<String, dynamic> json) {
     shaakhaaID = json['ShaakhaaID'];
-    mapShaakhaaID = json['mapShaakhaaID'];
+    // mapShaakhaaID = json['mapShaakhaaID'] <= 0 ? null : json['mapShaakhaaID'];
     praantID = json['PraantID'];
     isnew = json['isnew'];
     isanya = json['isanya'] ?? json['IsAnya'];
@@ -174,13 +177,14 @@ class ShaakhaaList {
     parentUpaNagarID = json['ParentUpaNagarID'];
     parentNagarID = json['ParentNagarID'];
     parentBhaagID = json['ParentBhaagID'];
+    parentVibhaagID = json['ParentVibhaagID'] ?? json['parentVibhaagID'];
     modifiedDate = json['ModifiedDate'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['ShaakhaaID'] = this.shaakhaaID;
-    data['mapShaakhaaID'] = this.mapShaakhaaID;
+    // data['mapShaakhaaID'] = this.mapShaakhaaID;
     data['PraantID'] = this.praantID;
     data['isnew'] = this.isnew;
     data['IsAnya'] = this.isanya;
@@ -225,6 +229,8 @@ class ShaakhaaList {
     data['ParentUpaNagarID'] = this.parentUpaNagarID;
     data['ParentNagarID'] = this.parentNagarID;
     data['ParentBhaagID'] = this.parentBhaagID;
+    data['parentVibhaagID'] = this.parentVibhaagID;
+    data['ParentVibhaagID'] = this.parentVibhaagID;
     data['ModifiedDate'] = this.modifiedDate;
     return data;
   }

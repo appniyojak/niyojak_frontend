@@ -225,6 +225,7 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
       where: 'ShaakhaaID = ? AND VruttaDate LIKE ?',
       whereArgs: [_body["ShaakhaaID"], "${_body["Vruttadate"]}%"],
       showInternetToast: false,
+      fallbackOnException: false,
       fetchFromApi: () async {
         final _vrutta = await Statics.getShaakhaaVruttaDetailsByDateForApp(_body["ShaakhaaID"], _body["Vruttadate"]);
         return _vrutta?.toJson();

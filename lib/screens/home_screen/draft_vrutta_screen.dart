@@ -18,6 +18,7 @@ import 'package:niyojak_prod/helpers/static_data.dart';
 
 import '../../helpers/database_helper.dart';
 import '../../helpers/static_data.dart' as Statics;
+import '../../models/response_model/shaakhaa_vistar_list_resp_model.dart';
 import '../../providers/bals.dart';
 import '../shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 import '../shatabdi_vrutta_sankalan/shaakhaa_saptah_vistar/shakhaa_saptah_form_screen.dart';
@@ -179,7 +180,7 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
       _ => geo.geoUnitNameMarathi,
     };
     if (value != null && value.trim().isNotEmpty) return value;
-    return geo.geoUnitName ?? geo.fullName ?? '--'; // fallback chain if the language-specific field is empty
+    return (geo.geoUnitName ?? geo.fullName ?? '--') + (geo.isanya == 1 ? " (${Statics.getLabel("anyaOption")})" : ""); // fallback chain if the language-specific field is empty
   }
 
   // ── sync ────────────────────────────────────────────────────────────
@@ -188,8 +189,8 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
         'UniqueKey': row['UniqueKey'],
         'PraantID': row['PraantID'],
         'ShaakhaaID': row['ShaakhaaID'],
-        'mapShaakhaaID': row['mapShaakhaaID'],
-        'pkid': row['pkid'],
+        // 'mapShaakhaaID': row['mapShaakhaaID'],
+        'pkid': row['pkid'] ?? 0,
         'VruttaDate': _toDdMmYyyy(row['VruttaDate']?.toString()),
         'ShishuCount': row['ShishuCount'],
         'NewShishuCount': row['NewShishuCount'],
@@ -277,13 +278,13 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
           ..remove('tablename')
           ..remove('isdraft');
 
-        await DatabaseHelper.upsertOne<Map<String, dynamic>>(
-          tableName: masterTable,
-          item: masterData,
-          toMap: (m) => m,
-          keyColumns: ['ShaakhaaID', 'VruttaDate'],
-          hasUniqueConstraint: false, // flip to true once that UNIQUE constraint is confirmed on both master tables
-        );
+        // await DatabaseHelper.upsertOne<Map<String, dynamic>>(
+        //   tableName: masterTable,
+        //   item: masterData,
+        //   toMap: (m) => m,
+        //   keyColumns: ['ShaakhaaID', 'VruttaDate'],
+        //   hasUniqueConstraint: false, // flip to true once that UNIQUE constraint is confirmed on both master tables
+        // );
 
         await DatabaseHelper.deleteOne(
           tableName: 'VruttaDraftMaster',
@@ -303,7 +304,7 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
       if (!mounted) return;
       final syncedCount = allSent.length - allConflictIds.length;
       Statics.showToast('Synced $syncedCount — ${allConflictIds.length} already exist online');
-      Statics.showMessageDialog(context, Statics.getLabel("conflictedSyncData").replaceAll("{length}", "${allConflictIds.length}"));
+      if (allConflictIds.length > 0) Statics.showMessageDialog(context, Statics.getLabel("conflictedSyncData").replaceAll("{length}", "${allConflictIds.length}"));
     } catch (e) {
       log('Sync exception: $e');
       if (mounted) Statics.showToast(Statics.getLabel('failedtosync'));
@@ -350,38 +351,48 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
       Statics.showToast('This draft has not synced yet — edit not available offline');
       return;
     }
+    ShaakhaaList? _shaakhaa;
+    String? _formattedDate;
     if (isnew) {
       final _parsedDate = intl.DateFormat('dd/MM/yyyy').parse(row['VruttaDate'].toString());
-      final _formattedDate = intl.DateFormat('yyyy-MM-dd').format(_parsedDate);
+      _formattedDate = intl.DateFormat('yyyy-MM-dd').format(_parsedDate);
 
-      final _shaakhaa = await Statics.getLocalVistarShaakhaaByID(row['ShaakhaaID'].toString());
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ShakhaaSaptahFormScreen(
-            shaakhaaId: int.tryParse(vruttaId.toString()),
-            isNew: true,
-            shaakhaa: _shaakhaa,
-            viewType: "EditVrutta",
-            vruttadate: row['VruttaDate'] != null && (row['VruttaDate']?.toString().isNotEmpty == true) ? intl.DateFormat('yyyy-MM-dd').parse(_formattedDate) : null,
-          ),
-        ),
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => EditShaakhaaVrutta(
-            shaakhaaID: row['ShaakhaaID'].toString(),
-            vruttaID: vruttaId.toString(),
-            vruttadate: _toDdMmYyyy(row['VruttaDate']?.toString()),
-            onSaveDetails: _loadDrafts,
-            viewType: 'EditVrutta',
-          ),
-        ),
-      );
+      _shaakhaa = await Statics.getLocalVistarShaakhaaByID(row['ShaakhaaID'].toString());
     }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => isnew
+            ? ShakhaaSaptahFormScreen(
+                shaakhaaId: int.tryParse(vruttaId.toString()),
+                isNew: true,
+                shaakhaa: _shaakhaa,
+                viewType: "EditVrutta",
+                vruttadate: row['VruttaDate'] != null && (row['VruttaDate']?.toString().isNotEmpty == true) ? intl.DateFormat('yyyy-MM-dd').parse(_formattedDate!) : null,
+              )
+            : EditShaakhaaVrutta(
+                shaakhaaID: row['ShaakhaaID'].toString(),
+                vruttaID: vruttaId.toString(),
+                vruttadate: _toDdMmYyyy(row['VruttaDate']?.toString()),
+                onSaveDetails: _loadDrafts,
+                viewType: 'EditVrutta',
+              ),
+      ),
+    ).then((value) => _loadDrafts());
+    // } else {
+    //   Navigator.push(
+    //     context,
+    //     MaterialPageRoute(
+    //       builder: (context) => EditShaakhaaVrutta(
+    //         shaakhaaID: row['ShaakhaaID'].toString(),
+    //         vruttaID: vruttaId.toString(),
+    //         vruttadate: _toDdMmYyyy(row['VruttaDate']?.toString()),
+    //         onSaveDetails: _loadDrafts,
+    //         viewType: 'EditVrutta',
+    //       ),
+    //     ),
+    //   );
+    // }
   }
 
   // ── table building (cosmetic pass) ──────────────────────────────────

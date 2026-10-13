@@ -225,6 +225,7 @@ class _ShakhaaSaptahListTabState extends State<ShakhaaSaptahListTab> with Automa
                                         MaterialPageRoute(
                                             builder: (context) => ShakhaaSaptahFormScreen(
                                                   shaakhaa: _shaakhaaList?[index],
+                                                  shaakhaaId: _shaakhaaList![index].shaakhaaID,
                                                   viewType: "EditVrutta",
                                                 ))),
                                     icon: Column(
@@ -388,6 +389,7 @@ class _ShakhaaSaptahListTabState extends State<ShakhaaSaptahListTab> with Automa
                                               builder: (context) => ShakhaaSaptahFormScreen(
                                                     shaakhaa: shaakhaa,
                                                     viewType: "EditVrutta",
+                                                    isNew: true,
                                                   ))),
                                       icon: Column(
                                         children: [Icon(Icons.edit), Text(Statics.getLabel("Vrutta"))],

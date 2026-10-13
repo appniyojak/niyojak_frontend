@@ -124,18 +124,22 @@ class VistaarVrutta {
     shaakhaaName = json['ShaakhaaName'];
     vruttaDate = json['VruttaDate'];
     vruttaDateStr = json['VruttaDateStr'];
-    shishuCount = json['ShishuCount'];
-    newShishuCount = json['NewShishuCount'];
-    baalVidyaarthiCount = json['BaalVidyaarthiCount'];
-    newBaalVidyaarthiCount = json['NewBaalVidyaarthiCount'];
-    tarunVidyaarthiCount = json['TarunVidyaarthiCount'];
-    newTarunVidyaarthiCount = json['NewTarunVidyaarthiCount'];
-    tarunVyavasaayeeCount = json['TarunVyavasaayeeCount'];
-    newTarunVyavasaayeeCount = json['NewTarunVyavasaayeeCount'];
-    proudhaVyavasaayeeCount = json['ProudhaVyavasaayeeCount'];
-    newProudhaVyavasaayeeCount = json['NewProudhaVyavasaayeeCount'];
-    matruskatiCount = json['matruskatiCount'];
-    newmatruskatiCount = json['newmatruskatiCount'];
+    shishuCount = json["ShishuCount"] is int ? json["ShishuCount"] : int.tryParse(json["ShishuCount"]?.toString() ?? '');
+    newShishuCount = json["NewShishuCount"] is int ? json["NewShishuCount"] : int.tryParse(json["NewShishuCount"]?.toString() ?? '');
+    baalVidyaarthiCount = json["BaalVidyaarthiCount"] is int ? json["BaalVidyaarthiCount"] : int.tryParse(json["BaalVidyaarthiCount"]?.toString() ?? '');
+    newBaalVidyaarthiCount = json["NewBaalVidyaarthiCount"] is int ? json["NewBaalVidyaarthiCount"] : int.tryParse(json["NewBaalVidyaarthiCount"]?.toString() ?? '');
+    tarunVidyaarthiCount = json["TarunVidyaarthiCount"] is int ? json["TarunVidyaarthiCount"] : int.tryParse(json["TarunVidyaarthiCount"]?.toString() ?? '');
+    newTarunVidyaarthiCount = json["NewTarunVidyaarthiCount"] is int ? json["NewTarunVidyaarthiCount"] : int.tryParse(json["NewTarunVidyaarthiCount"]?.toString() ?? '');
+    tarunVyavasaayeeCount = json["TarunVyavasaayeeCount"] is int ? json["TarunVyavasaayeeCount"] : int.tryParse(json["TarunVyavasaayeeCount"]?.toString() ?? '');
+    newTarunVyavasaayeeCount = json["NewTarunVyavasaayeeCount"] is int ? json["NewTarunVyavasaayeeCount"] : int.tryParse(json["NewTarunVyavasaayeeCount"]?.toString() ?? '');
+    proudhaVyavasaayeeCount = json["ProudhaVyavasaayeeCount"] is int ? json["ProudhaVyavasaayeeCount"] : int.tryParse(json["ProudhaVyavasaayeeCount"]?.toString() ?? '');
+    newProudhaVyavasaayeeCount = json["NewProudhaVyavasaayeeCount"] is int ? json["NewProudhaVyavasaayeeCount"] : int.tryParse(json["NewProudhaVyavasaayeeCount"]?.toString() ?? '');
+    matruskatiCount = (json["matruskatiCount"] ?? json["MatruskatiCountCount"]) is int
+        ? (json["matruskatiCount"] ?? json["MatruskatiCountCount"])
+        : int.tryParse((json["matruskatiCount"] ?? json["MatruskatiCountCount"])?.toString() ?? '');
+    newmatruskatiCount = (json["newmatruskatiCount"] ?? json["NewMatruskatiCountCount"]) is int
+        ? (json["newmatruskatiCount"] ?? json["NewMatruskatiCountCount"])
+        : int.tryParse((json["newmatruskatiCount"] ?? json["NewMatruskatiCountCount"])?.toString() ?? '');
     totalCount = json['totalCount'];
     newtotalCount = json['newtotalCount'];
     abhyaagatCount = json['AbhyaagatCount'];

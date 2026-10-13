@@ -187,7 +187,9 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
   }
 
   Widget _shaakhaaVruttaFirstColumn(BuildContext context, int index) {
-    return Statics.createWidgetFromString(context, DateFormat('dd-MMM-yyyy').format(DateFormat("dd/MM/yyyy").parse(lstShaakhaaVrutta[index].vruttaDate!)), 100, 52, Alignment.centerLeft,
+    final _data = lstShaakhaaVrutta[index];
+    return Statics.createWidgetFromString(context,
+        DateFormat('dd-MMM-yyyy').format(DateFormat("dd/MM/yyyy").parse(_data.vruttaDate!)) + (_data.isdraft == 1 ? " (${Statics.getLabel("DraftLabel")})" : ""), 100, 52, Alignment.centerLeft,
         isTotalRow: false);
   }
 

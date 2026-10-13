@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import '../../../models/response_model/shaakhaa_vistar_list_resp_model.dart';
 import '../../../providers/bals.dart';
 import '../../../utils/globals.dart';
 import '../../../utils/multi_select_option_widget.dart';
+import '../../../widgets/draft_indicator.dart';
 import '../../shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 
 class ShakhaaSaptahFormScreen extends StatefulWidget {
@@ -118,6 +120,7 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
   initData() async {
     // int vruttaID = widget.shaakhaa == null ? 0 : widget.shaakhaa?.pkid ?? 0;
     print("widget.fromYesterday >>>>>>>>>>>> ${widget.fromYesterday}");
+    log("printing widget data >>>>>>>>>>>> ${widget.shaakhaa?.toJson()}\n${widget.shaakhaaId}");
     int shaakhaaID = widget.shaakhaa == null ? (widget.shaakhaaId ?? 0) : widget.shaakhaa?.shaakhaaID ?? widget.shaakhaaId ?? 0;
     _vruttaDateCntrl.text = DateFormat("dd-MMM-yyyy").format(widget.fromYesterday ? DateTime.now().subtract(const Duration(days: 1)) : widget.vruttadate ?? DateTime.now());
     await populateShaakhaVayogat(shaakhaaID.toString());
@@ -191,16 +194,19 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
       // VistaarVrutta? data;
 
       final _res = await OfflineDataApiRepo.loadWithFallback(
-        masterTableName: widget.isNew ? "VistarShaakhaVruttaMaster" : "ShaakhaVruttaMaster",
+        masterTableName: '${widget.isNew ? "Vistar" : ""}ShaakhaVruttaMaster',
         draftTableName: 'VruttaDraftMaster',
         keyColumns: ['ShaakhaaID', 'VruttaDate'],
-        keyValues: [_body["ShaakhaaID"], _body["Vruttadate"]],
+        keyValues: [_body["ShaakhaaID"], _body["date"]],
         where: 'ShaakhaaID = ? AND VruttaDate LIKE ?',
-        whereArgs: [(widget.shaakhaa?.mapShaakhaaID ?? widget.shaakhaa?.shaakhaaID ?? widget.shaakhaaId), "${_vruttaDate}%"],
+        whereArgs: [(widget.shaakhaa?.shaakhaaID ?? widget.shaakhaaId), "${_vruttaDate}%"],
         showInternetToast: false,
+        fallbackOnException: false,
         fetchFromApi: () async {
-          final vrutta = await Statics.getShaakhaaSaptahVruttaData(context, _body);
-          return vrutta?.toJson();
+          // final vrutta = await Statics.getShaakhaaSaptahVruttaData(context, _body);
+          // return vrutta?.toJson();
+          final vrutta = widget.isNew ? await Statics.getShaakhaaSaptahVruttaData(context, _body) : await Statics.getShaakhaaVruttaDetailsByDateForApp(_body["ShaakhaaID"], _body["date"]);
+          return widget.isNew ? (vrutta as VistaarVrutta?)?.toJson() : (vrutta as ShaakhaaVruttaBAL?)?.toJson();
         },
       );
 
@@ -295,8 +301,8 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
       _isFormViewOnly = false;
       setState(() {});
       // print(_vruttaDate);
-    } catch (e) {
-      log("printing the error on loadWithFallback >> VistarShaakhaVruttaMaster >> $e");
+    } catch (e, st) {
+      log("printing the error on loadWithFallback >> VistarShaakhaVruttaMaster >> $e", error: e, stackTrace: st);
     } finally {
       if (mounted)
         setState(() {
@@ -358,8 +364,8 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
       "ShaakhaaVruttaID": widget.shaakhaa?.pkid ?? widget.shaakhaaId,
       "PraantID": 1,
       "pkid": vrutta?.pkid ?? widget.shaakhaa?.pkid ?? widget.shaakhaaId,
-      "ShaakhaaID": widget.shaakhaa?.mapShaakhaaID ?? widget.shaakhaa?.shaakhaaID ?? widget.shaakhaaId,
-      "mapShaakhaaID": widget.shaakhaa?.mapShaakhaaID ?? widget.shaakhaa?.shaakhaaID ?? widget.shaakhaaId,
+      "ShaakhaaID": widget.shaakhaa?.shaakhaaID ?? widget.shaakhaaId,
+      // "mapShaakhaaID": widget.shaakhaa?.shaakhaaID ?? widget.shaakhaaId,
       "date": DateFormat("dd/MM/yyyy").format(DateFormat("dd-MMM-yyyy").parse(_vruttaDateCntrl.text)),
       "VruttaDate": DateFormat("dd/MM/yyyy").format(DateFormat("dd-MMM-yyyy").parse(_vruttaDateCntrl.text)),
       "VruttaDateStr": DateFormat("dd/MM/yyyy").format(DateFormat("dd-MMM-yyyy").parse(_vruttaDateCntrl.text)),
@@ -388,8 +394,8 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
           (int.tryParse(_newproudhaCtrl.text) ?? 0) +
           (int.tryParse(_newmatrushaktiCtrl.text) ?? 0)),
       "AbhyaagatCount": _abhyaagatCtrl.text.trim() == "" ? null : int.parse(_abhyaagatCtrl.text),
-      "PravasiKaryakartaCount": _pravasiKaryakartaCountCtrl.text.trim() == "" ? null : int.parse(_pravasiKaryakartaCountCtrl.text),
-      "AnyaPravasiKaryakartaCount": _anyaPravasiKaryakartaCountCtrl.text.trim() == "" ? null : int.parse(_anyaPravasiKaryakartaCountCtrl.text),
+      "PravasiKaryakartaCount": _pravasiKaryakartaCountCtrl.text.trim() == "" ? null : int.tryParse(_pravasiKaryakartaCountCtrl.text) ?? 0,
+      "AnyaPravasiKaryakartaCount": _anyaPravasiKaryakartaCountCtrl.text.trim() == "" ? null : int.tryParse(_anyaPravasiKaryakartaCountCtrl.text) ?? 0,
       // "IsMandatoryShaaririk": _isMandatoryShaaririk,
       // "IsMandatoryBouddhik": _isMandatoryBouddhik,
       "IsDoneDeepBreathing": vayogatCode == "Proudh Vyavasaayee" ? _isDoneDeepBreathing : null,
@@ -402,7 +408,7 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
       "IsDoneSubhaashit": _isDoneSubhaashit,
       "IsDoneBoodhKatha": _isDoneBoodhKatha,
       "IsDoneBoudhikDays": _isDoneBoudhikDays,
-      "BoudhikDaysId": _selectedBoudhikDaysId,
+      "BoudhikDaysId": int.tryParse(_selectedBoudhikDaysId ?? ""),
       "AnyaBoudhikDays": _anyaBoudhikDaysCtrl.text.trim(),
       "IsDoneSewaDays": _isDoneSewaDays,
       "SewaDaysId": _selectedSewaDaysList.isNotEmpty ? _selectedSewaDaysList.where((e) => e != null).join(",") : "",
@@ -419,7 +425,7 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
       keyColumns: ['ShaakhaaID', 'VruttaDate'],
       loadedSource: _loadedSource!,
       formData: inputData,
-      saveToApi: () async => await Statics.saveShaakhaaSaptahVruttaData(context, inputData),
+      saveToApi: () async => widget.isNew ? await Statics.saveShaakhaaSaptahVruttaData(context, inputData) : await Statics.saveShaakhaaVruttaForApp(json.encode(inputData)),
     );
     // var data = await Statics.saveShaakhaaVruttaForApp(json.encode(inputData));
 
@@ -464,6 +470,7 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
                 Statics.getLabel('Vrutta'),
                 style: TextStyle(fontSize: 24),
               ),
+              actions: [DraftRecordSourceBadge(source: _loadedSource), SizedBox(width: 21)],
             )
           : null,
       body: ModalProgressHUD(
