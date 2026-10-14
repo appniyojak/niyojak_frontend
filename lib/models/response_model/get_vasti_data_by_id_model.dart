@@ -516,6 +516,14 @@ class VastisarAnyaprabhavilokam {
   String? selectedDropdownValueName4;
   String? selectedDropdownValueName5;
 
+  String? vastigram;
+  String? mandal;
+  String? upnagar;
+  String? nagar;
+  String? bhaag;
+  String? vibhag;
+  String? mahanagar;
+
   VastisarAnyaprabhavilokam({
     this.address,
     this.doorabhaash,
@@ -542,10 +550,16 @@ class VastisarAnyaprabhavilokam {
     this.selectedDropdownValueName3,
     this.selectedDropdownValueName4,
     this.selectedDropdownValueName5,
+    this.vastigram,
+    this.mandal,
+    this.upnagar,
+    this.nagar,
+    this.bhaag,
+    this.vibhag,
+    this.mahanagar,
   });
 
   VastisarAnyaprabhavilokam.fromJson(Map<String, dynamic> json) {
-    anyavisesamahiti = json['Anyavisesamahiti'];
     samparkasutranav = json['Samparkasutranav'];
     samparkaSutraDoorbhash = json['samparkaSutraDoorbhash'];
     address = json['address'];
@@ -566,12 +580,20 @@ class VastisarAnyaprabhavilokam {
     otherupshrenee = json['otherupshrenee'];
     otherupshrenee2 = json['otherupshrenee2'];
     othervishesh = json['othervishesh'];
-    selectedDropdownValueName = json['selectedDropdownValueName'];
-    selectedDropdownValueName1 = json['selectedDropdownValueName1'];
-    selectedDropdownValueName2 = json['selectedDropdownValueName2'];
-    selectedDropdownValueName3 = json['selectedDropdownValueName3'];
-    selectedDropdownValueName4 = json['selectedDropdownValueName4'];
-    selectedDropdownValueName5 = json['selectedDropdownValueName5'];
+    selectedDropdownValueName = json['selectedName'] ?? json['selectedDropdownValueName'];
+    selectedDropdownValueName1 = json['selectedName1'] ?? json['selectedDropdownValueName1'];
+    selectedDropdownValueName2 = json['selectedName2'] ?? json['selectedDropdownValueName2'];
+    selectedDropdownValueName3 = json['selectedName3'] ?? json['selectedDropdownValueName3'];
+    selectedDropdownValueName4 = json['selectedName4'] ?? json['selectedDropdownValueName4'];
+    selectedDropdownValueName5 = json['selectedName5'] ?? json['selectedDropdownValueName5'];
+    //new
+    vastigram = json['vastigram'];
+    mandal = json['mandal'];
+    upnagar = json['upnagar'];
+    nagar = json['nagar'];
+    bhaag = json['bhaag'];
+    vibhag = json['vibhag'];
+    mahanagar = json['mahanagar'];
   }
 
   Map<String, dynamic> toJson() {
@@ -601,7 +623,21 @@ class VastisarAnyaprabhavilokam {
     data['selectedDropdownValueName3'] = this.selectedDropdownValueName3;
     data['selectedDropdownValueName4'] = this.selectedDropdownValueName4;
     data['selectedDropdownValueName5'] = this.selectedDropdownValueName5;
+    data['selectedName'] = this.selectedDropdownValueName;
+    data['selectedName1'] = this.selectedDropdownValueName1;
+    data['selectedName2'] = this.selectedDropdownValueName2;
+    data['selectedName3'] = this.selectedDropdownValueName3;
+    data['selectedName4'] = this.selectedDropdownValueName4;
+    data['selectedName5'] = this.selectedDropdownValueName5;
     data['shreneeid'] = this.shreneeid;
+
+    data['vastigram'] = this.vastigram;
+    data['mandal'] = this.mandal;
+    data['upnagar'] = this.upnagar;
+    data['nagar'] = this.nagar;
+    data['bhaag'] = this.bhaag;
+    data['vibhag'] = this.vibhag;
+    data['mahanagar'] = this.mahanagar;
     return data;
   }
 }
@@ -1353,6 +1389,14 @@ class Vastisarsajjanshakti {
   String? sansthechaKuthalaPadavar;
   int? visheshId;
 
+  String? vastigram;
+  String? mandal;
+  String? upnagar;
+  String? nagar;
+  String? bhaag;
+  String? vibhag;
+  String? mahanagar;
+
   Vastisarsajjanshakti({
     this.address,
     this.doorabhaash,
@@ -1375,19 +1419,25 @@ class Vastisarsajjanshakti {
     this.visheshId,
     this.otherShreniName,
     this.otherVisheshName,
+    this.vastigram,
+    this.mandal,
+    this.upnagar,
+    this.nagar,
+    this.bhaag,
+    this.vibhag,
+    this.mahanagar,
   });
 
   Vastisarsajjanshakti.fromJson(Map<String, dynamic> json) {
-    samparkasutranava = json['Samparkasutranava'];
     address = json['address'];
     doorabhaash = json['doorabhaash'];
     isfemale = json['isfemale'];
     isactive = json['isactive'];
     name = json['name'];
-    selectedDropdownValueName = json['selectedDropdownValueName'];
-    selectedDropdownValueName1 = json['selectedDropdownValueName1'];
-    selectedDropdownValueName2 = json['selectedDropdownValueName2'];
-    selectedDropdownValueName3 = json['selectedDropdownValueName3'];
+    selectedDropdownValueName = json['selectedName'] ?? json['selectedDropdownValueName'];
+    selectedDropdownValueName1 = json['selectedName1'] ?? json['selectedDropdownValueName1'];
+    selectedDropdownValueName2 = json['selectedName2'] ?? json['selectedDropdownValueName2'];
+    selectedDropdownValueName3 = json['selectedName3'] ?? json['selectedDropdownValueName3'];
     pkid = json['pkid'];
     prabhaavkshetrid = json['prabhaavkshetrid'];
     samparksthitiid = json['samparksthitiid'];
@@ -1400,6 +1450,14 @@ class Vastisarsajjanshakti {
     visheshId = json['visheshId'];
     otherShreniName = json['otherShreniName'];
     otherVisheshName = json['otherVisheshName'];
+    //new
+    vastigram = json['vastigram'];
+    mandal = json['mandal'];
+    upnagar = json['upnagar'];
+    nagar = json['nagar'];
+    bhaag = json['bhaag'];
+    vibhag = json['vibhag'];
+    mahanagar = json['mahanagar'];
   }
 
   Map<String, dynamic> toJson() {
@@ -1414,6 +1472,10 @@ class Vastisarsajjanshakti {
     data['selectedDropdownValueName1'] = this.selectedDropdownValueName1;
     data['selectedDropdownValueName2'] = this.selectedDropdownValueName2;
     data['selectedDropdownValueName3'] = this.selectedDropdownValueName3;
+    data['selectedName'] = this.selectedDropdownValueName;
+    data['selectedName1'] = this.selectedDropdownValueName1;
+    data['selectedName2'] = this.selectedDropdownValueName2;
+    data['selectedName3'] = this.selectedDropdownValueName3;
     data['pkid'] = this.pkid;
     data['prabhaavkshetrid'] = this.prabhaavkshetrid;
     data['samparksthitiid'] = this.samparksthitiid;
@@ -1426,6 +1488,14 @@ class Vastisarsajjanshakti {
     data['visheshId'] = this.visheshId;
     data['otherShreniName'] = this.otherShreniName;
     data['otherVisheshName'] = this.otherVisheshName;
+
+    data['vastigram'] = this.vastigram;
+    data['mandal'] = this.mandal;
+    data['upnagar'] = this.upnagar;
+    data['nagar'] = this.nagar;
+    data['bhaag'] = this.bhaag;
+    data['vibhag'] = this.vibhag;
+    data['mahanagar'] = this.mahanagar;
     return data;
   }
 }

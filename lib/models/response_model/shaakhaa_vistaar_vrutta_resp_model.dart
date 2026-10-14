@@ -140,9 +140,9 @@ class VistaarVrutta {
     newmatruskatiCount = (json["newmatruskatiCount"] ?? json["NewMatruskatiCountCount"]) is int
         ? (json["newmatruskatiCount"] ?? json["NewMatruskatiCountCount"])
         : int.tryParse((json["newmatruskatiCount"] ?? json["NewMatruskatiCountCount"])?.toString() ?? '');
-    totalCount = json['totalCount'];
-    newtotalCount = json['newtotalCount'];
-    abhyaagatCount = json['AbhyaagatCount'];
+    totalCount = json['totalCount'] is int ? json["totalCount"] : int.tryParse(json["totalCount"]?.toString() ?? '');
+    newtotalCount = json['newtotalCount'] is int ? json["newtotalCount"] : int.tryParse(json["newtotalCount"]?.toString() ?? '');
+    abhyaagatCount = json['AbhyaagatCount'] is int ? json["newtotalCount"] : int.tryParse(json["newtotalCount"]?.toString() ?? '');
     isOptionalShaaririk = json['IsOptionalShaaririk'] == 1 || json['IsOptionalShaaririk'] == true;
     isOptionalOther = json['IsOptionalOther'] == 1 || json['IsOptionalOther'] == true;
     remark = json['Remark'];
@@ -153,15 +153,15 @@ class VistaarVrutta {
     isDoneSaanghikGeet = json['IsDoneSaanghikGeet'] == 1 || json['IsDoneSaanghikGeet'] == true;
     isDoneAmrutaVachan = json['IsDoneAmrutaVachan'] == 1 || json['IsDoneAmrutaVachan'] == true;
     isDoneSubhaashit = json['IsDoneSubhaashit'] == 1 || json['IsDoneSubhaashit'] == true;
-    boudhikDaysId = json['BoudhikDaysId'];
+    boudhikDaysId = json['BoudhikDaysId'] is int ? json["BoudhikDaysId"] : int.tryParse(json["BoudhikDaysId"]?.toString() ?? '');
     sewaDaysId = json['SewaDaysId'];
     isDoneUrdhvapad = json['IsDoneUrdhvapad'] == 1 || json['IsDoneUrdhvapad'] == true;
     isDoneBoodhKatha = json['IsDoneBoodhKatha'] == 1 || json['IsDoneBoodhKatha'] == true;
     isDoneBoudhikDays = json['IsDoneBoudhikDays'] == 1 || json['IsDoneBoudhikDays'] == true;
     isDoneSewaDays = json['IsDoneSewaDays'] == 1 || json['IsDoneSewaDays'] == true;
     anyaBoudhikDays = json['AnyaBoudhikDays'];
-    pravasiKaryakartaCount = json['PravasiKaryakartaCount'];
-    anyaPravasiKaryakartaCount = json['AnyaPravasiKaryakartaCount'];
+    pravasiKaryakartaCount = json['PravasiKaryakartaCount'] is int ? json["PravasiKaryakartaCount"] : int.tryParse(json["PravasiKaryakartaCount"]?.toString() ?? '');
+    anyaPravasiKaryakartaCount = json['AnyaPravasiKaryakartaCount'] is int ? json["AnyaPravasiKaryakartaCount"] : int.tryParse(json["AnyaPravasiKaryakartaCount"]?.toString() ?? '');
     uniqueKey = json['UniqueKey'];
     tablename = json['tablename'];
     isdraft = json['isdraft'];

@@ -43,6 +43,7 @@ import '../notification_list_page.dart';
 import '../profile_settings.dart';
 import '../search_join_rss.dart';
 import '../search_rjb_nidhi_sankalan.dart';
+import '../search_sajjan_and_anya_module/search_main_tab.dart';
 import '../search_swayamsevak_transfer.dart';
 import '../sewa_vasti_list.dart';
 import '../shaakhaa_milan_module/shaakha_main_tab_screen.dart';
@@ -2595,10 +2596,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                   icon: Icon(Icons.delete_forever_outlined, color: Colors.red)),*/
               IconButton(
-                tooltip: 'Draft',
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const VruttaDraftScreen()),
-                ),
+                tooltip: Statics.getLabel('DraftLabel'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VruttaDraftScreen())),
                 icon: Badge(
                   isLabelVisible: _draftCount > 0,
                   label: Text('${_draftCount > 0 ? _draftCount : ""}'),
@@ -4457,14 +4456,14 @@ class _HomeScreenState extends State<HomeScreen> {
               (Statics.userDetails['DaayitvaName'] == 'Kaaryavaah' || Statics.userDetails["DaayitvaName"] == "कार्यवाह")))
             _cardTile(Statics.getLabel('searchSwayamsevakTransferLabel'), () => Navigator.of(context).pushNamed(SearchSwayamsevakTransfer.routeName)),
         ]),
-        // _cardRow([
-        //   _cardTile(Statics.getLabel('SajjanShakti'), () => Navigator.of(context).pushNamed(SearchSewaVasti.routeName)),
-        //   _cardTile(Statics.getLabel('anyaPrabhaviLok'), () => Navigator.of(context).pushNamed(SearchSwayamsevakTransfer.routeName)),
-        // ]),
         _cardRow([
-          _cardTile(Statics.getLabel('Abhiyaan'), () => Navigator.of(context).pushNamed(AbhiyanScreen.routeName)),
+          _cardTile(Statics.getLabel('SajjanAndAnya'), () => Navigator.of(context).pushNamed(SearchSajjanAnyaMainTab.routeName)),
           if (_showRjbNidhiTile(level, daayitva))
             _cardTile(Statics.getLabel('searchRamJanmabhoomiNidhiSankalanVrutta'), () => Navigator.of(context).pushNamed(SearchRamJanmaBhoomiNidhiSankalan.routeName)),
+        ]),
+        _cardRow([
+          _cardTile(Statics.getLabel('Abhiyaan'), () => Navigator.of(context).pushNamed(AbhiyanScreen.routeName)),
+          // _cardTile(Statics.getLabel('anyaPrabhaviLok'), () => Navigator.of(context).pushNamed(SearchSajjanAnyaMainTab.routeName, arguments: "anyaPrabhaviLok")),
         ]),
       ],
     );

@@ -13,13 +13,13 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart' as intl;
-import 'package:marquee/marquee.dart';
 import 'package:niyojak_prod/helpers/static_data.dart';
 
 import '../../helpers/database_helper.dart';
 import '../../helpers/static_data.dart' as Statics;
 import '../../models/response_model/shaakhaa_vistar_list_resp_model.dart';
 import '../../providers/bals.dart';
+import '../../widgets/marquee_name_cell.dart';
 import '../shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 import '../shatabdi_vrutta_sankalan/shaakhaa_saptah_vistar/shakhaa_saptah_form_screen.dart';
 
@@ -161,7 +161,7 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
       final id = entry.value['id'] as int;
       final tablename = entry.value['tablename'] as String;
 
-      final geo = tablename == 'VistarShaakhaVruttaMaster' ? await Statics.getLocalVistarShaakhaaByIDGeoMaster(id.toString()) : await Statics.getLocalShaakhaaByID(id.toString());
+      final geo = tablename == 'VistarShaakhaVruttaMaster' ? await Statics.getLocalVistarShaakhaaByIDGeoMaster(id) : await Statics.getLocalShaakhaaByID(id);
 
       return MapEntry(entry.key, geo == null ? '-' : _resolveName(geo));
     }));
@@ -488,41 +488,6 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
     );
   }
 
-  Widget _shaakhaNameCell(String name) {
-    const maxWidth = 140.0;
-    const cellHeight = 20.0;
-    const style = TextStyle(fontWeight: FontWeight.w600, fontSize: 13);
-
-    final tp = TextPainter(
-      text: TextSpan(text: name, style: style),
-      maxLines: 1,
-      textDirection: TextDirection.ltr,
-    )..layout();
-
-    final overflows = tp.width > maxWidth;
-
-    return SizedBox(
-      width: maxWidth,
-      height: cellHeight,
-      child: overflows
-          ? Marquee(
-              text: name,
-              style: style,
-              scrollAxis: Axis.horizontal,
-              velocity: 27.0,
-              blankSpace: 30.0,
-              startAfter: const Duration(milliseconds: 300),
-              pauseAfterRound: const Duration(seconds: 1),
-              fadingEdgeStartFraction: 0.05,
-              fadingEdgeEndFraction: 0.05,
-            )
-          : Align(
-              alignment: Alignment.centerLeft,
-              child: Text(name, style: style, overflow: TextOverflow.ellipsis),
-            ),
-    );
-  }
-
   DataRow _buildRow(Map<String, dynamic> row, int index, Color accent, {bool isnew = false}) {
     final isFlagged = _alreadyOnlineKeys.contains(row['UniqueKey'] as int);
     final zebra = index.isEven ? Colors.transparent : Colors.grey.shade50;
@@ -542,7 +507,7 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
             _actionButton(Icons.delete_outline, Colors.redAccent, 'Delete', () => _deleteDraft(row, isnew: isnew)),
           ],
         )),
-        DataCell(_shaakhaNameCell(_shaakhaNameCache['${row['tablename']}:${row['ShaakhaaID']}'] ?? '-')),
+        DataCell(marqueeNameCell(_shaakhaNameCache['${row['tablename']}:${row['ShaakhaaID']}'] ?? '-')),
         // DataCell(_shaakhaNameCell(_shaakhaNameCache['${row['tablename']}:${row['tablename'] == 'VistarShaakhaVruttaMaster' ? row['pkid'] : row['ShaakhaaID']}'] ?? '-')),
         ..._kColumns.map((c) => DataCell(_cellContent(c, row[c.key]))),
         DataCell(_statusChip(isFlagged)),

@@ -75,6 +75,7 @@ import 'providers/sadbhav_provider.dart';
 import 'screens/event_attendance_screen.dart';
 import 'screens/forget_password.dart';
 import 'screens/home_screen/home_screen.dart';
+import 'screens/search_sajjan_and_anya_module/search_main_tab.dart';
 import 'screens/shaakhaa_milan_module/edit_shaakhaa.dart';
 import 'screens/shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 import 'screens/shaakhaa_milan_module/search_shaakhaa.dart';
@@ -342,6 +343,7 @@ class NiyojakAppState extends State<NiyojakApp> {
                 AddNewShaakhaaVistaarScreen.routeName: (ctx) => AddNewShaakhaaVistaarScreen(),
                 ShakhaPustika.routeName: (ctx) => ShakhaPustika(),
                 SangrahaShkhaPustikaScreen.routeName: (ctx) => SangrahaShkhaPustikaScreen(),
+                SearchSajjanAnyaMainTab.routeName: (ctx) => SearchSajjanAnyaMainTab(),
                 SearchSankalpScreen.routeName: (ctx) => ChangeNotifierProvider<SankalpScreenProvider>(create: (context) => SankalpScreenProvider(), child: SearchSankalpScreen()),
               },
             ),
@@ -351,7 +353,7 @@ class NiyojakAppState extends State<NiyojakApp> {
                 child: Container(
                   decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(bottom: Radius.circular(5)), color: Colors.red.withValues(alpha: 0.7)),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Text(" Dev  -  1.0.59 ", style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
+                  child: Text(" Dev  -  1.0.60 ", style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
                 ),
               ),
           ],

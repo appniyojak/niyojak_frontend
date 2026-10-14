@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -50,6 +51,7 @@ import '../models/response_model/sadbhav_baithak_resp_model.dart';
 import '../models/response_model/sadbhav_baithak_vrutta_resp_model.dart';
 import '../models/response_model/sankalit_data_names_model.dart';
 import '../models/response_model/search_abhiyaan_karyakarta_model.dart';
+import '../models/response_model/search_sajjan_anya_model.dart';
 import '../models/response_model/shaakhaa_milan_report_models.dart';
 import '../models/response_model/shaakhaa_milan_tulnatmak_model.dart';
 import '../models/response_model/shaakhaa_report_models.dart';
@@ -99,6 +101,8 @@ bool isDevelopment = _flavor != 'prod';
 // const String baseUrl = 'http://108.181.165.29:8027';
 // const String baseUrlAPI = 'http://108.181.165.29:8027/WCFServices/NiyojakProdMobileApp.svc';
 // ========================================================================================
+
+const String hearlthUrl = baseUrlAPI + '/health';
 
 const String urlCheckLoginDate = baseUrlAPI + '/checklogoutdate';
 const String urlGetAbhiyaanList = baseUrlAPI + '/GetAbhiyan';
@@ -351,6 +355,9 @@ const String urlGetOfflineUserDataSync = baseUrlAPI + '/offlineuserdatasync';
 const String urlGetOfflineShaakhaaPustikaThisMonth = baseUrlAPI + '/getofflineshaakhapustikathismonth';
 const String urlsevavastiexceldownload = baseUrlAPI + '/sevavastiexceldownload';
 const String urlsyncshaakhaavruttadata = baseUrlAPI + '/syncshaaandvistarvruttadata';
+
+const String urlGetSajjanAndAnya = baseUrlAPI + '/getsajjanshaktiAnyaprabhavilokam';
+const String urlDeleteSajjanAnya = baseUrlAPI + '/deletesajjanshaktiAnyaprabhavilokam';
 //////////////////////////////////////////////////////////////////////////////////////////
 const String patchSuffix = '';
 const String dbVersion = '7';
@@ -1414,10 +1421,8 @@ Future<GeoUnitMasterBAL?> getGeoUnitsByID(String geoUnitID) async {
   }
 }
 
-Future<GeoUnitMasterBAL?> getLocalShaakhaaByID(String geoUnitID) async {
-  var result = await DatabaseHelper.getData(
-    " Select * from GeoUnitMaster a inner join ShaakhaListMaster b ON a.GeoUnitID = b.GeoUnitID WHERE ShaakhaaID=$geoUnitID;",
-  );
+Future<GeoUnitMasterBAL?> getLocalShaakhaaByID(int geoUnitID) async {
+  var result = await DatabaseHelper.getData(" Select * from GeoUnitMaster a inner join ShaakhaListMaster b ON a.GeoUnitID = b.GeoUnitID WHERE ShaakhaaID=$geoUnitID;");
 
   log("GEO QUERY EXEC >>>>>>>>>>>>>>> ${geoUnitID}\n ${result.length}\n ${result.firstOrNull}");
 
@@ -1429,7 +1434,7 @@ Future<GeoUnitMasterBAL?> getLocalShaakhaaByID(String geoUnitID) async {
       result[0]['PraantID'],
       result[0]['LevelID'],
       result[0]['isnew'] ?? 0,
-      result[0]['isanya'] ?? result[0]['anya'] ?? 0,
+      result[0]['anya'] ?? result[0]['IsAnya'] ?? result[0]['isanya'] ?? 0,
       result[0]['GeoUnitName'],
       result[0]['FullName'],
       result[0]['LevelName'],
@@ -1460,7 +1465,7 @@ Future<GeoUnitMasterBAL?> getLocalShaakhaaByID(String geoUnitID) async {
 }
 
 Future<int> getTableLength(String tableName) async {
-  var result = await DatabaseHelper.getData(" SELECT COUNT(*) as count FROM $tableName");
+  var result = await DatabaseHelper.getData(" SELECT COUNT(1) as count FROM $tableName");
 
   int count = Sqflite.firstIntValue(result) ?? 0;
 
@@ -1469,12 +1474,12 @@ Future<int> getTableLength(String tableName) async {
   return count;
 }
 
-Future<GeoUnitMasterBAL?> getLocalVistarShaakhaaByIDGeoMaster(String geoUnitID) async {
+Future<GeoUnitMasterBAL?> getLocalVistarShaakhaaByIDGeoMaster(int geoUnitID) async {
   var result = await DatabaseHelper.getData(
-    " Select * from VistarShaakhaListMaster WHERE GeoUnitID=$geoUnitID;",
+    " Select * from VistarShaakhaListMaster WHERE ShaakhaaID=$geoUnitID;",
   );
 
-  log("GEO QUERY EXEC getLocalVistarShaakhaaByID >>>>>>>>>>>>>>> ${geoUnitID}\n ${result.length}\n ${result.firstOrNull}");
+  log("GEO QUERY EXEC getLocalVistarShaakhaaByIDGeoMaster >>>>>>>>>>>>>>> ${geoUnitID}\n ${result.length}\n ${result.firstOrNull}");
 
   GeoUnitMasterBAL _geounit;
 
@@ -1515,9 +1520,7 @@ Future<GeoUnitMasterBAL?> getLocalVistarShaakhaaByIDGeoMaster(String geoUnitID) 
 }
 
 Future<ShaakhaaList?> getLocalVistarShaakhaaByID(String geoUnitID) async {
-  var result = await DatabaseHelper.getData(
-    " Select * from VistarShaakhaListMaster WHERE GeoUnitID=$geoUnitID;",
-  );
+  var result = await DatabaseHelper.getData(" Select * from VistarShaakhaListMaster WHERE ShaakhaaID=$geoUnitID;");
 
   log("GEO QUERY EXEC getLocalVistarShaakhaaByID >>>>>>>>>>>>>>> ${geoUnitID}\n ${result.length}\n ${result.firstOrNull}");
 
@@ -2758,6 +2761,75 @@ Future<OfflineShaakhaPustika?> getShaakhaPustikaById(int pkid) async {
     where: 'pkid = ?',
     whereArgs: [pkid],
   );
+}
+
+SearchSajjanAnyaRespModel _parseSearchResponse(String body) => SearchSajjanAnyaRespModel.fromJson(json.decode(body));
+
+Future<SearchSajjanAnyaRespModel?> getSajjanAndAnyaSearchData(Map<String, dynamic> inputData) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) {
+    // No internet — serve whatever we already have locally
+    log("No internet — falling back to local OfflineShaakhaPustika data");
+    return null;
+  }
+
+  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  log("API >>>>>>>>>>>>>> $urlGetSajjanAndAnya");
+  //print(json.encode(requestModel.toJson()));
+  log("requestmodel:${inputData}");
+  var response = await http.post(
+    Uri.parse(urlGetSajjanAndAnya),
+    headers: jHeaders,
+    body: json.encode(inputData),
+  );
+  log("byid response:${response.statusCode}");
+  if (response.statusCode == 200) {
+    final body = response.body;
+    log("search response size: ${body.length} chars"); // don't log the full body
+
+    // small payloads: parse inline; big ones: parse in a background isolate
+    final respData = body.length > 100000 ? await compute(_parseSearchResponse, body) : _parseSearchResponse(body);
+
+    return (respData.status == "Success" || respData.status == "200") ? respData : null;
+  }
+
+  // API call failed even though internet is available (server error, etc.)
+  // Fall back to local cache too, rather than showing nothing
+  log("API call failed with status ${response.statusCode} — falling back to local data");
+  return null;
+}
+
+Future<({bool success, String message})> deleteSajjanAndAnyaData(Map<String, dynamic> inputData) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) {
+    log("No internet — cannot delete sajjan/anya");
+    return (success: false, message: "internetNotConnected");
+  }
+
+  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  log("API >>>>>>>>>>>>>> $urlDeleteSajjanAnya");
+  log("delete requestmodel:$inputData");
+
+  try {
+    var response = await http.post(
+      Uri.parse(urlDeleteSajjanAnya),
+      headers: jHeaders,
+      body: json.encode(inputData),
+    );
+    log("delete response:${response.statusCode} ${response.body}");
+
+    if (response.statusCode == 200) {
+      final body = json.decode(response.body);
+      final status = body['Status']?.toString();
+      final message = body['Message']?.toString() ?? '';
+      final ok = status == "Success" || status == "200";
+      return (success: ok, message: message);
+    }
+    return (success: false, message: "errorOccurred");
+  } catch (e) {
+    log("delete failed: $e");
+    return (success: false, message: "errorOccurred");
+  }
 }
 
 Future<void> syncOfflineUserSyncData(int syncVers, String tableName) async {
@@ -5146,10 +5218,8 @@ Future<List<ShaakhaaVruttaBAL>?> getShaakhaaVruttaListForApp(context, var shaakh
 // Remove draft records whose date already exists in API data
   final filteredDraftData = _draftData.where((draft) => !apiDates.contains(draft.vruttaDate)).toList();
 
-  final List<ShaakhaaVruttaBAL> combinedData = [
-    ...filteredDraftData,
-    ...(_apiData ?? []),
-  ];
+  final List<ShaakhaaVruttaBAL> combinedData = [...filteredDraftData, ...(_apiData ?? [])];
+  // final List<ShaakhaaVruttaBAL> combinedData = [..._draftData, ...(_apiData ?? [])];
 
   combinedData.sort((a, b) {
     final dateA = DateFormat('dd/MM/yyyy').parse(a.vruttaDate ?? '');

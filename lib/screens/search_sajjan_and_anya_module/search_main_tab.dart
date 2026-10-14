@@ -8,11 +8,13 @@ import '../../../helpers/static_data.dart' as Statics;
 import '../../../models/response_model/dropdown_level_responsemodel.dart';
 import '../../../utils/globals.dart';
 import '../../../widgets/app_drawer.dart';
+import '../../models/response_model/search_sajjan_anya_model.dart';
 import '../../utils/stable_geounit_class.dart';
+import '../../widgets/marquee_name_cell.dart';
 import '../shaakhaa_milan_module/report_widgets/helper_widgets.dart';
 
 class SearchSajjanAnyaMainTab extends StatefulWidget {
-  static const routeName = '/shakhaa-vistar-main-tab-screen';
+  static const routeName = '/search-sajjan-anya-main-tab-screen';
 
   const SearchSajjanAnyaMainTab({super.key});
 
@@ -20,28 +22,63 @@ class SearchSajjanAnyaMainTab extends StatefulWidget {
   State<SearchSajjanAnyaMainTab> createState() => _SearchSajjanAnyaMainTabState();
 }
 
-class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with SingleTickerProviderStateMixin {
+// SingleTickerProviderStateMixin -> TickerProviderStateMixin (we now have 2 controllers)
+class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with TickerProviderStateMixin {
   final _controller = createGeoController();
 
   TabController? _tabController;
+  late final TabController _resultTabController;
+
+  final TextEditingController _searchController = TextEditingController(); // kept for future use
 
   int selectedId = 0;
-
   bool _isSearching = false;
-  dynamic response;
 
-  bool _isLoading = false;
+  SearchSajjanAnyaRespModel? response;
+
+  // selection is tracked by row index (pkid can be null)
+  final Set<int> _selectedSajjan = {};
+  final Set<int> _selectedAnya = {};
+
+  static const double _colW = 140;
+  static const List<double> _sajjanWidths = [_colW, _colW, _colW, _colW, _colW];
+  static const List<double> _anyaWidths = [_colW, _colW, _colW, _colW];
+  static const List<String> _sajjanHeaders = ['Header 1', 'Header 2', 'Header 3', 'Header 4', 'Header 5'];
+  static const List<String> _anyaHeaders = ['Header 1', 'Header 2', 'Header 3', 'Header 4'];
+
   String? errorMessage;
+
+  // String? from;
 
   @override
   void initState() {
-    print("initState");
-    getInitialData();
-    _tabController = new TabController(length: 2, vsync: this);
-    // WidgetsBinding.instance.addPostFrameCallback((t) => getInitialData());
-    _tabController?.addListener(_handleTabChange);
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) => getInitialData());
+    _tabController = TabController(length: 2, vsync: this);
+    _resultTabController = TabController(length: 2, vsync: this);
+    _resultTabController.addListener(() {
+      if (mounted) setState(() {});
+    });
+    _tabController?.addListener(_handleTabChange);
   }
+
+  @override
+  void dispose() {
+    _tabController?.removeListener(_handleTabChange);
+    _tabController?.dispose();
+    _resultTabController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // @override
+  // void didChangeDependencies() {
+  //   super.didChangeDependencies();
+  //   // from = ModalRoute.of(context)?.settings.arguments as String?;
+  //
+  //   // _getVruttaList();
+  //   log("didChangeDependencies SearchSajjanAnyaMainTab -> $from");
+  // }
 
   getInitialData() async {
     DropDownModel dm = await MyAppGlobals.getLevelLDB();
@@ -69,38 +106,139 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
   Future<void> _fetchData() async {
     setState(() {
-      _isLoading = false;
+      _isSearching = true;
       errorMessage = null;
     });
     try {
       final req = {
-        "AppUserID": int.tryParse(Statics.userDetails['userID'] ?? "0") ?? 0,
-        "Geounitid": int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0"),
+        "cuserid": int.tryParse(Statics.userDetails['userID'] ?? "0") ?? 0,
+        "geounitid": int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0"),
+        // "SearchText": _searchController.text.trim(), // hidden for now
       };
-      final res = await Statics.fetchTulnatmak(req);
-      if (res?.isSuccess == false) {
-        setState(() {
-          errorMessage = res?.message.isNotEmpty == true ? res?.message : "errorOccurred";
-          _isLoading = false;
-        });
-        return;
-      }
+      final res = await Statics.getSajjanAndAnyaSearchData(req);
+      if (!mounted) return;
       setState(() {
-        response = res;
-        _isLoading = false;
+        response = res; // null => "no data found"
+        _selectedSajjan.clear();
+        _selectedAnya.clear();
+        _isSearching = false;
       });
+      _tabController?.animateTo(1);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
+        response = null;
         errorMessage = "internetNotConnected";
-        _isLoading = false;
+        _isSearching = false;
       });
     }
   }
 
-  @override
-  void dispose() {
-    _tabController?.removeListener(_handleTabChange);
-    super.dispose();
+  Future<void> _onDeletePressed() async {
+    final sajjanList = response?.sajjanlist ?? [];
+    final anyaList = response?.annyalist ?? [];
+
+    final sajjanCount = _selectedSajjan.length;
+    final anyaCount = _selectedAnya.length;
+    if (sajjanCount + anyaCount == 0) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Confirm delete'), // TODO: label
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('You are about to delete:'), // TODO: label
+            const SizedBox(height: 12),
+            if (sajjanCount > 0) _confirmRow(Icons.person_rounded, 'Sajjan', sajjanCount),
+            if (anyaCount > 0) _confirmRow(Icons.groups_rounded, 'Anya', anyaCount),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'), // TODO: label
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'), // TODO: label
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    // collect pkids of the selected rows (rows with null pkid are skipped)
+    final sajjanIds = _selectedSajjan.where((i) => i < sajjanList.length).map((i) => sajjanList[i].pkid).whereType<int>().toList();
+    final anyaIds = _selectedAnya.where((i) => i < anyaList.length).map((i) => anyaList[i].pkid).whereType<int>().toList();
+
+    if (sajjanIds.isEmpty && anyaIds.isEmpty) {
+      _showSnack('Nothing to delete', isError: true); // TODO: label
+      return;
+    }
+
+    setState(() => _isSearching = true);
+
+    final result = await Statics.deleteSajjanAndAnyaData({
+      "sajjanshaktiID": sajjanIds.join(','),
+      "anyaprabhavilokamid": anyaIds.join(','),
+    });
+
+    if (!mounted) return;
+
+    if (result.success) {
+      final sajjanSet = sajjanIds.toSet();
+      final anySet = anyaIds.toSet();
+      setState(() {
+        response?.sajjanlist?.removeWhere((e) => e.pkid != null && sajjanSet.contains(e.pkid));
+        response?.annyalist?.removeWhere((e) => e.pkid != null && anySet.contains(e.pkid));
+        _selectedSajjan.clear();
+        _selectedAnya.clear();
+        _isSearching = false;
+      });
+      _showSnack(result.message.isNotEmpty ? result.message : 'Deleted successfully'); // TODO: label
+    } else {
+      setState(() => _isSearching = false);
+      _showSnack(result.message.isNotEmpty ? result.message : 'errorOccurred', isError: true);
+    }
+  }
+
+  Widget _confirmRow(IconData icon, String label, int count) {
+    final primary = Theme.of(context).primaryColor;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: primary.withOpacity(0.10),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 18, color: primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
+          Text('$count', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: primary)),
+        ],
+      ),
+    );
+  }
+
+  void _showSnack(String msg, {bool isError = false}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(msg),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: isError ? Colors.red.shade600 : Colors.green.shade600,
+        ),
+      );
   }
 
   void _handleTabChange() {
@@ -108,6 +246,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
       setState(() {}); // Rebuilds to update the PopScope's allowed status
     }
   }
+
+  int get _totalSelected => _selectedSajjan.length + _selectedAnya.length;
 
   @override
   Widget build(BuildContext context) {
@@ -144,16 +284,6 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               controller: _tabController,
               indicatorColor: Colors.white,
               physics: NeverScrollableScrollPhysics(),
-              // onTap: (index) async {
-              //   if (index == 0 && userLevelId == 1) {
-              //     // This safely calls the refresh method inside your tab
-              //     await _reportTabCtrl?.loadHierarchyForUser(fetchMode: GeoHierarchyFetchMode.fromCache);
-              //     _reportTabState?.getReportDataFun(_reportTabCtrl?.deepestSelectedGeoUnitId);
-              //     // } else if (index == 0 && [2, 3].contains(userLevelId)) {
-              //     //   // This safely calls the refresh method inside your tab
-              //     //   _reportTabState?.populatelinkedShaakhaDropdown((_reportTabCtrl?.deepestSelectedGeoUnitId).toString(), userLevelId == 1);
-              //   }
-              // },
               tabs: <Widget>[
                 Tab(
                   child: Row(
@@ -190,29 +320,26 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             ),
           ),
           drawer: AppDrawer(),
-          /*floatingActionButton: response == null
-              ? Offstage()
-              : FloatingActionButton(
-            tooltip: Statics.getLabel("ExportToExcel"),
-            onPressed: takeScreenShot,
-            child: _isExcelDownloading
-                ? CircularProgressIndicator(
-              color: Colors.white,
-              // padding: EdgeInsets.all(8),
-            )
-                : Icon(Icons.download_sharp),
-            backgroundColor: Colors.green,
-          ),*/
+          floatingActionButton: (_tabController?.index == 1 && _totalSelected > 0)
+              ? FloatingActionButton.extended(
+                  onPressed: _onDeletePressed,
+                  backgroundColor: Colors.red.shade600,
+                  foregroundColor: Colors.white,
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: Text('Delete ($_totalSelected)'), // TODO: label
+                )
+              : null,
           body: ModalProgressHUD(
             inAsyncCall: _isSearching,
             child: TabBarView(
               controller: _tabController,
               physics: NeverScrollableScrollPhysics(),
               children: <Widget>[
+                ///TAB 1
                 _filterSection(),
-                Column(
-                  children: [],
-                ),
+
+                ///TAB 2
+                _resultSection(),
               ],
             ),
           ),
@@ -232,8 +359,38 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             spacing: 6,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              /* // ── Geo hierarchy dropdowns ──────────────────
+              FilterLabel('१. ${Statics.getLabel("search")}'),
+              SizedBox(height: 6),
+              TextFormField(
+                controller: _searchController,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: Statics.getLabel('searchSwayamsevakLabel'),
+                  hintStyle: TextStyle(fontSize: 14),
+                  prefixIcon: const Icon(Icons.search_rounded, size: 22),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.outline.withOpacity(0.25)),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.outline.withOpacity(0.25)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                  ),
+                ),
+              ),*/
+
               // ── Geo hierarchy dropdowns ──────────────────
-              FilterLabel('१. ${Statics.getLabel("selectStar")}'),
+              FilterLabel('२. ${Statics.getLabel("selectStar")}'),
+              SizedBox(height: 6),
 
               GeoDropdownWidget(
                 level: GeoLevel.Mahaanagar,
@@ -306,15 +463,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                   isSankalpit: true,
                   onChanged: (p0) => setState(() => response = null),
                 ),
-
-              /*if (ctrl.hasItems(GeoLevel.Shaakhaa))
-                GeoDropdownWidget(
-                  level: GeoLevel.Shaakhaa,
-                  title: 'Shaakhaa',
-                  controller: ctrl,
-                  decoration: styledDropdownDecoration(Statics.getLabel("Shaakhaa")),
-                  onChanged: (p0) => _fetchData(),
-                ),*/
+              SizedBox(height: 6),
 
               // ── Kalavadhi + Vayogat row ──────────────────
               if (![2, 3].contains(ctrl.ctrlUserLevelId))
@@ -334,18 +483,20 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                       onPressed: _fetchData,
                       child: Text(
                         Statics.getLabel('Search'),
-                        style: TextStyle(fontSize: 25),
+                        style: TextStyle(fontSize: 21),
                       ),
                     ),
 
                     // Vayogat dropdown — populated from DB with Total prepended
                     MaterialButton(
                         onPressed: () {
-                          print("clear button pressed");
-                          response = null;
-                          setState(() => _isLoading = false);
+                          setState(() {
+                            response = null;
+                            _selectedSajjan.clear();
+                            _selectedAnya.clear();
+                            _isSearching = false;
+                          });
                           ctrl.loadHierarchyForUser();
-                          _fetchData();
                         },
                         child: Text(Statics.getLabel('clear')))
                   ],
@@ -354,6 +505,536 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           ),
         );
       }),
+    );
+  }
+
+  Widget _resultSection() {
+    final sajjan = response?.sajjanlist ?? [];
+    final anya = response?.annyalist ?? [];
+    final isSajjanTab = _resultTabController.index == 0;
+    final activeSelected = isSajjanTab ? _selectedSajjan : _selectedAnya;
+
+    return Column(
+      children: [
+        // ── Segmented tab switcher ─────────────────────
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          child: Container(
+            height: 46,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade200,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: TabBar(
+              controller: _resultTabController,
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              splashBorderRadius: BorderRadius.circular(11),
+              indicator: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(11),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              labelColor: Theme.of(context).primaryColor,
+              unselectedLabelColor: Colors.grey.shade600,
+              labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              tabs: [
+                _segmentTab('Sajjan', sajjan.length, isSajjanTab), // TODO: label
+                _segmentTab('Anya', anya.length, !isSajjanTab), // TODO: label
+              ],
+            ),
+          ),
+        ),
+
+        // ── Selection bar (animated in/out) ────────────
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          child: activeSelected.isEmpty
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).primaryColor.withOpacity(0.10),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle_rounded, size: 16, color: Theme.of(context).primaryColor),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${activeSelected.length} selected', // TODO: label
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Theme.of(context).primaryColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () => setState(() => activeSelected.clear()),
+                        child: const Text('Clear'), // TODO: label
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+
+        // ── Tables ─────────────────────────────────────
+        Expanded(
+          child: TabBarView(
+            controller: _resultTabController,
+            children: [
+              _buildTable(
+                headers: _sajjanHeaders,
+                widths: _sajjanWidths,
+                selected: _selectedSajjan,
+                itemCount: sajjan.length,
+                rowBuilder: (i) {
+                  final e = sajjan[i];
+                  return [e.name, e.doorabhaash, e.address, e.sanstheCheNaav, e.selectedDropdownValueName];
+                },
+                onView: showSajjanShaktiPopup,
+                onEdit: (index) {},
+              ),
+              _buildTable(
+                headers: _anyaHeaders,
+                widths: _anyaWidths,
+                selected: _selectedAnya,
+                itemCount: anya.length,
+                rowBuilder: (i) {
+                  final e = anya[i];
+                  return [e.name, e.doorabhaash, e.address, e.selectedDropdownValueName];
+                },
+                onView: showAnyaPopup,
+                onEdit: (index) {},
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Tab _segmentTab(String title, int count, bool active) {
+    final primary = Theme.of(context).primaryColor;
+    return Tab(
+      height: 38,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title),
+          const SizedBox(width: 8),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: active ? primary.withOpacity(0.12) : Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: active ? primary : Colors.grey.shade700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const double _checkW = 52;
+  static const double _actionsW = 84; // eye + edit icons
+  static const double _rowH = 60;
+
+  Widget _buildTable({
+    required List<String> headers,
+    required List<double> widths,
+    required int itemCount,
+    required List<String?> Function(int index) rowBuilder,
+    required Set<int> selected,
+    void Function(int index)? onView,
+    void Function(int index)? onEdit,
+  }) {
+    final primary = Theme.of(context).primaryColor;
+
+    if (itemCount == 0) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.search_off_rounded, size: 56, color: Colors.grey.shade400),
+            const SizedBox(height: 12),
+            Text(
+              'No data found', // TODO: label
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.grey.shade600),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final bool allSelected = selected.length == itemCount;
+    final bool noneSelected = selected.isEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.hardEdge,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final w = widths; // fixed widths, no stretching
+              final totalW = _checkW + _actionsW + w.fold<double>(0, (a, b) => a + b);
+
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: totalW,
+                  child: Column(
+                    children: [
+                      // ── Sticky header ──
+                      Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+                        ),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: _checkW,
+                              child: Checkbox(
+                                tristate: true,
+                                value: allSelected ? true : (noneSelected ? false : null),
+                                visualDensity: VisualDensity.compact,
+                                onChanged: (_) {
+                                  setState(() {
+                                    if (allSelected) {
+                                      selected.clear();
+                                    } else {
+                                      selected
+                                        ..clear()
+                                        ..addAll(List.generate(itemCount, (i) => i));
+                                    }
+                                  });
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: _actionsW), // aligns with the eye/edit column
+                            for (int c = 0; c < headers.length; c++)
+                              SizedBox(
+                                width: w[c],
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  child: Text(
+                                    headers[c].toUpperCase(),
+                                    maxLines: 1,
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.3,
+                                      color: Colors.grey.shade700,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+
+                      // ── Virtualized rows: only visible ones are built ──
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: itemCount,
+                          itemExtent: _rowH, // fixed height = much cheaper layout
+                          padding: const EdgeInsets.only(bottom: 96), // room for the FAB
+                          itemBuilder: (context, i) => _tableRow(
+                            index: i,
+                            cells: rowBuilder(i),
+                            widths: w,
+                            selected: selected,
+                            primary: primary,
+                            onView: onView,
+                            onEdit: onEdit,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tableRow({
+    required int index,
+    required List<String?> cells,
+    required List<double> widths,
+    required Set<int> selected,
+    required Color primary,
+    void Function(int index)? onView,
+    void Function(int index)? onEdit,
+  }) {
+    final isSel = selected.contains(index);
+
+    void toggle() {
+      setState(() {
+        if (isSel) {
+          selected.remove(index);
+        } else {
+          selected.add(index);
+        }
+      });
+    }
+
+    return InkWell(
+      onTap: toggle,
+      child: Container(
+        decoration: BoxDecoration(
+          color: isSel ? primary.withOpacity(0.07) : Colors.white,
+          border: Border(bottom: BorderSide(color: Colors.grey.shade200, width: 0.8)),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: _checkW,
+              child: Checkbox(
+                value: isSel,
+                visualDensity: VisualDensity.compact,
+                onChanged: (_) => toggle(),
+              ),
+            ),
+
+            // ── View / Edit actions ──
+            SizedBox(
+              width: _actionsW,
+              child: Row(
+                children: [
+                  _rowAction(Icons.visibility_outlined, primary, () => onView?.call(index)),
+                  _rowAction(Icons.edit_outlined, Colors.orange.shade700, () => onEdit?.call(index)),
+                ],
+              ),
+            ),
+            for (int c = 0; c < cells.length; c++)
+              SizedBox(
+                width: widths[c],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: marqueeNameCell(
+                    cells[c] ?? "--",
+                    textAlign: TextAlign.center,
+                    alignment: Alignment.center,
+                    style: TextStyle(fontSize: 14, color: cells[c] == '-' ? Colors.grey.shade400 : Colors.grey.shade900),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _rowAction(IconData icon, Color color, VoidCallback onTap) {
+    return InkResponse(
+      onTap: onTap,
+      radius: 20,
+      child: Container(
+        width: 34,
+        height: 34,
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.10),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, size: 18, color: color),
+      ),
+    );
+  }
+
+  void showSajjanShaktiPopup(int index) {
+    final sajjan = response?.sajjanlist ?? [];
+    var selectedData = sajjan[index];
+
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 21),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: Colors.white,
+          title: Center(
+            child: Text(
+              "${Statics.getLabel('UpasanaSthal')}",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                color: Colors.purpleAccent,
+              ),
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              spacing: 8,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Divider(thickness: 1, color: Colors.purpleAccent.shade100),
+                SizedBox(height: 8),
+                _buildInfoRow("${Statics.getLabel('Name')}", selectedData.name),
+                _buildInfoRow("${Statics.getLabel('Address')}", selectedData.address),
+                _buildInfoRow("${Statics.getLabel('doorBhash')}", selectedData.doorabhaash),
+                _buildInfoRow("${Statics.getLabel('Gender')}", Statics.getLabel(selectedData.isfemale == 1 ? 'Female' : 'Male')),
+                _buildInfoRow("${Statics.getLabel('Category')}", selectedData.selectedDropdownValueName),
+                _buildInfoRow("${Statics.getLabel('OtherCategory')}", selectedData.otherShreniName),
+                _buildInfoRow("${Statics.getLabel('OrganizationName')}", selectedData.sanstheCheNaav),
+                _buildInfoRow("${Statics.getLabel('kontyaPadavar')}", selectedData.sansthechaKuthalaPadavar),
+                _buildInfoRow("${Statics.getLabel('samparkStithi')}", selectedData.selectedDropdownValueName1),
+                _buildInfoRow("${Statics.getLabel('special')}", selectedData.selectedDropdownValueName2),
+                _buildInfoRow("${Statics.getLabel('otherSpecial')}", selectedData.otherVisheshName),
+                _buildInfoRow("${Statics.getLabel('prabhavKshetra')}", selectedData.selectedDropdownValueName3),
+                _buildInfoRow("${Statics.getLabel('samparkSootraNaav')}", selectedData.samparkasutranava),
+                _buildInfoRow("${Statics.getLabel('samparakSootraDoorbhash')}", selectedData.samparkasutraMobileNumber),
+              ],
+            ),
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text("${Statics.getLabel('bandKara')}", style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent,
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void showAnyaPopup(int index) {
+    final anya = response?.annyalist ?? [];
+
+    var selectedData = anya[index];
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 21),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          backgroundColor: Colors.white,
+          title: Center(
+            child: Text(
+              "${Statics.getLabel('anyaPrabhaviLok')}",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                color: Colors.purpleAccent,
+              ),
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              spacing: 8,
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Divider(thickness: 1, color: Colors.deepPurple.shade100),
+                SizedBox(height: 8),
+                _buildInfoRow("${Statics.getLabel('Name')}", selectedData.name),
+                _buildInfoRow("${Statics.getLabel('Address')}", selectedData.address),
+                _buildInfoRow("${Statics.getLabel('doorBhash')}", selectedData.doorabhaash),
+                _buildInfoRow("${Statics.getLabel('Gender')}", Statics.getLabel(selectedData.isfemale == 1 ? 'Female' : 'Male')),
+                _buildInfoRow("${Statics.getLabel('Category')}", selectedData.selectedDropdownValueName),
+                _buildInfoRow("${Statics.getLabel('upshreni')}", selectedData.selectedDropdownValueName1),
+                _buildInfoRow("${Statics.getLabel('otherUpshreni')}", selectedData.otherupshrenee),
+                _buildInfoRow("${Statics.getLabel('upshreni')} 1", selectedData.selectedDropdownValueName2),
+                _buildInfoRow("${Statics.getLabel('special')}", selectedData.selectedDropdownValueName3),
+                _buildInfoRow("${Statics.getLabel('prabhavKshetra')}", selectedData.selectedDropdownValueName4),
+                _buildInfoRow("${Statics.getLabel('anyaVisheshMahiti')}", selectedData.othervishesh),
+                _buildInfoRow("${Statics.getLabel('samparkStithi')}", selectedData.selectedDropdownValueName5),
+                _buildInfoRow("${Statics.getLabel('samparkSootraNaav')}", selectedData.samparkasutranav),
+                _buildInfoRow("${Statics.getLabel('samparakSootraDoorbhash')}", selectedData.samparkaSutraDoorbhash),
+              ],
+            ),
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text("${Statics.getLabel('bandKara')}", style: TextStyle(color: Colors.white)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purpleAccent,
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildInfoRow(String title, String? value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "$title : ",
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+            color: Colors.purpleAccent,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value ?? "—",
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.black87,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -752,295 +752,295 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
                           },
                         ),
                         SizedBox(height: 10),*/
-                        if (_frequency.isNotEmpty && _frequency.firstWhere((e) => e.staticID == frequencyId).code != "Monthly") ...[
-                          if (vayogatCode == "Proudh Vyavasaayee")
-                            Column(
-                              children: [
-                                SizedBox(
-                                  width: Statics.getDeviceSize(context).width * 0.8,
-                                  child: CheckboxListTile(
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                                    controlAffinity: ListTileControlAffinity.leading,
-                                    title: Text(Statics.getLabel("Minimum5minutesDeepBreathing"), style: TextStyle(fontSize: 15)),
-                                    checkColor: Colors.white,
-                                    activeColor: Colors.purple,
-                                    value: _isDoneDeepBreathing,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        _isDoneDeepBreathing = value!;
-                                      });
-                                    },
-                                  ),
+                        // if (_frequency.isNotEmpty && _frequency.firstWhere((e) => e.staticID == frequencyId).code != "Monthly") ...[
+                        if (vayogatCode == "Proudh Vyavasaayee")
+                          Column(
+                            children: [
+                              SizedBox(
+                                width: Statics.getDeviceSize(context).width * 0.8,
+                                child: CheckboxListTile(
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  title: Text(Statics.getLabel("Minimum5minutesDeepBreathing"), style: TextStyle(fontSize: 15)),
+                                  checkColor: Colors.white,
+                                  activeColor: Colors.purple,
+                                  value: _isDoneDeepBreathing,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _isDoneDeepBreathing = value!;
+                                    });
+                                  },
                                 ),
-                                SizedBox(height: 10),
-                              ],
-                            )
-                          else if (vayogatCode == "Baal")
-                            Column(
-                              children: [
-                                SizedBox(
-                                  width: Statics.getDeviceSize(context).width * 0.8,
-                                  child: CheckboxListTile(
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                                    controlAffinity: ListTileControlAffinity.leading,
-                                    title: Text(Statics.getLabel("Minimum5minutesUrdhvapad"), style: TextStyle(fontSize: 15)),
-                                    checkColor: Colors.white,
-                                    activeColor: Colors.purple,
-                                    value: _isDoneUrdhvapad,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        _isDoneUrdhvapad = value!;
-                                      });
-                                    },
-                                  ),
-                                ),
-                                SizedBox(height: 10),
-                              ],
-                            )
-                          else
-                            Column(
-                              children: [
-                                SizedBox(
-                                  width: Statics.getDeviceSize(context).width * 0.8,
-                                  child: CheckboxListTile(
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                                    controlAffinity: ListTileControlAffinity.leading,
-                                    title: Text(Statics.getLabel("Minimum1minuteDandaPrahaar"), style: TextStyle(fontSize: 15)),
-                                    checkColor: Colors.white,
-                                    activeColor: Colors.purple,
-                                    value: _isDoneDandaPrahaar,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        _isDoneDandaPrahaar = value!;
-                                      });
-                                    },
-                                  ),
-                                ),
-                                SizedBox(height: 10),
-                                SizedBox(
-                                  width: Statics.getDeviceSize(context).width * 0.8,
-                                  child: CheckboxListTile(
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                                    controlAffinity: ListTileControlAffinity.leading,
-                                    title: Text(Statics.getLabel("Minimum5minutesSooryaNamaskaar"), style: TextStyle(fontSize: 15)),
-                                    checkColor: Colors.white,
-                                    activeColor: Colors.purple,
-                                    value: _isDoneSooryaNamaskaar,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        _isDoneSooryaNamaskaar = value!;
-                                      });
-                                    },
-                                  ),
-                                ),
-                                SizedBox(height: 10),
-                                SizedBox(
-                                  width: Statics.getDeviceSize(context).width * 0.8,
-                                  child: CheckboxListTile(
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                                    controlAffinity: ListTileControlAffinity.leading,
-                                    title: Text(Statics.getLabel("Minimum5minutesSanchalanAbhyaas"), style: TextStyle(fontSize: 15)),
-                                    checkColor: Colors.white,
-                                    activeColor: Colors.purple,
-                                    value: _isDoneSanchalanAbhyaas,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        _isDoneSanchalanAbhyaas = value!;
-                                      });
-                                    },
-                                  ),
-                                ),
-                                SizedBox(height: 10),
-                              ],
-                            ),
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("SaanghikGeet"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isDoneSaanghikGeet,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isDoneSaanghikGeet = value!;
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("AmrutaVachan"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isDoneAmrutaVachan,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isDoneAmrutaVachan = value!;
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("Subhaashit"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isDoneSubhaashit,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isDoneSubhaashit = value!;
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("BoodhKathaOnceWeek"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isDoneBoodhKatha,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isDoneBoodhKatha = value!;
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("BoudhikDays"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isDoneBoudhikDays,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isDoneBoudhikDays = value!;
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          if (_isDoneBoudhikDays) ...[
-                            buildDropdownField(
-                              label: Statics.getLabel('BoudhikDays'),
-                              value: _selectedBoudhikDaysId,
-                              items: _boudhikDaysList
-                                  .map((bg) => DropdownMenuItem(
-                                        value: bg?.staticID.toString(),
-                                        child: Text(bg?.codeForDisplay ?? "--"),
-                                      ))
-                                  .toList(),
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedBoudhikDaysId = value;
-                                });
-                                print(_selectedBoudhikDaysId);
-                                print(_boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID);
-                                print(_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString());
-                              },
-                            ),
-                            SizedBox(height: 10),
-                            if (_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString())
-                              TextFormField(
-                                controller: _anyaBoudhikDaysCtrl,
-                                textInputAction: TextInputAction.next,
-                                onChanged: (value) => setState(() {}),
-                                decoration: InputDecoration(
-                                  labelText: Statics.getLabel("anyaOption"),
-                                  labelStyle: const TextStyle(color: Colors.black, fontSize: 14),
-                                  // fillColor: Colors.grey.shade50,
-                                  // filled: true,
-                                  // border: OutlineInputBorder(
-                                  //   borderRadius: BorderRadius.circular(8),
-                                  //   borderSide: BorderSide.none, // Hide default border
-                                  // ),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12), // Align left of field
-                                ),
-                                style: const TextStyle(color: Colors.black, fontSize: 14), // Original fields looked greyed out
                               ),
-                          ],
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("SewaDays"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isDoneSewaDays,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isDoneSewaDays = value!;
-                                });
-                              },
-                            ),
+                              SizedBox(height: 10),
+                            ],
+                          )
+                        else if (vayogatCode == "Baal")
+                          Column(
+                            children: [
+                              SizedBox(
+                                width: Statics.getDeviceSize(context).width * 0.8,
+                                child: CheckboxListTile(
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  title: Text(Statics.getLabel("Minimum5minutesUrdhvapad"), style: TextStyle(fontSize: 15)),
+                                  checkColor: Colors.white,
+                                  activeColor: Colors.purple,
+                                  value: _isDoneUrdhvapad,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _isDoneUrdhvapad = value!;
+                                    });
+                                  },
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                            ],
+                          )
+                        else
+                          Column(
+                            children: [
+                              SizedBox(
+                                width: Statics.getDeviceSize(context).width * 0.8,
+                                child: CheckboxListTile(
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  title: Text(Statics.getLabel("Minimum1minuteDandaPrahaar"), style: TextStyle(fontSize: 15)),
+                                  checkColor: Colors.white,
+                                  activeColor: Colors.purple,
+                                  value: _isDoneDandaPrahaar,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _isDoneDandaPrahaar = value!;
+                                    });
+                                  },
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              SizedBox(
+                                width: Statics.getDeviceSize(context).width * 0.8,
+                                child: CheckboxListTile(
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  title: Text(Statics.getLabel("Minimum5minutesSooryaNamaskaar"), style: TextStyle(fontSize: 15)),
+                                  checkColor: Colors.white,
+                                  activeColor: Colors.purple,
+                                  value: _isDoneSooryaNamaskaar,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _isDoneSooryaNamaskaar = value!;
+                                    });
+                                  },
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              SizedBox(
+                                width: Statics.getDeviceSize(context).width * 0.8,
+                                child: CheckboxListTile(
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  title: Text(Statics.getLabel("Minimum5minutesSanchalanAbhyaas"), style: TextStyle(fontSize: 15)),
+                                  checkColor: Colors.white,
+                                  activeColor: Colors.purple,
+                                  value: _isDoneSanchalanAbhyaas,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _isDoneSanchalanAbhyaas = value!;
+                                    });
+                                  },
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                            ],
+                          ),
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("SaanghikGeet"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isDoneSaanghikGeet,
+                            onChanged: (value) {
+                              setState(() {
+                                _isDoneSaanghikGeet = value!;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("AmrutaVachan"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isDoneAmrutaVachan,
+                            onChanged: (value) {
+                              setState(() {
+                                _isDoneAmrutaVachan = value!;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("Subhaashit"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isDoneSubhaashit,
+                            onChanged: (value) {
+                              setState(() {
+                                _isDoneSubhaashit = value!;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("BoodhKathaOnceWeek"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isDoneBoodhKatha,
+                            onChanged: (value) {
+                              setState(() {
+                                _isDoneBoodhKatha = value!;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("BoudhikDays"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isDoneBoudhikDays,
+                            onChanged: (value) {
+                              setState(() {
+                                _isDoneBoudhikDays = value!;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        if (_isDoneBoudhikDays) ...[
+                          buildDropdownField(
+                            label: Statics.getLabel('BoudhikDays'),
+                            value: _selectedBoudhikDaysId,
+                            items: _boudhikDaysList
+                                .map((bg) => DropdownMenuItem(
+                                      value: bg?.staticID.toString(),
+                                      child: Text(bg?.codeForDisplay ?? "--"),
+                                    ))
+                                .toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedBoudhikDaysId = value;
+                              });
+                              print(_selectedBoudhikDaysId);
+                              print(_boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID);
+                              print(_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString());
+                            },
                           ),
                           SizedBox(height: 10),
-                          if (_isDoneSewaDays) ...[
-                            GroupedMultiSelectField<int>(
-                              title: Statics.getLabel('SewaDays'),
-                              buttonText: Statics.getLabel('SewaDays'),
-                              confirmText: Statics.getLabel('Submit'),
-                              cancelText: Statics.getLabel('clear'),
-                              groupedItems: _sewaDaysGroup,
-                              initialValue: _selectedSewaDaysList,
-                              onConfirm: (values) => setState(() => _selectedSewaDaysList = values),
+                          if (_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString())
+                            TextFormField(
+                              controller: _anyaBoudhikDaysCtrl,
+                              textInputAction: TextInputAction.next,
+                              onChanged: (value) => setState(() {}),
+                              decoration: InputDecoration(
+                                labelText: Statics.getLabel("anyaOption"),
+                                labelStyle: const TextStyle(color: Colors.black, fontSize: 14),
+                                // fillColor: Colors.grey.shade50,
+                                // filled: true,
+                                // border: OutlineInputBorder(
+                                //   borderRadius: BorderRadius.circular(8),
+                                //   borderSide: BorderSide.none, // Hide default border
+                                // ),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12), // Align left of field
+                              ),
+                              style: const TextStyle(color: Colors.black, fontSize: 14), // Original fields looked greyed out
                             ),
-                            SizedBox(height: 10),
-                          ],
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("ConductedOptionalShaaririkVishay"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isOptionalShaaririk,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isOptionalShaaririk = value!;
-                                });
-                              },
-                            ),
+                        ],
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("SewaDays"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isDoneSewaDays,
+                            onChanged: (value) {
+                              setState(() {
+                                _isDoneSewaDays = value!;
+                              });
+                            },
                           ),
-                          SizedBox(height: 10),
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.8,
-                            child: CheckboxListTile(
-                              contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(Statics.getLabel("ConductedOtherOptionalKaaryakram"), style: TextStyle(fontSize: 15)),
-                              checkColor: Colors.white,
-                              activeColor: Colors.purple,
-                              value: _isOptionalOther,
-                              onChanged: (value) {
-                                setState(() {
-                                  _isOptionalOther = value!;
-                                });
-                              },
-                            ),
+                        ),
+                        SizedBox(height: 10),
+                        if (_isDoneSewaDays) ...[
+                          GroupedMultiSelectField<int>(
+                            title: Statics.getLabel('SewaDays'),
+                            buttonText: Statics.getLabel('SewaDays'),
+                            confirmText: Statics.getLabel('Submit'),
+                            cancelText: Statics.getLabel('clear'),
+                            groupedItems: _sewaDaysGroup,
+                            initialValue: _selectedSewaDaysList,
+                            onConfirm: (values) => setState(() => _selectedSewaDaysList = values),
                           ),
                           SizedBox(height: 10),
                         ],
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("ConductedOptionalShaaririkVishay"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isOptionalShaaririk,
+                            onChanged: (value) {
+                              setState(() {
+                                _isOptionalShaaririk = value!;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        SizedBox(
+                          width: Statics.getDeviceSize(context).width * 0.8,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Statics.getLabel("ConductedOtherOptionalKaaryakram"), style: TextStyle(fontSize: 15)),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _isOptionalOther,
+                            onChanged: (value) {
+                              setState(() {
+                                _isOptionalOther = value!;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        // ],
                         TextFormField(
                           textInputAction: TextInputAction.next,
                           controller: _remarkCtrl,
