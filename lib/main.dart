@@ -71,10 +71,12 @@ import 'firebase_options.dart';
 import 'helpers/database_helper.dart';
 import 'helpers/media_downloader/media_downloader_service.dart';
 import 'helpers/static_data.dart' as Statics;
+import 'helpers/updated_proj_structure/network_provider.dart';
 import 'providers/sadbhav_provider.dart';
 import 'screens/event_attendance_screen.dart';
 import 'screens/forget_password.dart';
 import 'screens/home_screen/home_screen.dart';
+import 'screens/home_screen/draft_vrutta_screen.dart';
 import 'screens/search_sajjan_and_anya_module/search_main_tab.dart';
 import 'screens/shaakhaa_milan_module/edit_shaakhaa.dart';
 import 'screens/shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
@@ -197,6 +199,7 @@ class NiyojakAppState extends State<NiyojakApp> {
       providers: [
         ChangeNotifierProvider(create: (context) => SadbhavProvider()),
         ChangeNotifierProvider(create: (context) => GeoHierarchyController(hierarchy: [...baseHierarchy, shakhaaNode])),
+        ChangeNotifierProvider(create: (context) => NetworkProvider(healthUrl: Statics.hearlthUrl)..start()),
       ],
       child: Directionality(
         textDirection: TextDirection.ltr,
@@ -250,6 +253,7 @@ class NiyojakAppState extends State<NiyojakApp> {
               routes: {
                 LogInScreen.routeName: (ctx) => LogInScreen(),
                 HomeScreen.routeName: (ctx) => HomeScreen(),
+                VruttaDraftScreen.routeName: (ctx) => const VruttaDraftScreen(),
                 HelpScreen.routeName: (ctx) => HelpScreen(),
                 ContactUs.routeName: (ctx) => ContactUs(),
                 //SearchSwayamsevakScreen.routeName: (ctx) => SearchSwayamsevakScreen(),

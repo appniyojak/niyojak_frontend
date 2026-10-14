@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -21,6 +22,7 @@ import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xls;
 import '../../helpers/media_downloader/download_queue_screen.dart';
 import '../../helpers/once_per_day_check.dart';
 import '../../helpers/static_data.dart' as Statics;
+import '../../helpers/updated_proj_structure/sync_manager.dart';
 import '../../models/response_model/names_data_model.dart';
 import '../../models/response_model/notification_list_model.dart';
 import '../../models/response_model/shaakhaa_vrutta_report_home_resp_model.dart';
@@ -257,10 +259,22 @@ class _HomeScreenState extends State<HomeScreen> {
   // LIFECYCLE
   // ═══════════════════════════════════════════════════════════════════════════
 
+  StreamSubscription? _syncSub;
+
   @override
   void initState() {
     super.initState();
+    _syncSub = SyncManager.onSyncCompleted.listen((_) async {
+      final count = await Statics.getTableLength("VruttaDraftMaster");
+      if (mounted) setState(() => _draftCount = count);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) => callAllData());
+  }
+
+  @override
+  void dispose() {
+    _syncSub?.cancel();
+    super.dispose();
   }
 
   callAllData() async {

@@ -7,11 +7,10 @@
 // column, so adding/removing a column is a one-line change, not a rewrite
 // of three places (header, row builder, column-count maths).
 
-import 'dart:convert';
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart' as intl;
 import 'package:niyojak_prod/helpers/static_data.dart';
 
@@ -22,6 +21,8 @@ import '../../providers/bals.dart';
 import '../../widgets/marquee_name_cell.dart';
 import '../shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 import '../shatabdi_vrutta_sankalan/shaakhaa_saptah_vistar/shakhaa_saptah_form_screen.dart';
+import '../../helpers/updated_proj_structure/sync_manager.dart';
+import '../../helpers/updated_proj_structure/sync_models.dart';
 
 enum _CellType { text, int, bool, date }
 
@@ -75,6 +76,7 @@ extension _ColorShade on Color {
 }
 
 class VruttaDraftScreen extends StatefulWidget {
+  static const routeName = '/VruttaDraftScreen';
   const VruttaDraftScreen({super.key});
 
   @override
@@ -88,11 +90,21 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
   final Map<String, String> _shaakhaNameCache = {}; // ShaakhaaID -> resolved display name
   bool _loading = false;
   bool _syncing = false;
+  StreamSubscription? _syncSub;
 
   @override
   void initState() {
     super.initState();
     _loadDrafts();
+    _syncSub = SyncManager.onSyncCompleted.listen((_) {
+      if (mounted) _loadDrafts();
+    });
+  }
+
+  @override
+  void dispose() {
+    _syncSub?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadDrafts() async {
@@ -104,6 +116,20 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
     );
     _shaakhaRows = all.where((r) => r['tablename'] == 'ShaakhaVruttaMaster').toList();
     _vistarRows = all.where((r) => r['tablename'] == 'VistarShaakhaVruttaMaster').toList();
+
+    // Check ErrorHandlingTable for any persistent conflicts
+    final conflicts = await DatabaseHelper.getActiveConflicts();
+    final vruttaConflicts = conflicts.where((c) => c['module'] == 'Shaakhaa Vrutta').toList();
+    if (vruttaConflicts.isNotEmpty) {
+      final idsStr = vruttaConflicts.first['conflictIds']?.toString() ?? '';
+      _alreadyOnlineKeys.addAll(_parseCsvIds(idsStr));
+    }
+
+    final existingKeys = all.map((r) => r['UniqueKey']).whereType<int>().toSet();
+    _alreadyOnlineKeys.retainAll(existingKeys);
+    if (_alreadyOnlineKeys.isEmpty) {
+      await DatabaseHelper.clearConflictForModule('Shaakhaa Vrutta');
+    }
 
     await _resolveShaakhaNames(all);
 
@@ -185,50 +211,6 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
 
   // ── sync ────────────────────────────────────────────────────────────
 
-  Map<String, dynamic> _toVruttaJson(Map<String, dynamic> row) => {
-        'UniqueKey': row['UniqueKey'],
-        'PraantID': row['PraantID'],
-        'ShaakhaaID': row['ShaakhaaID'],
-        // 'mapShaakhaaID': row['mapShaakhaaID'],
-        'pkid': row['pkid'] ?? 0,
-        'VruttaDate': _toDdMmYyyy(row['VruttaDate']?.toString()),
-        'ShishuCount': row['ShishuCount'],
-        'NewShishuCount': row['NewShishuCount'],
-        'BaalVidyaarthiCount': row['BaalVidyaarthiCount'],
-        'NewBaalVidyaarthiCount': row['NewBaalVidyaarthiCount'],
-        'TarunVidyaarthiCount': row['TarunVidyaarthiCount'],
-        'NewTarunVidyaarthiCount': row['NewTarunVidyaarthiCount'],
-        'TarunVyavasaayeeCount': row['TarunVyavasaayeeCount'],
-        'NewTarunVyavasaayeeCount': row['NewTarunVyavasaayeeCount'],
-        'ProudhaVyavasaayeeCount': row['ProudhaVyavasaayeeCount'],
-        'NewProudhaVyavasaayeeCount': row['NewProudhaVyavasaayeeCount'],
-        'matruskatiCount': row['matruskatiCount'],
-        'newmatruskatiCount': row['newmatruskatiCount'],
-        'totalCount': row['totalCount'],
-        'newtotalCount': row['newtotalCount'],
-        'AbhyaagatCount': row['AbhyaagatCount'],
-        'IsDoneDeepBreathing': _toBool(row['IsDoneDeepBreathing']),
-        'IsDoneDandaPrahaar': _toBool(row['IsDoneDandaPrahaar']),
-        'IsDoneSooryaNamaskaar': _toBool(row['IsDoneSooryaNamaskaar']),
-        'IsDoneSanchalanAbhyaas': _toBool(row['IsDoneSanchalanAbhyaas']),
-        'IsDoneSaanghikGeet': _toBool(row['IsDoneSaanghikGeet']),
-        'IsDoneAmrutaVachan': _toBool(row['IsDoneAmrutaVachan']),
-        'IsDoneSubhaashit': _toBool(row['IsDoneSubhaashit']),
-        'IsOptionalShaaririk': _toBool(row['IsOptionalShaaririk']),
-        'IsOptionalOther': _toBool(row['IsOptionalOther']),
-        'Remark': row['Remark'],
-        'ModifiedBy': row['ModifiedBy'],
-        'PravasiKaryakartaCount': row['PravasiKaryakartaCount'],
-        'AnyaPravasiKaryakartaCount': row['AnyaPravasiKaryakartaCount'],
-        'BoudhikDaysId': row['BoudhikDaysId'],
-        'SewaDaysId': row['SewaDaysId'],
-        'AnyaBoudhikDays': row['AnyaBoudhikDays'],
-        'IsDoneUrdhvapad': _toBool(row['IsDoneUrdhvapad']),
-        'IsDoneBoodhKatha': _toBool(row['IsDoneBoodhKatha']),
-        'IsDoneBoudhikDays': _toBool(row['IsDoneBoudhikDays']),
-        'IsDoneSewaDays': _toBool(row['IsDoneSewaDays']),
-      };
-
   Future<void> _syncDrafts() async {
     if (_shaakhaRows.isEmpty && _vistarRows.isEmpty) return;
 
@@ -239,72 +221,21 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
     }
 
     setState(() => _syncing = true);
-
-    final body = {
-      'shaakhavruttaList': _shaakhaRows.map(_toVruttaJson).toList(),
-      'shaakhavistarvruttaList': _vistarRows.map(_toVruttaJson).toList(),
-    };
-
     try {
-      log(urlsyncshaakhaavruttadata);
-      log("req >>> $body");
-
-      final response = await http.post(
-        Uri.parse(urlsyncshaakhaavruttadata), // confirm this constant's actual name
-        headers: {'Content-Type': 'application/json', 'Accept': '*/*'},
-        body: jsonEncode(body),
-      );
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      log("res >>>> $decoded");
-
-      if (response.statusCode != 200 || decoded["Status"] != "Success") {
-        throw Exception('Sync failed: ${response.statusCode}');
-      }
-
-      final conflictShaakhaIds = _parseCsvIds(decoded['shaakhavruttaList']);
-      final conflictVistarIds = _parseCsvIds(decoded['shaakhavistarvruttaList']);
-      final allConflictIds = {...conflictShaakhaIds, ...conflictVistarIds};
-
-      // Everything sent, minus what came back as a conflict, is confirmed synced.
-      final allSent = [..._shaakhaRows, ..._vistarRows];
-      for (final row in allSent) {
-        final key = row['UniqueKey'] as int;
-        if (allConflictIds.contains(key)) continue; // keep as draft, flag below
-
-        final masterTable = row['tablename'] as String;
-        final masterData = Map<String, dynamic>.from(row)
-          ..remove('UniqueKey')
-          ..remove('tablename')
-          ..remove('isdraft');
-
-        // await DatabaseHelper.upsertOne<Map<String, dynamic>>(
-        //   tableName: masterTable,
-        //   item: masterData,
-        //   toMap: (m) => m,
-        //   keyColumns: ['ShaakhaaID', 'VruttaDate'],
-        //   hasUniqueConstraint: false, // flip to true once that UNIQUE constraint is confirmed on both master tables
-        // );
-
-        await DatabaseHelper.deleteOne(
-          tableName: 'VruttaDraftMaster',
-          keyColumns: ['UniqueKey'],
-          keyValues: [key],
-        );
-      }
-
-      setState(() {
-        _alreadyOnlineKeys
-          ..clear()
-          ..addAll(allConflictIds);
-      });
-
+      final results = await SyncManager.syncAllParallel();
       await _loadDrafts();
 
+      final vruttaResult = results.firstWhere(
+        (r) => r.module == 'Shaakhaa Vrutta',
+        orElse: () => const SyncResult(module: 'Shaakhaa Vrutta', tableName: 'VruttaDraftMaster', routeName: ''),
+      );
+
       if (!mounted) return;
-      final syncedCount = allSent.length - allConflictIds.length;
-      Statics.showToast('Synced $syncedCount — ${allConflictIds.length} already exist online');
-      if (allConflictIds.length > 0) Statics.showMessageDialog(context, Statics.getLabel("conflictedSyncData").replaceAll("{length}", "${allConflictIds.length}"));
+      if (vruttaResult.hasConflicts) {
+        Statics.showMessageDialog(context, Statics.getLabel("conflictedSyncData").replaceAll("{length}", "${vruttaResult.conflictCount}"));
+      } else if (vruttaResult.syncedCount > 0) {
+        Statics.showToast('Synced ${vruttaResult.syncedCount} drafts successfully');
+      }
     } catch (e) {
       log('Sync exception: $e');
       if (mounted) Statics.showToast(Statics.getLabel('failedtosync'));

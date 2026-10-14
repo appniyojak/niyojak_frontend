@@ -1,0 +1,230 @@
+import 'dart:async';
+import 'dart:developer';
+
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:niyojak_prod/helpers/database_helper.dart';
+import 'package:niyojak_prod/helpers/static_data.dart' as Statics;
+import 'package:niyojak_prod/utils/notification_service.dart';
+
+import 'network_provider.dart';
+import 'sync_models.dart';
+import 'vrutta_sync_task.dart';
+
+class SyncManager {
+  static final List<SyncTask> _tasks = [VruttaSyncTask()];
+
+  static bool _isSyncing = false;
+  static bool _isDialogShowing = false;
+
+  static final _syncCompletedController = StreamController<List<SyncResult>>.broadcast();
+
+  /// Listen to this stream to know when background sync finishes (e.g. to reload badge counters)
+  static Stream<List<SyncResult>> get onSyncCompleted => _syncCompletedController.stream;
+
+  /// Register any new SyncTask here
+  static void register(SyncTask task) {
+    if (!_tasks.any((t) => t.module == task.module && t.tableName == task.tableName)) {
+      _tasks.add(task);
+    }
+  }
+
+  /// Concurrently executes all pending sync tasks
+  static Future<List<SyncResult>> syncAllParallel() async {
+    // 1. Guard: Check if user is logged in
+    if (Statics.userDetails.isEmpty) {
+      log('[SyncManager] User not logged in, skipping sync.');
+      return [];
+    }
+
+    // 2. Guard: Check if network is available
+    if (NetworkProvider.instance.isBlocked) {
+      log('[SyncManager] Network is blocked, skipping sync.');
+      return [];
+    }
+
+    // 3. Mutex: Prevent overlapping sync operations
+    if (_isSyncing) {
+      log('[SyncManager] Sync already in-flight, skipping duplicate call.');
+      return [];
+    }
+    _isSyncing = true;
+
+    try {
+      // 4. Identify tasks that actually have pending drafts
+      final pendingTasks = <SyncTask>[];
+      for (final task in _tasks) {
+        try {
+          if (await task.shouldSync()) {
+            pendingTasks.add(task);
+          }
+        } catch (e) {
+          log('[SyncManager] shouldSync error for ${task.module}: $e');
+        }
+      }
+
+      if (pendingTasks.isEmpty) {
+        log('[SyncManager] No pending drafts found to sync.');
+        return [];
+      }
+
+      log('[SyncManager] Executing ${pendingTasks.length} tasks in parallel...');
+
+      // 5. Execute all APIs concurrently
+      final results = await Future.wait(pendingTasks.map((task) async {
+        try {
+          return await task.execute();
+        } catch (e) {
+          log('[SyncManager] Task ${task.module} failed: $e');
+          return SyncResult.failure(
+            module: task.module,
+            tableName: task.tableName,
+            routeName: task.routeName,
+            errorMessage: e.toString(),
+          );
+        }
+      }));
+
+      // 6. Persist / Clear conflicts in ErrorHandlingTable
+      for (final res in results) {
+        if (res.hasConflicts) {
+          await DatabaseHelper.recordConflict(
+            module: res.module,
+            tableName: res.tableName,
+            conflictIds: res.conflictIds.join(','),
+            conflictCount: res.conflictCount,
+            routeName: res.routeName,
+          );
+        } else if (res.isSuccess) {
+          // If this module synced with 0 conflicts, clear any previous error record
+          await DatabaseHelper.clearConflictForModule(res.module);
+        }
+      }
+
+      // 7. Handle Consolidated UI Presentation
+      final conflicts = results.where((r) => r.hasConflicts).toList();
+      final totalSynced = results.fold<int>(0, (sum, r) => sum + r.syncedCount);
+
+      if (conflicts.isNotEmpty) {
+        _showConsolidatedConflictDialog(conflicts);
+      } else if (totalSynced > 0) {
+        Fluttertoast.showToast(
+          msg: 'Drafts synced successfully ($totalSynced items)',
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: const Color(0xFF2E7D32),
+          textColor: Colors.white,
+        );
+      }
+
+      _syncCompletedController.add(results);
+      return results;
+    } finally {
+      _isSyncing = false;
+    }
+  }
+
+  /// Displays ONE consolidated dialog summarizing conflicts across all modules
+  static void _showConsolidatedConflictDialog(List<SyncResult> conflicts) {
+    final context = PushNotificationService.instance.navigatorKey.currentContext;
+    if (context == null || _isDialogShowing) return;
+
+    _isDialogShowing = true;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.orange.shade800, size: 28),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'Duplicate Records Found',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Some offline records were already saved on the server. Please review and delete the duplicate drafts:',
+                style: TextStyle(fontSize: 14, color: Colors.black87),
+              ),
+              const SizedBox(height: 16),
+              ...conflicts.map((c) => Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.red.shade200),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                c.module,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${c.conflictCount} duplicate entries found',
+                                style: TextStyle(fontSize: 13, color: Colors.red.shade700),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.purple,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                          onPressed: () {
+                            Navigator.of(dialogCtx).pop();
+                            _navigateToConflictScreen(c);
+                          },
+                          child: const Text('Fix Now ➔'),
+                        ),
+                      ],
+                    ),
+                  )),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            child: const Text(
+              'Review Later',
+              style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    ).then((_) {
+      _isDialogShowing = false;
+    });
+  }
+
+  static void _navigateToConflictScreen(SyncResult result) {
+    final navigator = PushNotificationService.instance.navigatorKey.currentState;
+    if (navigator == null) return;
+
+    navigator.pushNamed(
+      result.routeName,
+      arguments: {'conflictIds': result.conflictIds},
+    );
+  }
+}

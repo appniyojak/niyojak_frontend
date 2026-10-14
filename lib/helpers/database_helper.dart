@@ -151,6 +151,19 @@ class DatabaseHelper {
 );
 ''');
 
+      db.execute('''
+  CREATE TABLE IF NOT EXISTS ErrorHandlingTable (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    module TEXT NOT NULL,
+    tableName TEXT NOT NULL,
+    conflictIds TEXT NOT NULL,
+    conflictCount INTEGER NOT NULL DEFAULT 0,
+    routeName TEXT NOT NULL,
+    timestamp TEXT NOT NULL,
+    UNIQUE(module, tableName)
+  );
+''');
+
       if (oldVersion < 7) {
         await _ensureColumn(db, 'GeoUnitMaster', 'issankalpit', 'INT');
         await _ensureColumn(db, 'GeoUnitMaster', 'canEdit', 'INT');
@@ -304,8 +317,73 @@ class DatabaseHelper {
     ,UNIQUE(ShaakhaaID, VruttaDate, tablename)
 );
 ''');
+
+      db.execute('''
+  CREATE TABLE IF NOT EXISTS ErrorHandlingTable (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    module TEXT NOT NULL,
+    tableName TEXT NOT NULL,
+    conflictIds TEXT NOT NULL,
+    conflictCount INTEGER NOT NULL DEFAULT 0,
+    routeName TEXT NOT NULL,
+    timestamp TEXT NOT NULL,
+    UNIQUE(module, tableName)
+  );
+''');
     });
+    await ensureErrorHandlingTable(database);
     return database;
+  }
+
+  static Future<void> ensureErrorHandlingTable([Database? db]) async {
+    final targetDb = db ?? await database;
+    await targetDb.execute('''
+      CREATE TABLE IF NOT EXISTS ErrorHandlingTable (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        module TEXT NOT NULL,
+        tableName TEXT NOT NULL,
+        conflictIds TEXT NOT NULL,
+        conflictCount INTEGER NOT NULL DEFAULT 0,
+        routeName TEXT NOT NULL,
+        timestamp TEXT NOT NULL,
+        UNIQUE(module, tableName)
+      );
+    ''');
+  }
+
+  static Future<List<Map<String, dynamic>>> getActiveConflicts() async {
+    await ensureErrorHandlingTable();
+    final db = await database;
+    return await db.query('ErrorHandlingTable', orderBy: 'id ASC');
+  }
+
+  static Future<void> recordConflict({
+    required String module,
+    required String tableName,
+    required String conflictIds,
+    required int conflictCount,
+    required String routeName,
+  }) async {
+    await ensureErrorHandlingTable();
+    final db = await database;
+    await db.insert(
+      'ErrorHandlingTable',
+      {
+        'module': module,
+        'tableName': tableName,
+        'conflictIds': conflictIds,
+        'conflictCount': conflictCount,
+        'routeName': routeName,
+        'timestamp': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  static Future<void> clearConflictForModule(String module) async {
+    await ensureErrorHandlingTable();
+    final db = await database;
+    await db.delete('ErrorHandlingTable', where: 'module = ?', whereArgs: [module]);
   }
 
   static Future<void> _ensureColumn(
