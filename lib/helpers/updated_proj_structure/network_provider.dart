@@ -5,16 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
+import '../static_data.dart' as Statics;
 import 'sync_manager.dart';
 
 enum NetStatus { unknown, offline, serverUnreachable, slow, good }
 
 class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
   static NetworkProvider? _instance;
+
   static NetworkProvider get instance => _instance ??= NetworkProvider()..start();
 
   NetworkProvider({
-    this.healthUrl,
+    this.healthUrl = Statics.hearlthUrl,
     this.slowThreshold = const Duration(seconds: 3),
     this.showToasts = true,
     this.disconnectedMessage = 'Internet not available',
@@ -64,10 +66,12 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
     if (_started || _disposed) return;
     _started = true;
     WidgetsBinding.instance.addObserver(this);
+    debugPrint('[NetworkProvider] start() initialized with healthUrl: $healthUrl');
 
     // 100% Event-driven: no continuous polling timer.
     // Debounce by 600ms so Wi-Fi <-> Mobile Data handovers don't produce false toasts.
-    _sub = _connection.onStatusChange.listen((_) {
+    _sub = _connection.onStatusChange.listen((status) {
+      debugPrint('[NetworkProvider] OS Network event: $status');
       _debounceTimer?.cancel();
       _debounceTimer = Timer(const Duration(milliseconds: 600), () {
         refresh();
@@ -138,14 +142,15 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
           receiveTimeout: const Duration(seconds: 4),
         ),
       );
+      debugPrint('[NetworkProvider] probeServer ($healthUrl) => status: ${res.statusCode} in ${sw.elapsedMilliseconds}ms');
       if ((res.statusCode ?? 0) >= 500) return NetStatus.serverUnreachable;
       return sw.elapsed > slowThreshold ? NetStatus.slow : NetStatus.good;
     } on DioException catch (e) {
-      final timedOut = e.type == DioExceptionType.connectionTimeout ||
-          e.type == DioExceptionType.receiveTimeout ||
-          e.type == DioExceptionType.sendTimeout;
+      debugPrint('[NetworkProvider] probeServer DioException: ${e.type} (${e.message})');
+      final timedOut = e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.receiveTimeout || e.type == DioExceptionType.sendTimeout;
       return timedOut ? NetStatus.slow : NetStatus.serverUnreachable;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[NetworkProvider] probeServer Exception: $e');
       return NetStatus.serverUnreachable;
     }
   }
@@ -156,6 +161,7 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
 
     final oldStatus = _status;
     _status = next;
+    debugPrint('[NetworkProvider] Status updated: $oldStatus -> $next (isFirstCheck: $_isFirstCheck)');
 
     final wasOffline = oldStatus == NetStatus.offline || oldStatus == NetStatus.serverUnreachable;
     final isNowOnline = next == NetStatus.good || next == NetStatus.slow;
@@ -163,6 +169,7 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
 
     if (wasOffline && isNowOnline) {
       _reconnected.add(null);
+      debugPrint('[NetworkProvider] Reconnected! Triggering SyncManager.syncAllParallel()...');
       unawaited(SyncManager.syncAllParallel());
     }
 
@@ -171,6 +178,7 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
       _isFirstCheck = false;
       notifyListeners();
       if (isNowOnline) {
+        debugPrint('[NetworkProvider] Startup online check passed. Triggering SyncManager.syncAllParallel()...');
         unawaited(SyncManager.syncAllParallel());
       }
       return;

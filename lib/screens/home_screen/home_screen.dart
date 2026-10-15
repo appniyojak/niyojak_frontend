@@ -291,6 +291,9 @@ class _HomeScreenState extends State<HomeScreen> {
               tableName: 'OfflineShaakhaPustika',
               syncFn: Statics.syncOfflineShaakhaaPustikaCurrentMonthData,
             ));
+
+    // Auto-sync any offline drafts (e.g. VruttaDraftMaster) if online
+    unawaited(SyncManager.syncAllParallel());
   }
 
   Future<void> initData() async {

@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart' as intl;
 import 'package:niyojak_prod/helpers/database_helper.dart';
@@ -22,6 +22,7 @@ class VruttaSyncTask extends SyncTask {
   @override
   Future<bool> shouldSync() async {
     final count = await Statics.getTableLength(tableName);
+    debugPrint('[VruttaSyncTask] shouldSync check: $tableName count = $count');
     return count > 0;
   }
 
@@ -35,6 +36,7 @@ class VruttaSyncTask extends SyncTask {
       );
 
       if (all.isEmpty) {
+        debugPrint('[VruttaSyncTask] No draft rows found in $tableName.');
         return SyncResult.empty(module: module, tableName: tableName, routeName: routeName);
       }
 
@@ -46,7 +48,7 @@ class VruttaSyncTask extends SyncTask {
         'shaakhavistarvruttaList': vistarRows.map(_toVruttaJson).toList(),
       };
 
-      log('[VruttaSyncTask] Syncing ${shaakhaRows.length} shaakha, ${vistarRows.length} vistar drafts...');
+      debugPrint('[VruttaSyncTask] Syncing ${shaakhaRows.length} shaakha, ${vistarRows.length} vistar drafts to ${Statics.urlsyncshaakhaavruttadata}...');
 
       final response = await http.post(
         Uri.parse(Statics.urlsyncshaakhaavruttadata),
@@ -54,8 +56,11 @@ class VruttaSyncTask extends SyncTask {
         body: jsonEncode(body),
       );
 
+      debugPrint('[VruttaSyncTask] HTTP ${response.statusCode} response: ${response.body}');
+
       final decoded = jsonDecode(response.body) as Map<String, dynamic>;
       if (response.statusCode != 200 || decoded['Status'] != 'Success') {
+        debugPrint('[VruttaSyncTask] Sync failed with status: ${response.statusCode}, response: $decoded');
         return SyncResult.failure(
           module: module,
           tableName: tableName,
@@ -82,7 +87,7 @@ class VruttaSyncTask extends SyncTask {
         syncedCount++;
       }
 
-      log('[VruttaSyncTask] Synced: $syncedCount, Conflicts: ${allConflictIds.length}');
+      debugPrint('[VruttaSyncTask] Synced: $syncedCount drafts deleted from local DB, Conflicts: ${allConflictIds.length} ($allConflictIds)');
 
       return SyncResult(
         module: module,
@@ -93,8 +98,8 @@ class VruttaSyncTask extends SyncTask {
         conflictIds: allConflictIds,
         isSuccess: true,
       );
-    } catch (e) {
-      log('[VruttaSyncTask] Exception: $e');
+    } catch (e, stack) {
+      debugPrint('[VruttaSyncTask] Exception during execute: $e\n$stack');
       return SyncResult.failure(
         module: module,
         tableName: tableName,

@@ -135,6 +135,8 @@ Future<void> main() async {
   MediaDownloadService.configure(Statics.baseUrl);
   await MediaDownloadService.instance.start();
 
+  await NetworkProvider.instance.start();
+
   runApp(NiyojakApp());
 }
 
@@ -199,7 +201,7 @@ class NiyojakAppState extends State<NiyojakApp> {
       providers: [
         ChangeNotifierProvider(create: (context) => SadbhavProvider()),
         ChangeNotifierProvider(create: (context) => GeoHierarchyController(hierarchy: [...baseHierarchy, shakhaaNode])),
-        ChangeNotifierProvider(create: (context) => NetworkProvider(healthUrl: Statics.hearlthUrl)..start()),
+        ChangeNotifierProvider.value(value: NetworkProvider.instance),
       ],
       child: Directionality(
         textDirection: TextDirection.ltr,

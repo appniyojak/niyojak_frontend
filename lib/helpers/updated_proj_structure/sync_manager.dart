@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -31,21 +30,29 @@ class SyncManager {
 
   /// Concurrently executes all pending sync tasks
   static Future<List<SyncResult>> syncAllParallel() async {
-    // 1. Guard: Check if user is logged in
-    if (Statics.userDetails.isEmpty) {
-      log('[SyncManager] User not logged in, skipping sync.');
+    debugPrint('[SyncManager] syncAllParallel() triggered.');
+
+    // 1. Guard: Check if user is logged in (auto-populate if not loaded into memory yet)
+    final currentUserId = Statics.userDetails['userID']?.toString();
+    if (currentUserId == null || currentUserId.isEmpty) {
+      debugPrint('[SyncManager] userDetails not loaded in memory, attempting to load from database...');
+      await Statics.populateUserDetailsMap();
+    }
+    final loggedInUserId = Statics.userDetails['userID']?.toString();
+    if (loggedInUserId == null || loggedInUserId.isEmpty) {
+      debugPrint('[SyncManager] User not logged in (userID is empty), skipping sync.');
       return [];
     }
 
     // 2. Guard: Check if network is available
     if (NetworkProvider.instance.isBlocked) {
-      log('[SyncManager] Network is blocked, skipping sync.');
+      debugPrint('[SyncManager] Network is blocked (status: ${NetworkProvider.instance.status}), skipping sync.');
       return [];
     }
 
     // 3. Mutex: Prevent overlapping sync operations
     if (_isSyncing) {
-      log('[SyncManager] Sync already in-flight, skipping duplicate call.');
+      debugPrint('[SyncManager] Sync already in-flight, skipping duplicate call.');
       return [];
     }
     _isSyncing = true;
@@ -55,27 +62,29 @@ class SyncManager {
       final pendingTasks = <SyncTask>[];
       for (final task in _tasks) {
         try {
-          if (await task.shouldSync()) {
+          final should = await task.shouldSync();
+          debugPrint('[SyncManager] Task ${task.module} shouldSync => $should');
+          if (should) {
             pendingTasks.add(task);
           }
         } catch (e) {
-          log('[SyncManager] shouldSync error for ${task.module}: $e');
+          debugPrint('[SyncManager] shouldSync error for ${task.module}: $e');
         }
       }
 
       if (pendingTasks.isEmpty) {
-        log('[SyncManager] No pending drafts found to sync.');
+        debugPrint('[SyncManager] No pending drafts found across ${_tasks.length} registered task(s).');
         return [];
       }
 
-      log('[SyncManager] Executing ${pendingTasks.length} tasks in parallel...');
+      debugPrint('[SyncManager] Executing ${pendingTasks.length} task(s) in parallel...');
 
       // 5. Execute all APIs concurrently
       final results = await Future.wait(pendingTasks.map((task) async {
         try {
           return await task.execute();
         } catch (e) {
-          log('[SyncManager] Task ${task.module} failed: $e');
+          debugPrint('[SyncManager] Task ${task.module} failed: $e');
           return SyncResult.failure(
             module: task.module,
             tableName: task.tableName,
