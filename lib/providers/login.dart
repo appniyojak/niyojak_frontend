@@ -16,7 +16,6 @@ import '../helpers/static_data.dart' as Statics;
 import '../models/response_model/AbhiyaanLoginDataResponse.dart';
 import '../providers/bals.dart';
 import '../providers/swayamsevak_provider.dart';
-import '../screens/swayamsevak_module/edit_module/edit_swayamsevak_screen.dart';
 import '../utils/hard_loader.dart';
 
 class LogIn {
@@ -88,7 +87,7 @@ class LogIn {
   //   }
   // }
 
-  Future<void> usrLogIn(BuildContext ctx, String mobileNumber, String? password, String otplogin) async {
+  Future<dynamic> usrLogIn(BuildContext ctx, String mobileNumber, String? password, String otplogin) async {
     await DatabaseHelper.dropCompleteDB();
     Database _db = await DatabaseHelper.database;
 
@@ -459,8 +458,6 @@ class LogIn {
         if (body['LogInData']['UserData']['can_edit'] == true) {
           print("usrLogIn 20");
           print("usrLogIn ${userData['SwayamsevakID']} --  ${Statics.getLabel('EditMenu')}");
-          Navigator.of(ctx)
-              .pushReplacementNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(userData['SwayamsevakID'], Statics.getLabel('EditMenu'), email: "", mobile: "", name: ""));
           SharedPreferences pref = await SharedPreferences.getInstance();
           await pref.setString("otpuser", "true");
           await pref.setString("can_edit", body['LogInData']['UserData']['can_edit'].toString());
@@ -485,6 +482,7 @@ class LogIn {
       Statics.userDetails['isAuthorized'] = false;
       await clearData();
     }
+    return body['LogInData']['UserData']['can_edit'] == true;
   }
 
   // Future<void> logOut() async {

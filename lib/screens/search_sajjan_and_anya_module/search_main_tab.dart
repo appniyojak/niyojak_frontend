@@ -544,7 +544,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           backgroundColor: Colors.grey.shade100,
           appBar: AppBar(
             title: Text(
-              "${Statics.getLabel('shakhaVistaar')}",
+              "${Statics.getLabel('SearchSajjanAndAnya')}",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             actions: [
@@ -655,7 +655,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               ),*/
 
               // ── Geo hierarchy dropdowns ──────────────────
-              FilterLabel('२. ${Statics.getLabel("selectStar")}'),
+              SizedBox(height: 16),
+              FilterLabel('${Statics.getLabel("selectStar")}'),
               SizedBox(height: 6),
 
               GeoDropdownWidget(

@@ -682,15 +682,16 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
     // print("data5 >>>>>>>>>>>>>>>> ");
     data.forEach((e) => print("data >>>>>>>>>>>>>>>> ${e.toJson()}"));
 
-    setState(() {
-      _curState = data.isEmpty ? null : data;
-      _permanantState = data5;
-      _bldGroupList = data1;
-      _motherTongue = data2;
-      _shaakhaSanchalan = data3;
-      _shaakhaSanchalan = data3;
-      _sanghaPreritSanstha = data4;
-    });
+    if (mounted)
+      setState(() {
+        _curState = data.isEmpty ? null : data;
+        _permanantState = data5;
+        _bldGroupList = data1;
+        _motherTongue = data2;
+        _shaakhaSanchalan = data3;
+        _shaakhaSanchalan = data3;
+        _sanghaPreritSanstha = data4;
+      });
     // return;
   }
 

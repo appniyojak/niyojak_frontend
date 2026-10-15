@@ -826,10 +826,10 @@ class UserDataBAL {
     bhaagID = map["BhaagID"];
     birthDate = map["BirthDate"];
     linkedGeoUnitHierarchy = map['LinkedGeoUnitHierarchy'];
-    isFirstLogin = map['IsFirstLogin'] == 1 ? true : false;
+    isFirstLogin = (map['IsFirstLogin'] == 1 || map['IsFirstLogin'] == true) ? true : false;
     lastLoginTimeStamp = map['LastLoginTimeStamp'];
     isLoggedIn = map['IsLoggedIn'];
-    isPravaasiKaaryakartaa = map['IsPravaasiKaaryakartaa'] == 1 ? true : false;
+    isPravaasiKaaryakartaa = (map['IsPravaasiKaaryakartaa'] == 1 || map['IsPravaasiKaaryakartaa'] == true) ? true : false;
     showShakhaSaptaha = map['ShowShakhaSaptaha'];
     showPustika = map['showpustika'] ?? map['ShowPustika'];
     isvistaruser = map['isvistaruser'];

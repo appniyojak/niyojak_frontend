@@ -57,8 +57,6 @@ class EditSwayamsevakScreenState extends State<EditSwayamsevakScreen> with Singl
     final pref = await SharedPreferences.getInstance();
     _otpUser = pref.getString("otpuser") ?? '';
 
-    await checkIfSoochiExits(theId);
-
     _tabController = TabController(
       length: _tabLength,
       vsync: this,
@@ -70,6 +68,8 @@ class EditSwayamsevakScreenState extends State<EditSwayamsevakScreen> with Singl
     setState(() {
       _isReady = true;
     });
+
+    await checkIfSoochiExits(theId);
   }
 
   // @override
@@ -139,18 +139,11 @@ class EditSwayamsevakScreenState extends State<EditSwayamsevakScreen> with Singl
     var data = membersData == null ? null : membersData["TaggedSoochi"];
     var data1 = membersData == null ? null : membersData["SharedSoochi"];
     if ((data != null && data.length > 0) || (data1 != null && data1.length > 0)) {
-      if (!mounted) return;
-      if (mounted)
-        setState(() {
-          isSoochiAvailable = true;
-        });
+      isSoochiAvailable = true;
     } else {
-      if (!mounted) return;
-      if (mounted)
-        setState(() {
-          isSoochiAvailable = false;
-        });
+      isSoochiAvailable = false;
     }
+    if (mounted) setState(() {});
   }
 
   @override

@@ -35,14 +35,14 @@ class LogInScreen extends StatefulWidget {
 }
 
 class _LogInScreenState extends State<LogInScreen> {
-  bool showOTPCard = false;
+  // bool showOTPCard = false;
   bool hardLoader = false;
 
-  void switchCard() {
-    setState(() {
-      showOTPCard = !showOTPCard;
-    });
-  }
+  // void switchCard() {
+  //   setState(() {
+  //     showOTPCard = !showOTPCard;
+  //   });
+  // }
 
   @override
   void initState() {
@@ -108,7 +108,8 @@ class _LogInScreenState extends State<LogInScreen> {
                         ),
                       ),
                     ),
-                    showOTPCard ? LogInOTPCard(switchCard) : LogInCard(switchCard),
+                    // showOTPCard ? LogInOTPCard(switchCard) :
+                    LogInCard(),
                     Text(
                       'Version - ${Statics.packageInfo['versionNumber']}${Statics.patchSuffix}',
                       style: TextStyle(fontSize: 22),
@@ -125,7 +126,8 @@ class _LogInScreenState extends State<LogInScreen> {
 }
 
 class AuthService {
-  static Future<void> loginWithPassword(BuildContext context, GlobalKey<FormState> formKey, Map<String, String> logInMap, ValueNotifier<bool> isLoadingNotifier, VoidCallback switchScreens) async {
+  static Future<void> loginWithPassword(
+      BuildContext context, GlobalKey<FormState> formKey, Map<String, String> logInMap, ValueNotifier<bool> isLoadingNotifier, void Function(bool) switchScreens) async {
     print("loginWithPassword 1");
     isLoadingNotifier.value = true;
     LoaderUtils.toggleLoader(context, true);
@@ -153,7 +155,7 @@ class AuthService {
         isLoadingNotifier.value = false;
       } else {
         print("loginWithPassword 7");
-        await LogIn().usrLogIn(context, logInMap['mobileNumber']!, logInMap['password'], logInMap['otplogin']!);
+        final _isRedirected = await LogIn().usrLogIn(context, logInMap['mobileNumber']!, logInMap['password'], logInMap['otplogin']!);
         BackgroundFetch.start().then((int status) {
           print("loginWithPassword 8");
           print('[BackgroundFetch] start success: $status');
@@ -166,7 +168,7 @@ class AuthService {
         LoaderUtils.toggleLoader(context, false);
         isLoadingNotifier.value = false;
         print("loginWithPassword 10");
-        switchScreens();
+        switchScreens(_isRedirected as bool);
       }
     } on Exception catch (ex) {
       print("loginWithPassword 11");
@@ -430,7 +432,7 @@ class _LogInOTPCardState extends State<LogInOTPCard> {
           _formKey,
           logInMap,
           isLoadingNotifier,
-          () => switchScreens2(context),
+          (_) => switchScreens2(context),
         );
         _showSuccess(Statics.getLabel('OTPSucess'));
       } else {
@@ -645,9 +647,10 @@ class _LogInOTPCardState extends State<LogInOTPCard> {
 }
 
 class LogInCard extends StatefulWidget {
-  final VoidCallback switchCard;
+  // final VoidCallback switchCard;
 
-  LogInCard(this.switchCard);
+  // LogInCard(this.switchCard);
+  const LogInCard();
 
   @override
   _LogInCardState createState() => _LogInCardState();
@@ -772,14 +775,14 @@ class _LogInCardState extends State<LogInCard> {
                   },
                 ),
                 SizedBox(height: 10),
-                InkWell(
+                /*InkWell(
                   onTap: widget.switchCard,
                   child: Text(
                     Statics.getLabel('logInBtnOTP'),
                     style: TextStyle(fontSize: 15, color: Colors.blue, decoration: TextDecoration.underline),
                   ),
                 ),
-                SizedBox(height: 12),
+                SizedBox(height: 12),*/
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -848,7 +851,7 @@ class _LogInCardState extends State<LogInCard> {
         _formKey,
         _logInMap,
         isLoadingNotifier,
-        () => switchScreens(context),
+        (val) => switchScreens(context, val),
       );
     } catch (error) {
       // Handle error
@@ -858,7 +861,7 @@ class _LogInCardState extends State<LogInCard> {
     }
   }
 
-  void switchScreens(ctx) async {
+  void switchScreens(ctx, bool val) async {
     var landingPage;
     print("switchScreens 1");
     SharedPreferences pref = await SharedPreferences.getInstance();
@@ -907,8 +910,8 @@ class _LogInCardState extends State<LogInCard> {
           await db.execute('UPDATE UserDataMaster SET PreferredLanguageID=6;');
           await db.execute('UPDATE UserDataMaster SET PreferredLanguageCode=\'Marathi\';');
           Statics.userDetails['languagePreference'] = 'Marathi';
-          // landingPage = AbhiyanScreen();
-          landingPage = GruhAbhiyaanMainTabScreen();
+          // landingPage = EditSwayamsevakScreen();
+          // landingPage = GruhAbhiyaanMainTabScreen();
         } else {
           print("switchScreens 8");
           landingPage = HomeScreen();
@@ -921,6 +924,10 @@ class _LogInCardState extends State<LogInCard> {
       print("switchScreens 11");
     }
     print("switchScreens 13");
-    Navigator.of(ctx).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => landingPage), (route) => false);
+    if (val)
+      Navigator.of(ctx)
+          .pushNamedAndRemoveUntil(EditSwayamsevakScreen.routeName, (route) => false, arguments: Statics.ScreenArgumentsNew(int.parse(Statics.userDetails['userID']), Statics.getLabel('EditMenu')));
+    else
+      Navigator.of(ctx).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => landingPage), (route) => false);
   }
 }

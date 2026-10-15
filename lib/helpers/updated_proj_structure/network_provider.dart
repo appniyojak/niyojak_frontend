@@ -135,7 +135,7 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
     if (healthUrl == null || healthUrl!.trim().isEmpty) return NetStatus.good;
     final sw = Stopwatch()..start();
     try {
-      final res = await _ping.head(
+      final res = await _ping.get(
         healthUrl!,
         options: Options(
           sendTimeout: const Duration(seconds: 4),
