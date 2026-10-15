@@ -104,6 +104,7 @@ bool isDevelopment = _flavor != 'prod';
 
 const String hearlthUrl = baseUrlAPI + '/health';
 
+const String urlCheckUserStatus = baseUrlAPI + '/checkuserstatus';
 const String urlCheckLoginDate = baseUrlAPI + '/checklogoutdate';
 const String urlGetAbhiyaanList = baseUrlAPI + '/GetAbhiyan';
 const String urlSaveAbhiyaanSwayamsevak = baseUrlAPI + '/SaveAbhiyanSwayamsevak';
@@ -358,6 +359,8 @@ const String urlsyncshaakhaavruttadata = baseUrlAPI + '/syncshaaandvistarvruttad
 
 const String urlGetSajjanAndAnya = baseUrlAPI + '/getsajjanshaktiAnyaprabhavilokam';
 const String urlDeleteSajjanAnya = baseUrlAPI + '/deletesajjanshaktiAnyaprabhavilokam';
+const String urlUpdateSajjan = baseUrlAPI + '/updatesajjanshaktibyid';
+const String urlUpdateAnyaPrabhavi = baseUrlAPI + '/updateAnyaprabhavilokambyid';
 //////////////////////////////////////////////////////////////////////////////////////////
 const String patchSuffix = '';
 const String dbVersion = '7';
@@ -2832,6 +2835,39 @@ Future<({bool success, String message})> deleteSajjanAndAnyaData(Map<String, dyn
   }
 }
 
+Future<({bool success, String message})> updateSajjanAnyaData(Map<String, dynamic> inputData, bool isSajjan) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) {
+    log("No internet — cannot update sajjan/anya");
+    return (success: false, message: "internetNotConnected");
+  }
+
+  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  log("API >>>>>>>>>>>>>> ${isSajjan ? urlUpdateSajjan : urlUpdateAnyaPrabhavi}");
+  // log("update requestmodel:$inputData");
+
+  try {
+    var response = await http.post(
+      Uri.parse(isSajjan ? urlUpdateSajjan : urlUpdateAnyaPrabhavi),
+      headers: jHeaders,
+      body: json.encode(inputData),
+    );
+    log("update response:${response.statusCode} ${response.body}");
+
+    if (response.statusCode == 200) {
+      final body = json.decode(response.body);
+      final status = body['Status']?.toString();
+      final message = body['Message']?.toString() ?? '';
+      final ok = status == "Success" || status == "200";
+      return (success: ok, message: message);
+    }
+    return (success: false, message: "errorOccurred");
+  } catch (e) {
+    log("update failed: $e");
+    return (success: false, message: "errorOccurred");
+  }
+}
+
 Future<void> syncOfflineUserSyncData(int syncVers, String tableName) async {
   bool? connected = await isInternetConnected();
 
@@ -2970,6 +3006,16 @@ Future<void> syncOfflineUserSyncData(int syncVers, String tableName) async {
         tableName: 'GeoUnitMaster',
         keyColumn: 'GeoUnitID',
         keyValues: _geoDeleteList,
+      );
+    }
+
+    if (responseBody['deletedvruttapkID'] != null && responseBody['deletedvruttapkID'].toString().trim().isNotEmpty) {
+      final _vruttaDeleteList = responseBody['deletedvruttapkID'].toString().split(",").toList();
+
+      await DatabaseHelper.deleteBulkByKeyIn(
+        tableName: 'ShaakhaVruttaMaster',
+        keyColumn: 'pkid',
+        keyValues: _vruttaDeleteList,
       );
     }
 

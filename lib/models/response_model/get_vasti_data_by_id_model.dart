@@ -629,7 +629,6 @@ class VastisarAnyaprabhavilokam {
     data['selectedName3'] = this.selectedDropdownValueName3;
     data['selectedName4'] = this.selectedDropdownValueName4;
     data['selectedName5'] = this.selectedDropdownValueName5;
-    data['shreneeid'] = this.shreneeid;
 
     data['vastigram'] = this.vastigram;
     data['mandal'] = this.mandal;
@@ -638,6 +637,7 @@ class VastisarAnyaprabhavilokam {
     data['bhaag'] = this.bhaag;
     data['vibhag'] = this.vibhag;
     data['mahanagar'] = this.mahanagar;
+    data['NagarID'] = 0;
     return data;
   }
 }
@@ -1462,7 +1462,6 @@ class Vastisarsajjanshakti {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['Samparkasutranava'] = this.samparkasutranava;
     data['address'] = this.address;
     data['doorabhaash'] = this.doorabhaash;
     data['isfemale'] = this.isfemale;

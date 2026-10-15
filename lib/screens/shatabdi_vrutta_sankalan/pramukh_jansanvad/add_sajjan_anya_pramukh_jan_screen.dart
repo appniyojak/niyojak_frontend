@@ -34,7 +34,11 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
 
   List<Vastisarsajjanshakti> sajjanShaktiDataList = [];
 
-  // int? isVastiOrGraam;
+  String? headerText;
+  bool _isFirstCall = true;
+  Map<String, dynamic>? args;
+
+  String? geoidPassed;
 
   // All your variables here
   int? sajjanShaktiShreniId;
@@ -85,8 +89,27 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
       userGeoUnitId = dm.geoUnitID;
       ddm = dm;
     });
-    await _controller.initialize(dm);
+
+    if (args != null && geoidPassed != null && geoidPassed != "0") {
+      final trail = await _controller.getTrailFromGeoUnitId(geoidPassed ?? "0");
+      if (trail != null) await _controller.setHierarchyFromTrail(trail: trail);
+    } else {
+      await _controller.initialize(dm);
+    }
     await fetchVastiSurveyDropdownData();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isFirstCall == true) {
+      args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
+      geoidPassed = (args?["geoUnitId"] ?? 0).toString();
+      headerText = args?["headerText"];
+
+      // _getVruttaList();
+    }
+    _isFirstCall = false;
   }
 
   Future<void> fetchVastiSurveyDropdownData() async {
@@ -498,7 +521,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(Statics.getLabel('addPresentMahanubhav'), style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(headerText ?? Statics.getLabel('addPresentMahanubhav'), style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(8),

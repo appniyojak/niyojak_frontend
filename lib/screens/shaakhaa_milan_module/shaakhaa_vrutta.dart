@@ -401,7 +401,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
       if (!isConnected) {
         Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
       } else {
-        var inputData = json.encode({"ShaakhaaVruttaID": vruttaID});
+        var inputData = json.encode({"ShaakhaaVruttaID": vruttaID, "ModifiedBy": int.tryParse(Statics.userDetails['userID']) ?? null});
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(

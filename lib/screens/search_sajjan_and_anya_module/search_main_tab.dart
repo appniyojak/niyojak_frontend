@@ -1,17 +1,26 @@
 import 'dart:developer';
+import 'dart:io';
 
+import 'package:excel/excel.dart' as ex;
+import 'package:flutter/foundation.dart';
+// + imports for Vastisarsajjanshakti and VastisarAnyaprabhavilokam if not already there
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../../helpers/static_data.dart' as Statics;
 import '../../../models/response_model/dropdown_level_responsemodel.dart';
 import '../../../utils/globals.dart';
 import '../../../widgets/app_drawer.dart';
+import '../../models/response_model/get_vasti_data_by_id_model.dart';
 import '../../models/response_model/search_sajjan_anya_model.dart';
 import '../../utils/stable_geounit_class.dart';
 import '../../widgets/marquee_name_cell.dart';
 import '../shaakhaa_milan_module/report_widgets/helper_widgets.dart';
+import '../shatabdi_vrutta_sankalan/pramukh_jansanvad/add_sajjan_anya_pramukh_jan_screen.dart';
+import 'edit_sajjan_anya_screen.dart';
 
 class SearchSajjanAnyaMainTab extends StatefulWidget {
   static const routeName = '/search-sajjan-anya-main-tab-screen';
@@ -21,6 +30,144 @@ class SearchSajjanAnyaMainTab extends StatefulWidget {
   @override
   State<SearchSajjanAnyaMainTab> createState() => _SearchSajjanAnyaMainTabState();
 }
+
+/// Columns exported for each sheet: header = field key name, value = getter.
+final Map<String, Object? Function(Vastisarsajjanshakti)> _sajjanExcelColumns = {
+  Statics.getLabel('name'): (e) => e.name,
+  Statics.getLabel('doorabhaash'): (e) => e.doorabhaash,
+  Statics.getLabel('address'): (e) => e.address,
+  Statics.getLabel('OrganizationName'): (e) => e.sanstheCheNaav,
+  Statics.getLabel('kontyaPadavar'): (e) => e.sansthechaKuthalaPadavar,
+  Statics.getLabel('samparkSootraNaav'): (e) => e.samparkasutranava,
+  Statics.getLabel('samparakSootraDoorbhash'): (e) => e.samparkasutraMobileNumber,
+  Statics.getLabel('Gender'): (e) => Statics.getLabel(e.isfemale == 1 ? 'Female' : 'Male', returnKey: true),
+  // 'isactive': (e) => e.isactive,
+  Statics.getLabel('shreni'): (e) => e.selectedDropdownValueName,
+  Statics.getLabel('samparkSthiti'): (e) => e.selectedDropdownValueName1,
+  Statics.getLabel('prabhavKshetra'): (e) => e.selectedDropdownValueName2,
+  Statics.getLabel('special'): (e) => e.selectedDropdownValueName3,
+  Statics.getLabel('OtherCategory'): (e) => e.otherShreniName,
+  Statics.getLabel('othervishesh'): (e) => e.otherVisheshName,
+  Statics.getLabel('Mahaanagar'): (e) => e.mahanagar,
+  Statics.getLabel('Vibhaag'): (e) => e.vibhag,
+  Statics.getLabel('Bhaag'): (e) => e.bhaag,
+  Statics.getLabel('Nagar'): (e) => e.nagar,
+  Statics.getLabel('upnagarUpkhanda'): (e) => e.upnagar,
+  Statics.getLabel('Mandal'): (e) => e.mandal,
+  Statics.getLabel('vastiGraamName'): (e) => e.vastigram,
+  // 'pkid': (e) => e.pkid,
+  // 'prabhaavkshetrid': (e) => e.prabhaavkshetrid,
+  // 'samparksthitiid': (e) => e.samparksthitiid,
+  // 'shreneeid': (e) => e.shreneeid,
+  // 'vastiid': (e) => e.vastiid,
+  // 'visheshId': (e) => e.visheshId,
+};
+
+final Map<String, Object? Function(VastisarAnyaprabhavilokam)> _anyaExcelColumns = {
+  Statics.getLabel('name'): (e) => e.name,
+  Statics.getLabel('doorabhaash'): (e) => e.doorabhaash,
+  Statics.getLabel('address'): (e) => e.address,
+  Statics.getLabel('anyavisesamahiti'): (e) => e.anyavisesamahiti,
+  Statics.getLabel('samparkSootraNaav'): (e) => e.samparkasutranav,
+  Statics.getLabel('samparakSootraDoorbhash'): (e) => e.samparkaSutraDoorbhash,
+  Statics.getLabel('Gender'): (e) => Statics.getLabel(e.isfemale == 1 ? 'Female' : 'Male', returnKey: true),
+  // 'isactive': (e) => e.isactive,
+  Statics.getLabel('shreni'): (e) => e.selectedDropdownValueName,
+  Statics.getLabel('upshreni'): (e) => e.selectedDropdownValueName1,
+  '${Statics.getLabel('upshreni')}2': (e) => e.selectedDropdownValueName2,
+  Statics.getLabel('special'): (e) => e.selectedDropdownValueName3,
+  Statics.getLabel('prabhavKshetra'): (e) => e.selectedDropdownValueName4,
+  Statics.getLabel('samparkSthiti'): (e) => e.selectedDropdownValueName5,
+  Statics.getLabel('otherupshrenee'): (e) => e.otherupshrenee,
+  Statics.getLabel('otherupshrenee2'): (e) => e.otherupshrenee2,
+  Statics.getLabel('othervishesh'): (e) => e.othervishesh,
+  Statics.getLabel('Mahaanagar'): (e) => e.mahanagar,
+  Statics.getLabel('Vibhaag'): (e) => e.vibhag,
+  Statics.getLabel('Bhaag'): (e) => e.bhaag,
+  Statics.getLabel('Nagar'): (e) => e.nagar,
+  Statics.getLabel('upnagarUpkhanda'): (e) => e.upnagar,
+  Statics.getLabel('Mandal'): (e) => e.mandal,
+  Statics.getLabel('vastiGraamName'): (e) => e.vastigram,
+  // 'pkid': (e) => e.pkid,
+  // 'prabhaavkshetrid': (e) => e.prabhaavkshetrid,
+  // 'samparksthitiid': (e) => e.samparksthitiid,
+  // 'shreneeid': (e) => e.shreneeid,
+  // 'upshreneeid': (e) => e.upshreneeid,
+  // 'upshreneeid2': (e) => e.upshreneeid2,
+  // 'vastiid': (e) => e.vastiid,
+  // 'visheshid': (e) => e.visheshid,
+};
+
+/// Everything the background isolate needs (plain data only, no BuildContext/Statics).
+class _ExcelPayload {
+  final List<Vastisarsajjanshakti> sajjan;
+  final List<VastisarAnyaprabhavilokam> anya;
+  final String sajjanSheetName;
+  final String anyaSheetName;
+
+  _ExcelPayload({
+    required this.sajjan,
+    required this.anya,
+    required this.sajjanSheetName,
+    required this.anyaSheetName,
+  });
+}
+
+/// Runs in a background isolate via compute().
+Uint8List? _buildSajjanAnyaExcel(_ExcelPayload p) {
+  final excel = ex.Excel.createExcel(); // comes with an empty 'Sheet1' that can't be removed on this version
+
+  String? firstSheet;
+
+  if (p.sajjan.isNotEmpty) {
+    firstSheet ??= p.sajjanSheetName;
+    _writeSheet<Vastisarsajjanshakti>(excel[p.sajjanSheetName], _sajjanExcelColumns, p.sajjan);
+  }
+  if (p.anya.isNotEmpty) {
+    firstSheet ??= p.anyaSheetName;
+    _writeSheet<VastisarAnyaprabhavilokam>(excel[p.anyaSheetName], _anyaExcelColumns, p.anya);
+  }
+
+  // best effort: make the file open on our first sheet instead of the empty default one
+  if (firstSheet != null) {
+    try {
+      excel.setDefaultSheet(firstSheet);
+    } catch (_) {}
+  }
+
+  final bytes = excel.encode();
+  return bytes == null ? null : Uint8List.fromList(bytes);
+}
+
+void _writeSheet<T>(ex.Sheet sheet, Map<String, Object? Function(T)> cols, List<T> items) {
+  final keys = cols.keys.toList();
+  final getters = cols.values.toList();
+
+  sheet.appendRow(['Index', ...keys]);
+  try {
+    for (int c = 0; c <= keys.length; c++) {
+      sheet.cell(ex.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 0)).cellStyle = ex.CellStyle(bold: true);
+    }
+  } catch (_) {} // cosmetic only
+
+  for (int i = 0; i < items.length; i++) {
+    final item = items[i];
+    sheet.appendRow([
+      i + 1,
+      for (final g in getters) g(item) ?? '-',
+    ]);
+  }
+}
+
+/// Excel sheet names: max 31 chars, none of  [ ] : * ? / \
+String _safeSheetName(String name, String fallback) {
+  var s = name.replaceAll(RegExp(r'[\[\]:*?/\\]'), ' ').trim();
+  if (s.isEmpty) s = fallback;
+  return s.length > 31 ? s.substring(0, 31) : s;
+}
+
+/// File names: strip characters that are invalid on file systems.
+String _safeFileName(String name) => name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
 
 // SingleTickerProviderStateMixin -> TickerProviderStateMixin (we now have 2 controllers)
 class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with TickerProviderStateMixin {
@@ -43,8 +190,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
   static const double _colW = 140;
   static const List<double> _sajjanWidths = [_colW, _colW, _colW, _colW, _colW];
   static const List<double> _anyaWidths = [_colW, _colW, _colW, _colW];
-  static const List<String> _sajjanHeaders = ['Header 1', 'Header 2', 'Header 3', 'Header 4', 'Header 5'];
-  static const List<String> _anyaHeaders = ['Header 1', 'Header 2', 'Header 3', 'Header 4'];
+  static const List<String> _sajjanHeaders = ['name', 'doorBhash', 'address', 'OrganizationName', 'shrenee'];
+  static const List<String> _anyaHeaders = ['name', 'doorBhash', 'address', 'shrenee'];
 
   String? errorMessage;
 
@@ -153,14 +300,14 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           children: [
             const Text('You are about to delete:'), // TODO: label
             const SizedBox(height: 12),
-            if (sajjanCount > 0) _confirmRow(Icons.person_rounded, 'Sajjan', sajjanCount),
-            if (anyaCount > 0) _confirmRow(Icons.groups_rounded, 'Anya', anyaCount),
+            if (sajjanCount > 0) _confirmRow(Icons.person_rounded, 'sajjan', sajjanCount),
+            if (anyaCount > 0) _confirmRow(Icons.groups_rounded, 'anya', anyaCount),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'), // TODO: label
+            child: Text(Statics.getLabel('Cancel')), // TODO: label
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
@@ -222,7 +369,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             child: Icon(icon, size: 18, color: primary),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
+          Expanded(child: Text(Statics.getLabel(label, returnKey: true), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
           Text('$count', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: primary)),
         ],
       ),
@@ -248,6 +395,126 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
   }
 
   int get _totalSelected => _selectedSajjan.length + _selectedAnya.length;
+
+  bool get _hasData => (response?.sajjanlist?.isNotEmpty ?? false) || (response?.annyalist?.isNotEmpty ?? false);
+
+  Widget? _buildFabs() {
+    if (_tabController?.index != 1 || !_hasData) return null;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        if (_totalSelected > 0)
+          FloatingActionButton(
+            heroTag: 'fab_delete',
+            tooltip: 'Delete',
+            // TODO: label
+            onPressed: _onDeletePressed,
+            backgroundColor: Colors.red.shade600,
+            foregroundColor: Colors.white,
+            child: const Icon(Icons.delete_outline_rounded),
+          ),
+        FloatingActionButton(
+          heroTag: 'fab_export',
+          tooltip: 'Export to Excel',
+          // TODO: label
+          onPressed: _onExportPressed,
+          backgroundColor: Colors.green.shade600,
+          foregroundColor: Colors.white,
+          child: const Icon(Icons.download_rounded),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _onExportPressed() async {
+    final sajjanAll = response?.sajjanlist ?? [];
+    final anyaAll = response?.annyalist ?? [];
+    if (sajjanAll.isEmpty && anyaAll.isEmpty) return;
+
+    // nothing selected -> everything; otherwise only the selected rows
+    final bool selectedOnly = _totalSelected > 0;
+
+    List<T> pick<T>(List<T> all, Set<int> sel) {
+      if (!selectedOnly) return all;
+      final idx = sel.where((i) => i < all.length).toList()..sort(); // keep table order
+      return [for (final i in idx) all[i]];
+    }
+
+    final sajjan = pick(sajjanAll, _selectedSajjan);
+    final anya = pick(anyaAll, _selectedAnya);
+    final total = sajjan.length + anya.length;
+    if (total == 0) return;
+
+    // ── Summary + confirmation ──
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(Statics.getLabel('ExportToExcel')), // TODO: label
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              selectedOnly ? 'Selected records only' : 'All records', // TODO: label
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 12),
+            if (sajjan.isNotEmpty) _confirmRow(Icons.person_rounded, 'sajjan', sajjan.length),
+            if (anya.isNotEmpty) _confirmRow(Icons.groups_rounded, 'anya', anya.length),
+            const Divider(height: 20),
+            _confirmRow(Icons.table_chart_rounded, 'Total', total),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(Statics.getLabel('Cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.green.shade600),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Statics.getLabel('downloadBtn')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    // ── Export ──
+    Statics.showLoaderDialog(context);
+    try {
+      final bytes = await compute(
+        _buildSajjanAnyaExcel,
+        _ExcelPayload(
+          sajjan: sajjan,
+          anya: anya,
+          sajjanSheetName: _safeSheetName(Statics.getLabel('sajjan'), 'Sajjan'),
+          anyaSheetName: _safeSheetName(Statics.getLabel('anya'), 'Anya'),
+        ),
+      );
+      if (bytes == null) throw Exception('Could not build the Excel file');
+
+      final directory = await getApplicationDocumentsDirectory();
+      final fileName = '${_safeFileName(Statics.getLabel('sajjanAndAnya'))}_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      final path = '${directory.path}/$fileName';
+
+      final file = File(path);
+      await file.create(recursive: true);
+      await file.writeAsBytes(bytes, flush: true);
+
+      await OpenFilex.open(path);
+
+      if (mounted) _showSnack('Excel exported successfully.'); // TODO: label
+    } catch (e, st) {
+      log('exportToExcel failed: $e', error: e, stackTrace: st);
+      if (mounted) _showSnack('Failed to export file: $e', isError: true); // TODO: label
+    } finally {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop(); // close loader
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -280,6 +547,13 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               "${Statics.getLabel('shakhaVistaar')}",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
+            actions: [
+              IconButton(
+                  onPressed: () => Navigator.of(context).pushNamed(AddSajjanAnyaPrakukhJanScreen.routeName,
+                      arguments: {'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(), "headerText": Statics.getLabel("addNewSajjAnyaBtn")}),
+                  icon: Icon(Icons.add_circle)),
+              SizedBox(width: 18)
+            ],
             bottom: TabBar(
               controller: _tabController,
               indicatorColor: Colors.white,
@@ -320,15 +594,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             ),
           ),
           drawer: AppDrawer(),
-          floatingActionButton: (_tabController?.index == 1 && _totalSelected > 0)
-              ? FloatingActionButton.extended(
-                  onPressed: _onDeletePressed,
-                  backgroundColor: Colors.red.shade600,
-                  foregroundColor: Colors.white,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: Text('Delete ($_totalSelected)'), // TODO: label
-                )
-              : null,
+          floatingActionButton: _buildFabs(),
           body: ModalProgressHUD(
             inAsyncCall: _isSearching,
             child: TabBarView(
@@ -547,8 +813,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               tabs: [
-                _segmentTab('Sajjan', sajjan.length, isSajjanTab), // TODO: label
-                _segmentTab('Anya', anya.length, !isSajjanTab), // TODO: label
+                _segmentTab('sajjan', sajjan.length, isSajjanTab), // TODO: label
+                _segmentTab('anya', anya.length, !isSajjanTab), // TODO: label
               ],
             ),
           ),
@@ -611,7 +877,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                   return [e.name, e.doorabhaash, e.address, e.sanstheCheNaav, e.selectedDropdownValueName];
                 },
                 onView: showSajjanShaktiPopup,
-                onEdit: (index) {},
+                onEdit: (index) => Navigator.of(context)
+                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 1, "sajjanAnyaModel": sajjan[index].toJson()}).then((value) => value == true ? _fetchData() : null),
               ),
               _buildTable(
                 headers: _anyaHeaders,
@@ -623,7 +890,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                   return [e.name, e.doorabhaash, e.address, e.selectedDropdownValueName];
                 },
                 onView: showAnyaPopup,
-                onEdit: (index) {},
+                onEdit: (index) => Navigator.of(context)
+                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "sajjanAnyaModel": anya[index].toJson()}).then((value) => value == true ? _fetchData : null),
               ),
             ],
           ),
@@ -639,7 +907,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title),
+          Text(Statics.getLabel(title, returnKey: true)),
           const SizedBox(width: 8),
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
@@ -753,7 +1021,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 8),
                                   child: Text(
-                                    headers[c].toUpperCase(),
+                                    Statics.getLabel(headers[c], returnKey: true),
                                     maxLines: 1,
                                     textAlign: TextAlign.center,
                                     overflow: TextOverflow.ellipsis,
@@ -916,7 +1184,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                 _buildInfoRow("${Statics.getLabel('Address')}", selectedData.address),
                 _buildInfoRow("${Statics.getLabel('doorBhash')}", selectedData.doorabhaash),
                 _buildInfoRow("${Statics.getLabel('Gender')}", Statics.getLabel(selectedData.isfemale == 1 ? 'Female' : 'Male')),
-                _buildInfoRow("${Statics.getLabel('Category')}", selectedData.selectedDropdownValueName),
+                _buildInfoRow("${Statics.getLabel('shrenee')}", selectedData.selectedDropdownValueName),
                 _buildInfoRow("${Statics.getLabel('OtherCategory')}", selectedData.otherShreniName),
                 _buildInfoRow("${Statics.getLabel('OrganizationName')}", selectedData.sanstheCheNaav),
                 _buildInfoRow("${Statics.getLabel('kontyaPadavar')}", selectedData.sansthechaKuthalaPadavar),
