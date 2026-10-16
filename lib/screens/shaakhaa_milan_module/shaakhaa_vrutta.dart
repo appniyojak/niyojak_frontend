@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:horizontal_data_table/horizontal_data_table.dart';
 import 'package:intl/intl.dart';
 
+import '../../helpers/database_helper.dart';
 import '../../helpers/static_data.dart' as Statics;
 import '../../providers/bals.dart';
 import '../../widgets/legend.dart';
@@ -298,7 +299,7 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
               icon: Icon(Icons.delete),
               iconSize: 20,
               color: Colors.purple,
-              onPressed: () => _onDeleteVrutta(lstShaakhaaVrutta[index].shaakhaaVruttaID.toString()),
+              onPressed: () => lstShaakhaaVrutta[index].isdraft == 1 ? _deleteDraft(lstShaakhaaVrutta[index].toJson()) : _onDeleteVrutta(lstShaakhaaVrutta[index].shaakhaaVruttaID.toString()),
             ),
           ],
         )));
@@ -395,11 +396,33 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
                 )));
   }
 
+  Future<void> _deleteDraft(Map<String, dynamic> row, {bool isnew = false}) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(Statics.getLabel('deletedrafttitle')),
+        content: Text(Statics.getLabel('deletedraftsubtitle')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(Statics.getLabel('Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(Statics.getLabel('Delete'))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await DatabaseHelper.deleteOne(
+      tableName: 'VruttaDraftMaster',
+      keyColumns: ['UniqueKey'],
+      keyValues: [row['UniqueKey']],
+    );
+    await _initData();
+  }
+
   void _onDeleteVrutta(vruttaID) async {
     try {
       bool isConnected = await Statics.isInternetConnected();
       if (!isConnected) {
-        Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+        Statics.showMessageDialog(context, Statics.getLabel('noInternetNoDelete'));
       } else {
         var inputData = json.encode({"ShaakhaaVruttaID": vruttaID, "ModifiedBy": int.tryParse(Statics.userDetails['userID']) ?? null});
         showDialog(

@@ -57,6 +57,8 @@ class EditSwayamsevakScreenState extends State<EditSwayamsevakScreen> with Singl
     final pref = await SharedPreferences.getInstance();
     _otpUser = pref.getString("otpuser") ?? '';
 
+    await checkIfSoochiExits(theId);
+
     _tabController = TabController(
       length: _tabLength,
       vsync: this,
@@ -68,8 +70,6 @@ class EditSwayamsevakScreenState extends State<EditSwayamsevakScreen> with Singl
     setState(() {
       _isReady = true;
     });
-
-    await checkIfSoochiExits(theId);
   }
 
   // @override

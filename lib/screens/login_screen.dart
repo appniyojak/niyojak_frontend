@@ -910,7 +910,8 @@ class _LogInCardState extends State<LogInCard> {
           await db.execute('UPDATE UserDataMaster SET PreferredLanguageID=6;');
           await db.execute('UPDATE UserDataMaster SET PreferredLanguageCode=\'Marathi\';');
           Statics.userDetails['languagePreference'] = 'Marathi';
-          // landingPage = EditSwayamsevakScreen();
+          val = true;
+          landingPage = EditSwayamsevakScreen();
           // landingPage = GruhAbhiyaanMainTabScreen();
         } else {
           print("switchScreens 8");

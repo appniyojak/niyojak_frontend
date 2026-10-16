@@ -2357,6 +2357,7 @@ class ShaakhaaVruttaBALRespModel {
 }
 
 class ShaakhaaVruttaBAL {
+  int? uniqueId;
   int? shaakhaaVruttaID;
   int? praantID;
   int? shaakhaaID;
@@ -2401,7 +2402,8 @@ class ShaakhaaVruttaBAL {
   int? isdraft;
 
   ShaakhaaVruttaBAL(
-      {this.shaakhaaVruttaID,
+      {this.uniqueId,
+      this.shaakhaaVruttaID,
       this.praantID,
       this.shaakhaaID,
       this.vruttaDate,
@@ -2443,6 +2445,7 @@ class ShaakhaaVruttaBAL {
       this.isdraft});
 
   ShaakhaaVruttaBAL.fromMap(Map<String, dynamic> map) {
+    uniqueId = map["UniqueKey"];
     shaakhaaVruttaID = map["ShaakhaaVruttaID"];
     praantID = map["PraantID"];
     shaakhaaID = map["ShaakhaaID"];
@@ -2492,6 +2495,7 @@ class ShaakhaaVruttaBAL {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['UniqueKey'] = this.uniqueId;
     data['ShaakhaaVruttaID'] = this.shaakhaaVruttaID;
     data["PraantID"] = this.praantID;
     data["ShaakhaaID"] = this.shaakhaaID;

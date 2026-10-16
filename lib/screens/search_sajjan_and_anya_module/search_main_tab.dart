@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:excel/excel.dart' as ex;
 import 'package:flutter/foundation.dart';
 // + imports for Vastisarsajjanshakti and VastisarAnyaprabhavilokam if not already there
@@ -115,28 +117,67 @@ class _ExcelPayload {
 
 /// Runs in a background isolate via compute().
 Uint8List? _buildSajjanAnyaExcel(_ExcelPayload p) {
-  final excel = ex.Excel.createExcel(); // comes with an empty 'Sheet1' that can't be removed on this version
+  final excel = ex.Excel.createExcel(); // always has 'Sheet1' (cannot be removed or renamed via the package)
 
-  String? firstSheet;
+  // First available dataset goes INTO 'Sheet1', which gets renamed afterwards.
+  String? firstName;
+  ex.Sheet sheetFor(String name) {
+    if (firstName == null) {
+      firstName = name;
+      return excel['Sheet1'];
+    }
+    return excel[name];
+  }
 
   if (p.sajjan.isNotEmpty) {
-    firstSheet ??= p.sajjanSheetName;
-    _writeSheet<Vastisarsajjanshakti>(excel[p.sajjanSheetName], _sajjanExcelColumns, p.sajjan);
+    _writeSheet<Vastisarsajjanshakti>(sheetFor(p.sajjanSheetName), _sajjanExcelColumns, p.sajjan);
   }
   if (p.anya.isNotEmpty) {
-    firstSheet ??= p.anyaSheetName;
-    _writeSheet<VastisarAnyaprabhavilokam>(excel[p.anyaSheetName], _anyaExcelColumns, p.anya);
-  }
-
-  // best effort: make the file open on our first sheet instead of the empty default one
-  if (firstSheet != null) {
-    try {
-      excel.setDefaultSheet(firstSheet);
-    } catch (_) {}
+    _writeSheet<VastisarAnyaprabhavilokam>(sheetFor(p.anyaSheetName), _anyaExcelColumns, p.anya);
   }
 
   final bytes = excel.encode();
-  return bytes == null ? null : Uint8List.fromList(bytes);
+  if (bytes == null) return null;
+  if (firstName == null) return Uint8List.fromList(bytes);
+
+  return _renameDefaultSheet(bytes, firstName!);
+}
+
+/// Excel.rename()/delete() crash with the installed archive version, so the
+/// default sheet is renamed directly inside the saved .xlsx (a zip file).
+Uint8List _renameDefaultSheet(List<int> xlsx, String newName) {
+  try {
+    final src = ZipDecoder().decodeBytes(xlsx);
+    final out = Archive();
+
+    final safe = newName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+    bool renamed = false;
+
+    for (final f in src.files) {
+      if (!f.isFile) continue;
+      List<int> data = List<int>.from(f.content as List<int>);
+
+      if (f.name == 'xl/workbook.xml') {
+        final xml = utf8.decode(data);
+        final updated = xml.replaceFirstMapped(
+          RegExp(r'(<sheet\b[^>]*?\bname=")Sheet1(")'),
+          (m) => '${m[1]}$safe${m[2]}',
+        );
+        renamed = updated != xml;
+        if (!renamed) debugPrint('workbook.xml has no Sheet1 entry: $xml');
+        data = utf8.encode(updated);
+      }
+      out.addFile(ArchiveFile(f.name, data.length, data));
+    }
+
+    final encoded = ZipEncoder().encode(out);
+    debugPrint('Sheet1 -> "$newName" renamed: $renamed');
+    return Uint8List.fromList(encoded ?? xlsx);
+  } catch (e) {
+    debugPrint('Sheet rename failed: $e');
+    return Uint8List.fromList(xlsx); // still a valid file, first sheet just stays "Sheet1"
+  }
 }
 
 void _writeSheet<T>(ex.Sheet sheet, Map<String, Object? Function(T)> cols, List<T> items) {
@@ -293,12 +334,12 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Confirm delete'), // TODO: label
+        title: Text(Statics.getLabel('alert')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('You are about to delete:'), // TODO: label
+            Text(Statics.getLabel("deleteconfirmText")),
             const SizedBox(height: 12),
             if (sajjanCount > 0) _confirmRow(Icons.person_rounded, 'sajjan', sajjanCount),
             if (anyaCount > 0) _confirmRow(Icons.groups_rounded, 'anya', anyaCount),
@@ -307,12 +348,12 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(Statics.getLabel('Cancel')), // TODO: label
+            child: Text(Statics.getLabel('Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red.shade600),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'), // TODO: label
+            child: Text(Statics.getLabel('DeleteMenu')),
           ),
         ],
       ),
@@ -347,10 +388,10 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
         _selectedAnya.clear();
         _isSearching = false;
       });
-      _showSnack(result.message.isNotEmpty ? result.message : 'Deleted successfully'); // TODO: label
+      _showSnack(Statics.getLabel('MemberDeletedSuccessfully'));
     } else {
       setState(() => _isSearching = false);
-      _showSnack(result.message.isNotEmpty ? result.message : 'errorOccurred', isError: true);
+      _showSnack(Statics.getLabel('errorOccurred'), isError: true);
     }
   }
 
@@ -408,8 +449,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
         if (_totalSelected > 0)
           FloatingActionButton(
             heroTag: 'fab_delete',
-            tooltip: 'Delete',
-            // TODO: label
+            tooltip: Statics.getLabel('Delete'),
             onPressed: _onDeletePressed,
             backgroundColor: Colors.red.shade600,
             foregroundColor: Colors.white,
@@ -417,8 +457,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           ),
         FloatingActionButton(
           heroTag: 'fab_export',
-          tooltip: 'Export to Excel',
-          // TODO: label
+          tooltip: Statics.getLabel('ExportToExcel'),
           onPressed: _onExportPressed,
           backgroundColor: Colors.green.shade600,
           foregroundColor: Colors.white,
@@ -452,13 +491,13 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(Statics.getLabel('ExportToExcel')), // TODO: label
+        title: Text(Statics.getLabel('ExportToExcel')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              selectedOnly ? 'Selected records only' : 'All records', // TODO: label
+              Statics.getLabel(selectedOnly ? 'SelectedRecordsOnly' : 'AllRecords'),
               style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 12),
@@ -498,7 +537,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
       if (bytes == null) throw Exception('Could not build the Excel file');
 
       final directory = await getApplicationDocumentsDirectory();
-      final fileName = '${_safeFileName(Statics.getLabel('sajjanAndAnya'))}_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      final fileName = '${_safeFileName(Statics.getLabel('SajjanAndAnya', returnKey: true).replaceAll(" / ", "_").replaceAll(" ", "_"))}_${DateTime.now().millisecondsSinceEpoch}.xlsx';
       final path = '${directory.path}/$fileName';
 
       final file = File(path);
@@ -507,10 +546,10 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
       await OpenFilex.open(path);
 
-      if (mounted) _showSnack('Excel exported successfully.'); // TODO: label
+      if (mounted) _showSnack(Statics.getLabel('ExportToExcelSuccess', returnKey: true));
     } catch (e, st) {
       log('exportToExcel failed: $e', error: e, stackTrace: st);
-      if (mounted) _showSnack('Failed to export file: $e', isError: true); // TODO: label
+      if (mounted) _showSnack('${Statics.getLabel("ExportToExcelFailed")}: $e', isError: true);
     } finally {
       if (mounted) Navigator.of(context, rootNavigator: true).pop(); // close loader
     }
@@ -814,8 +853,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               tabs: [
-                _segmentTab('sajjan', sajjan.length, isSajjanTab), // TODO: label
-                _segmentTab('anya', anya.length, !isSajjanTab), // TODO: label
+                _segmentTab('sajjan', sajjan.length, isSajjanTab),
+                _segmentTab('anya', anya.length, !isSajjanTab),
               ],
             ),
           ),
@@ -843,7 +882,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                             Icon(Icons.check_circle_rounded, size: 16, color: Theme.of(context).primaryColor),
                             const SizedBox(width: 6),
                             Text(
-                              '${activeSelected.length} selected', // TODO: label
+                              '${activeSelected.length} ${Statics.getLabel("Selected")}',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -856,7 +895,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                       const Spacer(),
                       TextButton(
                         onPressed: () => setState(() => activeSelected.clear()),
-                        child: const Text('Clear'), // TODO: label
+                        child: Text(Statics.getLabel('clear')),
                       ),
                     ],
                   ),
@@ -892,7 +931,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                 },
                 onView: showAnyaPopup,
                 onEdit: (index) => Navigator.of(context)
-                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "sajjanAnyaModel": anya[index].toJson()}).then((value) => value == true ? _fetchData : null),
+                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "sajjanAnyaModel": anya[index].toJson()}).then((value) => value == true ? _fetchData() : null),
               ),
             ],
           ),
@@ -954,7 +993,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             Icon(Icons.search_off_rounded, size: 56, color: Colors.grey.shade400),
             const SizedBox(height: 12),
             Text(
-              'No data found', // TODO: label
+              Statics.getLabel("noDataFoundTryAnotherSearch"),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.grey.shade600),
             ),
           ],
@@ -1123,6 +1162,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: marqueeNameCell(
                     cells[c] ?? "--",
+                    maxWidth: _colW,
                     textAlign: TextAlign.center,
                     alignment: Alignment.center,
                     style: TextStyle(fontSize: 14, color: cells[c] == '-' ? Colors.grey.shade400 : Colors.grey.shade900),
@@ -1165,7 +1205,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           backgroundColor: Colors.white,
           title: Center(
             child: Text(
-              "${Statics.getLabel('UpasanaSthal')}",
+              "${Statics.getLabel('SajjanShaktiDetails')}",
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 20,
@@ -1230,7 +1270,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           backgroundColor: Colors.white,
           title: Center(
             child: Text(
-              "${Statics.getLabel('anyaPrabhaviLok')}",
+              "${Statics.getLabel('anyaPrabhaviLokDetails')}",
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 20,
@@ -1286,15 +1326,19 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "$title : ",
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-            color: Colors.purpleAccent,
+        Expanded(
+          flex: 2,
+          child: Text(
+            "$title : ",
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
+              color: Colors.purpleAccent,
+            ),
           ),
         ),
         Expanded(
+          flex: 3,
           child: Text(
             value ?? "—",
             style: TextStyle(

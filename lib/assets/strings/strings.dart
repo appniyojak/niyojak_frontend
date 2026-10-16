@@ -648,6 +648,7 @@ Map<String, String> resEnglish = {
   'UpsanaSthal': 'Upasana Sthal Info',
   'MaidaanUdyan': 'Maidan/Udyan',
   'SajjanShakti': 'Sajjan Shakti',
+  'SajjanShaktiDetails': 'Sajjan Shakti Details',
   'SajjanAndAnya': 'Sajjan Shakti / Other Influencer',
   'SearchSajjanAndAnya': 'Search Sajjan Shakti / Other Influencer',
   'VastisurveuAbhiyanStithi': 'Vasti Sarvekshan Abhiyan Stiti',
@@ -740,6 +741,8 @@ Map<String, String> resEnglish = {
   'StatusDate': 'Status Date',
   'StatusHistory': 'Status History',
   'ExportToExcel': 'Export To Excel',
+  'ExportToExcelFailed': 'Export To Excel failed',
+  'ExportToExcelSuccess': 'Excel exported successfully.',
   'SortingOn': 'Sort By',
   'CanUseApp': 'Can Use App?',
   'SwayamsewakID': 'Swayamsewak ID',
@@ -1622,6 +1625,7 @@ Map<String, String> resEnglish = {
   'anyaVividhKshetra': 'Anya Vividh Kshetra Karya Mahiti',
   'mumbaikarMandal': 'Gavatil Mumbaikar Mandal',
   'NotSelected': "Not Selected",
+  'Selected': "Selected",
   'vadipadyacheInfo': 'Vadi/Padya Info',
   'vastiLabel': "Vasti",
   'mobileNumberLimit': 'Mobile number must be 10 digits long.',
@@ -1721,6 +1725,7 @@ Map<String, String> resEnglish = {
   'mainScreenTab2': 'Vrutta and Other Reports',
   'selectMukhyaAtithi': 'Select Chief Guest ',
   'anyaPrabhaviLok': 'Other Influencer',
+  'anyaPrabhaviLokDetails': 'Other Influencer Details',
   'vijaaydashamiStarQuestion': ' At what level the Vijadashami Utsav was organised ?',
   'PramukhJan': 'Pramukh Jan',
   'sadhbhavKarya': 'Sadhbhav Karya',
@@ -2371,6 +2376,7 @@ Map<String, String> resEnglish = {
 
   //--------------------- DRAFT KEYS ---------------------
   'noInternetNoChanges': 'You cannot perform changes until internet is available',
+  'noInternetNoDelete': 'You cannot delete this vrutta until internet is available',
   'uploadedToDraft': 'The form has been saved as a draft. It will be uploaded online once an internet connection is available.',
   'shaakhaavruttalable': 'Shaakhaa Vrutta',
   'vistarshaakhaavruttalable': 'Vistar Shaakhaa Vrutta',
@@ -2391,6 +2397,9 @@ Map<String, String> resEnglish = {
   'cannontsyncdrafts': "No internet — cannot sync drafts",
   'failedtosync': "Sync failed — try again later",
   'conflictedSyncData': "{length} Vruttas already exist online. Please review and modify your changes accordingly.",
+  'SelectedRecordsOnly': "Selected Records Only",
+  'AllRecords': "All Records",
+  'alreadyExistMobile': "The entered number already exists, please enter a different mobile number.",
 };
 
 ///1,584
@@ -3053,7 +3062,9 @@ Map<String, String> resMarathi = {
   'UpsanaSthal': 'उपासना स्थळ माहिती',
   'MaidaanUdyan': 'मैदान / उद्यान',
   'SajjanShakti': 'सज्जन शक्ती',
+  'SajjanShaktiDetails': 'सज्जन शक्ती तपशील',
   'anyaPrabhaviLok': 'अन्य प्रभावी व्यक्ती',
+  'anyaPrabhaviLokDetails': 'अन्य प्रभावी व्यक्ती तपशील',
   'SajjanAndAnya': 'सज्जन शक्ती / अन्य प्रभावी व्यक्ती',
   'SearchSajjanAndAnya': 'सज्जन शक्ती / अन्य प्रभावी व्यक्ती शोधा',
   'VastisurveuAbhiyanStithi': 'वस्ती सर्वेक्षण अभियान स्थिती',
@@ -3146,6 +3157,8 @@ Map<String, String> resMarathi = {
   'StatusDate': 'बदल केल्याचा दिनांक',
   'StatusHistory': 'स्थित्यंतरे',
   'ExportToExcel': 'एक्सेल मध्ये',
+  'ExportToExcelSuccess': 'Excel मध्ये यशस्वीरीत्या निर्यात झाले.',
+  'ExportToExcelFailed': 'Excel मध्ये निर्यात करण्यात अयशस्वी',
   'SortingOn': 'अनुक्रम पर्याय',
   'CanUseApp': 'अ‍ॅप वापरू शकतो?',
   'SwayamsewakID': 'स्वयंसेवक क्रमांक',
@@ -4028,6 +4041,7 @@ Map<String, String> resMarathi = {
   'anyaVividhKshetra': 'अन्य विविध क्षेत्र कार्य माहिती',
   'mumbaikarMandal': 'गावातील मुंबईकर मंडल',
   'NotSelected': "निवडले नाही",
+  'Selected': "निवडलेले",
   'vadipadyacheInfo': 'वाडी/पाड्याचे माहिती',
   'vastiLabel': "वस्ती",
   'vijayaDashamiUtsav': "विजयादशमी उत्सव ",
@@ -4778,6 +4792,7 @@ Map<String, String> resMarathi = {
 
   //--------------------- DRAFT KEYS ---------------------
   'noInternetNoChanges': 'इंटरनेट उपलब्ध होईपर्यंत तुम्ही कोणतेही बदल करू शकत नाही.',
+  'noInternetNoDelete': 'इंटरनेट उपलब्ध होईपर्यंत तुम्ही कोणतेही वृत्त हटवू शकत नाही.',
   'uploadedToDraft': 'फॉर्म ड्राफ्ट म्हणून जतन केला आहे. इंटरनेट कनेक्शन उपलब्ध झाल्यानंतर तो ऑनलाइन अपलोड केला जाईल.',
   'shaakhaavruttalable': 'शाखा वृत्त',
   'vistarshaakhaavruttalable': 'विस्तार शाखा वृत्त',
@@ -4798,6 +4813,9 @@ Map<String, String> resMarathi = {
   'cannontsyncdrafts': "इंटरनेट उपलब्ध नाही — ड्राफ्ट सिंक करता येणार नाहीत",
   'failedtosync': "सिंक अयशस्वी — कृपया नंतर पुन्हा प्रयत्न करा",
   'conflictedSyncData': "{length} वृत्त आधीपासूनच ऑनलाइन उपलब्ध आहेत. कृपया केलेल्या बदलांचे पुनरावलोकन करून त्यानुसार आवश्यक ते बदल करावे.",
+  'SelectedRecordsOnly': "फक्त निवडलेल्या नोंदी",
+  'AllRecords': "सर्व नोंदी",
+  'alreadyExistMobile': "प्रविष्ट केलेला दूरभाष आधीच नोंदणीकृत आहे. कृपया वेगळा दूरभाष प्रविष्ट करा.",
 };
 
 ///1,583
@@ -5457,7 +5475,9 @@ Map<String, String> resHindi = {
   'UpsanaSthal': 'उपासना स्थळ माहिती',
   'MaidaanUdyan': 'मैदान / उद्यान',
   'SajjanShakti': 'सज्जन शक्ति',
+  'SajjanShaktiDetails': 'सज्जन शक्ती विवरण',
   'anyaPrabhaviLok': 'अन्य प्रभावी व्यक्ति',
+  'anyaPrabhaviLokDetails': 'अन्य प्रभावी व्यक्ति विवरण',
   'SajjanAndAnya': 'सज्जन शक्ती / अन्य प्रभावी व्यक्ती',
   'SearchSajjanAndAnya': 'सज्जन शक्ती / अन्य प्रभावी व्यक्ती खोजें',
   'VastisurveuAbhiyanStithi': 'वस्ती सर्वेक्षण अभियान स्थिती',
@@ -5550,6 +5570,8 @@ Map<String, String> resHindi = {
   'StatusDate': 'स्थिति बदल दिनांक',
   'StatusHistory': 'स्थिति बदल इतिहास',
   'ExportToExcel': 'एक्सेल में',
+  'ExportToExcelSuccess': 'Excel में सफलतापूर्वक निर्यात किया गया।',
+  'ExportToExcelFailed': 'Excel में निर्यात करने में विफल',
   'SortingOn': 'अनुक्रम पर्याय',
   'CanUseApp': 'ऐप का उपयोग कर सकते है?',
   'SwayamsewakID': 'स्वयंसेवक क्रमांक',
@@ -6434,6 +6456,8 @@ Map<String, String> resHindi = {
   'graamSarvekshanSankalan': 'ग्राम सर्वेक्षण संकलन',
   'anyaVividhKshetra': 'अन्य विविध क्षेत्र कार्य माहिती',
   'mumbaikarMandal': 'गावातील मुंबईकर मंडल',
+  'NotSelected': "चयन नहीं किया",
+  'Selected': "चयनित",
   'vadipadyacheInfo': 'वाडी/पाडा कि जानकारी',
   'mobileNumberLimit': 'मोबाइल नंबर 10 अंकों का होना चाहिए',
   'upastithi': 'उपस्थिति',
@@ -7182,6 +7206,7 @@ Map<String, String> resHindi = {
 
   //--------------------- DRAFT KEYS ---------------------
   'noInternetNoChanges': 'इंटरनेट उपलब्ध होने तक आप कोई भी बदलाव नहीं कर सकते।',
+  'noInternetNoDelete': 'इंटरनेट उपलब्ध होने तक आप कोई भी वृत्त हटा नहीं सकते।',
   'uploadedToDraft': 'फॉर्म ड्राफ्ट के रूप में सहेजा गया है। इंटरनेट कनेक्शन उपलब्ध होने पर इसे ऑनलाइन अपलोड कर दिया जाएगा',
   'shaakhaavruttalable': 'शाखा वृत्त',
   'vistarshaakhaavruttalable': 'विस्तार शाखा वृत्त',
@@ -7202,4 +7227,7 @@ Map<String, String> resHindi = {
   'cannontsyncdrafts': "इंटरनेट उपलब्ध नहीं है — ड्राफ्ट सिंक नहीं किए जा सकते",
   'failedtosync': "सिंक अयशस्वी — कृपया बाद में पुनः प्रयास करें",
   'conflictedSyncData': "{length} वृत्त पहले से ही ऑनलाइन मौजूद हैं। कृपया अपने किए गए परिवर्तनों की समीक्षा करें और तदनुसार आवश्यक संशोधन करें।",
+  'SelectedRecordsOnly': "केवल चयनित रिकॉर्ड",
+  'AllRecords': "सभी रिकॉर्ड",
+  'alreadyExistMobile': "दर्ज किया गया दूरभाष पहले से पंजीकृत है। कृपया कोई दूसरा दूरभाष दर्ज करें।",
 };

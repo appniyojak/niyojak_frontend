@@ -338,6 +338,8 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
     if (_result.success) {
       await resetSajjanShaktiAndAnyaPrabhaviLokData();
       Navigator.of(context).pop(true);
+    } else if (_result.status == 400) {
+      Statics.showMessageDialog(context, Statics.getLabel("alreadyExistMobile"));
     }
   }
 
@@ -354,7 +356,7 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(Statics.getLabel('addPresentMahanubhav'), style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(Statics.getLabel('Edit'), style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(8),
@@ -827,12 +829,14 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                         if (sajjanShaktiType == 1) {
                           // 🔹 Required field checks
                           if (isEmpty(sajjanShaktiNameController.text)) {
+                            log("Error in Sajjan >>> NAME");
                             Statics.showToast("${Statics.getLabel('impInfoRequired')}");
                             isValid = false;
                             // } else if (isEmpty(sajjanShaktiAddressController.text)) {
                             //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
                             //   isValid = false;
                           } else if (sajjanShaktiPhoneController.text.length != 10) {
+                            log("Error in Sajjan >>> MOBILE");
                             Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
                             isValid = false;
                             // } else if (isEmpty(sajjanShaktiSansthecheNaavController.text)) {
@@ -842,19 +846,16 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                             //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
                             //   isValid = false;
                           } else if (isEmpty(sajjanShaktiContactPersonNameController.text)) {
+                            log("Error in Sajjan >>> CONTACT NAME");
                             Statics.showToast("${Statics.getLabel('impInfoRequired')}");
                             isValid = false;
                           } else if (sajjanShaktiContactPersonDoorbhashController.text.length != 10) {
+                            log("Error in Sajjan >>> CONTACT MOBILE");
                             Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
                             isValid = false;
                           } else if (sajjanShaktiPrabhavKeshtraId == null || sajjanShaktiVisheshId == null || sajjanShaktiSamparkStithiId == null || sajjanShaktiShreniId == null) {
+                            log("Error in Sajjan >>> PRABHAV KSHETRA");
                             Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                          } else if (isEmpty(sajjanShaktiContactPersonNameController.text)) {
-                            Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                          } else if (sajjanShaktiContactPersonDoorbhashController.text.length != 10) {
-                            Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
                             isValid = false;
                           }
 
@@ -889,12 +890,14 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                         if (sajjanShaktiType == 0) {
                           // 🔹 Required field checks
                           if (isEmpty(anyaPrabhaviLokNaavController.text)) {
+                            log("Error in Anya >>> NAME");
                             Statics.showToast("${Statics.getLabel('impInfoRequired')}");
                             isValid = false;
                             // } else if (isEmpty(anyaPrabhaviLokAddressController.text)) {
                             //   Statics.showToast("${Statics.getLabel('impInfoRequired')}");
                             //   isValid = false;
                           } else if (anyaPrabhaviLokMobileNoController.text.length != 10) {
+                            log("Error in Anya >>> MOBILE");
                             Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
                             isValid = false;
                           } else if (anyaPrabhaviLokSamparkStithiId == null ||
@@ -903,12 +906,15 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                               // anyaPrabhaviLokUpShreni1Id == null ||
                               anyaPrabhaviLokUpShreniId == null ||
                               anyaPrabhaviLokShreniId == null) {
+                            log("Error in Anya >>> SHREENI");
                             Statics.showToast("${Statics.getLabel('impInfoRequired')}");
                             isValid = false;
                           } else if (isEmpty(anyaPrabhaviLokSamparkSutraNaavController.text)) {
+                            log("Error in Anya >>> CONTACT NAME");
                             Statics.showToast("${Statics.getLabel('impInfoRequired')}");
                             isValid = false;
                           } else if (anyaPrabhaviLokSamparkSutraDoorbhashController.text.length != 10) {
+                            log("Error in Anya >>> CONTACT MOBILE");
                             Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
                             isValid = false;
                           }

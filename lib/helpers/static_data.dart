@@ -2835,11 +2835,11 @@ Future<({bool success, String message})> deleteSajjanAndAnyaData(Map<String, dyn
   }
 }
 
-Future<({bool success, String message})> updateSajjanAnyaData(Map<String, dynamic> inputData, bool isSajjan) async {
+Future<({bool success, String message, int status})> updateSajjanAnyaData(Map<String, dynamic> inputData, bool isSajjan) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
     log("No internet — cannot update sajjan/anya");
-    return (success: false, message: "internetNotConnected");
+    return (success: false, message: "internetNotConnected", status: 500);
   }
 
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
@@ -2859,12 +2859,12 @@ Future<({bool success, String message})> updateSajjanAnyaData(Map<String, dynami
       final status = body['Status']?.toString();
       final message = body['Message']?.toString() ?? '';
       final ok = status == "Success" || status == "200";
-      return (success: ok, message: message);
+      return (success: ok, message: message, status: int.tryParse(status ?? "0") ?? 200);
     }
-    return (success: false, message: "errorOccurred");
+    return (success: false, message: "errorOccurred", status: 500);
   } catch (e) {
     log("update failed: $e");
-    return (success: false, message: "errorOccurred");
+    return (success: false, message: "errorOccurred", status: 500);
   }
 }
 

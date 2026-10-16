@@ -23,6 +23,7 @@ import '../shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 import '../shatabdi_vrutta_sankalan/shaakhaa_saptah_vistar/shakhaa_saptah_form_screen.dart';
 import '../../helpers/updated_proj_structure/sync_manager.dart';
 import '../../helpers/updated_proj_structure/sync_models.dart';
+import '../../helpers/updated_proj_structure/network_provider.dart';
 
 enum _CellType { text, int, bool, date }
 
@@ -515,21 +516,35 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
         backgroundColor: Theme.of(context).primaryColor,
         title: Text(Statics.getLabel('vruttadraft'), style: TextStyle(fontWeight: FontWeight.w600)),
         actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Center(
-              child: TextButton.icon(
-                onPressed: (_syncing || totalDrafts == 0) ? null : _syncDrafts,
-                style: TextButton.styleFrom(
-                  backgroundColor: Colors.white.withOpacity(0.15),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          ListenableBuilder(
+            listenable: NetworkProvider.instance,
+            builder: (context, _) {
+              if (NetworkProvider.instance.isBlocked) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Center(
+                  child: TextButton.icon(
+                    onPressed: (_syncing || totalDrafts == 0) ? null : _syncDrafts,
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.white.withOpacity(0.15),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    ),
+                    icon: _syncing
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.sync, size: 18),
+                    label: Text(Statics.getLabel(_syncing ? 'syncing' : 'syncall')),
+                  ),
                 ),
-                icon: _syncing ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.sync, size: 18),
-                label: Text(Statics.getLabel(_syncing ? 'syncing' : 'syncall')),
-              ),
-            ),
+              );
+            },
           ),
           const SizedBox(width: 8),
         ],

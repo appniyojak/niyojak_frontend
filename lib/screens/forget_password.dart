@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -141,7 +142,11 @@ class _LogInOTPCardState extends State<LogInOTPCard> {
         print("responseBody  $responseBody");
         print(getOtpModel?.status);
         getOtpModel = GetOtpModel.fromJson(responseBody);
-        if (getOtpModel?.status != "1") {
+        log("getOtpModel?.status >>>>>>>>>>>>>>>>>>");
+        if (getOtpModel?.swayamsevakID?.toString() == "0") {
+          showToast("तुम्ही नवीन वापरकर्ता आहात. कृपया नेहमीच्या लॉगिन प्रक्रियेद्वारे लॉगिन करा.");
+          return;
+        } else if (getOtpModel?.status != "1") {
           showToast(getOtpModel?.message ?? "----------");
           return;
         }

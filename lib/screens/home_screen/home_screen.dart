@@ -1823,7 +1823,7 @@ class _HomeScreenState extends State<HomeScreen> {
             rows: [
               BarRow(
                 label: "$prevYearName ${Statics.getLabel("YearsShaakhaaCount")} ${Statics.getLabel("onBasisOfMasikVrutta")}",
-                maxValue: (data.shaapthahikCount ?? 0).toDouble(),
+                maxValue: (data.shaakhaaCount ?? 0).toDouble(),
                 mainSegment: BarSegment(
                   label: Statics.getLabel("moreThan15"),
                   value: (data.prevofprevyearshakha ?? 0).toDouble(),
@@ -1839,7 +1839,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               BarRow(
                 label: "$thisYearName ${Statics.getLabel("YearsShaakhaaCount")} ${Statics.getLabel("onBasisOfMasikVrutta")}",
-                maxValue: (data.shaapthahikCount ?? 0).toDouble(),
+                maxValue: (data.shaakhaaCount ?? 0).toDouble(),
                 mainSegment: BarSegment(
                   label: Statics.getLabel("moreThan15"),
                   value: (data.prevyearshakha ?? 0).toDouble(),
@@ -1918,7 +1918,7 @@ class _HomeScreenState extends State<HomeScreen> {
             rows: [
               BarRow(
                 label: "$prevYearName ${Statics.getLabel("YearsSanghaCount")} ${Statics.getLabel("onBasisOfMasikVrutta")}",
-                maxValue: (data.shaapthahikCount ?? 0).toDouble(),
+                maxValue: (data.mandaliCount ?? 0).toDouble(),
                 mainSegment: BarSegment(
                   label: "$prevYearName ${Statics.getLabel("YearsSanghaCount")} ${Statics.getLabel("onBasisOfMasikVrutta")}",
                   value: (data.prevofprevyearsanga ?? 0).toDouble(),
@@ -1927,7 +1927,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               BarRow(
                 label: "$thisYearName ${Statics.getLabel('YearsSanghaCount')} ${Statics.getLabel("onBasisOfMasikVrutta")}",
-                maxValue: (data.shaapthahikCount ?? 0).toDouble(),
+                maxValue: (data.mandaliCount ?? 0).toDouble(),
                 mainSegment: BarSegment(
                   label: "$thisYearName ${Statics.getLabel('YearsSanghaCount')} ${Statics.getLabel("onBasisOfMasikVrutta")}",
                   value: (data.prevyearsanga ?? 0).toDouble(),
@@ -1951,7 +1951,7 @@ class _HomeScreenState extends State<HomeScreen> {
             rows: [
               BarRow(
                 label: "$prevYearName ${Statics.getLabel("YearsMasikCount")} ${Statics.getLabel("onBasisOfMasikVrutta")}",
-                maxValue: (data.shaapthahikCount ?? 0).toDouble(),
+                maxValue: (data.masikCount ?? 0).toDouble(),
                 mainSegment: BarSegment(
                   label: "$prevYearName ${Statics.getLabel("YearsMasikCount")} ${Statics.getLabel("onBasisOfMasikVrutta")}",
                   value: (data.prevofprevyearmaansik ?? 0).toDouble(),
@@ -1960,7 +1960,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               BarRow(
                 label: "$thisYearName ${Statics.getLabel('YearsMasikCount')} ${Statics.getLabel("onBasisOfMasikVrutta")}",
-                maxValue: (data.shaapthahikCount ?? 0).toDouble(),
+                maxValue: (data.masikCount ?? 0).toDouble(),
                 mainSegment: BarSegment(
                   label: "$thisYearName ${Statics.getLabel('YearsMasikCount')} ${Statics.getLabel("onBasisOfMasikVrutta")}",
                   value: (data.prevyearmaansik ?? 0).toDouble(),

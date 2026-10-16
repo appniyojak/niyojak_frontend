@@ -482,7 +482,7 @@ class LogIn {
       Statics.userDetails['isAuthorized'] = false;
       await clearData();
     }
-    return body['LogInData']['UserData']['can_edit'] == true;
+    return (body != null && body['LogInData']['UserData']['isFirstLogin'] == false && body['LogInData']['UserData']['otpuser'] == true && body['LogInData']['UserData']['can_edit'] == true);
   }
 
   // Future<void> logOut() async {

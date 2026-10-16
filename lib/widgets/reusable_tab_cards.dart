@@ -591,36 +591,36 @@ class _BarRowWidget extends StatelessWidget {
         // Progress bar
         LayoutBuilder(
           builder: (context, constraints) {
-            final filledWidth = constraints.maxWidth * fraction;
+            final maxWidth = constraints.maxWidth;
 
+            // If total ever exceeds maxValue, use total as the denominator so nothing overflows
+            final denominator = row.maxValue > row.totalValue ? row.maxValue : row.totalValue;
+
+            double widthFor(BarSegment s) => denominator == 0 ? 0.0 : maxWidth * (s.value / denominator);
+            // debugPrint('max=${row.maxValue} total=${row.totalValue} segments=${row.segments.map((s) => s.value).toList()}');
             return Stack(
               children: [
-                // Background track (represents maxValue, e.g. 1000)
+                // Background track = maxValue (the blank space)
                 Container(
                   height: 10,
-                  width: constraints.maxWidth,
+                  width: maxWidth,
                   decoration: BoxDecoration(
                     color: const Color(0xFFE5E5EA),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                // Filled, segmented bar (represents totalValue, e.g. 875)
-                //doing filledWidth - (row.segments.length) because we are having margin on right: 1
+                // Known segments drawn from the left
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: SizedBox(
-                    height: 10,
-                    width: filledWidth,
-                    child: Row(
-                      children: [
-                        for (final segment in row.segments)
-                          _SegmentTapTarget(
-                            // width of this s+egment relative to the filled portion
-                            width: total == 0 ? 0 : (filledWidth - (row.segments.length)) * ((segment.value) / total),
-                            segment: segment,
-                          ),
-                      ],
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final segment in row.segments)
+                        _SegmentTapTarget(
+                          width: widthFor(segment),
+                          segment: segment,
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -647,26 +647,29 @@ class _SegmentTapTarget extends StatelessWidget {
   Widget build(BuildContext context) {
     if (width <= 0) return const SizedBox.shrink();
 
-    return Tooltip(
-      message: '${segment.label}: ${segment.value.toInt()}',
-      triggerMode: TooltipTriggerMode.tap,
-      showDuration: const Duration(seconds: 2),
-      preferBelow: false,
-      decoration: BoxDecoration(
-        color: const Color(0xFF1C1C1E),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      textStyle: const TextStyle(
-        color: Colors.white,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w500,
-      ),
-      child: Container(
-        height: 10,
-        width: width,
-        // tiny gap between segments so they read as distinct slices
-        margin: const EdgeInsets.only(right: 1),
-        color: segment.color,
+    // Outer box has the exact proportional width, so the widths add up precisely
+    return SizedBox(
+      width: width,
+      height: 10,
+      child: Tooltip(
+        message: '${segment.label}: ${segment.value.toInt()}',
+        triggerMode: TooltipTriggerMode.tap,
+        showDuration: const Duration(seconds: 2),
+        preferBelow: false,
+        decoration: BoxDecoration(
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        textStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+        ),
+        child: Container(
+          // gap lives inside the segment, so it doesn't change total width
+          margin: const EdgeInsets.only(right: 1),
+          color: segment.color,
+        ),
       ),
     );
   }

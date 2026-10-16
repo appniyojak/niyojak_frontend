@@ -1089,6 +1089,7 @@ class SwayamsevakCard extends StatefulWidget {
 
 class _SwayamsevakCardState extends State<SwayamsevakCard> {
   late bool _isChecked;
+  String? daayitvaName;
 
   @override
   void initState() {
@@ -1332,6 +1333,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
     final permissions = _getPermissions();
     final canEdit = widget.swItem["can_edit"] == true;
     final bool isComplete = widget.percentage >= 100.0;
+    daayitvaName = widget.swItem["DaayitvaName"] ?? widget.swItem["GatividhiName"] ?? widget.swItem["AayaamName"] ?? widget.swItem["SansthaaName"] ?? widget.swItem["SocialOrganizationName"];
 
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1408,7 +1410,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
                           ],
                         ),
                         SizedBox(height: 8),
-                        if (widget.swItem["DaayitvaGeoUnitName"].toString().isNotEmpty) ...[
+                        if ((daayitvaName ?? "").toString().isNotEmpty) ...[
                           _buildInfoChips(),
                           SizedBox(height: 8),
                         ],
@@ -1622,12 +1624,13 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       children: [
         _buildChip(widget.swItem["DaayitvaGeoUnitName"], Icons.location_on),
         _buildChip(widget.swItem["LevelName"], Icons.layers),
-        _buildChip(widget.swItem["DaayitvaName"], Icons.work),
+        _buildChip(daayitvaName ?? "--", Icons.work),
       ],
     );
   }
 
-  Widget _buildChip(String text, IconData icon) {
+  Widget _buildChip(String? text, IconData icon) {
+    if (text == null) return SizedBox();
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -1640,7 +1643,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
         children: [
           Icon(icon, size: 14, color: Colors.deepPurple),
           SizedBox(width: 4),
-          Flexible(child: Text(text, style: TextStyle(fontSize: 11.5, color: Colors.deepPurple[700], fontWeight: FontWeight.w500))),
+          Flexible(child: Text(text ?? "--", style: TextStyle(fontSize: 11.5, color: Colors.deepPurple[700], fontWeight: FontWeight.w500))),
         ],
       ),
     );
