@@ -285,6 +285,8 @@ class SwayamsevakOccupationBAL {
   bool? isShiftDuty;
   String? schoolJuniorCollegeName;
   String? juniorCollegeProgramName;
+  int? pracharakYear;
+  String? currentCenter;
 
   SwayamsevakOccupationBAL(
       this.swayamsevakID,
@@ -317,7 +319,9 @@ class SwayamsevakOccupationBAL {
       this.weeklyOffCycle,
       this.isShiftDuty,
       this.schoolJuniorCollegeName,
-      this.juniorCollegeProgramName);
+      this.juniorCollegeProgramName,
+      this.pracharakYear,
+      this.currentCenter);
 }
 
 class SwayamsevakLinkedGeoUnitBAL {

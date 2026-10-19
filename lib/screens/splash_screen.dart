@@ -14,7 +14,6 @@ import 'package:sqflite/sqflite.dart';
 
 import '../helpers/static_data.dart' as Statics;
 import '../providers/login.dart';
-import '../screens/change_password.dart';
 import '../screens/login_screen.dart';
 import '../screens/update_version.dart';
 import '../utils/notification_service.dart';
@@ -109,7 +108,10 @@ class _SplashScreenCheckState extends State<SplashScreenCheck> {
         if (isDataSyncRequired == true) {
           landingPage = LogInScreen();
         } else if (Statics.userDetails['isFirstLogin']) {
-          landingPage = ChangePassword();
+          // landingPage = ChangePassword();
+          await LogIn().logOut();
+
+          landingPage = LogInScreen();
         } else if (Statics.userDetails['userID'].toString().isEmpty && initialData != null) {
           Database db = await DatabaseHelper.database;
           String sqlStr = 'UPDATE UserDataMaster SET PreferredLanguageID=6;';

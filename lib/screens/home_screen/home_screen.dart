@@ -34,6 +34,7 @@ import '../../utils/cust_painters.dart';
 import '../../utils/globals.dart';
 import '../../utils/stable_geounit_class.dart';
 import '../../widgets/app_drawer.dart';
+import '../../widgets/expandable_section.dart';
 import '../../widgets/horizontal_graph_bar_widget.dart';
 import '../../widgets/reusable_tab_cards.dart';
 import '../../widgets/scrollable_data_table.dart';

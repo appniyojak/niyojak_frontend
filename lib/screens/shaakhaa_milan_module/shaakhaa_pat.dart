@@ -20,8 +20,10 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
   var theId;
   var viewType;
 
-  Future<List<dynamic>>? _swList;
+  List<dynamic>? _swList;
   bool _isSearching = false;
+  int _dataLength = 0;
+  int _selectedDataLength = 0;
 
   List<String> strEmail = [];
   List<String> strMobile = [];
@@ -32,6 +34,13 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
   void initState() {
     super.initState();
     populateChoice();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) => _initData());
+  }
+
+  _initData() async {
+    _swList = await _getSwList(theId.toString()) ?? [];
+    _dataLength = _swList?.length ?? 0;
+    setState(() {});
   }
 
   @override
@@ -40,8 +49,6 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
     args = ModalRoute.of(context)!.settings.arguments as Statics.ScreenArguments;
     theId = args!.itemID;
     viewType = args!.viewType;
-
-    _swList = _getSwList(theId.toString()) ?? Future.value([]);
   }
 
   void populateChoice() {
@@ -82,7 +89,7 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
   }
 
   void onSelectAll(value) {
-    _swList!.then((dataList) {
+    _swList!.map((dataList) {
       for (var data in dataList) {
         if (value == true)
           onCheckCard(data["Email"], data["MobileNumber"]);
@@ -141,9 +148,18 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
         ),
         body: SingleChildScrollView(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               SizedBox(height: 20),
               TitleBar(legendString: 'ShaakhaaPat', fontsize: 18),
+              Padding(
+                padding: const EdgeInsets.only(left: 18.0, top: 12),
+                child: Text(
+                  "${Statics.getLabel("Total")} :- ${_dataLength}",
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
+              ),
+              // Text("${Statics.getLabel("Selected")} :- ${_selectedDataLength}"), //TODO:selected
               SizedBox(height: 10),
               CheckboxListTile(
                 contentPadding: EdgeInsets.symmetric(horizontal: 0),
@@ -160,9 +176,17 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
                 },
               ),
               SizedBox(height: 10),
-              FutureBuilder<List<dynamic>>(
+              _swList != null && _swList!.length > 0
+                  ? Column(
+                      children: _swList!.map((swItem) => ShaakhaaSwayamSevakCard(swItem, onCheckCard, onUnCheckCard, _isSelectAll)).toList(),
+                    )
+                  : _isSearching
+                      ? Center(child: Text(Statics.getLabel('noDataFoundTryAnotherSearch')))
+                      : Text('')
+              /*FutureBuilder<List<dynamic>>(
                 future: _swList,
                 builder: (ctx, dataSnapshot) {
+                  _dataLength = dataSnapshot.data?.length ?? 0;
                   print(dataSnapshot.connectionState.toString());
                   print(dataSnapshot.hasData.toString());
                   print(_isSearching.toString());
@@ -185,7 +209,7 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
                           ? Center(child: Text(Statics.getLabel('noDataFoundTryAnotherSearch')))
                           : Text('');
                 },
-              ),
+              ),*/
             ],
           ),
         ),

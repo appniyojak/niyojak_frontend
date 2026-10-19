@@ -221,6 +221,13 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
   int selectedId = 0;
   bool _isSearching = false;
+  int _selectedDataStatus = 0; // 0 = all, 1 = proper, 2 = improper
+
+  static const List<({int value, String key, String fallback, Color activeColor})> _dataFilterOptions = [
+    (value: 0, key: 'all', fallback: 'सर्व', activeColor: Color(0xFF9C2AA0)),
+    (value: 1, key: 'proper', fallback: 'योग्य', activeColor: Color(0xFF1E8E3E)),
+    (value: 2, key: 'improper', fallback: 'अयोग्य', activeColor: Color(0xFFC62828)),
+  ];
 
   SearchSajjanAnyaRespModel? response;
 
@@ -292,7 +299,10 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
   // final GlobalKey<ShakhaaSaptahReportTabState> _reportTabKey = GlobalKey<ShakhaaSaptahReportTabState>();
 
-  Future<void> _fetchData() async {
+  Future<void> _fetchData({int? status}) async {
+    if (status != null) {
+      _selectedDataStatus = status;
+    }
     setState(() {
       _isSearching = true;
       errorMessage = null;
@@ -301,6 +311,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
       final req = {
         "cuserid": int.tryParse(Statics.userDetails['userID'] ?? "0") ?? 0,
         "geounitid": int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0"),
+        "status": status ?? _selectedDataStatus,
         // "SearchText": _searchController.text.trim(), // hidden for now
       };
       final res = await Statics.getSajjanAndAnyaSearchData(req);
@@ -320,6 +331,69 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
         _isSearching = false;
       });
     }
+  }
+
+  Widget _buildDataFilterChips({void Function(int val)? onChanged}) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: _dataFilterOptions.map((opt) {
+          final isSelected = _selectedDataStatus == opt.value;
+          final label = Statics.getLabel(opt.key, returnKey: true);
+          final displayLabel = (label.isEmpty || label == opt.key || label == '--') ? opt.fallback : label;
+
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () {
+                if (_selectedDataStatus == opt.value && onChanged == null) return;
+                setState(() => _selectedDataStatus = opt.value);
+                onChanged?.call(opt.value);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: isSelected ? opt.activeColor : Colors.white,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isSelected ? opt.activeColor : Colors.grey.shade300,
+                    width: isSelected ? 1.4 : 1.0,
+                  ),
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: opt.activeColor.withValues(alpha: 0.25),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isSelected) ...[
+                      const Icon(Icons.check, size: 14, color: Colors.white),
+                      const SizedBox(width: 5),
+                    ],
+                    Text(
+                      displayLabel,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
   }
 
   Future<void> _onDeletePressed() async {
@@ -657,9 +731,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     return ChangeNotifierProvider.value(
       value: _controller,
       child: Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
-        return Container(
+        return SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          // decoration: _cardDecoration,
           child: Column(
             spacing: 6,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -769,7 +842,13 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                   isSankalpit: true,
                   onChanged: (p0) => setState(() => response = null),
                 ),
-              SizedBox(height: 6),
+              const SizedBox(height: 10),
+
+              // ── Data filter (All / Proper / Improper) ──────────────────
+              FilterLabel(Statics.getLabel("data")),
+              const SizedBox(height: 6),
+              _buildDataFilterChips(),
+              const SizedBox(height: 14),
 
               // ── Kalavadhi + Vayogat row ──────────────────
               if (![2, 3].contains(ctrl.ctrlUserLevelId))
@@ -777,10 +856,10 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 12,
                   children: [
-                    // Kalavadhi dropdown
+                    // Search button
                     MaterialButton(
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 15,
                         vertical: 8,
                       ),
@@ -789,11 +868,11 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                       onPressed: _fetchData,
                       child: Text(
                         Statics.getLabel('Search'),
-                        style: TextStyle(fontSize: 21),
+                        style: const TextStyle(fontSize: 21),
                       ),
                     ),
 
-                    // Vayogat dropdown — populated from DB with Total prepended
+                    // Clear button
                     MaterialButton(
                         onPressed: () {
                           setState(() {
@@ -801,6 +880,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                             _selectedSajjan.clear();
                             _selectedAnya.clear();
                             _isSearching = false;
+                            _selectedDataStatus = 0;
                           });
                           ctrl.loadHierarchyForUser();
                         },
@@ -822,9 +902,28 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
     return Column(
       children: [
+        // ── Data filter chips ─────────────────────────
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+          child: Row(
+            children: [
+              Text(
+                '${Statics.getLabel("data")}:',
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.black87),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildDataFilterChips(
+                  onChanged: (val) => _fetchData(status: val),
+                ),
+              ),
+            ],
+          ),
+        ),
+
         // ── Segmented tab switcher ─────────────────────
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
           child: Container(
             height: 46,
             padding: const EdgeInsets.all(4),

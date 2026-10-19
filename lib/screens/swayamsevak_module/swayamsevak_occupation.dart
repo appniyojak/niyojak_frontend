@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:background_fetch/background_fetch.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -11,6 +12,7 @@ import '../../helpers/static_data.dart' as Statics;
 import '../../providers/bals.dart';
 import '../../providers/login.dart';
 import '../../providers/swayamsevak_provider.dart';
+import '../../utils/globals.dart';
 
 class SwayamsevakOcuupation extends StatefulWidget {
   var swId;
@@ -59,6 +61,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
   int? _educationOthrCourseID = null;
 
   var _educationCtrl = TextEditingController();
+
+  var _pracharakYearCtrl = TextEditingController();
+  var _currentCenterCtrl = TextEditingController();
 
   // List<DropdownMenuItem> _weeklyOff = [
   //   new DropdownMenuItem(
@@ -142,7 +147,41 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
     } else {
       if (!mounted) return;
       setState(() {
-        swOccupation = new SwayamsevakOccupationBAL(swID, null, 1, null, null, "", null, "", null, "", null, "", null, "", null, "", "", "", "", "", "", "", "", "", "", "", "", null, false, "", "");
+        swOccupation =
+        new SwayamsevakOccupationBAL(
+            swID,
+            null,
+            1,
+            null,
+            null,
+            "",
+            null,
+            "",
+            null,
+            "",
+            null,
+            "",
+            null,
+            "",
+            null,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            null,
+            false,
+            "",
+            "",
+            null,
+            "");
       });
     }
   }
@@ -173,6 +212,8 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
     _desgAtRetirementCtrl.dispose();
     _deptAtRetirementCtrl.dispose();
     _educationCtrl.dispose();
+    _pracharakYearCtrl.dispose();
+    _currentCenterCtrl.dispose();
   }
 
   populateDropdown() async {
@@ -221,8 +262,8 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
       bool isForDistanceLearning = _categoryValue == null
           ? false
           : _categoryValue!.code == "Correspondence Course"
-              ? true
-              : false;
+          ? true
+          : false;
       var university = await Statics.getUniversity(_educationUniversityID, null, isForDistanceLearning);
       if (university.length > 0)
         setState(() {
@@ -239,8 +280,8 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
       if (_categoryValue != null)
         _collegeNameCntrl.text = ((_categoryValue!.code == 'Jr College' || _categoryValue!.code == 'School Student')
             ? swOccupation!.schoolJuniorCollegeName == null
-                ? ""
-                : swOccupation!.schoolJuniorCollegeName
+            ? ""
+            : swOccupation!.schoolJuniorCollegeName
             : "")!;
     }
     if (_educationProgramID != null) {
@@ -346,6 +387,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
             _isSun = _isMon = _isTue = _isWed = _isThu = _isFri = _isSat = false;
           }
           _isShiftDuty = (swOccupation!.isShiftDuty == null ? false : swOccupation!.isShiftDuty);
+
+          _pracharakYearCtrl.text = (swOccupation?.pracharakYear ?? "").toString();
+          _currentCenterCtrl.text = swOccupation?.currentCenter ?? "";
         }
       });
     }
@@ -438,54 +482,54 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
         "PraantID": 1,
         "OccupationCategoryID": swOccupation!.occupationCategoryID,
         "EducationUniversityID":
-            (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
-                ? swOccupation!.educationUniversityID
-                : null,
+        (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
+            ? swOccupation!.educationUniversityID
+            : null,
         "EducationUniversityName":
-            (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
-                ? swOccupation!.educationUniversityName
-                : null,
+        (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
+            ? swOccupation!.educationUniversityName
+            : null,
         "EducationInstitutionID":
-            (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
-                ? _educationUniversityNameCntrl.text == "Other"
-                    ? _othrcollegeID
-                    : swOccupation!.educationInstitutionID
-                : null,
+        (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
+            ? _educationUniversityNameCntrl.text == "Other"
+            ? _othrcollegeID
+            : swOccupation!.educationInstitutionID
+            : null,
         "EducationInstitutionName":
-            (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
-                ? swOccupation!.educationInstitutionName
-                : null,
+        (_categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Correspondence Course')
+            ? swOccupation!.educationInstitutionName
+            : null,
         "EducationStandardID":
-            (_categoryValue!.code == 'School Student' || _categoryValue!.code == 'Jr College' || _categoryValue!.code == 'Senior College') ? swOccupation!.educationStandardID : null,
+        (_categoryValue!.code == 'School Student' || _categoryValue!.code == 'Jr College' || _categoryValue!.code == 'Senior College') ? swOccupation!.educationStandardID : null,
         "EducationStandardName":
-            (_categoryValue!.code == 'School Student' || _categoryValue!.code == 'Jr College' || _categoryValue!.code == 'Senior College') ? swOccupation!.educationStandardName : null,
+        (_categoryValue!.code == 'School Student' || _categoryValue!.code == 'Jr College' || _categoryValue!.code == 'Senior College') ? swOccupation!.educationStandardName : null,
         "EducationProgramID":
-            (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
-                ? _educationUniversityNameCntrl.text == "Other"
-                    ? _educationOthrProgramID
-                    : swOccupation!.educationProgramID
-                : null,
+        (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
+            ? _educationUniversityNameCntrl.text == "Other"
+            ? _educationOthrProgramID
+            : swOccupation!.educationProgramID
+            : null,
         "EducationProgramName": (_categoryValue!.code == 'Senior College' ||
-                _categoryValue!.code == 'Post Graduate' ||
-                _categoryValue!.code == 'Professional Studies' ||
-                _categoryValue!.code == 'Correspondence Course' ||
-                _categoryValue!.code == 'Jr College')
+            _categoryValue!.code == 'Post Graduate' ||
+            _categoryValue!.code == 'Professional Studies' ||
+            _categoryValue!.code == 'Correspondence Course' ||
+            _categoryValue!.code == 'Jr College')
             ? swOccupation!.educationProgramName
             : null,
         "EducationCourseID":
-            (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
-                ? (_educationUniversityNameCntrl.text == "Other" || _categoryValue!.code == 'Correspondence Course')
-                    ? _educationOthrCourseID
-                    : swOccupation!.educationCourseID
-                : null,
+        (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
+            ? (_educationUniversityNameCntrl.text == "Other" || _categoryValue!.code == 'Correspondence Course')
+            ? _educationOthrCourseID
+            : swOccupation!.educationCourseID
+            : null,
         "EducationCourseName":
-            (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
-                ? swOccupation!.educationCourseName
-                : null,
+        (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
+            ? swOccupation!.educationCourseName
+            : null,
         "EducationExpectedCompletionYear":
-            (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
-                ? swOccupation!.expectedCompletionYear
-                : null,
+        (_categoryValue!.code == 'Professional Studies' || _categoryValue!.code == 'Senior College' || _categoryValue!.code == 'Post Graduate' || _categoryValue!.code == 'Correspondence Course')
+            ? swOccupation!.expectedCompletionYear
+            : null,
         "SchoolJuniorCollegeName": (_categoryValue!.code == 'School Student' || _categoryValue!.code == 'Jr College') ? swOccupation!.schoolJuniorCollegeName : null,
         "JuniorCollegeProgramName": (_categoryValue!.code == 'Jr College') ? swOccupation!.juniorCollegeProgramName : null,
         "GovernmentDepartment": (_categoryValue!.code == 'Government Employee') ? swOccupation!.governmentDepartment : null,
@@ -496,13 +540,13 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
         "IsShiftDuty": (_categoryValue!.code == 'Government Employee' || _categoryValue!.code == 'Private Company' || _categoryValue!.code == 'Business') ? _isShiftDuty : null,
         "OfficeTimingFrom": (_categoryValue!.code == 'Government Employee' || _categoryValue!.code == 'Private Company' || _categoryValue!.code == 'Business')
             ? _isShiftDuty == false
-                ? swOccupation!.officeTimingFrom
-                : null
+            ? swOccupation!.officeTimingFrom
+            : null
             : null,
         "OfficeTimingTo": (_categoryValue!.code == 'Government Employee' || _categoryValue!.code == 'Private Company' || _categoryValue!.code == 'Business')
             ? _isShiftDuty == false
-                ? swOccupation!.officeTimingTo
-                : null
+            ? swOccupation!.officeTimingTo
+            : null
             : null,
         "OrganizationName": (_categoryValue!.code == 'Private Company' || _categoryValue!.code == 'Business') ? swOccupation!.organizationName : null,
         "IndustryVertical": (_categoryValue!.code == 'Private Company' || _categoryValue!.code == 'Business') ? swOccupation!.industryVertical : null,
@@ -511,7 +555,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
         "DepartmentAtRetirement": _categoryValue!.code == 'Retired' ? swOccupation!.departmentAtRetirement : null,
         "Education": (_categoryValue!.code == 'Government Employee' || _categoryValue!.code == 'Private Company' || _categoryValue!.code == 'Business' || _categoryValue!.code == 'Retired')
             ? swOccupation!.education
-            : null
+            : null,
+        "pracharakYear": int.tryParse(_pracharakYearCtrl.text),
+        "currentCenter": _currentCenterCtrl.text,
       },
       "ModifiedBy": Statics.userDetails["userID"].toString()
     });
@@ -567,18 +613,19 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
   void _showErrorDialog(String message) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(Statics.getLabel('errorOccurred')),
-        content: Text(message),
-        actions: <Widget>[
-          MaterialButton(
-            child: Text(Statics.getLabel('okay')),
-            onPressed: () {
-              Navigator.of(ctx).pop();
-            },
-          )
-        ],
-      ),
+      builder: (ctx) =>
+          AlertDialog(
+            title: Text(Statics.getLabel('errorOccurred')),
+            content: Text(message),
+            actions: <Widget>[
+              MaterialButton(
+                child: Text(Statics.getLabel('okay')),
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                },
+              )
+            ],
+          ),
     );
   }
 
@@ -648,7 +695,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
         child: SingleChildScrollView(
           child: Container(
             padding: EdgeInsets.all(20),
-            width: Statics.getDeviceSize(context).width,
+            width: Statics
+                .getDeviceSize(context)
+                .width,
             child: AbsorbPointer(
               absorbing: widget.viewType == "ViewMenu" ? true : false,
               child: Form(
@@ -731,134 +780,21 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                             ),
                           ],
                         )
-                      else if (_categoryValue!.code == 'Senior College' ||
-                          _categoryValue!.code == 'Post Graduate' ||
-                          _categoryValue!.code == 'Professional Studies' ||
-                          _categoryValue!.code == 'Correspondence Course')
-                        Column(
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: Statics.getDeviceSize(context).width * 0.75,
-                                  child: TypeAheadField<dynamic>(
-                                    controller: _educationUniversityNameCntrl,
-                                    builder: (context, controller, focusNode) {
-                                      return TextField(
-                                          controller: controller,
-                                          focusNode: focusNode,
-                                          decoration: InputDecoration(
-                                            isDense: true,
-                                            border: UnderlineInputBorder(),
-                                            labelText: Statics.getLabel('University'),
-                                          ));
-                                    },
-                                    // textFieldConfiguration:
-                                    //     TextFieldConfiguration(
-                                    //         controller: this
-                                    //             ._educationUniversityNameCntrl,
-                                    //         decoration: InputDecoration(
-                                    //             labelText: Statics.getLabel(
-                                    //                 'University'))),
-                                    suggestionsCallback: (pattern) {
-                                      this._educationUniversityID = null;
-                                      return populateUniversity(pattern, _categoryValue!.code == "Correspondence Course" ? true : false);
-                                    },
-                                    itemBuilder: (context, suggestion) {
-                                      return ListTile(
-                                        title: Text(suggestion["UniversityName"]),
-                                      );
-                                    },
-                                    // validator: (value) {
-                                    //   if ((value!.isEmpty ||
-                                    //       _educationUniversityID == null ||
-                                    //       _educationUniversityID < 0)) {
-                                    //     return Statics.getLabel(
-                                    //         'UniversityValidationMessage');
-                                    //   }
-                                    //   return null;
-                                    // },
-                                    // transitionBuilder:
-                                    //     (context, suggestionsBox, controller) {
-                                    //   return suggestionsBox;
-                                    // },
-                                    onSelected: (suggestion) {
-                                      setState(() {
-                                        this._educationUniversityNameCntrl.text = suggestion["UniversityName"];
-                                        _educationUniversityID = suggestion["EducationUniversityID"];
-                                        _educationOthrUniversityNameCntrl.text = "";
-                                        _collegeNameCntrl.text = "";
-                                        _collegeOthrNameCntrl.text = "";
-                                        _educationStandardNameCntrl.text = "";
-                                        _educationOthrUniversityNameCntrl.text = "";
-                                        _educationOthrStandardNameCntrl.text = "";
-                                        _educationProgramName.text = "";
-                                        _educationOthrProgramName.text = "";
-                                        _educationCourseName.text = "";
-                                        _educationOthrCourseName.text = "";
-                                        _educationCourseID = _collegeID = _educationStandardID = _educationProgramID = null;
-                                        getOtherIDs(suggestion["EducationUniversityID"]);
-                                      });
-                                    },
-                                    // onSaved: (value) {
-                                    //   if (_educationUniversityID != null &&
-                                    //       _educationUniversityID > 0)
-                                    //     swOccupation!.educationUniversityID =
-                                    //         _educationUniversityID;
-                                    //   else
-                                    //     swOccupation!.educationUniversityID =
-                                    //         null;
-                                    // },
-                                  ),
-                                ),
-                                IconButton(
-                                    color: Colors.purple,
-                                    onPressed: () {
-                                      setState(() {
-                                        this._educationUniversityNameCntrl.text = "";
-                                        _educationUniversityID = null;
-                                        _educationOthrUniversityNameCntrl.text = "";
-                                        _collegeNameCntrl.text = "";
-                                        _collegeOthrNameCntrl.text = "";
-                                        _educationStandardNameCntrl.text = "";
-                                        _educationOthrUniversityNameCntrl.text = "";
-                                        _educationOthrStandardNameCntrl.text = "";
-                                        _educationProgramName.text = "";
-                                        _educationOthrProgramName.text = "";
-                                        _educationCourseName.text = "";
-                                        _educationOthrCourseName.text = "";
-                                        _educationCourseID = _collegeID = _educationStandardID = _educationProgramID = null;
-                                      });
-                                    },
-                                    icon: Icon(Icons.cancel)),
-                              ],
-                            ),
-                            if (_educationUniversityNameCntrl.text == "Other") SizedBox(height: 10),
-                            if (_educationUniversityNameCntrl.text == "Other")
-                              TextFormField(
-                                textInputAction: TextInputAction.next,
-                                controller: _educationOthrUniversityNameCntrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('UniversityName')),
-                                keyboardType: TextInputType.text,
-                                validator: (value) {
-                                  if (value!.isEmpty) return (Statics.getLabel('UniversityNameValidationMessage'));
-                                  return null;
-                                },
-                                onSaved: (value) {
-                                  if (value != null && value.isNotEmpty)
-                                    swOccupation!.educationUniversityName = value;
-                                  else
-                                    swOccupation!.educationUniversityName = null;
-                                },
-                              ),
-                            if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
-                            if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course')
+                      else
+                        if (_categoryValue!.code == 'Senior College' ||
+                            _categoryValue!.code == 'Post Graduate' ||
+                            _categoryValue!.code == 'Professional Studies' ||
+                            _categoryValue!.code == 'Correspondence Course')
+                          Column(
+                            children: [
                               Row(
                                 children: [
                                   Container(
-                                    width: Statics.getDeviceSize(context).width * 0.75,
+                                    width: Statics
+                                        .getDeviceSize(context)
+                                        .width * 0.75,
                                     child: TypeAheadField<dynamic>(
-                                      controller: _collegeNameCntrl,
+                                      controller: _educationUniversityNameCntrl,
                                       builder: (context, controller, focusNode) {
                                         return TextField(
                                             controller: controller,
@@ -866,51 +802,63 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                             decoration: InputDecoration(
                                               isDense: true,
                                               border: UnderlineInputBorder(),
-                                              labelText: Statics.getLabel('College'),
+                                              labelText: Statics.getLabel('University'),
                                             ));
                                       },
                                       // textFieldConfiguration:
                                       //     TextFieldConfiguration(
-                                      //         controller:
-                                      //             this._collegeNameCntrl,
+                                      //         controller: this
+                                      //             ._educationUniversityNameCntrl,
                                       //         decoration: InputDecoration(
                                       //             labelText: Statics.getLabel(
-                                      //                 'College'))),
+                                      //                 'University'))),
                                       suggestionsCallback: (pattern) {
-                                        this._collegeID = null;
-                                        return populateCollege(_educationUniversityID == null ? "0" : _educationUniversityID.toString(), pattern);
+                                        this._educationUniversityID = null;
+                                        return populateUniversity(pattern, _categoryValue!.code == "Correspondence Course" ? true : false);
                                       },
                                       itemBuilder: (context, suggestion) {
                                         return ListTile(
-                                          title: Text(suggestion["InstitutionName"]),
+                                          title: Text(suggestion["UniversityName"]),
                                         );
                                       },
                                       // validator: (value) {
                                       //   if ((value!.isEmpty ||
-                                      //       _collegeID == null ||
-                                      //       _collegeID < 0)) {
+                                      //       _educationUniversityID == null ||
+                                      //       _educationUniversityID < 0)) {
                                       //     return Statics.getLabel(
-                                      //         'CollegeValidationMessage');
+                                      //         'UniversityValidationMessage');
                                       //   }
                                       //   return null;
                                       // },
-                                      // transitionBuilder: (context,
-                                      //     suggestionsBox, controller) {
+                                      // transitionBuilder:
+                                      //     (context, suggestionsBox, controller) {
                                       //   return suggestionsBox;
                                       // },
                                       onSelected: (suggestion) {
                                         setState(() {
-                                          this._collegeNameCntrl.text = suggestion["InstitutionName"];
-                                          _collegeID = suggestion["EducationInstitutionID"];
+                                          this._educationUniversityNameCntrl.text = suggestion["UniversityName"];
+                                          _educationUniversityID = suggestion["EducationUniversityID"];
+                                          _educationOthrUniversityNameCntrl.text = "";
+                                          _collegeNameCntrl.text = "";
+                                          _collegeOthrNameCntrl.text = "";
+                                          _educationStandardNameCntrl.text = "";
+                                          _educationOthrUniversityNameCntrl.text = "";
+                                          _educationOthrStandardNameCntrl.text = "";
+                                          _educationProgramName.text = "";
+                                          _educationOthrProgramName.text = "";
+                                          _educationCourseName.text = "";
+                                          _educationOthrCourseName.text = "";
+                                          _educationCourseID = _collegeID = _educationStandardID = _educationProgramID = null;
+                                          getOtherIDs(suggestion["EducationUniversityID"]);
                                         });
                                       },
                                       // onSaved: (value) {
-                                      //   if (_collegeID != null &&
-                                      //       _collegeID > 0)
-                                      //     swOccupation!.educationInstitutionID =
-                                      //         _collegeID;
+                                      //   if (_educationUniversityID != null &&
+                                      //       _educationUniversityID > 0)
+                                      //     swOccupation!.educationUniversityID =
+                                      //         _educationUniversityID;
                                       //   else
-                                      //     swOccupation!.educationInstitutionID =
+                                      //     swOccupation!.educationUniversityID =
                                       //         null;
                                       // },
                                     ),
@@ -919,36 +867,142 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                       color: Colors.purple,
                                       onPressed: () {
                                         setState(() {
-                                          this._collegeNameCntrl.text = "";
-                                          _collegeID = null;
+                                          this._educationUniversityNameCntrl.text = "";
+                                          _educationUniversityID = null;
+                                          _educationOthrUniversityNameCntrl.text = "";
+                                          _collegeNameCntrl.text = "";
+                                          _collegeOthrNameCntrl.text = "";
+                                          _educationStandardNameCntrl.text = "";
+                                          _educationOthrUniversityNameCntrl.text = "";
+                                          _educationOthrStandardNameCntrl.text = "";
+                                          _educationProgramName.text = "";
+                                          _educationOthrProgramName.text = "";
+                                          _educationCourseName.text = "";
+                                          _educationOthrCourseName.text = "";
+                                          _educationCourseID = _collegeID = _educationStandardID = _educationProgramID = null;
                                         });
                                       },
                                       icon: Icon(Icons.cancel)),
                                 ],
                               ),
-                            if ((_educationUniversityNameCntrl.text == "Other" || _collegeNameCntrl.text == "Other") && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
-                            if ((_educationUniversityNameCntrl.text == "Other" || _collegeNameCntrl.text == "Other") && _categoryValue!.code != 'Correspondence Course')
-                              TextFormField(
-                                textInputAction: TextInputAction.next,
-                                controller: _collegeOthrNameCntrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('CollegeName')),
-                                keyboardType: TextInputType.text,
-                                validator: (value) {
-                                  if (value!.isEmpty) return (Statics.getLabel('CollegeNameValidationMessage'));
-                                  return null;
-                                },
-                                onSaved: (value) {
-                                  if (value != null && value.isNotEmpty)
-                                    swOccupation!.educationInstitutionName = value;
-                                  else
-                                    swOccupation!.educationInstitutionName = null;
-                                },
+                              if (_educationUniversityNameCntrl.text == "Other") SizedBox(height: 10),
+                              if (_educationUniversityNameCntrl.text == "Other")
+                                TextFormField(
+                                  textInputAction: TextInputAction.next,
+                                  controller: _educationOthrUniversityNameCntrl,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('UniversityName')),
+                                  keyboardType: TextInputType.text,
+                                  validator: (value) {
+                                    if (value!.isEmpty) return (Statics.getLabel('UniversityNameValidationMessage'));
+                                    return null;
+                                  },
+                                  onSaved: (value) {
+                                    if (value != null && value.isNotEmpty)
+                                      swOccupation!.educationUniversityName = value;
+                                    else
+                                      swOccupation!.educationUniversityName = null;
+                                  },
+                                ),
+                              if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
+                              if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course')
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: Statics
+                                          .getDeviceSize(context)
+                                          .width * 0.75,
+                                      child: TypeAheadField<dynamic>(
+                                        controller: _collegeNameCntrl,
+                                        builder: (context, controller, focusNode) {
+                                          return TextField(
+                                              controller: controller,
+                                              focusNode: focusNode,
+                                              decoration: InputDecoration(
+                                                isDense: true,
+                                                border: UnderlineInputBorder(),
+                                                labelText: Statics.getLabel('College'),
+                                              ));
+                                        },
+                                        // textFieldConfiguration:
+                                        //     TextFieldConfiguration(
+                                        //         controller:
+                                        //             this._collegeNameCntrl,
+                                        //         decoration: InputDecoration(
+                                        //             labelText: Statics.getLabel(
+                                        //                 'College'))),
+                                        suggestionsCallback: (pattern) {
+                                          this._collegeID = null;
+                                          return populateCollege(_educationUniversityID == null ? "0" : _educationUniversityID.toString(), pattern);
+                                        },
+                                        itemBuilder: (context, suggestion) {
+                                          return ListTile(
+                                            title: Text(suggestion["InstitutionName"]),
+                                          );
+                                        },
+                                        // validator: (value) {
+                                        //   if ((value!.isEmpty ||
+                                        //       _collegeID == null ||
+                                        //       _collegeID < 0)) {
+                                        //     return Statics.getLabel(
+                                        //         'CollegeValidationMessage');
+                                        //   }
+                                        //   return null;
+                                        // },
+                                        // transitionBuilder: (context,
+                                        //     suggestionsBox, controller) {
+                                        //   return suggestionsBox;
+                                        // },
+                                        onSelected: (suggestion) {
+                                          setState(() {
+                                            this._collegeNameCntrl.text = suggestion["InstitutionName"];
+                                            _collegeID = suggestion["EducationInstitutionID"];
+                                          });
+                                        },
+                                        // onSaved: (value) {
+                                        //   if (_collegeID != null &&
+                                        //       _collegeID > 0)
+                                        //     swOccupation!.educationInstitutionID =
+                                        //         _collegeID;
+                                        //   else
+                                        //     swOccupation!.educationInstitutionID =
+                                        //         null;
+                                        // },
+                                      ),
+                                    ),
+                                    IconButton(
+                                        color: Colors.purple,
+                                        onPressed: () {
+                                          setState(() {
+                                            this._collegeNameCntrl.text = "";
+                                            _collegeID = null;
+                                          });
+                                        },
+                                        icon: Icon(Icons.cancel)),
+                                  ],
+                                ),
+                              if ((_educationUniversityNameCntrl.text == "Other" || _collegeNameCntrl.text == "Other") && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
+                              if ((_educationUniversityNameCntrl.text == "Other" || _collegeNameCntrl.text == "Other") && _categoryValue!.code != 'Correspondence Course')
+                                TextFormField(
+                                  textInputAction: TextInputAction.next,
+                                  controller: _collegeOthrNameCntrl,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('CollegeName')),
+                                  keyboardType: TextInputType.text,
+                                  validator: (value) {
+                                    if (value!.isEmpty) return (Statics.getLabel('CollegeNameValidationMessage'));
+                                    return null;
+                                  },
+                                  onSaved: (value) {
+                                    if (value != null && value.isNotEmpty)
+                                      swOccupation!.educationInstitutionName = value;
+                                    else
+                                      swOccupation!.educationInstitutionName = null;
+                                  },
+                                ),
+                              SizedBox(
+                                height: 10,
                               ),
-                            SizedBox(
-                              height: 10,
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
                     if (_categoryValue != null)
                       if (_categoryValue!.code == 'School Student' || _categoryValue!.code == 'Jr College' || _categoryValue!.code == 'Senior College')
                         Column(
@@ -960,10 +1014,10 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                 value: _standardValue == null
                                     ? null
                                     : _standard != null
-                                        ? _standard!.indexWhere((p) => p.staticID == _standardValue!.staticID) > -1
-                                            ? _standard![_standard!.indexWhere((p) => p.staticID == _standardValue!.staticID)]
-                                            : null
-                                        : null,
+                                    ? _standard!.indexWhere((p) => p.staticID == _standardValue!.staticID) > -1
+                                    ? _standard![_standard!.indexWhere((p) => p.staticID == _standardValue!.staticID)]
+                                    : null
+                                    : null,
                                 validator: (value) {
                                   if (value == null) return (Statics.getLabel('StandardValidationMessage'));
                                   return null;
@@ -1009,8 +1063,8 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                           value: _progValue == ""
                               ? null
                               : _prog.indexWhere((p) => p.value == _progValue) > -1
-                                  ? _progValue
-                                  : null,
+                              ? _progValue
+                              : null,
                           items: _prog,
                           validator: (value) {
                             if (value == null || value!.isEmpty) {
@@ -1030,120 +1084,23 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                               swOccupation!.juniorCollegeProgramName = null;
                           },
                         )
-                      else if (_categoryValue!.code == 'Professional Studies' ||
-                          _categoryValue!.code == 'Senior College' ||
-                          _categoryValue!.code == 'Post Graduate' ||
-                          _categoryValue!.code == 'Correspondence Course')
-                        Column(
-                          children: [
-                            if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
-                            if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course')
-                              Row(
-                                children: [
-                                  Container(
-                                    width: Statics.getDeviceSize(context).width * 0.75,
-                                    child: TypeAheadField<dynamic>(
-                                      controller: _educationProgramName,
-                                      builder: (context, controller, focusNode) {
-                                        return TextField(
-                                            controller: controller,
-                                            focusNode: focusNode,
-                                            decoration: InputDecoration(
-                                              isDense: true,
-                                              border: UnderlineInputBorder(),
-                                              labelText: Statics.getLabel('Program'),
-                                            ));
-                                      },
-                                      // textFieldConfiguration:
-                                      //     TextFieldConfiguration(
-                                      //         controller:
-                                      //             this._educationProgramName,
-                                      //         decoration: InputDecoration(
-                                      //             labelText: Statics.getLabel(
-                                      //                 'Program'))),
-                                      suggestionsCallback: (pattern) {
-                                        this._educationProgramID = null;
-                                        return populateProgram(_educationUniversityID.toString(), pattern);
-                                      },
-                                      itemBuilder: (context, suggestion) {
-                                        return ListTile(
-                                          title: Text(suggestion["ProgramName"]),
-                                        );
-                                      },
-                                      // validator: (value) {
-                                      //   if ((value!.isEmpty ||
-                                      //       _educationProgramID == null ||
-                                      //       _educationProgramID < 0)) {
-                                      //     return Statics.getLabel(
-                                      //         'ProgramValidationMessage');
-                                      //   }
-                                      //   return null;
-                                      // },
-                                      // transitionBuilder: (context,
-                                      //     suggestionsBox, controller) {
-                                      //   return suggestionsBox;
-                                      // },
-                                      onSelected: (suggestion) {
-                                        setState(() {
-                                          this._educationProgramName.text = suggestion["ProgramName"];
-                                          _educationProgramID = suggestion["EducationProgramID"];
-                                          _educationOthrProgramName.text = "";
-                                        });
-                                      },
-                                      // onSaved: (value) {
-                                      //   if (_educationProgramID != null &&
-                                      //       _educationProgramID > 0)
-                                      //     swOccupation!.educationProgramID =
-                                      //         _educationProgramID;
-                                      //   else
-                                      //     swOccupation!.educationProgramID =
-                                      //         null;
-                                      // },
-                                    ),
-                                  ),
-                                  IconButton(
-                                      color: Colors.purple,
-                                      onPressed: () {
-                                        setState(() {
-                                          this._educationProgramName.text = "";
-                                          _educationProgramID = null;
-                                          _educationOthrProgramName.text = "";
-                                        });
-                                      },
-                                      icon: Icon(Icons.cancel)),
-                                ],
-                              ),
-                            if ((_educationUniversityNameCntrl.text == "Other" || _educationProgramName.text == "Other") && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
-                            if ((_educationUniversityNameCntrl.text == "Other" || _educationProgramName.text == "Other") && _categoryValue!.code != 'Correspondence Course')
-                              TextFormField(
-                                textInputAction: TextInputAction.next,
-                                controller: _educationOthrProgramName,
-                                decoration: InputDecoration(labelText: Statics.getLabel('ProgramName')),
-                                keyboardType: TextInputType.text,
-                                validator: (value) {
-                                  if (value!.isEmpty) return (Statics.getLabel('ProgramNameValidationMessage'));
-                                  return null;
-                                },
-                                onSaved: (value) {
-                                  if (value != null && value.isNotEmpty)
-                                    swOccupation!.educationProgramName = value;
-                                  else
-                                    swOccupation!.educationProgramName = null;
-                                },
-                              ),
-                            SizedBox(
-                              height: 10,
-                            ),
-                            if (_categoryValue != null)
+                      else
+                        if (_categoryValue!.code == 'Professional Studies' ||
+                            _categoryValue!.code == 'Senior College' ||
+                            _categoryValue!.code == 'Post Graduate' ||
+                            _categoryValue!.code == 'Correspondence Course')
+                          Column(
+                            children: [
                               if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
-                            if (_categoryValue != null)
                               if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course')
                                 Row(
                                   children: [
                                     Container(
-                                      width: Statics.getDeviceSize(context).width * 0.75,
+                                      width: Statics
+                                          .getDeviceSize(context)
+                                          .width * 0.75,
                                       child: TypeAheadField<dynamic>(
-                                        controller: _educationCourseName,
+                                        controller: _educationProgramName,
                                         builder: (context, controller, focusNode) {
                                           return TextField(
                                               controller: controller,
@@ -1151,31 +1108,31 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                               decoration: InputDecoration(
                                                 isDense: true,
                                                 border: UnderlineInputBorder(),
-                                                labelText: Statics.getLabel('Course'),
+                                                labelText: Statics.getLabel('Program'),
                                               ));
                                         },
                                         // textFieldConfiguration:
                                         //     TextFieldConfiguration(
                                         //         controller:
-                                        //             this._educationCourseName,
+                                        //             this._educationProgramName,
                                         //         decoration: InputDecoration(
                                         //             labelText: Statics.getLabel(
-                                        //                 'Course'))),
+                                        //                 'Program'))),
                                         suggestionsCallback: (pattern) {
-                                          this._educationCourseID = null;
-                                          return populateCourse(_educationUniversityID.toString(), pattern);
+                                          this._educationProgramID = null;
+                                          return populateProgram(_educationUniversityID.toString(), pattern);
                                         },
                                         itemBuilder: (context, suggestion) {
                                           return ListTile(
-                                            title: Text(suggestion["CourseName"]),
+                                            title: Text(suggestion["ProgramName"]),
                                           );
                                         },
                                         // validator: (value) {
                                         //   if ((value!.isEmpty ||
-                                        //       _educationCourseID == null ||
-                                        //       _educationCourseID < 0)) {
+                                        //       _educationProgramID == null ||
+                                        //       _educationProgramID < 0)) {
                                         //     return Statics.getLabel(
-                                        //         'CourseValidationMessage');
+                                        //         'ProgramValidationMessage');
                                         //   }
                                         //   return null;
                                         // },
@@ -1185,17 +1142,18 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                         // },
                                         onSelected: (suggestion) {
                                           setState(() {
-                                            this._educationCourseName.text = suggestion["CourseName"];
-                                            _educationCourseID = suggestion["EducationCourseID"];
+                                            this._educationProgramName.text = suggestion["ProgramName"];
+                                            _educationProgramID = suggestion["EducationProgramID"];
+                                            _educationOthrProgramName.text = "";
                                           });
                                         },
                                         // onSaved: (value) {
-                                        //   if (_educationCourseID != null &&
-                                        //       _educationCourseID > 0)
-                                        //     swOccupation!.educationCourseID =
-                                        //         _educationCourseID;
+                                        //   if (_educationProgramID != null &&
+                                        //       _educationProgramID > 0)
+                                        //     swOccupation!.educationProgramID =
+                                        //         _educationProgramID;
                                         //   else
-                                        //     swOccupation!.educationCourseID =
+                                        //     swOccupation!.educationProgramID =
                                         //         null;
                                         // },
                                       ),
@@ -1204,38 +1162,139 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                         color: Colors.purple,
                                         onPressed: () {
                                           setState(() {
-                                            this._educationCourseName.text = "";
-                                            _educationCourseID = null;
+                                            this._educationProgramName.text = "";
+                                            _educationProgramID = null;
+                                            _educationOthrProgramName.text = "";
                                           });
                                         },
                                         icon: Icon(Icons.cancel)),
                                   ],
                                 ),
-                            if (_categoryValue != null)
-                              if (_educationUniversityNameCntrl.text == "Other" || _educationCourseName.text == "Other" || _categoryValue!.code == 'Correspondence Course') SizedBox(height: 10),
-                            if (_categoryValue != null)
-                              if (_educationUniversityNameCntrl.text == "Other" || _educationCourseName.text == "Other" || _categoryValue!.code == 'Correspondence Course')
+                              if ((_educationUniversityNameCntrl.text == "Other" || _educationProgramName.text == "Other") && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
+                              if ((_educationUniversityNameCntrl.text == "Other" || _educationProgramName.text == "Other") && _categoryValue!.code != 'Correspondence Course')
                                 TextFormField(
                                   textInputAction: TextInputAction.next,
-                                  controller: _educationOthrCourseName,
-                                  decoration: InputDecoration(labelText: Statics.getLabel('CourseName')),
+                                  controller: _educationOthrProgramName,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('ProgramName')),
                                   keyboardType: TextInputType.text,
                                   validator: (value) {
-                                    if (value!.isEmpty) return (Statics.getLabel('CourseNameValidationMessage'));
+                                    if (value!.isEmpty) return (Statics.getLabel('ProgramNameValidationMessage'));
                                     return null;
                                   },
                                   onSaved: (value) {
                                     if (value != null && value.isNotEmpty)
-                                      swOccupation!.educationCourseName = value;
+                                      swOccupation!.educationProgramName = value;
                                     else
-                                      swOccupation!.educationCourseName = null;
+                                      swOccupation!.educationProgramName = null;
                                   },
                                 ),
-                            SizedBox(
-                              height: 10,
-                            ),
-                          ],
-                        ),
+                              SizedBox(
+                                height: 10,
+                              ),
+                              if (_categoryValue != null)
+                                if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course') SizedBox(height: 10),
+                              if (_categoryValue != null)
+                                if (_educationUniversityNameCntrl.text != "Other" && _categoryValue!.code != 'Correspondence Course')
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: Statics
+                                            .getDeviceSize(context)
+                                            .width * 0.75,
+                                        child: TypeAheadField<dynamic>(
+                                          controller: _educationCourseName,
+                                          builder: (context, controller, focusNode) {
+                                            return TextField(
+                                                controller: controller,
+                                                focusNode: focusNode,
+                                                decoration: InputDecoration(
+                                                  isDense: true,
+                                                  border: UnderlineInputBorder(),
+                                                  labelText: Statics.getLabel('Course'),
+                                                ));
+                                          },
+                                          // textFieldConfiguration:
+                                          //     TextFieldConfiguration(
+                                          //         controller:
+                                          //             this._educationCourseName,
+                                          //         decoration: InputDecoration(
+                                          //             labelText: Statics.getLabel(
+                                          //                 'Course'))),
+                                          suggestionsCallback: (pattern) {
+                                            this._educationCourseID = null;
+                                            return populateCourse(_educationUniversityID.toString(), pattern);
+                                          },
+                                          itemBuilder: (context, suggestion) {
+                                            return ListTile(
+                                              title: Text(suggestion["CourseName"]),
+                                            );
+                                          },
+                                          // validator: (value) {
+                                          //   if ((value!.isEmpty ||
+                                          //       _educationCourseID == null ||
+                                          //       _educationCourseID < 0)) {
+                                          //     return Statics.getLabel(
+                                          //         'CourseValidationMessage');
+                                          //   }
+                                          //   return null;
+                                          // },
+                                          // transitionBuilder: (context,
+                                          //     suggestionsBox, controller) {
+                                          //   return suggestionsBox;
+                                          // },
+                                          onSelected: (suggestion) {
+                                            setState(() {
+                                              this._educationCourseName.text = suggestion["CourseName"];
+                                              _educationCourseID = suggestion["EducationCourseID"];
+                                            });
+                                          },
+                                          // onSaved: (value) {
+                                          //   if (_educationCourseID != null &&
+                                          //       _educationCourseID > 0)
+                                          //     swOccupation!.educationCourseID =
+                                          //         _educationCourseID;
+                                          //   else
+                                          //     swOccupation!.educationCourseID =
+                                          //         null;
+                                          // },
+                                        ),
+                                      ),
+                                      IconButton(
+                                          color: Colors.purple,
+                                          onPressed: () {
+                                            setState(() {
+                                              this._educationCourseName.text = "";
+                                              _educationCourseID = null;
+                                            });
+                                          },
+                                          icon: Icon(Icons.cancel)),
+                                    ],
+                                  ),
+                              if (_categoryValue != null)
+                                if (_educationUniversityNameCntrl.text == "Other" || _educationCourseName.text == "Other" || _categoryValue!.code == 'Correspondence Course') SizedBox(height: 10),
+                              if (_categoryValue != null)
+                                if (_educationUniversityNameCntrl.text == "Other" || _educationCourseName.text == "Other" || _categoryValue!.code == 'Correspondence Course')
+                                  TextFormField(
+                                    textInputAction: TextInputAction.next,
+                                    controller: _educationOthrCourseName,
+                                    decoration: InputDecoration(labelText: Statics.getLabel('CourseName')),
+                                    keyboardType: TextInputType.text,
+                                    validator: (value) {
+                                      if (value!.isEmpty) return (Statics.getLabel('CourseNameValidationMessage'));
+                                      return null;
+                                    },
+                                    onSaved: (value) {
+                                      if (value != null && value.isNotEmpty)
+                                        swOccupation!.educationCourseName = value;
+                                      else
+                                        swOccupation!.educationCourseName = null;
+                                    },
+                                  ),
+                              SizedBox(
+                                height: 10,
+                              ),
+                            ],
+                          ),
                     if (_categoryValue != null)
                       if (_categoryValue!.code == 'Professional Studies' ||
                           _categoryValue!.code == 'Senior College' ||
@@ -1408,7 +1467,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                     Wrap(
                                       children: [
                                         SizedBox(
-                                          width: Statics.getDeviceSize(context).width * 0.25,
+                                          width: Statics
+                                              .getDeviceSize(context)
+                                              .width * 0.25,
                                           child: CheckboxListTile(
                                             contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                             controlAffinity: ListTileControlAffinity.leading,
@@ -1424,7 +1485,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                           ),
                                         ),
                                         SizedBox(
-                                          width: Statics.getDeviceSize(context).width * 0.25,
+                                          width: Statics
+                                              .getDeviceSize(context)
+                                              .width * 0.25,
                                           child: CheckboxListTile(
                                             contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                             controlAffinity: ListTileControlAffinity.leading,
@@ -1440,7 +1503,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                           ),
                                         ),
                                         SizedBox(
-                                          width: Statics.getDeviceSize(context).width * 0.25,
+                                          width: Statics
+                                              .getDeviceSize(context)
+                                              .width * 0.25,
                                           child: CheckboxListTile(
                                             contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                             controlAffinity: ListTileControlAffinity.leading,
@@ -1456,7 +1521,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                           ),
                                         ),
                                         SizedBox(
-                                          width: Statics.getDeviceSize(context).width * 0.25,
+                                          width: Statics
+                                              .getDeviceSize(context)
+                                              .width * 0.25,
                                           child: CheckboxListTile(
                                             contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                             controlAffinity: ListTileControlAffinity.leading,
@@ -1472,7 +1539,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                           ),
                                         ),
                                         SizedBox(
-                                          width: Statics.getDeviceSize(context).width * 0.25,
+                                          width: Statics
+                                              .getDeviceSize(context)
+                                              .width * 0.25,
                                           child: CheckboxListTile(
                                             contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                             controlAffinity: ListTileControlAffinity.leading,
@@ -1488,7 +1557,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                           ),
                                         ),
                                         SizedBox(
-                                          width: Statics.getDeviceSize(context).width * 0.25,
+                                          width: Statics
+                                              .getDeviceSize(context)
+                                              .width * 0.25,
                                           child: CheckboxListTile(
                                             contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                             controlAffinity: ListTileControlAffinity.leading,
@@ -1504,7 +1575,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                           ),
                                         ),
                                         SizedBox(
-                                          width: Statics.getDeviceSize(context).width * 0.25,
+                                          width: Statics
+                                              .getDeviceSize(context)
+                                              .width * 0.25,
                                           child: CheckboxListTile(
                                             contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                             controlAffinity: ListTileControlAffinity.leading,
@@ -1557,7 +1630,9 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                             // ),
 
                             SizedBox(
-                              width: Statics.getDeviceSize(context).width * 0.8,
+                              width: Statics
+                                  .getDeviceSize(context)
+                                  .width * 0.8,
                               child: CheckboxListTile(
                                 contentPadding: EdgeInsets.symmetric(horizontal: 0),
                                 controlAffinity: ListTileControlAffinity.leading,
@@ -1699,30 +1774,65 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                               swOccupation!.education = null;
                           },
                         ),
-                    SizedBox(
-                      height: 10,
-                    ),
+                    if (_categoryValue != null)
+                      if (_categoryValue!.code == 'Pracharak') ...[
+                        TextFormField(
+                          textInputAction: TextInputAction.next,
+                          controller: _pracharakYearCtrl,
+                          decoration: InputDecoration(labelText: Statics.getLabel('pracharakYear')),
+                          keyboardType: TextInputType.numberWithOptions(),
+                          inputFormatters: [YearInputFormatter(), LengthLimitingTextInputFormatter(4), FilteringTextInputFormatter.digitsOnly],
+                          maxLength: 4,
+                          onSaved: (value) {
+                            if (value != null && value.isNotEmpty)
+                              swOccupation!.pracharakYear = int.tryParse(value);
+                            else
+                              swOccupation!.pracharakYear = null;
+                          },
+                        ),
+                        TextFormField(
+                          textInputAction: TextInputAction.next,
+                          controller: _currentCenterCtrl,
+                          decoration: InputDecoration(labelText: Statics.getLabel('currentCenter')),
+                          keyboardType: TextInputType.text,
+                          onSaved: (value) {
+                            if (value != null && value.isNotEmpty)
+                              swOccupation!.currentCenter = value;
+                            else
+                              swOccupation!.currentCenter = null;
+                          },
+                        ),
+                      ],
+                    SizedBox(height: 10),
                     if (_isLoading)
                       CircularProgressIndicator()
-                    else if (int.parse(widget.swId) == 0)
-                      Text(Statics.getLabel('saveBasicInfo'))
-                    else if (widget.viewType == "ViewMenu")
-                      Text(Statics.getLabel('canNotMakeChanges'))
                     else
-                      MaterialButton(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 15,
-                          vertical: 8,
-                        ),
-                        color: Theme.of(context).primaryColor,
-                        textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
-                        onPressed: _submit,
-                        child: Text(
-                          Statics.getLabel('Submit'),
-                          style: TextStyle(fontSize: 25),
-                        ),
-                      ),
+                      if (int.parse(widget.swId) == 0)
+                        Text(Statics.getLabel('saveBasicInfo'))
+                      else
+                        if (widget.viewType == "ViewMenu")
+                          Text(Statics.getLabel('canNotMakeChanges'))
+                        else
+                          MaterialButton(
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 8,
+                            ),
+                            color: Theme
+                                .of(context)
+                                .primaryColor,
+                            textColor: Theme
+                                .of(context)
+                                .primaryTextTheme
+                                .labelMedium
+                                ?.color,
+                            onPressed: _submit,
+                            child: Text(
+                              Statics.getLabel('Submit'),
+                              style: TextStyle(fontSize: 25),
+                            ),
+                          ),
                   ],
                 ),
               ),

@@ -5479,19 +5479,15 @@ void convertToCsv(List<List<dynamic>> rows, String fileName, BuildContext contex
           message = Statics.getLabel("unableToOpenFile");
       }
 
-      Fluttertoast.showToast(
-        msg: message,
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.BOTTOM,
-      );
+      Fluttertoast.showToast(msg: message, toastLength: Toast.LENGTH_LONG, gravity: ToastGravity.BOTTOM, backgroundColor: Colors.red);
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text('Excel file saved and opened: $_path')),
+      // );
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Excel file saved and opened: $_path')),
-    );
   } catch (e, st) {
     log("Exception at Excel >>>>>>>>> $e", error: e, stackTrace: st);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Failed to export file: $e')),
+      SnackBar(content: Text('Failed to export file: ${Statics.getLabel("noExcelAppFoundError")}')),
     );
   }
 

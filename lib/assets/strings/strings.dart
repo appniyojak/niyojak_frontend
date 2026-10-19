@@ -250,6 +250,8 @@ Map<String, String> resEnglish = {
   'Insta': 'InstaGram',
   'Twitter': 'X(Twitter)',
   'Education': 'Education',
+  'pracharakYear': 'Pracharak Start Year',
+  'currentCenter': 'Current Center',
   'SocialMediaUsageLow': 'Low',
   'SocialMediaUsageMedium': 'Medium',
   'SocialMediaUsageHigh': 'High',
@@ -2400,6 +2402,10 @@ Map<String, String> resEnglish = {
   'SelectedRecordsOnly': "Selected Records Only",
   'AllRecords': "All Records",
   'alreadyExistMobile': "The entered number already exists, please enter a different mobile number.",
+  'data': "Data",
+  'all': "All",
+  'proper': "Proper",
+  'improper': "Improper",
 };
 
 ///1,584
@@ -2662,6 +2668,8 @@ Map<String, String> resMarathi = {
   'Insta': 'इंस्टाग्राम',
   'Twitter': 'एक्स(ट्विटर)',
   'Education': 'लौकीक शिक्षण',
+  'pracharakYear': 'प्रचारक प्रारंभ वर्ष',
+  'currentCenter': 'वर्तमान केंद्र',
   'SocialMediaUsageLow': 'कमी',
   'SocialMediaUsageMedium': 'मध्यम',
   'SocialMediaUsageHigh': 'अधिक',
@@ -4816,6 +4824,10 @@ Map<String, String> resMarathi = {
   'SelectedRecordsOnly': "फक्त निवडलेल्या नोंदी",
   'AllRecords': "सर्व नोंदी",
   'alreadyExistMobile': "प्रविष्ट केलेला दूरभाष आधीच नोंदणीकृत आहे. कृपया वेगळा दूरभाष प्रविष्ट करा.",
+  'data': "माहिती",
+  'all': "सर्व",
+  'proper': "योग्य",
+  'improper': "अयोग्य",
 };
 
 ///1,583
@@ -5077,6 +5089,8 @@ Map<String, String> resHindi = {
   'Insta': 'इंस्टाग्राम',
   'Twitter': 'एक्स(ट्विटर)',
   'Education': 'लौकिक शिक्षण',
+  'pracharakYear': 'प्रचारक प्रारंभ वर्ष',
+  'currentCenter': 'वर्तमान केंद्र',
   'SocialMediaUsageLow': 'कम',
   'SocialMediaUsageMedium': 'मध्यम',
   'SocialMediaUsageHigh': 'अधिक',
@@ -7230,4 +7244,8 @@ Map<String, String> resHindi = {
   'SelectedRecordsOnly': "केवल चयनित रिकॉर्ड",
   'AllRecords': "सभी रिकॉर्ड",
   'alreadyExistMobile': "दर्ज किया गया दूरभाष पहले से पंजीकृत है। कृपया कोई दूसरा दूरभाष दर्ज करें।",
+  'data': "डेटा",
+  'all': "सभी",
+  'proper': "उचित",
+  'improper': "अनुचित",
 };

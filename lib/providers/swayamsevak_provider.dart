@@ -251,7 +251,9 @@ class SwayamsevakProvider {
           data['WeeklyOffCycleID'],
           data['IsShiftDuty'],
           data["SchoolJuniorCollegeName"],
-          data["JuniorCollegeProgramName"]);
+          data["JuniorCollegeProgramName"],
+          data["pracharakYear"],
+          data["currentCenter"]);
     } else if (tab == 'Daayitva') {
       var response = await http.post(Uri.parse(Statics.urlGetSwayamsevakDaayitvaForApp),
           headers: jHeaders,

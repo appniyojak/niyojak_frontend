@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:niyojak_prod/models/response_model/dropdown_level_responsemodel.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -308,4 +309,25 @@ InputDecoration styledDropdownDecoration(String label, {bool showLabel = true}) 
       borderSide: BorderSide(color: Colors.grey.shade600, width: 1.5),
     ),
   );
+}
+
+class YearInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    if (newValue.text.isEmpty) {
+      return newValue;
+    }
+
+    final year = int.tryParse(newValue.text);
+    if (year == null) {
+      return oldValue;
+    }
+
+    final currentYear = DateTime.now().year;
+    if (year > currentYear) {
+      return oldValue;
+    }
+
+    return newValue;
+  }
 }
