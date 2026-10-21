@@ -1487,105 +1487,199 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: ListView(
-                      children: groupedData.entries.map((entry) {
-                        final sajjanType = entry.key;
-                        final data = entry.value;
+                      children: [
+                        ...groupedData.entries.map((entry) {
+                          final sajjanType = entry.key;
+                          final data = entry.value;
 
-                        // Unique prabhavishetra & samparkashiti
-                        final prabhavishetraList = {...data.map((e) => e.prabhavishetra).toSet()}.toList();
-                        final samparkList = {...data.map((e) => e.samparkashiti).toSet()}.toList();
+                          // Unique prabhavishetra & samparkashiti
+                          final prabhavishetraList = {...data.map((e) => e.prabhavishetra).toSet()}.toList();
+                          final samparkList = {...data.map((e) => e.samparkashiti).toSet()}.toList();
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(height: 20),
-                            Center(
-                              child: Text(
-                                "${Statics.getLabel('SajjanShakti')} (${sajjanType})",
-                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 20),
+                              Center(
+                                child: Text(
+                                  "${Statics.getLabel('SajjanShakti')} (${sajjanType})",
+                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                ),
                               ),
-                            ),
-                            Table(
-                              border: TableBorder.all(),
-                              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                              children: [
-                                // Header Row
-                                TableRow(
-                                  decoration: BoxDecoration(
-                                    color: Colors.purpleAccent.shade200, // Header background
-                                  ),
-                                  children: [
-                                    TableCell(
-                                      child: Padding(
-                                        padding: EdgeInsets.all(8),
-                                        child: Text(
-                                          '${Statics.getLabel('SajjanShakti')} ${Statics.getLabel('samparkSthiti')}',
-                                          style: TextStyle(color: Colors.white),
-                                        ),
-                                      ),
+                              Table(
+                                border: TableBorder.all(),
+                                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                                children: [
+                                  // Header Row
+                                  TableRow(
+                                    decoration: BoxDecoration(
+                                      color: Colors.purpleAccent.shade200, // Header background
                                     ),
-                                    ...prabhavishetraList.map((header) => Padding(
-                                          padding: const EdgeInsets.all(8),
+                                    children: [
+                                      TableCell(
+                                        child: Padding(
+                                          padding: EdgeInsets.all(8),
                                           child: Text(
-                                            header!,
+                                            '${Statics.getLabel('SajjanShakti')} ${Statics.getLabel('samparkSthiti')}',
                                             style: TextStyle(color: Colors.white),
                                           ),
-                                        )),
-                                  ],
-                                ),
-                                // Data Rows
-                                ...samparkList.map((sampark) {
-                                  return TableRow(
+                                        ),
+                                      ),
+                                      ...prabhavishetraList.map((header) => Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text(
+                                              header!,
+                                              style: TextStyle(color: Colors.white),
+                                            ),
+                                          )),
+                                    ],
+                                  ),
+                                  // Data Rows
+                                  ...samparkList.map((sampark) {
+                                    return TableRow(
+                                      children: [
+                                        SizedBox(
+                                          width: 140,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text(sampark!),
+                                          ),
+                                        ),
+                                        ...prabhavishetraList.map((prabhav) {
+                                          final match = data.firstWhere(
+                                            (item) => item.samparkashiti == sampark && item.prabhavishetra == prabhav,
+                                            orElse: () => Sajjanshakkati(),
+                                          );
+                                          return Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text('${match.vasticnt ?? ''}'),
+                                          );
+                                        }),
+                                      ],
+                                    );
+                                  }).toList(),
+                                  // Total Row
+                                  TableRow(
+                                    decoration: BoxDecoration(color: Colors.grey.shade200),
                                     children: [
-                                      SizedBox(
-                                        width: 140,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8),
-                                          child: Text(sampark!),
+                                      Padding(
+                                        padding: EdgeInsets.all(8),
+                                        child: Text(
+                                          "${Statics.getLabel('Total')}",
+                                          style: TextStyle(fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                       ...prabhavishetraList.map((prabhav) {
-                                        final match = data.firstWhere(
-                                          (item) => item.samparkashiti == sampark && item.prabhavishetra == prabhav,
-                                          orElse: () => Sajjanshakkati(),
-                                        );
+                                        final total = data.where((item) => item.prabhavishetra == prabhav).fold<int>(0, (sum, item) => sum + (item.vasticnt ?? 0));
+
                                         return Padding(
                                           padding: const EdgeInsets.all(8),
-                                          child: Text('${match.vasticnt ?? ''}'),
+                                          child: Text(
+                                            '$total',
+                                            style: const TextStyle(fontWeight: FontWeight.bold),
+                                          ),
                                         );
                                       }),
                                     ],
-                                  );
-                                }).toList(),
-                                // Total Row
-                                TableRow(
-                                  decoration: BoxDecoration(color: Colors.grey.shade200),
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsets.all(8),
-                                      child: Text(
-                                        "${Statics.getLabel('Total')}",
-                                        style: TextStyle(fontWeight: FontWeight.bold),
-                                      ),
-                                    ),
-                                    ...prabhavishetraList.map((prabhav) {
-                                      final total = data.where((item) => item.prabhavishetra == prabhav).fold<int>(0, (sum, item) => sum + (item.vasticnt ?? 0));
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        }).toList(),
 
-                                      return Padding(
-                                        padding: const EdgeInsets.all(8),
-                                        child: Text(
-                                          '$total',
-                                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        // 👇 Grand Total Table Added Below
+                        Builder(
+                          builder: (context) {
+                            final allData = groupedData.values.expand((list) => list).toList();
+                            final allPrabhavishetra = allData.map((e) => e.prabhavishetra).toSet().toList();
+                            final allSampark = allData.map((e) => e.samparkashiti).toSet().toList();
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(height: 30),
+                                Center(
+                                  child: Text(
+                                    "${Statics.getLabel('SajjanShakti')} ${Statics.getLabel('completeAll')}",
+                                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                Table(
+                                  border: TableBorder.all(),
+                                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                                  children: [
+                                    TableRow(
+                                      decoration: BoxDecoration(
+                                        color: Colors.deepPurple.shade200,
+                                      ),
+                                      children: [
+                                        TableCell(
+                                          child: Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              "${Statics.getLabel('samparkSthiti')}",
+                                              style: TextStyle(color: Colors.white),
+                                            ),
+                                          ),
                                         ),
+                                        ...allPrabhavishetra.map(
+                                          (header) => Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              header ?? '',
+                                              style: TextStyle(color: Colors.white),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    ...allSampark.map((sampark) {
+                                      return TableRow(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(sampark ?? ''),
+                                          ),
+                                          ...allPrabhavishetra.map((prabhav) {
+                                            final total = allData.where((e) => e.samparkashiti == sampark && e.prabhavishetra == prabhav).fold<int>(0, (sum, e) => sum + (e.vasticnt ?? 0));
+                                            return Padding(
+                                              padding: EdgeInsets.all(8),
+                                              child: Text('$total'),
+                                            );
+                                          }),
+                                        ],
                                       );
-                                    }),
+                                    }).toList(),
+                                    TableRow(
+                                      decoration: BoxDecoration(color: Colors.grey.shade300),
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.all(8),
+                                          child: Text(
+                                            "${Statics.getLabel('Total')}",
+                                            style: TextStyle(fontWeight: FontWeight.bold),
+                                          ),
+                                        ),
+                                        ...allPrabhavishetra.map((prabhav) {
+                                          final total = allData.where((e) => e.prabhavishetra == prabhav).fold<int>(0, (sum, e) => sum + (e.vasticnt ?? 0));
+                                          return Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              '$total',
+                                              style: TextStyle(fontWeight: FontWeight.bold),
+                                            ),
+                                          );
+                                        }),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ],
-                            ),
-                          ],
-                        );
-                      }).toList(),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -1601,105 +1695,200 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: ListView(
-                      children: groupedDataAnyaPrabhaviLok.entries.map((entry) {
-                        final sajjanType = entry.key;
-                        final data = entry.value;
+                      children: [
+                        ...groupedDataAnyaPrabhaviLok.entries.map((entry) {
+                          final sajjanType = entry.key;
+                          final data = entry.value;
 
-                        // Unique prabhavishetra & samparkashiti
-                        final prabhavishetraList = {...data.map((e) => e.prabhavishetra).toSet()}.toList();
-                        final samparkList = {...data.map((e) => e.samparkashiti).toSet()}.toList();
+                          // Unique prabhavishetra & samparkashiti
+                          final prabhavishetraList = {...data.map((e) => e.prabhavishetra).toSet()}.toList();
+                          final samparkList = {...data.map((e) => e.samparkashiti).toSet()}.toList();
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(height: 20),
-                            Center(
-                              child: Text(
-                                "${Statics.getLabel('anyaPrabhaviLok')} (${sajjanType})",
-                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 20),
+                              Center(
+                                child: Text(
+                                  "${Statics.getLabel('anyaPrabhaviLok')} (${sajjanType})",
+                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                ),
                               ),
-                            ),
-                            Table(
-                              border: TableBorder.all(),
-                              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                              children: [
-                                // Header Row
-                                TableRow(
-                                  decoration: BoxDecoration(
-                                    color: Colors.purpleAccent.shade200, // Header background
-                                  ),
-                                  children: [
-                                    TableCell(
-                                      child: Padding(
-                                        padding: EdgeInsets.all(8),
-                                        child: Text(
-                                          '${Statics.getLabel('anyaPrabhaviLok')} ${Statics.getLabel('samparkSthiti')}',
-                                          style: TextStyle(color: Colors.white),
-                                        ),
-                                      ),
+                              Table(
+                                border: TableBorder.all(),
+                                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                                children: [
+                                  // Header Row
+                                  TableRow(
+                                    decoration: BoxDecoration(
+                                      color: Colors.purpleAccent.shade200, // Header background
                                     ),
-                                    ...prabhavishetraList.map((header) => Padding(
-                                          padding: const EdgeInsets.all(8),
+                                    children: [
+                                      TableCell(
+                                        child: Padding(
+                                          padding: EdgeInsets.all(8),
                                           child: Text(
-                                            header!,
+                                            '${Statics.getLabel('anyaPrabhaviLok')} ${Statics.getLabel('samparkSthiti')}',
                                             style: TextStyle(color: Colors.white),
                                           ),
-                                        )),
-                                  ],
-                                ),
-                                // Data Rows
-                                ...samparkList.map((sampark) {
-                                  return TableRow(
+                                        ),
+                                      ),
+                                      ...prabhavishetraList.map((header) => Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text(
+                                              header!,
+                                              style: TextStyle(color: Colors.white),
+                                            ),
+                                          )),
+                                    ],
+                                  ),
+                                  // Data Rows
+                                  ...samparkList.map((sampark) {
+                                    return TableRow(
+                                      children: [
+                                        SizedBox(
+                                          width: 140,
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text(sampark!),
+                                          ),
+                                        ),
+                                        ...prabhavishetraList.map((prabhav) {
+                                          final match = data.firstWhere(
+                                            (item) => item.samparkashiti == sampark && item.prabhavishetra == prabhav,
+                                            orElse: () => Anyaprabhavilok(),
+                                          );
+                                          return Padding(
+                                            padding: const EdgeInsets.all(8),
+                                            child: Text('${match.vasticnt ?? ''}'),
+                                          );
+                                        }),
+                                      ],
+                                    );
+                                  }).toList(),
+                                  // Total Row
+                                  TableRow(
+                                    decoration: BoxDecoration(color: Colors.grey.shade200),
                                     children: [
-                                      SizedBox(
-                                        width: 140,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8),
-                                          child: Text(sampark!),
+                                      Padding(
+                                        padding: EdgeInsets.all(8),
+                                        child: Text(
+                                          "${Statics.getLabel('Total')}",
+                                          style: TextStyle(fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                       ...prabhavishetraList.map((prabhav) {
-                                        final match = data.firstWhere(
-                                          (item) => item.samparkashiti == sampark && item.prabhavishetra == prabhav,
-                                          orElse: () => Anyaprabhavilok(),
-                                        );
+                                        final total = data.where((item) => item.prabhavishetra == prabhav).fold<int>(0, (sum, item) => sum + (item.vasticnt ?? 0));
+
                                         return Padding(
                                           padding: const EdgeInsets.all(8),
-                                          child: Text('${match.vasticnt ?? ''}'),
+                                          child: Text(
+                                            '$total',
+                                            style: const TextStyle(fontWeight: FontWeight.bold),
+                                          ),
                                         );
                                       }),
                                     ],
-                                  );
-                                }).toList(),
-                                // Total Row
-                                TableRow(
-                                  decoration: BoxDecoration(color: Colors.grey.shade200),
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsets.all(8),
-                                      child: Text(
-                                        "${Statics.getLabel('Total')}",
-                                        style: TextStyle(fontWeight: FontWeight.bold),
-                                      ),
-                                    ),
-                                    ...prabhavishetraList.map((prabhav) {
-                                      final total = data.where((item) => item.prabhavishetra == prabhav).fold<int>(0, (sum, item) => sum + (item.vasticnt ?? 0));
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        }).toList(),
 
-                                      return Padding(
-                                        padding: const EdgeInsets.all(8),
-                                        child: Text(
-                                          '$total',
-                                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        // ✅ Grand Total Table
+                        Builder(
+                          builder: (context) {
+                            final allData = groupedDataAnyaPrabhaviLok.values.expand((list) => list).toList();
+                            final allPrabhavishetra = allData.map((e) => e.prabhavishetra).toSet().toList();
+                            final allSampark = allData.map((e) => e.samparkashiti).toSet().toList();
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(height: 30),
+                                Center(
+                                  child: Text(
+                                    "${Statics.getLabel('anyaPrabhaviLok')} ${Statics.getLabel('completeAll')}",
+                                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                Table(
+                                  border: TableBorder.all(),
+                                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                                  children: [
+                                    // Header Row
+                                    TableRow(
+                                      decoration: BoxDecoration(
+                                        color: Colors.deepPurple.shade200,
+                                      ),
+                                      children: [
+                                        TableCell(
+                                          child: Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              "${Statics.getLabel('samparkSthiti')}",
+                                              style: TextStyle(color: Colors.white),
+                                            ),
+                                          ),
                                         ),
+                                        ...allPrabhavishetra.map((header) => Padding(
+                                              padding: EdgeInsets.all(8),
+                                              child: Text(
+                                                header ?? '',
+                                                style: TextStyle(color: Colors.white),
+                                              ),
+                                            )),
+                                      ],
+                                    ),
+                                    // Data Rows
+                                    ...allSampark.map((sampark) {
+                                      return TableRow(
+                                        children: [
+                                          Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(sampark ?? ''),
+                                          ),
+                                          ...allPrabhavishetra.map((prabhav) {
+                                            final total = allData.where((e) => e.samparkashiti == sampark && e.prabhavishetra == prabhav).fold<int>(0, (sum, e) => sum + (e.vasticnt ?? 0));
+                                            return Padding(
+                                              padding: EdgeInsets.all(8),
+                                              child: Text('$total'),
+                                            );
+                                          }),
+                                        ],
                                       );
-                                    }),
+                                    }).toList(),
+                                    // Final Row - Total of all columns
+                                    TableRow(
+                                      decoration: BoxDecoration(color: Colors.grey.shade300),
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.all(8),
+                                          child: Text(
+                                            "${Statics.getLabel('Total')}",
+                                            style: TextStyle(fontWeight: FontWeight.bold),
+                                          ),
+                                        ),
+                                        ...allPrabhavishetra.map((prabhav) {
+                                          final total = allData.where((e) => e.prabhavishetra == prabhav).fold<int>(0, (sum, e) => sum + (e.vasticnt ?? 0));
+                                          return Padding(
+                                            padding: EdgeInsets.all(8),
+                                            child: Text(
+                                              '$total',
+                                              style: TextStyle(fontWeight: FontWeight.bold),
+                                            ),
+                                          );
+                                        }),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ],
-                            ),
-                          ],
-                        );
-                      }).toList(),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],

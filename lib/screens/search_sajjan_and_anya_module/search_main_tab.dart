@@ -225,8 +225,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
   static const List<({int value, String key, String fallback, Color activeColor})> _dataFilterOptions = [
     (value: 0, key: 'all', fallback: 'सर्व', activeColor: Color(0xFF9C2AA0)),
-    (value: 1, key: 'proper', fallback: 'योग्य', activeColor: Color(0xFF1E8E3E)),
-    (value: 2, key: 'improper', fallback: 'अयोग्य', activeColor: Color(0xFFC62828)),
+    (value: 1, key: 'proper', fallback: 'माहिती पूर्ण', activeColor: Color(0xFF1E8E3E)),
+    (value: 2, key: 'improper', fallback: 'माहिती अपूर्ण', activeColor: Color(0xFFC62828)),
   ];
 
   SearchSajjanAnyaRespModel? response;
@@ -379,7 +379,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                       const SizedBox(width: 5),
                     ],
                     Text(
-                      displayLabel,
+                      Statics.getLabel(displayLabel, returnKey: true),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -529,14 +529,14 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             foregroundColor: Colors.white,
             child: const Icon(Icons.delete_outline_rounded),
           ),
-        FloatingActionButton(
+        /*FloatingActionButton(
           heroTag: 'fab_export',
           tooltip: Statics.getLabel('ExportToExcel'),
           onPressed: _onExportPressed,
           backgroundColor: Colors.green.shade600,
           foregroundColor: Colors.white,
           child: const Icon(Icons.download_rounded),
-        ),
+        ),*/
       ],
     );
   }
@@ -1303,13 +1303,35 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.white,
           title: Center(
-            child: Text(
-              "${Statics.getLabel('SajjanShaktiDetails')}",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
-                color: Colors.purpleAccent,
-              ),
+            child: Column(
+              children: [
+                Text(
+                  "${Statics.getLabel('SajjanShaktiDetails')}",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    color: Colors.purpleAccent,
+                  ),
+                ),
+                Text(
+                  [
+                    selectedData.mahanagar,
+                    selectedData.vibhag,
+                    selectedData.bhaag,
+                    selectedData.nagar,
+                    selectedData.upnagar,
+                    selectedData.mandal,
+                    selectedData.vastigram,
+                  ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: Colors.purpleAccent,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
+                ),
+              ],
             ),
           ),
           content: SingleChildScrollView(
@@ -1368,13 +1390,35 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           backgroundColor: Colors.white,
           title: Center(
-            child: Text(
-              "${Statics.getLabel('anyaPrabhaviLokDetails')}",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 20,
-                color: Colors.purpleAccent,
-              ),
+            child: Column(
+              children: [
+                Text(
+                  "${Statics.getLabel('anyaPrabhaviLokDetails')}",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20,
+                    color: Colors.purpleAccent,
+                  ),
+                ),
+                Text(
+                  [
+                    selectedData.mahanagar,
+                    selectedData.vibhag,
+                    selectedData.bhaag,
+                    selectedData.nagar,
+                    selectedData.upnagar,
+                    selectedData.mandal,
+                    selectedData.vastigram,
+                  ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: Colors.purpleAccent,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
+                ),
+              ],
             ),
           ),
           content: SingleChildScrollView(

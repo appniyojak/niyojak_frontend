@@ -321,7 +321,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
             },
           );
         } else {
-          Statics.showMessageDialog(context, Statics.getLabel('NoDataAvailable'));
+          Statics.showMessageDialog(context, Statics.getLabel('NoDataFound'));
         }
       } catch (e) {
         Navigator.of(context).pop();

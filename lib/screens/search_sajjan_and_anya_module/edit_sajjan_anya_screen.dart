@@ -25,6 +25,9 @@ class EditSajjanAnyaScreen extends StatefulWidget {
 class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
   List<Vastisarsajjanshakti> sajjanShaktiDataList = [];
 
+  late Vastisarsajjanshakti _sajjan;
+  late VastisarAnyaprabhavilokam _anya;
+
   bool _isFirstCall = true;
   Map<String, dynamic>? args;
 
@@ -100,7 +103,7 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
   setFormData(Map<String, dynamic> data, int type) async {
     log("PRINTING DATA >>>>>>>>>>> ${jsonEncode(data)}");
     if (type == 1) {
-      final _sajjan = Vastisarsajjanshakti.fromJson(data);
+      _sajjan = Vastisarsajjanshakti.fromJson(data);
       sajjanShaktiNameController.text = _sajjan.name ?? "";
       sajjanShaktiAddressController.text = _sajjan.address ?? "";
       sajjanShaktiPhoneController.text = _sajjan.doorabhaash ?? "";
@@ -124,7 +127,7 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
       sajjanShaktiContactPersonNameController.text = _sajjan.samparkasutranava ?? "";
       sajjanShaktiContactPersonDoorbhashController.text = _sajjan.samparkasutraMobileNumber ?? "";
     } else {
-      final _anya = VastisarAnyaprabhavilokam.fromJson(data);
+      _anya = VastisarAnyaprabhavilokam.fromJson(data);
       anyaPrabhaviLokNaavController.text = _anya.name ?? "";
       anyaPrabhaviLokAddressController.text = _anya.address ?? "";
       anyaPrabhaviLokMobileNoController.text = _anya.doorabhaash ?? "";
@@ -375,6 +378,25 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                         "${Statics.getLabel('SajjanShakti')}",
                         style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.w600, fontSize: 20),
                       ),
+                      SizedBox(height: 10),
+                      Text(
+                        [
+                          _sajjan.mahanagar,
+                          _sajjan.vibhag,
+                          _sajjan.bhaag,
+                          _sajjan.nagar,
+                          _sajjan.upnagar,
+                          _sajjan.mandal,
+                          _sajjan.vastigram,
+                        ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: Colors.purpleAccent,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: true,
+                      ),
                       Divider(
                         color: Colors.grey,
                       ),
@@ -549,12 +571,29 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                         "${Statics.getLabel('anyaPrabhaviLok')}",
                         style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.w600, fontSize: 20),
                       ),
+                      SizedBox(height: 10),
+                      Text(
+                        [
+                          _anya.mahanagar,
+                          _anya.vibhag,
+                          _anya.bhaag,
+                          _anya.nagar,
+                          _anya.upnagar,
+                          _anya.mandal,
+                          _anya.vastigram,
+                        ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: Colors.purpleAccent,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: true,
+                      ),
                       Divider(
                         color: Colors.grey,
                       ),
-                      SizedBox(
-                        height: 10,
-                      ),
+                      SizedBox(height: 10),
                       textControllerField2(
                         name: "${Statics.getLabel('Name')}",
                         controller: anyaPrabhaviLokNaavController,
@@ -860,6 +899,8 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                           }
 
                           if (isValid) {
+                            sajjanShaktiDataList = [];
+                            log("logging sajjanShaktiPhoneController >>>>>> ${sajjanShaktiPhoneController.text}");
                             Vastisarsajjanshakti newData = Vastisarsajjanshakti(
                               name: sajjanShaktiNameController.text.trim(),
                               address: sajjanShaktiAddressController.text.trim(),
@@ -883,6 +924,7 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                               pkid: args?["sajjanAnyaModel"]["pkid"],
                               isfemale: isFemale,
                             );
+
                             sajjanShaktiDataList.add(newData);
                           }
                         }
@@ -920,6 +962,7 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                           }
 
                           if (isValid) {
+                            anyaPrabhaviLokDataList = [];
                             VastisarAnyaprabhavilokam newData = VastisarAnyaprabhavilokam(
                               name: anyaPrabhaviLokNaavController.text,
                               address: anyaPrabhaviLokAddressController.text,

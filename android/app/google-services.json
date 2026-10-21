@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "1086430340320-fvn5teu7qh5gdm6i17hjt8o4e1fbb3gi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softiq.niyojak_dev",
+            "certificate_hash": "103d0568868ede0f01ca432149712835bbecfe1a"
+          }
+        },
+        {
+          "client_id": "1086430340320-ulo7162sj1b5e176qt6n372pdlqodpon.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softiq.niyojak_dev",
+            "certificate_hash": "58560246eb1bcebcdae64c9cd105ec8d427ca58c"
+          }
+        },
+        {
           "client_id": "1086430340320-i29kv1g19sojtinrbe2sb5ng8em1i9im.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -31,10 +47,10 @@
               "client_type": 3
             },
             {
-              "client_id": "1086430340320-6ct5o8geqaiuh5tn3ai5s9eq7v61kt9t.apps.googleusercontent.com",
+              "client_id": "1086430340320-2iso58juun8v0sqmtjol8imm3l0oc0cq.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.app.niyojakProd"
+                "bundle_id": "com.app.niyojakDev"
               }
             }
           ]
@@ -49,6 +65,22 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "1086430340320-53h19u2m8sp4du893mij04is7sqgi6s0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softiq.niyojak_prod",
+            "certificate_hash": "58560246eb1bcebcdae64c9cd105ec8d427ca58c"
+          }
+        },
+        {
+          "client_id": "1086430340320-98q3fk1mj3q1a3n356nshn3s69q543lc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.softiq.niyojak_prod",
+            "certificate_hash": "103d0568868ede0f01ca432149712835bbecfe1a"
+          }
+        },
         {
           "client_id": "1086430340320-bf7sth7bsb9sfqa2gejs5kbqn069f3h1.apps.googleusercontent.com",
           "client_type": 1,
@@ -91,10 +123,46 @@
               "client_type": 3
             },
             {
-              "client_id": "1086430340320-6ct5o8geqaiuh5tn3ai5s9eq7v61kt9t.apps.googleusercontent.com",
+              "client_id": "1086430340320-2iso58juun8v0sqmtjol8imm3l0oc0cq.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.app.niyojakProd"
+                "bundle_id": "com.app.niyojakDev"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1086430340320:android:50e16e346b886246e51c85",
+        "android_client_info": {
+          "package_name": "com.softiq.niyojak_uat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1086430340320-i29kv1g19sojtinrbe2sb5ng8em1i9im.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDFVIJZsoZlGeWrYybnRrddfG-OyiMKMUg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1086430340320-i29kv1g19sojtinrbe2sb5ng8em1i9im.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1086430340320-2iso58juun8v0sqmtjol8imm3l0oc0cq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.app.niyojakDev"
               }
             }
           ]

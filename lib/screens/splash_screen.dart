@@ -145,8 +145,11 @@ class _SplashScreenCheckState extends State<SplashScreenCheck> {
       }
     }
     _refreshController.refreshCompleted();
-    if (landingPage.toString() == "EditSwayamsevakScreen") {
+    print("going to landingPage >>>>>>>>>>>>  $landingPage");
+    if (landingPage is EditSwayamsevakScreen) {
+      print("going to EditSwayamsevakScreen");
       if (Statics.userDetails['userID'] != null) {
+        print("going to EditSwayamsevakScreen >>>>>>>>>>>> ");
         Navigator.of(contx).pushReplacementNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(int.parse(Statics.userDetails['userID']), Statics.getLabel('EditMenu')));
       }
     } else if (landingPage is HomeScreen || landingPage is GruhAbhiyaanMainTabScreen) {
@@ -154,6 +157,7 @@ class _SplashScreenCheckState extends State<SplashScreenCheck> {
       // deferred cold-start notification route on top of this screen.
       PushNotificationService.instance.dispatchAfterStartup(contx, landingPage);
     } else {
+      print("going to last else");
       Navigator.of(contx).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => landingPage));
     }
   }

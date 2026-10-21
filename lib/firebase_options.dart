@@ -51,18 +51,19 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDFVIJZsoZlGeWrYybnRrddfG-OyiMKMUg',
-    appId: '1:1086430340320:android:1695c34ef3e4ff72e51c85',
+    appId: '1:1086430340320:android:58eacd0a10cb54f0e51c85',
     messagingSenderId: '1086430340320',
     projectId: 'niyojak-cdd79',
-    storageBucket: 'niyojak-cdd79.appspot.com',
+    storageBucket: 'niyojak-cdd79.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBHMYMcFjAD97YNsT_FexDVaEU7JKK5My4',
-    appId: '1:1086430340320:ios:dd2f27efc63fde61e51c85',
+    appId: '1:1086430340320:ios:dc6d1623a7a72877e51c85',
     messagingSenderId: '1086430340320',
     projectId: 'niyojak-cdd79',
-    storageBucket: 'niyojak-cdd79.appspot.com',
-    iosBundleId: 'com.example.niyojakProd',
+    storageBucket: 'niyojak-cdd79.firebasestorage.app',
+    androidClientId: '1086430340320-53h19u2m8sp4du893mij04is7sqgi6s0.apps.googleusercontent.com',
+    iosClientId: '1086430340320-6ct5o8geqaiuh5tn3ai5s9eq7v61kt9t.apps.googleusercontent.com',
+    iosBundleId: 'com.app.niyojakProd',
   );
 }

@@ -365,7 +365,7 @@ class _SankalitDataNamesViewState extends State<SankalitDataNamesView> {
       body: groupedData.isEmpty
           ? Center(
               child: Text(
-                Statics.getLabel('NoDataAvailable'),
+                Statics.getLabel('NoDataFound'),
                 style: const TextStyle(fontSize: 16),
               ),
             )

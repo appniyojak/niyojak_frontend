@@ -81,11 +81,21 @@ import 'offline_data_api_repo.dart';
 
 const String _flavor = String.fromEnvironment('FLUTTER_APP_FLAVOR', defaultValue: 'dev');
 
-const String baseUrl = _flavor == 'prod' ? 'http://114.79.135.131:8014' : 'http://94.136.191.127:8074';
+const String baseUrl = _flavor == 'prod'
+    ? 'http://114.79.135.131:8014'
+    : _flavor == 'uat'
+        ? 'http://94.136.191.127:8022'
+        : 'http://94.136.191.127:8074';
 
-const String baseUrlAPI = _flavor == 'prod' ? 'http://114.79.135.131:8014/WCFServices/NiyojakProdMobileApp.svc' : 'http://94.136.191.127:8074/WCFServices/NiyojakProdMobileApp.svc';
+const String baseUrlAPI = _flavor == 'prod'
+    ? 'http://114.79.135.131:8014/WCFServices/NiyojakProdMobileApp.svc'
+    : _flavor == 'uat'
+        ? 'http://94.136.191.127:8022/WCFServices/NiyojakProdMobileApp.svc'
+        : 'http://94.136.191.127:8074/WCFServices/NiyojakProdMobileApp.svc';
 
-bool isDevelopment = _flavor != 'prod';
+bool isDevelopment = _flavor == 'dev';
+bool isUat = _flavor == 'uat';
+bool isProduction = _flavor == 'prod';
 
 // bool isDevelopment = baseUrl == 'http://94.136.191.127:8074';
 //

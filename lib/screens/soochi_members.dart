@@ -396,16 +396,18 @@ class _SoochiMembersState extends State<SoochiMembers> {
                                     title: Text(suggestion["FullName"]),
                                     subtitle: Wrap(
                                       children: [
+                                        if (suggestion["DaayitvaGeoUnitName"] != null)
+                                          Text(
+                                            "${suggestion["DaayitvaGeoUnitName"] ?? ""} - ",
+                                            style: TextStyle(fontSize: 12),
+                                          ),
+                                        if (suggestion["LevelName"] != null)
+                                          Text(
+                                            "${suggestion["LevelName"] ?? ""} - ",
+                                            style: TextStyle(fontSize: 12),
+                                          ),
                                         Text(
-                                          suggestion["DaayitvaGeoUnitName"] + "-",
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                        Text(
-                                          suggestion["LevelName"] + "-",
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                        Text(
-                                          suggestion["DaayitvaName"],
+                                          (suggestion["DaayitvaName"] ?? "--").toString(),
                                           style: TextStyle(fontSize: 12),
                                         ),
                                       ],

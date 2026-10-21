@@ -9,13 +9,21 @@ A new Flutter project.
 ## Build AAB
 
 ### Dev
+
 ```bash
 flutter build appbundle --flavor dev
 ```
 
 ### Prod
+
 ```bash
 flutter build appbundle --flavor prod
+```
+
+### UAT
+
+```bash
+flutter build appbundle --flavor uat
 ```
 
 ---
@@ -23,13 +31,21 @@ flutter build appbundle --flavor prod
 ## Run App
 
 ### Dev
+
 ```bash
 flutter run --flavor dev
 ```
 
 ### Prod
+
 ```bash
 flutter run --flavor prod
+```
+
+### UAT
+
+```bash
+flutter run --flavor uat
 ```
 
 ---
@@ -37,14 +53,23 @@ flutter run --flavor prod
 ## Build APK
 
 ### Dev
+
 ```bash
 flutter build apk --flavor dev
 ```
 
 ### Prod
+
 ```bash
 flutter build apk --flavor prod
 ```
+
+### UAT
+
+```bash
+flutter build apk --flavor uat
+```
+
 ---
 
 This project is a starting point for a Flutter application.

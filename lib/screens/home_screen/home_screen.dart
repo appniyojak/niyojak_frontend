@@ -4475,7 +4475,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _cardTile(Statics.getLabel('searchSwayamsevakTransferLabel'), () => Navigator.of(context).pushNamed(SearchSwayamsevakTransfer.routeName)),
         ]),
         _cardRow([
-          _cardTile(Statics.getLabel('SajjanAndAnya'), () => Navigator.of(context).pushNamed(SearchSajjanAnyaMainTab.routeName)),
+          if (userLevelId != 1) _cardTile(Statics.getLabel('SajjanAndAnya'), () => Navigator.of(context).pushNamed(SearchSajjanAnyaMainTab.routeName)),
           if (_showRjbNidhiTile(level, daayitva))
             _cardTile(Statics.getLabel('searchRamJanmabhoomiNidhiSankalanVrutta'), () => Navigator.of(context).pushNamed(SearchRamJanmaBhoomiNidhiSankalan.routeName)),
         ]),

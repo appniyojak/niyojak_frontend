@@ -2404,8 +2404,8 @@ Map<String, String> resEnglish = {
   'alreadyExistMobile': "The entered number already exists, please enter a different mobile number.",
   'data': "Data",
   'all': "All",
-  'proper': "Proper",
-  'improper': "Improper",
+  'proper': "Complete Information",
+  'improper': "Incomplete Information",
 };
 
 ///1,584
@@ -4826,8 +4826,8 @@ Map<String, String> resMarathi = {
   'alreadyExistMobile': "प्रविष्ट केलेला दूरभाष आधीच नोंदणीकृत आहे. कृपया वेगळा दूरभाष प्रविष्ट करा.",
   'data': "माहिती",
   'all': "सर्व",
-  'proper': "योग्य",
-  'improper': "अयोग्य",
+  'proper': "माहिती पूर्ण",
+  'improper': "माहिती अपूर्ण",
 };
 
 ///1,583
@@ -7246,6 +7246,6 @@ Map<String, String> resHindi = {
   'alreadyExistMobile': "दर्ज किया गया दूरभाष पहले से पंजीकृत है। कृपया कोई दूसरा दूरभाष दर्ज करें।",
   'data': "डेटा",
   'all': "सभी",
-  'proper': "उचित",
-  'improper': "अनुचित",
+  'proper': "पूर्ण जानकारी",
+  'improper': "अपूर्ण जानकारी",
 };
