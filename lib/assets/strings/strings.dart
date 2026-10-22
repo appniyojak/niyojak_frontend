@@ -2406,6 +2406,7 @@ Map<String, String> resEnglish = {
   'all': "All",
   'proper': "Complete Information",
   'improper': "Incomplete Information",
+  'SaveAsDraftLabel': "Save As Draft Label",
 };
 
 ///1,584
@@ -4828,6 +4829,7 @@ Map<String, String> resMarathi = {
   'all': "सर्व",
   'proper': "माहिती पूर्ण",
   'improper': "माहिती अपूर्ण",
+  'SaveAsDraftLabel': "ड्राफ्ट म्हणून जतन करा",
 };
 
 ///1,583
@@ -7248,4 +7250,5 @@ Map<String, String> resHindi = {
   'all': "सभी",
   'proper': "पूर्ण जानकारी",
   'improper': "अपूर्ण जानकारी",
+  'SaveAsDraftLabel': "ड्राफ्ट में सहेजें",
 };

@@ -14,6 +14,7 @@ import '../../providers/bals.dart';
 import '../../utils/globals.dart';
 import '../../utils/multi_select_option_widget.dart';
 import '../../widgets/draft_indicator.dart';
+import '../../widgets/predictive_save_button.dart';
 
 class SewaDaysGroupData {
   final int groupId;
@@ -360,7 +361,7 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
     }
   }
 
-  Future<void> _submit(BuildContext context) async {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       // Invalid!
       return;
@@ -376,7 +377,7 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
       _isLoading = true;
     });
     try {
-      await saveVruttaDetails(context);
+      await saveVruttaDetails();
     } on Exception catch (error, stack) {
       log(error.toString());
       log(stack.toString());
@@ -392,7 +393,7 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
     });
   }
 
-  saveVruttaDetails(BuildContext context) async {
+  saveVruttaDetails() async {
     var inputData = {
       "ShaakhaaVruttaID": int.tryParse(widget.vruttaID ?? "") ?? 0,
       "PraantID": 1,
@@ -1119,28 +1120,11 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
                           },
                         ),
                         SizedBox(height: 20),
-                        Center(
-                          child: (_isLoading)
-                              ? CircularProgressIndicator()
-                              : (_isFormViewOnly || widget.viewType == "ViewMenu")
-                                  ? Text(Statics.getLabel('canNotMakeChanges'))
-                                  : MaterialButton(
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 15,
-                                        vertical: 8,
-                                      ),
-                                      color: Theme.of(context).primaryColor,
-                                      textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
-                                      onPressed: () {
-                                        // return;
-                                        _submit(context);
-                                      },
-                                      child: Text(
-                                        Statics.getLabel('Submit'),
-                                        style: TextStyle(fontSize: 25),
-                                      ),
-                                    ),
+                        PredictiveSaveButton(
+                          isLoading: _isLoading,
+                          readOnly: _isFormViewOnly || widget.viewType == "ViewMenu",
+                          isDraftCapable: true,
+                          onPressed: _submit,
                         )
                       ]),
                     ),

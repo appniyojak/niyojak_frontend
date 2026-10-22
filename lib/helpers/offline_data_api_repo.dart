@@ -24,6 +24,7 @@
 // cache — otherwise "offline: check master table" would never find anything.
 // ─────────────────────────────────────────────────────────────────────────
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -32,6 +33,8 @@ import 'package:http/http.dart' as http;
 import 'package:niyojak_prod/helpers/static_data.dart';
 
 import 'database_helper.dart';
+import 'static_data.dart' as Statics;
+import 'updated_proj_structure/network_provider.dart';
 
 enum DraftRecordSource { masterOnline, masterOffline, draft, newEntry }
 
@@ -58,6 +61,15 @@ class DraftSaveResult {
   final DraftSaveOutcome outcome;
 
   const DraftSaveResult({required this.data, required this.outcome});
+
+  /// True if the data was staged locally into SQLite (offline or fallback)
+  bool get isDraft => outcome == DraftSaveOutcome.savedToDraftOffline || outcome == DraftSaveOutcome.savedToDraftFallback;
+
+  /// True if successfully saved to the backend server
+  bool get isServerSuccess => outcome == DraftSaveOutcome.savedToServer;
+
+  /// True if write was prevented because masterOffline is read-only
+  bool get isBlocked => outcome == DraftSaveOutcome.blockedMasterOffline;
 }
 
 class OfflineDataApiRepo {
@@ -220,29 +232,57 @@ class OfflineDataApiRepo {
     String discriminatorColumn = 'tablename',
   }) async {
     final keyValues = keyColumns.map((k) => formData[k]).toList();
-    final connected = await isInternetConnected();
 
-    if (loadedSource == DraftRecordSource.masterOffline && connected != true) {
-      return DraftSaveResult(data: null, outcome: DraftSaveOutcome.blockedMasterOffline);
+    // 1. FAST PATH: If NetworkProvider already knows device is offline / server down,
+    // save to local SQLite draft immediately (0ms latency).
+    final isBlocked = NetworkProvider.instance.isBlocked;
+    if (isBlocked) {
+      if (loadedSource == DraftRecordSource.masterOffline) {
+        return const DraftSaveResult(data: null, outcome: DraftSaveOutcome.blockedMasterOffline);
+      }
+      log("[OfflineDataApiRepo] Fast-path offline save to $draftTableName");
+      await _upsertDraft(draftTableName, formData, keyColumns, discriminatorColumn, masterTableName);
+      return const DraftSaveResult(data: null, outcome: DraftSaveOutcome.savedToDraftOffline);
+    }
+
+    // 2. Re-confirm reachability
+    final connected = await isInternetConnected(showToast: false);
+
+    if (loadedSource == DraftRecordSource.masterOffline && !connected) {
+      return const DraftSaveResult(data: null, outcome: DraftSaveOutcome.blockedMasterOffline);
+    }
+
+    if (!connected) {
+      log("[OfflineDataApiRepo] Device offline — saving directly to $draftTableName");
+      await _upsertDraft(draftTableName, formData, keyColumns, discriminatorColumn, masterTableName);
+      return const DraftSaveResult(data: null, outcome: DraftSaveOutcome.savedToDraftOffline);
     }
 
     log("Printing the inputData >>>>>>>>> $formData");
 
-    if (connected == true) {
+    // 3. Online save — let the API hit naturally with NO client-side timeout limit
+    try {
       final res = await saveToApi();
 
-      if (res != null && (res["Status"].toString() == "200" || res["Status"].toString() == "Success")) {
+      if (res != null && (res["Status"].toString() == "200" || res["Status"].toString() == "Success" || res["Status"].toString() == "true")) {
+        // Delete local draft once confirmed saved on server
         await _deleteDraftRow(draftTableName, keyColumns, keyValues, discriminatorColumn, masterTableName);
-        // await _cacheMasterRow(masterTableName, formData, keyColumns);
         return DraftSaveResult(data: res, outcome: DraftSaveOutcome.savedToServer);
       }
 
+      // Server responded with an error/non-200 -> stage as draft fallback
       await _upsertDraft(draftTableName, formData, keyColumns, discriminatorColumn, masterTableName);
       return DraftSaveResult(data: res, outcome: DraftSaveOutcome.savedToDraftFallback);
-    }
+    } catch (e, st) {
+      log("[OfflineDataApiRepo] saveToApi network error: $e — staging to draft fallback", error: e, stackTrace: st);
 
-    await _upsertDraft(draftTableName, formData, keyColumns, discriminatorColumn, masterTableName);
-    return DraftSaveResult(data: null, outcome: DraftSaveOutcome.savedToDraftOffline);
+      // Notify NetworkProvider that connection failed
+      unawaited(NetworkProvider.instance.refresh());
+
+      // Safe fallback: local SQLite draft is saved so user never loses their data
+      await _upsertDraft(draftTableName, formData, keyColumns, discriminatorColumn, masterTableName);
+      return const DraftSaveResult(data: null, outcome: DraftSaveOutcome.savedToDraftFallback);
+    }
   }
 
   // ── shared core ─────────────────────────────────────────────────────
@@ -257,26 +297,37 @@ class OfflineDataApiRepo {
   }) async {
     Future<R?> local() async {
       if (skipLocalFallback?.call() ?? false) return null;
-      log("falling back to local data");
+      log("[OfflineDataApiRepo] Falling back to local SQLite data");
       return await fromLocal();
     }
 
-    final connected = await isInternetConnected(showToast: showInternetToast);
-    if (connected != true) {
-      log("offline — going straight to local");
+    // 1. FAST PATH: If already known to be blocked, go straight to local SQLite (0ms)
+    if (NetworkProvider.instance.isBlocked) {
+      log("[OfflineDataApiRepo] Network blocked — reading local immediately");
+      if (showInternetToast) Statics.showToast(Statics.getLabel('internetNotConnected'));
       return local();
     }
 
+    // 2. Confirm reachability
+    final connected = await isInternetConnected(showToast: showInternetToast);
+    if (!connected) {
+      log("[OfflineDataApiRepo] Offline — going straight to local");
+      return local();
+    }
+
+    // 3. Online fetch — executes naturally without artificial timeouts
     try {
       final result = await apiCall();
       if (result != null) {
         if (onApiSuccess != null) await onApiSuccess(result);
         return result;
       }
-      log("api call returned null — falling back to local");
+      log("[OfflineDataApiRepo] API returned null — falling back to local");
       return await local();
     } catch (e, st) {
-      log("Exception at _fetch >>>>>>>>> $e", error: e, stackTrace: st);
+      log("[OfflineDataApiRepo] Exception at _fetch >>>>>>>>> $e", error: e, stackTrace: st);
+      // Inform NetworkProvider that the connection failed
+      unawaited(NetworkProvider.instance.refresh());
       return fallbackOnException ? await local() : null;
     }
   }

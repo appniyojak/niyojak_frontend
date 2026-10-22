@@ -16,6 +16,7 @@ import '../../../providers/bals.dart';
 import '../../../utils/globals.dart';
 import '../../../utils/multi_select_option_widget.dart';
 import '../../../widgets/draft_indicator.dart';
+import '../../../widgets/predictive_save_button.dart';
 import '../../shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 
 class ShakhaaSaptahFormScreen extends StatefulWidget {
@@ -1067,25 +1068,11 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
                           },
                         ),
                         SizedBox(height: 20),
-                        Center(
-                          child: (_isLoading)
-                              ? CircularProgressIndicator()
-                              : (_isFormViewOnly || widget.viewType == "ViewMenu")
-                                  ? Text(Statics.getLabel('canNotMakeChanges'))
-                                  : MaterialButton(
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 15,
-                                        vertical: 8,
-                                      ),
-                                      color: Theme.of(context).primaryColor,
-                                      textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
-                                      onPressed: _submit,
-                                      child: Text(
-                                        Statics.getLabel('Submit'),
-                                        style: TextStyle(fontSize: 25),
-                                      ),
-                                    ),
+                        PredictiveSaveButton(
+                          isLoading: _isLoading,
+                          readOnly: _isFormViewOnly || widget.viewType == "ViewMenu",
+                          isDraftCapable: true,
+                          onPressed: _submit,
                         )
                       ]),
                     ),

@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:developer' as dev;
 import 'dart:io';
 import 'dart:math';
 
 import 'package:background_downloader/background_downloader.dart';
 
 import '../../models/response_model/media_download_master_model.dart';
+import '../updated_proj_structure/network_provider.dart';
 import 'media_downloader_helper.dart';
 
 /// What requestDownload() found/did — lets the caller update its UI
@@ -79,6 +81,7 @@ class MediaDownloadService {
   final Map<String, int> _lastPersistedProgress = {};
 
   bool _started = false;
+  StreamSubscription? _reconnectedSub;
 
   Future<void> start() async {
     if (_started) return;
@@ -97,6 +100,12 @@ class MediaDownloadService {
     // Activates persistence and resumes tracking of tasks that were
     // in-flight when the app was last killed.
     await FileDownloader().start();
+
+    // Auto-resume pending downloads whenever internet connectivity returns
+    _reconnectedSub = NetworkProvider.instance.onReconnected.listen((_) async {
+      dev.log('[MediaDownloadService] Reconnected — waking up pending download queue');
+      await _dispatchPendingToDownloader();
+    });
 
     await _reconcileAfterRestart();
     await _refreshCounts();
@@ -172,6 +181,11 @@ class MediaDownloadService {
   /// version's docs) so it also jumps ahead within the native holding queue,
   /// not just ahead of our own Dart-side dispatch loop.
   Future<void> _dispatchSingleImmediately(MediaDownloadQueueItem item) async {
+    if (NetworkProvider.instance.isBlocked) {
+      dev.log('[MediaDownloadService] Network blocked — keeping task ${item.taskId} as pending for reconnect.');
+      return;
+    }
+
     final task = DownloadTask(
       taskId: item.taskId,
       url: '$mediaBaseUrl/${item.remoteFilepath}',
@@ -196,10 +210,23 @@ class MediaDownloadService {
   }
 
   Future<void> _dispatchPendingToDownloader() async {
+    // 1. Guard: Never dispatch if offline or server unreachable
+    if (NetworkProvider.instance.isBlocked) {
+      dev.log('[MediaDownloadService] Network blocked — deferring download queue until online.');
+      return;
+    }
+
     final pending = await MediaDownloadQueueDao.getByStatus('pending');
     if (pending.isEmpty) return;
 
-    final tasks = pending
+    // 2. Throttle: If connection is slow, dispatch only 1 task at a time to prevent
+    // bandwidth starvation for foreground screens. On good networks, dispatch all.
+    final isSlow = NetworkProvider.instance.isSlow;
+    final itemsToDispatch = isSlow ? pending.take(1).toList() : pending;
+
+    dev.log('[MediaDownloadService] Dispatching ${itemsToDispatch.length} of ${pending.length} pending task(s) (slow network: $isSlow)');
+
+    final tasks = itemsToDispatch
         .map((item) => DownloadTask(
               taskId: item.taskId,
               url: '$mediaBaseUrl/${item.remoteFilepath}',
@@ -214,11 +241,11 @@ class MediaDownloadService {
     // Recommended over looping enqueue() for large batches (per package docs).
     final results = await FileDownloader().enqueueAll(tasks);
 
-    for (var i = 0; i < pending.length; i++) {
+    for (var i = 0; i < itemsToDispatch.length; i++) {
       if (results[i]) {
-        await MediaDownloadQueueDao.updateStatus(pending[i].taskId, status: 'downloading');
+        await MediaDownloadQueueDao.updateStatus(itemsToDispatch[i].taskId, status: 'downloading');
         _liveEventsController.add(DownloadLiveEvent(
-          taskId: pending[i].taskId,
+          taskId: itemsToDispatch[i].taskId,
           type: DownloadLiveEventType.statusChanged,
           status: 'downloading',
         ));
@@ -236,6 +263,10 @@ class MediaDownloadService {
           final localPath = await update.task.filePath();
           await MediaDownloadQueueDao.completeDownload(update.task.taskId, localPath);
           _liveEventsController.add(DownloadLiveEvent(taskId: update.task.taskId, type: DownloadLiveEventType.completed));
+          // When throttling on a slow network, dispatch the next pending item once current completes
+          if (NetworkProvider.instance.isSlow) {
+            unawaited(_dispatchPendingToDownloader());
+          }
           break;
 
         case TaskStatus.failed:
@@ -277,11 +308,20 @@ class MediaDownloadService {
   }
 
   void _scheduleBackoffRetry(String taskId) async {
+    // If the failure occurred because the device is offline, do NOT burn retry attempts.
+    // The task remains 'pending' and onReconnected will automatically trigger it once back online.
+    if (NetworkProvider.instance.isBlocked) {
+      dev.log('[MediaDownloadService] Task $taskId failed while offline — keeping as pending for reconnect.');
+      return;
+    }
+
     final item = await MediaDownloadQueueDao.getByTaskId(taskId);
     if (item == null) return;
     final delaySeconds = 5 * pow(2, item.retryCount).toInt();
     Future.delayed(Duration(seconds: delaySeconds), () {
-      _dispatchPendingToDownloader();
+      if (!NetworkProvider.instance.isBlocked) {
+        _dispatchPendingToDownloader();
+      }
     });
   }
 
@@ -313,6 +353,7 @@ class MediaDownloadService {
   }
 
   void dispose() {
+    _reconnectedSub?.cancel();
     _statusCountsController.close();
     _liveEventsController.close();
   }

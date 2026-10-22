@@ -8,6 +8,7 @@ import '../../../utils/geo_unit_memory_cache.dart';
 import '../../../utils/globals.dart';
 import '../../../utils/stable_geounit_class.dart';
 import '../../../widgets/horizontal_graph_bar_widget.dart';
+import '../../../widgets/offline_report_guard.dart';
 import '../../../widgets/reusable_tab_cards.dart';
 import '../../home_screen/data_details_screen.dart';
 import 'shakhaa_saptah_form_screen.dart';
@@ -223,65 +224,70 @@ class ShakhaaSaptahReportTabState extends State<ShakhaaSaptahReportTab> with Aut
     super.build(context);
 
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            // _typeTab(),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "* " + Statics.getLabel('Note') + " : ",
-                  style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: Colors.red, fontStyle: FontStyle.italic),
-                ),
-                Expanded(
-                  child: Text(
-                    Statics.getLabel('vistarDropdownTip'),
-                    style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w600, fontStyle: FontStyle.italic),
+      body: OfflineReportGuard(
+        onRetry: () async {
+          await getReportDataFun(controller.deepestSelectedGeoUnitId);
+        },
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              // _typeTab(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "* " + Statics.getLabel('Note') + " : ",
+                    style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: Colors.red, fontStyle: FontStyle.italic),
                   ),
-                ),
-              ],
-            ),
-            vastiGraamDropdown(),
-            if (_searched)
-              if (report == null)
-                SizedBox(
-                  height: 170,
-                  child: Center(
-                    child: Text(Statics.getLabel("noDataFoundTryAnotherSearch")),
+                  Expanded(
+                    child: Text(
+                      Statics.getLabel('vistarDropdownTip'),
+                      style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w600, fontStyle: FontStyle.italic),
+                    ),
                   ),
-                )
-              else ...[
-                _typeResultTab(),
-                _buildHeader(),
-                if ((controller.deepestSelectedLevelId ?? 11) > 1)
-                  isDailySelected
-                      ? ReusableBarTabCard(
-                          todayShakhaa: report?.todayShakhaa,
-                          totalshakhaa: report?.totalshakhaa,
-                          yesterdayShakhaa: report?.yesterdayShakhaa,
-                          onListTap: () => showShaakhaaNamesList(title: Statics.getLabel("shakhaaTulna"), type: "vistardaily"),
-                        )
-                      : ReusableBarTabCard(
-                          todayShakhaa: report?.thisWeekShakhaa,
-                          totalshakhaa: report?.totalshakhaa,
-                          yesterdayShakhaa: report?.previousWeekShakhaa,
-                          mainLabel: Statics.getLabel("shakhaaTulna"),
-                          currentTotalLabel: Statics.getLabel("thisWeekTotalShakhaa"),
-                          currentLabel: Statics.getLabel("currentWeekShakhaa"),
-                          lastLabel: Statics.getLabel('previousWeekShakhaa'),
-                          totalLabel: Statics.getLabel("totalShakhaaSampann"),
-                          onListTap: () => showShaakhaaNamesList(title: Statics.getLabel("shakhaaTulna"), type: "vistarweekly"),
-                        )
+                ],
+              ),
+              vastiGraamDropdown(),
+              if (_searched)
+                if (report == null)
+                  SizedBox(
+                    height: 170,
+                    child: Center(
+                      child: Text(Statics.getLabel("noDataFoundTryAnotherSearch")),
+                    ),
+                  )
                 else ...[
-                  _attendanceCard(title: "${Statics.getLabel('Total')} ${Statics.getLabel('upastithi')}", data: isDailySelected ? _dailyPresent : _weeklyPresent, isDaily: isDailySelected),
-                  _attendanceCard(title: "${Statics.getLabel('Total')} ${Statics.getLabel('newAdmission')}", data: isDailySelected ? _dailyNew : _weeklyNew, isDaily: isDailySelected)
+                  _typeResultTab(),
+                  _buildHeader(),
+                  if ((controller.deepestSelectedLevelId ?? 11) > 1)
+                    isDailySelected
+                        ? ReusableBarTabCard(
+                            todayShakhaa: report?.todayShakhaa,
+                            totalshakhaa: report?.totalshakhaa,
+                            yesterdayShakhaa: report?.yesterdayShakhaa,
+                            onListTap: () => showShaakhaaNamesList(title: Statics.getLabel("shakhaaTulna"), type: "vistardaily"),
+                          )
+                        : ReusableBarTabCard(
+                            todayShakhaa: report?.thisWeekShakhaa,
+                            totalshakhaa: report?.totalshakhaa,
+                            yesterdayShakhaa: report?.previousWeekShakhaa,
+                            mainLabel: Statics.getLabel("shakhaaTulna"),
+                            currentTotalLabel: Statics.getLabel("thisWeekTotalShakhaa"),
+                            currentLabel: Statics.getLabel("currentWeekShakhaa"),
+                            lastLabel: Statics.getLabel('previousWeekShakhaa'),
+                            totalLabel: Statics.getLabel("totalShakhaaSampann"),
+                            onListTap: () => showShaakhaaNamesList(title: Statics.getLabel("shakhaaTulna"), type: "vistarweekly"),
+                          )
+                  else ...[
+                    _attendanceCard(title: "${Statics.getLabel('Total')} ${Statics.getLabel('upastithi')}", data: isDailySelected ? _dailyPresent : _weeklyPresent, isDaily: isDailySelected),
+                    _attendanceCard(title: "${Statics.getLabel('Total')} ${Statics.getLabel('newAdmission')}", data: isDailySelected ? _dailyNew : _weeklyNew, isDaily: isDailySelected)
+                  ]
                 ]
-              ]
-          ],
+            ],
+          ),
         ),
       ),
     );
