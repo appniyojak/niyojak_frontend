@@ -190,6 +190,10 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
       "appuserid": int.parse(Statics.userDetails['userID']),
     };
 
+    log("printing body ShaakhaaID >>>>>> ${_body["ShaakhaaID"]}");
+    log("printing body widget.shaakhaaId >>>>>> ${widget.shaakhaaId ?? widget.shaakhaa?.shaakhaaID}");
+    log("printing body widget.shaakhaa?.shaakhaaID >>>>>> ${widget.shaakhaa?.shaakhaaID}");
+
     try {
       // VistaarVrutta? data;
 
@@ -337,18 +341,18 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
     }
   }
 
-  Future<void> _submit(BuildContext context) async {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       // Invalid!
       return;
     }
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     _formKey.currentState!.save();
     setState(() {
       _isLoading = true;
     });
     try {
-      await saveVruttaDetails(context);
+      await saveVruttaDetails();
     } catch (error) {
       log("Exception >>> Errors >>>>>>>>>> $error");
       Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
@@ -359,7 +363,7 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
     });
   }
 
-  saveVruttaDetails(BuildContext context) async {
+  saveVruttaDetails() async {
     var inputData = {
       "ShaakhaaVruttaID": widget.shaakhaa?.pkid ?? widget.shaakhaaId,
       "PraantID": 1,
@@ -454,8 +458,12 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
 
     setState(() {});
     if (_data.data?["Status"] == "Success" || _data.outcome == DraftSaveOutcome.savedToDraftOffline) {
+      FocusManager.instance.primaryFocus?.unfocus();
       Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
-      if (userLevelId != 1) Navigator.of(context).pop();
+      if (userLevelId != 1)
+        Navigator.of(context).pop();
+      else
+        getSwDetails();
     } else {
       Statics.showToast(Statics.getLabel('unableToSaveData'));
     }
@@ -483,26 +491,34 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
                 child: Column(
                   children: [
                     Row(
+                      spacing: 16,
                       children: [
-                        SizedBox(
-                          width: Statics.getDeviceSize(context).width * 0.7,
-                          child: TextFormField(
-                            readOnly: true,
-                            controller: _vruttaDateCntrl,
-                            decoration: InputDecoration(labelText: Statics.getLabel('VruttaDate')),
-                            textInputAction: TextInputAction.done,
-                            onTap: _pickFromDate,
-                            validator: (value) {
-                              if (value!.isEmpty) return (Statics.getLabel('VruttaDateValidationMessage'));
-                              return null;
-                            },
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Flexible(
+                                // width: Statics.getDeviceSize(context).width * 0.7,
+                                child: TextFormField(
+                                  readOnly: true,
+                                  controller: _vruttaDateCntrl,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('VruttaDate')),
+                                  textInputAction: TextInputAction.done,
+                                  onTap: _pickFromDate,
+                                  validator: (value) {
+                                    if (value!.isEmpty) return (Statics.getLabel('VruttaDateValidationMessage'));
+                                    return null;
+                                  },
+                                ),
+                              ),
+                              IconButton(
+                                color: Colors.purple,
+                                icon: FaIcon(FontAwesomeIcons.solidCalendarAlt),
+                                onPressed: _pickFromDate,
+                              ),
+                            ],
                           ),
                         ),
-                        IconButton(
-                          color: Colors.purple,
-                          icon: FaIcon(FontAwesomeIcons.solidCalendarAlt),
-                          onPressed: _pickFromDate,
-                        ),
+                        if (!widget.showAppBar) DraftRecordSourceBadge(source: _loadedSource)
                       ],
                     ),
                     AbsorbPointer(
@@ -1064,10 +1080,7 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
                                       ),
                                       color: Theme.of(context).primaryColor,
                                       textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
-                                      onPressed: () {
-                                        // return;
-                                        _submit(context);
-                                      },
+                                      onPressed: _submit,
                                       child: Text(
                                         Statics.getLabel('Submit'),
                                         style: TextStyle(fontSize: 25),

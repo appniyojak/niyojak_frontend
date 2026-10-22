@@ -43,7 +43,7 @@ class _ShakhaSaptahMainTabState extends State<ShakhaSaptahMainTab> with SingleTi
   getInitialData() async {
     DropDownModel dm = await MyAppGlobals.getLevelLDB();
 
-    if (dm.levelID == 1) selectedId = dm.geoUnitID ?? 0;
+    if (dm.levelID == 1) selectedId = dm.shaakhaid ?? 0;
     setState(() {
       userLevelId = dm.levelID;
       userGeoUnitId = dm.geoUnitID;

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:excel/excel.dart' as ex;
 import 'package:flutter/foundation.dart';
+
 // + imports for Vastisarsajjanshakti and VastisarAnyaprabhavilokam if not already there
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -851,42 +852,42 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               const SizedBox(height: 14),
 
               // ── Kalavadhi + Vayogat row ──────────────────
-              if (![2, 3].contains(ctrl.ctrlUserLevelId))
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 12,
-                  children: [
-                    // Search button
-                    MaterialButton(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 15,
-                        vertical: 8,
-                      ),
-                      color: Theme.of(context).primaryColor,
-                      textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
-                      onPressed: _fetchData,
-                      child: Text(
-                        Statics.getLabel('Search'),
-                        style: const TextStyle(fontSize: 21),
-                      ),
+              // if (![2, 3].contains(ctrl.ctrlUserLevelId))
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 12,
+                children: [
+                  // Search button
+                  MaterialButton(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 8,
                     ),
+                    color: Theme.of(context).primaryColor,
+                    textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
+                    onPressed: _fetchData,
+                    child: Text(
+                      Statics.getLabel('Search'),
+                      style: const TextStyle(fontSize: 21),
+                    ),
+                  ),
 
-                    // Clear button
-                    MaterialButton(
-                        onPressed: () {
-                          setState(() {
-                            response = null;
-                            _selectedSajjan.clear();
-                            _selectedAnya.clear();
-                            _isSearching = false;
-                            _selectedDataStatus = 0;
-                          });
-                          ctrl.loadHierarchyForUser();
-                        },
-                        child: Text(Statics.getLabel('clear')))
-                  ],
-                ),
+                  // Clear button
+                  MaterialButton(
+                      onPressed: () {
+                        setState(() {
+                          response = null;
+                          _selectedSajjan.clear();
+                          _selectedAnya.clear();
+                          _isSearching = false;
+                          _selectedDataStatus = 0;
+                        });
+                        ctrl.loadHierarchyForUser();
+                      },
+                      child: Text(Statics.getLabel('clear')))
+                ],
+              ),
             ],
           ),
         );

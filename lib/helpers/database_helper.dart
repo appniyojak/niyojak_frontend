@@ -173,6 +173,7 @@ class DatabaseHelper {
         await _ensureColumn(db, 'UserDataMaster', 'isvistaruser', 'INT');
         await _ensureColumn(db, 'UserDataMaster', 'vayogatid', 'INT');
         await _ensureColumn(db, 'UserDataMaster', 'vayogatname', 'TEXT');
+        await _ensureColumn(db, 'DropdownLevelMaster', 'shaakhaid', 'INT');
       }
     }, onCreate: (db, version) {
       print('initDatabase - database created; version:' + version.toString());
@@ -227,7 +228,7 @@ class DatabaseHelper {
           '   ParentMandalID INT, ParentVastiID INT, ParentGraamID INT, isAbhiyaan BOOL)');
 
       db.execute('CREATE TABLE DropdownLevelMaster(LevelID INT,GeoUnitID INT,ParentMahaanagarID INT,ParentVibhaagID INT,ParentBhaagID INT,' +
-          'ParentNagarID INT,ParentUpaNagarID INT,ParentMandalID INT,ParentGraamID INT,ParentVastiID INT,isvasti INT,ismandal INT)');
+          'ParentNagarID INT,ParentUpaNagarID INT,ParentMandalID INT,ParentGraamID INT,ParentVastiID INT,isvasti INT,ismandal INT,shaakhaid INT)');
 
       db.execute('CREATE TABLE IF NOT EXISTS OfflineConfigList(tablename VARCHAR(100),apiname VARCHAR(100),SyncVersion INT)');
 

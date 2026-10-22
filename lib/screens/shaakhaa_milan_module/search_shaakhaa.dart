@@ -377,26 +377,28 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
         ],
       ),
       drawer: AppDrawer(),*/
-      floatingActionButton: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          if (_shaakhaaList != null && _shaakhaaList!.isNotEmpty)
-            FloatingActionButton(
-              mini: true,
-              tooltip: Statics.getLabel("ExportToExcel"),
-              onPressed: _getCsv,
-              child: Icon(Icons.download_sharp),
-              backgroundColor: Colors.green,
+      floatingActionButton: userLevelId == 1
+          ? null
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (_shaakhaaList != null && _shaakhaaList!.isNotEmpty)
+                  FloatingActionButton(
+                    mini: true,
+                    tooltip: Statics.getLabel("ExportToExcel"),
+                    onPressed: _getCsv,
+                    child: Icon(Icons.download_sharp),
+                    backgroundColor: Colors.green,
+                  ),
+                FloatingActionButton(
+                  mini: true,
+                  tooltip: Statics.getLabel("fillNewRecord"),
+                  onPressed: () => Navigator.of(context).pushNamed(EditShaakhaaScreen.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu'))),
+                  child: Icon(Icons.add),
+                  backgroundColor: Colors.purple,
+                ),
+              ],
             ),
-          FloatingActionButton(
-            mini: true,
-            tooltip: Statics.getLabel("fillNewRecord"),
-            onPressed: () => Navigator.of(context).pushNamed(EditShaakhaaScreen.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu'))),
-            child: Icon(Icons.add),
-            backgroundColor: Colors.purple,
-          ),
-        ],
-      ),
       body: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {

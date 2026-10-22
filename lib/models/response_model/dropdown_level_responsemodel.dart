@@ -11,6 +11,7 @@ class DropDownModel {
   int? parentVastiID;
   int? isvasti;
   int? ismandal;
+  int? shaakhaid;
 
   DropDownModel(
       {this.levelID,
@@ -24,7 +25,8 @@ class DropDownModel {
       this.parentGraamID,
       this.parentVastiID,
       this.isvasti,
-      this.ismandal});
+      this.ismandal,
+      this.shaakhaid});
 
   DropDownModel.fromJson(Map<String, dynamic> json) {
     levelID = json['LevelID'];
@@ -39,6 +41,7 @@ class DropDownModel {
     parentVastiID = json['ParentVastiID'];
     isvasti = json['isvasti'];
     ismandal = json['ismandal'];
+    shaakhaid = json['shaakhaid'];
   }
 
   Map<String, dynamic> toJson() {
@@ -55,6 +58,7 @@ class DropDownModel {
     data['ParentVastiID'] = this.parentVastiID;
     data['isvasti'] = this.isvasti;
     data['ismandal'] = this.ismandal;
+    data['shaakhaid'] = this.shaakhaid;
     return data;
   }
 }
