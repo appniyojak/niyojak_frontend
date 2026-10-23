@@ -27,10 +27,6 @@ class PredictiveSaveButton extends StatelessWidget {
   final String? onlineLabel;
   final String? draftLabel;
 
-  String _getSubmitLabel() {
-    return onlineLabel ?? Statics.getLabel('Submit');
-  }
-
   @override
   Widget build(BuildContext context) {
     if (readOnly) {
@@ -68,20 +64,20 @@ class PredictiveSaveButton extends StatelessWidget {
     if (isBlocked) {
       if (isDraftCapable) {
         buttonColor = Colors.amber.shade900;
-        label = Statics.getLabel("SaveAsDraftLabel");
+        label = draftLabel ?? "SaveAsDraftLabel";
         icon = Icons.save_as_rounded;
         subHint = 'Saves locally on device';
         activeOnPressed = onPressed;
       } else {
         buttonColor = Colors.grey.shade400;
-        label = Statics.getLabel('OfflineLabel');
+        label = "OfflineLabel";
         icon = Icons.cloud_off_rounded;
         subHint = 'Internet required to submit';
         activeOnPressed = null; // Disabled when offline in non-draft forms
       }
     } else {
       buttonColor = Theme.of(context).primaryColor;
-      label = _getSubmitLabel();
+      label = onlineLabel ?? "Submit";
       icon = isSlow ? Icons.speed_rounded : Icons.cloud_upload_outlined;
       subHint = isSlow ? 'Slow connection' : '';
       activeOnPressed = onPressed;
@@ -117,7 +113,7 @@ class PredictiveSaveButton extends StatelessWidget {
                   Icon(icon, size: 22, color: Colors.white),
                   const SizedBox(width: 8),
                   Text(
-                    label,
+                    Statics.getLabel(label, returnKey: true),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ],

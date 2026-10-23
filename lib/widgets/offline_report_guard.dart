@@ -62,47 +62,6 @@ class _OfflineReportGuardState extends State<OfflineReportGuard> {
     super.dispose();
   }
 
-  String _getTitle() {
-    if (widget.customTitle != null) return widget.customTitle!;
-    final lang = Statics.userDetails['languagePreference']?.toString();
-    switch (lang) {
-      case 'Hindi':
-        return 'लाइव रिपोर्ट लॉक है';
-      case 'Marathi':
-        return 'थेट अहवाल लॉक केला आहे';
-      case 'English':
-      default:
-        return 'Live Report Locked';
-    }
-  }
-
-  String _getMessage() {
-    if (widget.customMessage != null) return widget.customMessage!;
-    final lang = Statics.userDetails['languagePreference']?.toString();
-    switch (lang) {
-      case 'Hindi':
-        return 'इस रिपोर्ट को देखने के लिए इंटरनेट कनेक्शन आवश्यक है। कृपया इंटरनेट चालू करें।';
-      case 'Marathi':
-        return 'हा थेट अहवाल पाहण्यासाठी इंटरनेट कनेक्शन आवश्यक आहे. कृपया इंटरनेट सुरू करा.';
-      case 'English':
-      default:
-        return 'An active internet connection is required to generate and view this live report.';
-    }
-  }
-
-  String _getRetryLabel() {
-    final lang = Statics.userDetails['languagePreference']?.toString();
-    switch (lang) {
-      case 'Hindi':
-        return 'पुनः प्रयास करें';
-      case 'Marathi':
-        return 'पुन्हा प्रयत्न करा';
-      case 'English':
-      default:
-        return 'Retry Connection';
-    }
-  }
-
   Future<void> _handleRetry() async {
     setState(() => _isRetrying = true);
     await NetworkProvider.instance.refresh();
@@ -216,7 +175,7 @@ class _OfflineReportGuardState extends State<OfflineReportGuard> {
 
                           // Title
                           Text(
-                            _getTitle(),
+                            widget.customTitle ?? Statics.getLabel("OfflineReportTitle"),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 20,
@@ -228,7 +187,7 @@ class _OfflineReportGuardState extends State<OfflineReportGuard> {
 
                           // Description
                           Text(
-                            _getMessage(),
+                            widget.customMessage ?? Statics.getLabel("OfflineReportSubTitle"),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -256,7 +215,7 @@ class _OfflineReportGuardState extends State<OfflineReportGuard> {
                                   )
                                 : const Icon(Icons.refresh_rounded, size: 20),
                             label: Text(
-                              _getRetryLabel(),
+                              Statics.getLabel("RetryConnection"),
                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                             ),
                           ),

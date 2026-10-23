@@ -2407,6 +2407,9 @@ Map<String, String> resEnglish = {
   'proper': "Complete Information",
   'improper': "Incomplete Information",
   'SaveAsDraftLabel': "Save As Draft Label",
+  'OfflineReportTitle': "Live Report Locked",
+  'OfflineReportSubTitle': "An active internet connection is required to generate and view this live report.",
+  'RetryConnection': "Retry Connection",
 };
 
 ///1,584
@@ -4830,6 +4833,9 @@ Map<String, String> resMarathi = {
   'proper': "माहिती पूर्ण",
   'improper': "माहिती अपूर्ण",
   'SaveAsDraftLabel': "ड्राफ्ट म्हणून जतन करा",
+  'OfflineReportTitle': "थेट अहवाल लॉक केला आहे",
+  'OfflineReportSubTitle': "हा थेट अहवाल पाहण्यासाठी इंटरनेट कनेक्शन आवश्यक आहे. कृपया इंटरनेट सुरू करा.",
+  'RetryConnection': "पुन्हा प्रयत्न करा",
 };
 
 ///1,583
@@ -7251,4 +7257,7 @@ Map<String, String> resHindi = {
   'proper': "पूर्ण जानकारी",
   'improper': "अपूर्ण जानकारी",
   'SaveAsDraftLabel': "ड्राफ्ट में सहेजें",
+  'OfflineReportTitle': "लाइव रिपोर्ट लॉक है",
+  'OfflineReportSubTitle': "इस रिपोर्ट को देखने के लिए इंटरनेट कनेक्शन आवश्यक है। कृपया इंटरनेट चालू करें।",
+  'RetryConnection': "पुनः प्रयास करें",
 };
