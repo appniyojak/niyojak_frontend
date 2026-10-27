@@ -196,7 +196,7 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
     print("swID -->  $swID");
 
     if (swID > 0) {
-      getSwDetails(widget.swId);
+      if (widget.viewType != "JoinRss") getSwDetails(widget.swId);
     } else {
       if (!mounted) return;
       setState(() {

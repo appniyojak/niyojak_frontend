@@ -143,7 +143,7 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
     populateDropdown();
     int swID = int.parse(widget.swId);
     if (swID > 0) {
-      getSwDetails(widget.swId);
+      if (widget.viewType != "JoinRss") getSwDetails(widget.swId);
     } else {
       if (!mounted) return;
       setState(() {

@@ -91,7 +91,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
     super.initState();
     int swID = int.parse(widget.swId.toString());
     if (swID > 0) {
-      getSwDetails(widget.swId);
+      if (widget.viewType != "JoinRss") getSwDetails(widget.swId);
     } else {
       if (!mounted) return;
       if (mounted)

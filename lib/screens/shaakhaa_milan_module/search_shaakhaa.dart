@@ -33,6 +33,7 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
   String? _frequencyValue;
 
   bool _isExpanded = false;
+  bool _isExcelDown = false;
 
   List<ShaakhaaList>? _shaakhaaList;
   List<Statics.cLatLong> _latLng = [];
@@ -207,9 +208,9 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
   }
 
   void _getCsv() async {
-    // setState(() {
-    //   _isfetingData = true;
-    // });
+    setState(() {
+      _isExcelDown = true;
+    });
 
     // Await the future resolution to get the actual list
     List<ShaakhaaList> dataList = await _shaakhaaList!;
@@ -278,11 +279,11 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
     }
 
     if (rows.length > 1) {
-      Statics.convertToCsv(rows, "SoochiMembersList" + "_" + DateFormat('ddMMyyyyHHmmss').format(DateTime.now()), context);
+      await Statics.convertToCsv(rows, "SoochiMembersList" + "_" + DateFormat('ddMMyyyyHHmmss').format(DateTime.now()), context);
     }
 
     setState(() {
-      // _isfetingData = false;
+      _isExcelDown = false;
     });
   }
 
@@ -380,18 +381,17 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
       floatingActionButton: userLevelId == 1
           ? null
           : Row(
+              spacing: 8,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 if (_shaakhaaList != null && _shaakhaaList!.isNotEmpty)
                   FloatingActionButton(
-                    mini: true,
                     tooltip: Statics.getLabel("ExportToExcel"),
-                    onPressed: _getCsv,
-                    child: Icon(Icons.download_sharp),
+                    onPressed: _isExcelDown ? null : _getCsv,
+                    child: _isExcelDown ? CircularProgressIndicator(color: Colors.white) : Icon(Icons.download_sharp),
                     backgroundColor: Colors.green,
                   ),
                 FloatingActionButton(
-                  mini: true,
                   tooltip: Statics.getLabel("fillNewRecord"),
                   onPressed: () => Navigator.of(context).pushNamed(EditShaakhaaScreen.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu'))),
                   child: Icon(Icons.add),

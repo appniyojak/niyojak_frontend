@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
-import '../providers/bals.dart';
 
 import '../helpers/static_data.dart' as Statics;
+import '../providers/bals.dart';
 
 class SoochiDetails extends StatefulWidget {
   static const String routeName = '/edit-shaakhaa-screen';
@@ -135,8 +135,11 @@ class SoochiDetailsState extends State<SoochiDetails> {
     setState(() {
       widget.soochiId = data;
       widget.onSaveDetails(widget.soochiId);
-      Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
     });
+    if (data != "null" && data != "0" && data.isNotEmpty) {
+      Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+      Navigator.pop(context, true);
+    }
   }
 
   @override

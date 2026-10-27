@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+
+import '../../helpers/static_data.dart' as Statics;
 import '../../widgets/legend.dart';
 import '../../widgets/titlebar.dart';
-import '../../helpers/static_data.dart' as Statics;
 
 class SwayamSevakLinkedSooochi extends StatefulWidget {
   var swId;
@@ -28,7 +29,7 @@ class _SwayamSevakLinkedSooochiState extends State<SwayamSevakLinkedSooochi> {
   @override
   void initState() {
     super.initState();
-    populateDetails();
+    if (widget.viewType != "JoinRss") populateDetails();
   }
 
   void populateDetails() async {

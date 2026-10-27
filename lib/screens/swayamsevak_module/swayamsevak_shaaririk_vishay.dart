@@ -1,11 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
-import '../../widgets/legend.dart';
 
-import '../../providers/swayamsevak_provider.dart';
-import '../../providers/bals.dart';
 import '../../helpers/static_data.dart' as Statics;
+import '../../providers/bals.dart';
+import '../../providers/swayamsevak_provider.dart';
+import '../../widgets/legend.dart';
 
 class SwayamsevakShaaririkVishay extends StatefulWidget {
   var swId;
@@ -144,7 +143,7 @@ class SwayamsevakShaaririkVishayState extends State<SwayamsevakShaaririkVishay> 
     super.initState();
     int swID = int.parse(widget.swId);
     if (swID > 0) {
-      getSwDetails(widget.swId);
+      if (widget.viewType != "JoinRss") getSwDetails(widget.swId);
     } else {
       if (!mounted) return;
       setState(() {

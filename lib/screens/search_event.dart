@@ -122,6 +122,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       fromDate: frmDate,
       toDate: toDate,
       isfuture: _isFuture,
+      isanya: isanya,
     );
 
     setState(() {

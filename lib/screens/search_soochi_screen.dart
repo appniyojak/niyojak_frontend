@@ -73,7 +73,9 @@ class _SearchSoochiScreenState extends State<SearchSoochiScreen> {
               padding: EdgeInsets.all(8),
               icon: const Icon(Icons.add),
               onPressed: () {
-                Navigator.of(context).pushNamed(EditSoochiScreen.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu')));
+                Navigator.of(context).pushNamed(EditSoochiScreen.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu'))).then((value) {
+                  if (value == true) _search();
+                });
               },
             ),
           ],

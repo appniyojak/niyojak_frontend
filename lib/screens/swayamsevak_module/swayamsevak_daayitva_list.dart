@@ -51,7 +51,7 @@ class _DaayitvaListState extends State<DaayitvaList> {
 
     int swID = int.parse(widget.swId);
     if (swID > 0) {
-      getSwDetails(widget.swId);
+      if (widget.viewType != "JoinRss") getSwDetails(widget.swId);
     } else {
       if (!mounted) return;
       setState(() {
