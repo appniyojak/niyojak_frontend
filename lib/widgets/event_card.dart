@@ -715,7 +715,7 @@ class _EventCardState extends State<EventCard> {
       itemBuilder: (BuildContext context) {
         return [
           if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
-          if ((_isOwner || _isSharing) && eventItem.isfuture == 0) Statics.MenuItem(Statics.getLabel('attendance'), Icons.playlist_add_check_rounded, 'attendance'),
+          if ((_isOwner || _isSharing) && eventItem.enableattendence == 1) Statics.MenuItem(Statics.getLabel('attendance'), Icons.playlist_add_check_rounded, 'attendance'),
           Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
           Statics.MenuItem(Statics.getLabel('ApekshitList'), Icons.people, (_isOwner || _isSharing) ? 'AddApekshitList' : 'ViewApekshitList'),
           Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, (_isOwner || _isSharing) ? 'AddSharingList' : 'ViewSharingList'),

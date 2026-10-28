@@ -8,6 +8,7 @@ class EvenAttendanceRespModel {
   int? totalHalfpresentCnt;
   int? totalAbsentCnt;
   int? noResponseCnt;
+  int? isUpasthit;
   List<AttendanceSwayamsevak>? noResponse;
   List<AttendanceSwayamsevak>? absent;
   List<AttendanceSwayamsevak>? present;
@@ -21,6 +22,7 @@ class EvenAttendanceRespModel {
       this.totalHalfpresentCnt,
       this.totalAbsentCnt,
       this.noResponseCnt,
+      this.isUpasthit,
       this.noResponse,
       this.absent,
       this.present,
@@ -34,6 +36,10 @@ class EvenAttendanceRespModel {
     totalHalfpresentCnt = json['totalHalfpresentCnt'];
     totalAbsentCnt = json['totalAbsentCnt'];
     noResponseCnt = json['noResponseCnt'];
+    final rawIsUpasthit = json['isUpasthit'] ?? json['IsUpasthit'];
+    isUpasthit = rawIsUpasthit is int
+        ? rawIsUpasthit
+        : (rawIsUpasthit != null ? int.tryParse('$rawIsUpasthit') : null);
     if (json['noResponse'] != null) {
       noResponse = <AttendanceSwayamsevak>[];
       json['noResponse'].forEach((v) {
@@ -69,6 +75,7 @@ class EvenAttendanceRespModel {
     data['totalHalfpresentCnt'] = this.totalHalfpresentCnt;
     data['totalAbsentCnt'] = this.totalAbsentCnt;
     data['noResponseCnt'] = this.noResponseCnt;
+    data['isUpasthit'] = this.isUpasthit;
     if (this.noResponse != null) {
       data['noResponse'] = this.noResponse!.map((v) => v.toJson()).toList();
     }
@@ -91,19 +98,45 @@ class AttendanceSwayamsevak {
   String? mobileNumber;
   String? dname;
   String? reason;
+  int? expectedIsPresent;
   final AttendanceStatus status;
 
-  AttendanceSwayamsevak({this.swayamsevakID, this.fullName, this.mobileNumber, this.dname, this.reason, required this.status});
+  AttendanceSwayamsevak({this.swayamsevakID, this.fullName, this.mobileNumber, this.dname, this.reason, this.expectedIsPresent, required this.status});
 
   factory AttendanceSwayamsevak.fromJson(Map<String, dynamic> json, AttendanceStatus status) {
+    final rawExpected = json['ExpectedIsPresent'] ?? json['expectedIsPresent'];
     return AttendanceSwayamsevak(
       swayamsevakID: json['SwayamsevakID'] is int ? json['SwayamsevakID'] : int.tryParse('${json['SwayamsevakID']}') ?? 0,
       fullName: json['FullName'] ?? '--',
       mobileNumber: json['MobileNumber'] ?? '',
       dname: json['dname'] ?? '',
       reason: json['reason'] ?? '',
+      expectedIsPresent: rawExpected is int
+          ? rawExpected
+          : (rawExpected != null ? int.tryParse('$rawExpected') : null),
       status: status,
     );
+  }
+
+  /// Marathi label for the pre-event RSVP commitment
+  String get expectedLabel {
+    switch (expectedIsPresent) {
+      case 1:
+        return 'पूर्ण';
+      case 2:
+        return 'अर्ध';
+      case 0:
+        return 'गैरहजर';
+      default:
+        return 'प्रतिसाद नाही';
+    }
+  }
+
+  /// Whether the attendee stuck to their previous RSVP commitment
+  /// returns null if expectedIsPresent is unknown/no response
+  bool? get stuckToCommitment {
+    if (expectedIsPresent == null) return null;
+    return expectedIsPresent == status.pkValue;
   }
 
   Map<String, dynamic> toJson() {
@@ -113,6 +146,7 @@ class AttendanceSwayamsevak {
     data['MobileNumber'] = this.mobileNumber;
     data['dname'] = this.dname;
     data['reason'] = this.reason;
+    data['ExpectedIsPresent'] = this.expectedIsPresent;
     return data;
   }
 }

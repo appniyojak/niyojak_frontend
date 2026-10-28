@@ -282,7 +282,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await initData();
     await _initScreen();
     await Statics.populateUserDetailsMap();
-    log("toshowshakha------------------------------>${Statics.userDetails['ShowShakhaSaptaha']}");
     _showShakhaSaptaha = Statics.userDetails['ShowShakhaSaptaha'] == 1 ? true : false;
     await _getReleaseNotes();
 

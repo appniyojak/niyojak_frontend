@@ -1,4 +1,7 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../helpers/static_data.dart' as Statics;
 import '../models/response_model/event_attendance_resp_model.dart';
@@ -8,7 +11,7 @@ enum AttendanceStatus { present, half, absent, noResponse }
 
 extension AttendanceStatusVars on AttendanceStatus {
   /// Maps to the same Status codes used by updateSwayamsevakEventStatus
-  /// in EventCard (1 = present/यes, 0 = absent/no, 2 = half).
+  /// (1 = present/yes, 0 = absent/no, 2 = half).
   /// noResponse has no pk value — it's never sent to the API, only used
   /// for local filtering/display before a status exists.
   int? get pkValue {
@@ -27,26 +30,25 @@ extension AttendanceStatusVars on AttendanceStatus {
   String get label {
     switch (this) {
       case AttendanceStatus.present:
-        return Statics.getLabel('AttendancePresent', returnKey: true) ?? 'पूर्ण';
+        return 'पूर्ण';
       case AttendanceStatus.half:
-        return Statics.getLabel('AttendanceHalf', returnKey: true) ?? 'अर्ध';
+        return 'अर्ध';
       case AttendanceStatus.absent:
-        return Statics.getLabel('AttendanceAbsent', returnKey: true) ?? 'गैरहजर';
+        return 'गैरहजर';
       case AttendanceStatus.noResponse:
-        return Statics.getLabel('AttendanceNoResponse', returnKey: true) ?? 'प्रतिसाद नाही';
+        return 'प्रतिसाद नाही';
     }
   }
 
-  /// Short label used inside the take-attendance 3-way toggle (गैर. instead
-  /// of गैरहजर, to match the compact pill in the screenshot).
+  /// Short label used inside the take-attendance 3-way toggle.
   String get shortLabel {
     switch (this) {
       case AttendanceStatus.present:
-        return Statics.getLabel('AttendancePresentShort', returnKey: true) ?? 'पूर्ण';
+        return 'पूर्ण';
       case AttendanceStatus.half:
-        return Statics.getLabel('AttendanceHalfShort', returnKey: true) ?? 'अर्ध';
+        return 'अर्ध';
       case AttendanceStatus.absent:
-        return Statics.getLabel('AttendanceAbsentShort', returnKey: true) ?? 'गैर.';
+        return 'गैर.';
       case AttendanceStatus.noResponse:
         return label;
     }
@@ -55,26 +57,52 @@ extension AttendanceStatusVars on AttendanceStatus {
   Color get fgColor {
     switch (this) {
       case AttendanceStatus.present:
-        return Color(0xFF1E8E3E);
+        return const Color(0xFF1E8E3E);
       case AttendanceStatus.half:
-        return Color(0xFF9A7B0A);
+        return const Color(0xFFB76E00);
       case AttendanceStatus.absent:
-        return Color(0xFFC62828);
+        return const Color(0xFFC62828);
       case AttendanceStatus.noResponse:
-        return Color(0xFF5F5F5F);
+        return const Color(0xFF5F5F5F);
     }
   }
 
   Color get bgColor {
     switch (this) {
       case AttendanceStatus.present:
-        return Color(0xFFE6F4EA);
+        return const Color(0xFFE8F5E9);
       case AttendanceStatus.half:
-        return Color(0xFFFBF0D9);
+        return const Color(0xFFFFF8E1);
       case AttendanceStatus.absent:
-        return Color(0xFFFCE8E8);
+        return const Color(0xFFFFEBEE);
       case AttendanceStatus.noResponse:
-        return Color(0xFFEDEDED);
+        return const Color(0xFFF5F5F5);
+    }
+  }
+
+  Color get borderColor {
+    switch (this) {
+      case AttendanceStatus.present:
+        return const Color(0xFFA5D6A7);
+      case AttendanceStatus.half:
+        return const Color(0xFFFFE082);
+      case AttendanceStatus.absent:
+        return const Color(0xFFFFCDD2);
+      case AttendanceStatus.noResponse:
+        return const Color(0xFFE0E0E0);
+    }
+  }
+
+  IconData get icon {
+    switch (this) {
+      case AttendanceStatus.present:
+        return Icons.check_circle_rounded;
+      case AttendanceStatus.half:
+        return Icons.access_time_rounded;
+      case AttendanceStatus.absent:
+        return Icons.cancel_rounded;
+      case AttendanceStatus.noResponse:
+        return Icons.help_outline_rounded;
     }
   }
 }
@@ -94,6 +122,10 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
   bool _isLoading = true;
   bool _isTakingAttendance = false;
 
+  /// isUpasthit == 1 -> data is actual ongoing / post-event attendance, organizer can take attendance.
+  /// isUpasthit == 0 -> data is pre-event RSVP commitment only, view-only (no editing).
+  int _isUpasthit = 0;
+
   int _totalExpected = 0;
   int _totalPresent = 0;
   int _totalHalf = 0;
@@ -102,43 +134,45 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
 
   List<AttendanceSwayamsevak> _allSwayamsevak = [];
 
-  /// null == "सगळे" (no filter). Only used in view mode.
+  /// null == "सगळे" (no status filter).
   AttendanceStatus? _activeFilter;
 
-  /// Per-row locally-selected status while in take-attendance mode, keyed by
-  /// swayamsevakId. Seeded from each person's ACTUAL fetched status the
-  /// moment take-attendance mode opens (see _startTakingAttendance) — a
-  /// noResponse person has no entry here (nothing pre-selected) until they
-  /// tap an option.
+  /// Search keyword (filters by name, daayitva, or mobile).
+  String _searchQuery = '';
+  final TextEditingController _searchCtrl = TextEditingController();
+
+  /// Per-row locally-selected status while in take-attendance mode, keyed by swayamsevakId.
   Map<int, AttendanceStatus> _editedStatus = {};
 
-  /// One reason controller per person, seeded with their existing reason
-  /// (or empty). Kept around for the lifetime of take-attendance mode so
-  /// typed-but-unconfirmed text isn't lost if they flip statuses and back.
+  /// One reason controller per person, seeded with their existing reason.
   Map<int, TextEditingController> _reasonControllers = {};
 
-  /// swayamsevakId currently mid-save, so its row shows a spinner and its
-  /// toggle/reason field are disabled.
+  /// swayamsevakId currently mid-save.
   int? _savingId;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) => initData());
+    WidgetsBinding.instance.addPostFrameCallback((_) => initData());
   }
 
   @override
   void dispose() {
+    _searchCtrl.dispose();
     for (var c in _reasonControllers.values) {
       c.dispose();
     }
     super.dispose();
   }
 
-  initData() async {
-    eventId = ModalRoute.of(context)?.settings.arguments as int?;
+  void initData() async {
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is int) {
+      eventId = args;
+    } else if (args is Map) {
+      eventId = args['eventID'] ?? args['eventId'];
+    }
 
-    setState(() {});
     _fetchAttendance();
   }
 
@@ -171,6 +205,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       _totalHalf = data.totalHalfpresentCnt ?? 0;
       _totalAbsent = data.totalAbsentCnt ?? 0;
       _totalNoResponse = data.noResponseCnt ?? 0;
+      _isUpasthit = data.isUpasthit ?? 0;
 
       List<AttendanceSwayamsevak> combined = [];
       combined.addAll(data.present ?? []);
@@ -182,23 +217,48 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         _allSwayamsevak = combined;
         _isLoading = false;
       });
-    } catch (error) {
+    } catch (e, st) {
+      log("exception in _fetchAttendance >>> $e", error: e, stackTrace: st);
       Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
       setState(() => _isLoading = false);
     }
   }
 
   List<AttendanceSwayamsevak> get _filteredList {
-    if (_activeFilter == null) return _allSwayamsevak;
-    return _allSwayamsevak.where((e) => e.status == _activeFilter).toList();
+    return _allSwayamsevak.where((e) {
+      if (_activeFilter != null && e.status != _activeFilter) {
+        return false;
+      }
+      if (_searchQuery.isNotEmpty) {
+        final q = _searchQuery.toLowerCase();
+        final name = (e.fullName ?? '').toLowerCase();
+        final dname = (e.dname ?? '').toLowerCase();
+        final mobile = (e.mobileNumber ?? '').toLowerCase();
+        if (!name.contains(q) && !dname.contains(q) && !mobile.contains(q)) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
   }
 
-  /// Seeds every row from its ACTUAL fetched status (not a blanket "present
-  /// for everyone" default) — e.g. someone already Absent stays shown as
-  /// Absent, with their reason field already open and pre-filled, until the
-  /// user changes it. noResponse rows get no entry (no toggle option
-  /// pre-selected).
+  List<AttendanceSwayamsevak> get _filteredEditList {
+    if (_searchQuery.isEmpty) return _allSwayamsevak;
+    final q = _searchQuery.toLowerCase();
+    return _allSwayamsevak.where((e) {
+      final name = (e.fullName ?? '').toLowerCase();
+      final dname = (e.dname ?? '').toLowerCase();
+      final mobile = (e.mobileNumber ?? '').toLowerCase();
+      return name.contains(q) || dname.contains(q) || mobile.contains(q);
+    }).toList();
+  }
+
   void _startTakingAttendance() {
+    if (_isUpasthit != 1) {
+      Statics.showToast('कार्यक्रम सुरू झाल्यावरच उपस्थिती नोंदवता येईल');
+      return;
+    }
+
     Map<int, AttendanceStatus> seeded = {};
     Map<int, TextEditingController> reasonCtrls = {};
 
@@ -212,8 +272,6 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       reasonCtrls[id] = TextEditingController(text: sw.reason ?? '');
     }
 
-    // Dispose any controllers left over from a previous take-attendance
-    // session before replacing the map.
     for (var c in _reasonControllers.values) {
       c.dispose();
     }
@@ -221,19 +279,21 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     setState(() {
       _editedStatus = seeded;
       _reasonControllers = reasonCtrls;
+      _searchCtrl.clear();
+      _searchQuery = '';
       _isTakingAttendance = true;
     });
   }
 
   Future<void> _exitTakingAttendance() async {
-    setState(() => _isTakingAttendance = false);
-    // Refresh counts/list now that individual rows may have changed.
+    setState(() {
+      _isTakingAttendance = false;
+      _searchCtrl.clear();
+      _searchQuery = '';
+    });
     await _fetchAttendance();
   }
 
-  /// Single source of truth for "what should back (system OR app-bar arrow)
-  /// do right now". Returns true when the screen itself should pop; false
-  /// when it only switched out of take-attendance mode.
   Future<bool> _handleBackPressed() async {
     if (_isTakingAttendance) {
       await _exitTakingAttendance();
@@ -242,13 +302,6 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     return true;
   }
 
-  /// Same underlying API you're already using for the swayamsevak's own
-  /// RSVP (Statics.changeEventStatusForSwayamsevakData) — here it's the
-  /// owner marking a *different* person's attendance, so SwayamsevakID is
-  /// that person's id instead of the current user's.
-  ///
-  /// Remark is only ever taken from that row's live reason field (for
-  /// Absent); Present/Half always send an empty Remark.
   Future<void> _updateAttendanceFor(AttendanceSwayamsevak person, AttendanceStatus newStatus) async {
     if (_savingId != null) return;
     final id = person.swayamsevakID;
@@ -281,15 +334,12 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
 
     if (success) {
       setState(() => _editedStatus[id] = newStatus);
+      Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
     } else {
-      Statics.showToast(Statics.getLabel('RsvpUpdateFailed') ?? 'अद्ययावत करण्यात अडचण आली, पुन्हा प्रयत्न करा');
+      Statics.showToast(Statics.getLabel('RsvpUpdateFailed'));
     }
   }
 
-  /// Tapping पूर्ण / अर्ध submits immediately (no reason needed).
-  /// Tapping गैर. only reveals/keeps open that row's reason field — it does
-  /// NOT call the API by itself; the actual save happens from the field's
-  /// confirm action (_onReasonConfirmed), same pattern as the RSVP नाही flow.
   void _onToggleTapped(AttendanceSwayamsevak person, AttendanceStatus opt) {
     final id = person.swayamsevakID;
     if (id == null) return;
@@ -307,39 +357,71 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
 
     final controller = _reasonControllers[id];
     if (controller == null || controller.text.trim().isEmpty) {
-      Statics.showToast(Statics.getLabel('ReasonValidationMessage') ?? 'कृपया कारण नमूद करा');
+      Statics.showToast(Statics.getLabel('ReasonValidationMessage'));
       return;
     }
     await _updateAttendanceFor(person, AttendanceStatus.absent);
   }
 
+  void _makePhoneCall(String? mobile) async {
+    if (mobile == null || mobile.trim().isEmpty) return;
+    final rawNum = mobile.trim();
+    final uri = Uri.parse('tel:$rawNum');
+    try {
+      if (await UrlLauncher.canLaunchUrl(uri)) {
+        await UrlLauncher.launchUrl(uri);
+      }
+    } catch (e) {
+      log('Error launching phone call: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      // Handles the SYSTEM back button/gesture, not just the app-bar arrow —
-      // previously only the app-bar arrow checked _isTakingAttendance, so
-      // the hardware back button would pop the whole screen straight from
-      // take-attendance mode instead of returning to view mode first.
-      onWillPop: _handleBackPressed,
+    return PopScope(
+      canPop: !_isTakingAttendance,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _handleBackPressed();
+      },
       child: Scaffold(
-        backgroundColor: Color(0xFFF7F5FA),
+        backgroundColor: const Color(0xFFF7F5FA),
         appBar: AppBar(
-          backgroundColor: Color(0xFF9C2AA0),
+          backgroundColor: const Color(0xFF9C2AA0),
           elevation: 0,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: Colors.white),
+            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
             onPressed: () async {
               final shouldPop = await _handleBackPressed();
-              if (shouldPop) Navigator.of(context).pop();
+              if (shouldPop && mounted) {
+                Navigator.of(context).pop();
+              }
             },
           ),
           title: Text(
-            _isTakingAttendance ? (Statics.getLabel('TakeAttendanceTitle') ?? 'उपस्थिती घ्या') : (Statics.getLabel('AttendanceStatusTitle') ?? 'उपस्थिती स्थिती'),
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+            _isTakingAttendance ? 'उपस्थिती नोंदणी' : (_isUpasthit == 1 ? 'उपस्थिती स्थिती' : 'अपेक्षित उपस्थिती (दर्शनी)'),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18),
           ),
+          actions: [
+            if (_isTakingAttendance)
+              TextButton.icon(
+                onPressed: _exitTakingAttendance,
+                icon: const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 18),
+                label: const Text(
+                  'पूर्ण झाले',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                ),
+              )
+            else
+              IconButton(
+                icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                tooltip: 'रिफ्रेश करा',
+                onPressed: _fetchAttendance,
+              ),
+          ],
         ),
         body: _isLoading
-            ? Center(child: CircularProgressIndicator())
+            ? const Center(child: CircularProgressIndicator(color: Color(0xFF9C2AA0)))
             : _isTakingAttendance
                 ? _buildTakeAttendanceBody()
                 : _buildViewBody(),
@@ -351,95 +433,337 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
 
   Widget _buildViewBody() {
     return RefreshIndicator(
+      color: const Color(0xFF9C2AA0),
       onRefresh: _fetchAttendance,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
+          // Banner based on isUpasthit (0 = RSVP view-only, 1 = Live attendance)
+          if (_isUpasthit == 0) _buildViewOnlyInfoBanner() else _buildLiveAttendanceBanner(),
+          const SizedBox(height: 12),
+
+          // 2x2 Stat Cards Grid
           Row(
             children: [
-              Expanded(child: _buildStatCard(AttendanceStatus.present, _totalPresent)),
-              SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AttendanceStatus.half, _totalHalf)),
-            ],
-          ),
-          SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: _buildStatCard(AttendanceStatus.absent, _totalAbsent)),
-              SizedBox(width: 10),
-              Expanded(child: _buildStatCard(AttendanceStatus.noResponse, _totalNoResponse)),
-            ],
-          ),
-          SizedBox(height: 14),
-
-          // "Take Attendance" entry point into edit mode.
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _allSwayamsevak.isEmpty ? null : _startTakingAttendance,
-              icon: Icon(Icons.fact_check_outlined, size: 18),
-              label: Text(Statics.getLabel('TakeAttendanceButton') ?? 'उपस्थिती घ्या'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF9C2AA0),
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
-          ),
-          SizedBox(height: 14),
-
-          _buildFilterChips(),
-          SizedBox(height: 10),
-
-          if (_filteredList.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: Text(
-                  Statics.getLabel('NoDataFound') ?? 'माहिती उपलब्ध नाही',
-                  style: TextStyle(color: Colors.grey.shade600),
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.present,
+                  count: _totalPresent,
+                  label: AttendanceStatus.present.label,
+                  icon: Icons.check_circle_rounded,
                 ),
               ),
-            )
-          else
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.half,
+                  count: _totalHalf,
+                  label: AttendanceStatus.half.label,
+                  icon: Icons.access_time_rounded,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.absent,
+                  count: _totalAbsent,
+                  label: AttendanceStatus.absent.label,
+                  icon: Icons.cancel_rounded,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.noResponse,
+                  count: _totalNoResponse,
+                  label: AttendanceStatus.noResponse.label,
+                  icon: Icons.help_outline_rounded,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // "Take Attendance" CTA - ONLY shown if isUpasthit == 1
+          if (_isUpasthit == 1) ...[
             Container(
+              width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF9C2AA0), Color(0xFF7B1FA2)],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF9C2AA0).withValues(alpha: 0.35),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              child: Column(
-                children: _filteredList.asMap().entries.map((entry) {
-                  final isLast = entry.key == _filteredList.length - 1;
-                  return _buildViewRow(entry.value, isLast);
-                }).toList(),
+              child: ElevatedButton.icon(
+                onPressed: _allSwayamsevak.isEmpty ? null : _startTakingAttendance,
+                icon: const Icon(Icons.checklist_rounded, size: 20, color: Colors.white),
+                label: Text(
+                  Statics.getLabel("TakeAttendanceButton"),
+                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
               ),
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          // Search bar
+          _buildSearchBar(hintText: Statics.getLabel('gruhSearchByNameOrNumber')),
+
+          // Horizontal Filter Chips
+          const SizedBox(height: 8),
+          _buildFilterChips(),
+          const SizedBox(height: 12),
+
+          // Count summary line
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'एकूण दाखवलेले: ${_filteredList.length}',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
+              ),
+              if (_activeFilter != null || _searchQuery.isNotEmpty)
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _activeFilter = null;
+                      _searchCtrl.clear();
+                      _searchQuery = '';
+                    });
+                  },
+                  child: const Text(
+                    'फिल्टर रीसेट करा',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF9C2AA0)),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          // Attendees List
+          if (_filteredList.isEmpty)
+            _buildEmptyState()
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _filteredList.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                return _buildViewCard(_filteredList[index]);
+              },
             ),
         ],
       ),
     );
   }
 
-  Widget _buildStatCard(AttendanceStatus status, int count) {
+  /// Banner when isUpasthit == 0 (Pre-event RSVP mode: View only).
+  Widget _buildViewOnlyInfoBanner() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: status.bgColor,
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFFEDE7F6),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD1C4E9)),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$count',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: status.fgColor),
-          ),
-          SizedBox(height: 2),
-          Text(
-            status.label,
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: status.fgColor),
+          const Icon(Icons.visibility_rounded, color: Color(0xFF7B1FA2), size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Text(
+                      'केवळ दर्शनी स्थिती',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4A148C)),
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      '(अपेक्षित प्रतिसाद / RSVP)',
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: Color(0xFF6A1B9A)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'हा कार्यक्रम अद्याप सुरू झालेला नाही. येथे केवळ अपेक्षित प्रतिसादाचा तपशील दिसत असून बदल करता येणार नाही. कार्यक्रम सुरू झाल्यावर प्रत्यक्ष उपस्थिती नोंदवता येईल.',
+                  style: TextStyle(fontSize: 11.5, color: Colors.purple.shade900.withValues(alpha: 0.85), height: 1.35),
+                ),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Banner when isUpasthit == 1 (Live Attendance mode).
+  Widget _buildLiveAttendanceBanner() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F5E9),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFA5D6A7)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: const BoxDecoration(
+              color: Color(0xFF1B5E20),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.how_to_reg_rounded, color: Colors.white, size: 16),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'प्रत्यक्ष उपस्थिती स्थिती (Live Attendance)',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1B5E20)),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'एकूण अपेक्षित संख्या: $_totalExpected | उपस्थिती बदलण्यासाठी खालील बटनावर टॅप करा',
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF2E7D32)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatCard({
+    required AttendanceStatus status,
+    required int count,
+    required String label,
+    required IconData icon,
+  }) {
+    final bool isSelected = _activeFilter == status;
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (_activeFilter == status) {
+            _activeFilter = null;
+          } else {
+            _activeFilter = status;
+          }
+        });
+      },
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: status.bgColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isSelected ? status.fgColor : status.borderColor,
+            width: isSelected ? 2.0 : 1.0,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: status.fgColor.withValues(alpha: 0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  )
+                ]
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '$count',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: status.fgColor),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: status.fgColor.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 15, color: status.fgColor),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: status.fgColor),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchBar({required String hintText}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: _searchCtrl,
+        onChanged: (val) => setState(() => _searchQuery = val.trim().toLowerCase()),
+        style: const TextStyle(fontSize: 13.5),
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: TextStyle(fontSize: 12.5, color: Colors.grey.shade500),
+          prefixIcon: Icon(Icons.search_rounded, size: 20, color: Colors.grey.shade600),
+          suffixIcon: _searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  onPressed: () {
+                    _searchCtrl.clear();
+                    setState(() => _searchQuery = '');
+                  },
+                )
+              : null,
+          isDense: true,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        ),
       ),
     );
   }
@@ -450,7 +774,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       AttendanceStatus.present,
       AttendanceStatus.half,
       AttendanceStatus.absent,
-      // AttendanceStatus.noResponse,
+      AttendanceStatus.noResponse,
     ];
 
     return SingleChildScrollView(
@@ -458,25 +782,62 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       child: Row(
         children: options.map((opt) {
           final isSelected = _activeFilter == opt;
-          final label = opt == null ? (Statics.getLabel('AttendanceAll') ?? 'सगळे') : opt.label;
+          final label = opt == null ? 'सगळे' : opt.label;
+          final count = opt == null
+              ? _allSwayamsevak.length
+              : (opt == AttendanceStatus.present ? _totalPresent : (opt == AttendanceStatus.half ? _totalHalf : (opt == AttendanceStatus.absent ? _totalAbsent : _totalNoResponse)));
+
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: GestureDetector(
               onTap: () => setState(() => _activeFilter = opt),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.black : Colors.white,
+                  color: isSelected ? const Color(0xFF9C2AA0) : Colors.white,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: isSelected ? Colors.black : Colors.grey.shade300),
-                ),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : Colors.black87,
+                  border: Border.all(
+                    color: isSelected ? const Color(0xFF9C2AA0) : Colors.grey.shade300,
                   ),
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: const Color(0xFF9C2AA0).withValues(alpha: 0.3),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          )
+                        ]
+                      : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: isSelected ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isSelected ? Colors.white.withValues(alpha: 0.25) : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$count',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected ? Colors.white : Colors.grey.shade700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -486,39 +847,264 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     );
   }
 
-  Widget _buildViewRow(AttendanceSwayamsevak person, bool isLast) {
+  Widget _buildViewCard(AttendanceSwayamsevak person) {
+    final fullName = person.fullName ?? '--';
+    final initial = fullName.trim().isNotEmpty ? fullName.trim().characters.first : '?';
+    final hasReason = person.reason != null && person.reason!.trim().isNotEmpty;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: isLast ? null : Border(bottom: BorderSide(color: Colors.grey.shade200, width: 1)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.025),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Avatar with initial
+              CircleAvatar(
+                radius: 19,
+                backgroundColor: person.status.bgColor,
+                child: Text(
+                  initial,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: person.status.fgColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+
+              // Swayamsevak name & details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fullName,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1F2937),
+                      ),
+                    ),
+                    if (person.dname != null && person.dname!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        person.dname!,
+                        style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                      ),
+                    ],
+                    if (person.mobileNumber != null && person.mobileNumber!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      InkWell(
+                        onTap: () => _makePhoneCall(person.mobileNumber),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.phone_rounded, size: 12, color: Color(0xFF9C2AA0)),
+                            const SizedBox(width: 4),
+                            Text(
+                              person.mobileNumber!,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Color(0xFF9C2AA0),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+
+              // Actual attendance status pill
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: person.status.bgColor,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: person.status.borderColor, width: 0.8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(person.status.icon, size: 13, color: person.status.fgColor),
+                    const SizedBox(width: 4),
+                    Text(
+                      person.status.label,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: person.status.fgColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          // Previous RSVP commitment badge - ONLY when isUpasthit == 1
+          if (_isUpasthit == 1) ...[
+            const SizedBox(height: 8),
+            _buildCommitmentBadge(person),
+          ],
+
+          // Reason if available
+          if (hasReason && _isUpasthit == 1) ...[
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.chat_bubble_outline_rounded, size: 12, color: Colors.grey.shade600),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${Statics.getLabel("ReasonLabel")}: ${person.reason}',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontStyle: FontStyle.italic,
+                        color: Colors.grey.shade800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Displays the attendee's previous RSVP commitment (ExpectedIsPresent)
+  /// and shows whether they stuck to it or not.
+  Widget _buildCommitmentBadge(AttendanceSwayamsevak person) {
+    final expected = person.expectedIsPresent;
+    final actual = person.status;
+
+    Color bg;
+    Color border;
+    Color textCol;
+    IconData icon;
+    String text;
+
+    if (expected == 1) {
+      // Promised Present
+      if (actual == AttendanceStatus.present) {
+        bg = const Color(0xFFE8F5E9);
+        border = const Color(0xFFA5D6A7);
+        textCol = const Color(0xFF1B5E20);
+        icon = Icons.check_circle_outline_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')}';
+      } else if (actual == AttendanceStatus.absent) {
+        bg = const Color(0xFFFFEBEE);
+        border = const Color(0xFFFFCDD2);
+        textCol = const Color(0xFFB71C1C);
+        icon = Icons.warning_amber_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('AttendanceAbsent')}';
+      } else if (actual == AttendanceStatus.half) {
+        bg = const Color(0xFFFFF8E1);
+        border = const Color(0xFFFFE082);
+        textCol = const Color(0xFFB76E00);
+        icon = Icons.info_outline_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('AttendanceHalf')}';
+      } else {
+        bg = const Color(0xFFF5F5F5);
+        border = const Color(0xFFE0E0E0);
+        textCol = const Color(0xFF616161);
+        icon = Icons.history_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')}';
+      }
+    } else if (expected == 0) {
+      // Promised Absent
+      if (actual == AttendanceStatus.present) {
+        bg = const Color(0xFFE3F2FD);
+        border = const Color(0xFF90CAF9);
+        textCol = const Color(0xFF0D47A1);
+        icon = Icons.sentiment_satisfied_alt_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceAbsent')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('Present')}';
+      } else {
+        bg = const Color(0xFFFFEBEE);
+        border = const Color(0xFFFFCDD2);
+        textCol = const Color(0xFFC62828);
+        icon = Icons.cancel_outlined;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceAbsent')}';
+      }
+    } else if (expected == 2) {
+      // Promised Half
+      if (actual == AttendanceStatus.half) {
+        bg = const Color(0xFFFFF8E1);
+        border = const Color(0xFFFFE082);
+        textCol = const Color(0xFFB76E00);
+        icon = Icons.check_circle_outline_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceHalf')}';
+      } else if (actual == AttendanceStatus.present) {
+        bg = const Color(0xFFE8F5E9);
+        border = const Color(0xFFA5D6A7);
+        textCol = const Color(0xFF1B5E20);
+        icon = Icons.arrow_upward_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceHalf')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('Present')}';
+      } else {
+        bg = const Color(0xFFFFEBEE);
+        border = const Color(0xFFFFCDD2);
+        textCol = const Color(0xFFB71C1C);
+        icon = Icons.warning_amber_rounded;
+        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceHalf')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('AttendanceAbsent')}';
+      }
+    } else {
+      // null / uncommitted
+      bg = const Color(0xFFF5F5F5);
+      border = const Color(0xFFE0E0E0);
+      textCol = const Color(0xFF757575);
+      icon = Icons.help_outline_rounded;
+      text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceNoResponse')}';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: border, width: 0.9),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  person.fullName ?? "--",
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.black87),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  person.dname ?? "--",
-                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: person.status.bgColor,
-              borderRadius: BorderRadius.circular(999),
-            ),
+          Icon(icon, size: 13, color: textCol),
+          const SizedBox(width: 5),
+          Flexible(
             child: Text(
-              person.status.label,
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: person.status.fgColor),
+              text,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: textCol,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -526,15 +1112,70 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     );
   }
 
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.person_search_rounded, size: 48, color: Colors.grey.shade400),
+            const SizedBox(height: 8),
+            Text(
+              Statics.getLabel('NoDataFound'),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.grey.shade600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ---------------- Take-attendance (edit) mode ----------------
-  // NOTE: the "सगळे उपस्थित म्हणून चिन्हांकित करा" banner + "लागू करा"
-  // bulk-mark button from the reference screenshot is intentionally left
-  // out — there's no bulk-mark API yet.
 
   Widget _buildTakeAttendanceBody() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
-      children: _allSwayamsevak.map((person) => _buildEditRow(person)).toList(),
+      children: [
+        // Mode Banner
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3E5F5),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFCE93D8)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.edit_note_rounded, color: Color(0xFF7B1FA2), size: 24),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'उपस्थिती नोंदणी मोड सुरू आहे',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4A148C)),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'प्रत्येक स्वयंसेवकाची प्रत्यक्ष उपस्थिती निवडा. गैरहजर असल्यास कारण नमूद करा.',
+                      style: TextStyle(fontSize: 11.5, color: Colors.purple.shade900.withValues(alpha: 0.8)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // Search Bar in Edit Mode
+        _buildSearchBar(hintText: Statics.getLabel('gruhSearchByNameOrNumber')),
+        const SizedBox(height: 8),
+
+        // Edit rows
+        if (_filteredEditList.isEmpty) _buildEmptyState() else ..._filteredEditList.map((person) => _buildEditRow(person)),
+      ],
     );
   }
 
@@ -550,6 +1191,14 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,15 +1206,32 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           Row(
             children: [
               Expanded(
-                child: Text(
-                  person.fullName ?? "--",
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.black87),
-                  overflow: TextOverflow.ellipsis,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      person.fullName ?? "--",
+                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.black87),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (person.dname != null && person.dname!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        person.dname!,
+                        style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                      ),
+                    ],
+                    // Show expected RSVP commitment tag in edit mode
+                    if (_isUpasthit == 1) ...[
+                      const SizedBox(height: 4),
+                      _buildEditCommitmentBadge(person),
+                    ],
+                  ],
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 8),
               if (isSaving)
-                SizedBox(
+                const SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF9C2AA0)),
@@ -575,27 +1241,70 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             ],
           ),
           if (showReason) ...[
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             TextField(
               controller: _reasonControllers[id],
               enabled: !isSaving,
               minLines: 1,
               maxLines: 3,
-              style: TextStyle(fontSize: 12.5),
+              style: const TextStyle(fontSize: 12.5),
               onSubmitted: (_) => _onReasonConfirmed(person),
               decoration: InputDecoration(
                 isDense: true,
-                labelText: Statics.getLabel('ReasonLabel') ?? 'कारण',
-                labelStyle: TextStyle(fontSize: 12.5),
+                labelText: Statics.getLabel('ReasonLabel'),
+                hintText: Statics.getLabel('ReasonHintLabel'),
+                labelStyle: const TextStyle(fontSize: 12.5),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 suffixIcon: IconButton(
-                  icon: Icon(Icons.check_circle, color: Colors.purple.shade700, size: 20),
+                  icon: const Icon(Icons.check_circle_rounded, color: Color(0xFF9C2AA0), size: 22),
                   onPressed: isSaving ? null : () => _onReasonConfirmed(person),
                 ),
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  /// Compact expected RSVP commitment tag for edit mode rows.
+  Widget _buildEditCommitmentBadge(AttendanceSwayamsevak person) {
+    final expected = person.expectedIsPresent;
+    String text = '${Statics.getLabel("Apekshit")}: ${person.expectedLabel}';
+    Color col;
+    Color bg;
+
+    if (expected == 1) {
+      col = const Color(0xFF1E8E3E);
+      bg = const Color(0xFFE8F5E9);
+    } else if (expected == 2) {
+      col = const Color(0xFFB76E00);
+      bg = const Color(0xFFFFF8E1);
+    } else if (expected == 0) {
+      col = const Color(0xFFC62828);
+      bg = const Color(0xFFFFEBEE);
+    } else {
+      col = const Color(0xFF757575);
+      bg = const Color(0xFFF5F5F5);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: col.withValues(alpha: 0.4), width: 0.8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.history_rounded, size: 10, color: col),
+          const SizedBox(width: 3),
+          Text(
+            text,
+            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: col),
+          ),
         ],
       ),
     );
