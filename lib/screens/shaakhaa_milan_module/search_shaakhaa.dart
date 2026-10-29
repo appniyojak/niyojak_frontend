@@ -258,8 +258,8 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
       // row.add(data["ParentShaharID"].toString());
       row.add(data.startTimeStr.toString());
       row.add(data.endTimeStr.toString());
-      row.add(data.hasToli.toString());
-      row.add(data.hasPaalak.toString());
+      row.add(data.hasToli == true ? Statics.getLabel("ConfirmationYes") : Statics.getLabel("ConfirmationNo"));
+      row.add(data.hasPaalak == true ? Statics.getLabel("ConfirmationYes") : Statics.getLabel("ConfirmationNo"));
       row.add(data.optionalShaaririkVishayCode.toString());
       row.add(data.otherOptionalVishay.toString());
       // row.add(data["DaayitvaLevelName"].toString());
