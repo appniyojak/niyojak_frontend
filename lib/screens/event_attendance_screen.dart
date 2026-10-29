@@ -30,13 +30,13 @@ extension AttendanceStatusVars on AttendanceStatus {
   String get label {
     switch (this) {
       case AttendanceStatus.present:
-        return 'पूर्ण';
+        return Statics.getLabel('AttendancePresent');
       case AttendanceStatus.half:
-        return 'अर्ध';
+        return Statics.getLabel('AttendanceHalf');
       case AttendanceStatus.absent:
-        return 'गैरहजर';
+        return Statics.getLabel('AttendanceAbsent');
       case AttendanceStatus.noResponse:
-        return 'प्रतिसाद नाही';
+        return Statics.getLabel('AttendanceNoResponse');
     }
   }
 
@@ -44,11 +44,11 @@ extension AttendanceStatusVars on AttendanceStatus {
   String get shortLabel {
     switch (this) {
       case AttendanceStatus.present:
-        return 'पूर्ण';
+        return Statics.getLabel('AttendancePresentShort');
       case AttendanceStatus.half:
-        return 'अर्ध';
+        return Statics.getLabel('AttendanceHalfShort');
       case AttendanceStatus.absent:
-        return 'गैर.';
+        return Statics.getLabel('AttendanceAbsentShort');
       case AttendanceStatus.noResponse:
         return label;
     }
@@ -399,7 +399,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             },
           ),
           title: Text(
-            _isTakingAttendance ? 'उपस्थिती नोंदणी' : (_isUpasthit == 1 ? 'उपस्थिती स्थिती' : 'अपेक्षित उपस्थिती (दर्शनी)'),
+            Statics.getLabel(_isTakingAttendance ? 'attdRegistration' : (_isUpasthit == 1 ? 'AttendanceStatusTitle' : 'expectedAttendees'), returnKey: true),
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18),
           ),
           actions: [
@@ -407,8 +407,8 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
               TextButton.icon(
                 onPressed: _exitTakingAttendance,
                 icon: const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 18),
-                label: const Text(
-                  'पूर्ण झाले',
+                label: Text(
+                  Statics.getLabel('completed'),
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                 ),
               )
@@ -536,7 +536,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'एकूण दाखवलेले: ${_filteredList.length}',
+                '${Statics.getLabel("totalDisplayed")}: ${_filteredList.length}',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
               ),
               if (_activeFilter != null || _searchQuery.isNotEmpty)
@@ -548,8 +548,8 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                       _searchQuery = '';
                     });
                   },
-                  child: const Text(
-                    'फिल्टर रीसेट करा',
+                  child: Text(
+                    Statics.getLabel('resetFilter'),
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF9C2AA0)),
                   ),
                 ),
@@ -593,22 +593,22 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
-                  children: [
-                    Text(
-                      'केवळ दर्शनी स्थिती',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4A148C)),
-                    ),
-                    SizedBox(width: 6),
-                    Text(
-                      '(अपेक्षित प्रतिसाद / RSVP)',
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: Color(0xFF6A1B9A)),
-                    ),
-                  ],
+                // const Row(
+                //   children: [
+                Text(
+                  Statics.getLabel('expRes'),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4A148C)),
                 ),
+                // SizedBox(width: 6),
+                // Text(
+                //   '(अपेक्षित प्रतिसाद / RSVP)',
+                //   style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500, color: Color(0xFF6A1B9A)),
+                // ),
+                //   ],
+                // ),
                 const SizedBox(height: 3),
                 Text(
-                  'हा कार्यक्रम अद्याप सुरू झालेला नाही. येथे केवळ अपेक्षित प्रतिसादाचा तपशील दिसत असून बदल करता येणार नाही. कार्यक्रम सुरू झाल्यावर प्रत्यक्ष उपस्थिती नोंदवता येईल.',
+                  Statics.getLabel("expResDesc"),
                   style: TextStyle(fontSize: 11.5, color: Colors.purple.shade900.withValues(alpha: 0.85), height: 1.35),
                 ),
               ],
@@ -643,13 +643,13 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'प्रत्यक्ष उपस्थिती स्थिती (Live Attendance)',
+                Text(
+                  Statics.getLabel('liveAttd'),
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1B5E20)),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'एकूण अपेक्षित संख्या: $_totalExpected | उपस्थिती बदलण्यासाठी खालील बटनावर टॅप करा',
+                  Statics.getLabel("liveAttdDesc").replaceAll("{length}", _totalExpected.toString()),
                   style: const TextStyle(fontSize: 11, color: Color(0xFF2E7D32)),
                 ),
               ],
@@ -782,7 +782,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       child: Row(
         children: options.map((opt) {
           final isSelected = _activeFilter == opt;
-          final label = opt == null ? 'सगळे' : opt.label;
+          final label = opt == null ? 'allOnly' : opt.label;
           final count = opt == null
               ? _allSwayamsevak.length
               : (opt == AttendanceStatus.present ? _totalPresent : (opt == AttendanceStatus.half ? _totalHalf : (opt == AttendanceStatus.absent ? _totalAbsent : _totalNoResponse)));
@@ -814,7 +814,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      label,
+                      Statics.getLabel(label, returnKey: true),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -1152,13 +1152,13 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'उपस्थिती नोंदणी मोड सुरू आहे',
+                    Text(
+                      Statics.getLabel("startLiveAttd"),
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF4A148C)),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'प्रत्येक स्वयंसेवकाची प्रत्यक्ष उपस्थिती निवडा. गैरहजर असल्यास कारण नमूद करा.',
+                      Statics.getLabel("startLiveAttdDesc"),
                       style: TextStyle(fontSize: 11.5, color: Colors.purple.shade900.withValues(alpha: 0.8)),
                     ),
                   ],
@@ -1302,7 +1302,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           Icon(Icons.history_rounded, size: 10, color: col),
           const SizedBox(width: 3),
           Text(
-            text,
+            Statics.getLabel(text, returnKey: true),
             style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: col),
           ),
         ],

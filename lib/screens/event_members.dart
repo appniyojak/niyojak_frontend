@@ -20,7 +20,9 @@ class EventMembers extends StatefulWidget {
 }
 
 class _EventMembersState extends State<EventMembers> {
-  final GlobalKey<FormState> _formKey = GlobalKey();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _dialogFormKey = GlobalKey<FormState>();
+
   Statics.ScreenArguments? args;
   var eventID;
   var viewType;
@@ -29,8 +31,11 @@ class _EventMembersState extends State<EventMembers> {
   List<MenuChoices> choices = [];
   List<String> strEmail = [];
   List<String> strMobile = [];
+  List<String> selectedSwayamsevakIDs = [];
 
   bool _isSelectAll = false;
+
+  final TextEditingController _msgController = TextEditingController();
 
   TextEditingController _swController = TextEditingController();
   String? _swValue = "";
@@ -69,6 +74,7 @@ class _EventMembersState extends State<EventMembers> {
     super.dispose();
     _swController.dispose();
     _soochiController.dispose();
+    _msgController.dispose();
   }
 
   void populateChoice() {
@@ -79,39 +85,199 @@ class _EventMembersState extends State<EventMembers> {
 
   void onSaveDetails() {
     setState(() {
+      strEmail.clear();
+      strMobile.clear();
+      selectedSwayamsevakIDs.clear();
+      _isSelectAll = false;
       _memberList = _getMembersList();
     });
   }
 
-  void onCheckCard(var emailID, var mobileNum) {
-    if (!strEmail.contains(emailID)) {
-      strEmail.add(emailID);
-    }
-    if (!strMobile.contains(mobileNum)) {
-      strMobile.add(mobileNum);
-    }
+  void _showSendNotificationDialog() {
+    bool _isSending = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              title: Row(
+                children: [
+                  Icon(Icons.notifications_active, color: Theme.of(context).primaryColor),
+                  SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      Statics.getLabel('SendNotification', returnKey: true),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              content: Form(
+                key: _dialogFormKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "${Statics.getLabel("SelectedMembers")}: ${selectedSwayamsevakIDs.length}",
+                      style: TextStyle(fontSize: 13, color: Colors.grey.shade700, fontWeight: FontWeight.w500),
+                    ),
+                    SizedBox(height: 12),
+                    TextFormField(
+                      controller: _msgController,
+                      maxLength: 200,
+                      maxLines: 4,
+                      minLines: 2,
+                      enabled: !_isSending,
+                      decoration: InputDecoration(
+                        labelText: Statics.getLabel('MessageOnly'),
+                        hintText: Statics.getLabel('MessageOnlyHint'),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        alignLabelWithHint: true,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return Statics.getLabel('enterMessageValidation');
+                        }
+                        if (value.trim().length > 200) {
+                          return Statics.getLabel('enterMessageValidation200');
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: _isSending
+                      ? null
+                      : () {
+                          Navigator.pop(dialogContext);
+                        },
+                  child: Text(
+                    Statics.getLabel('Cancel', returnKey: true),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).primaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: _isSending
+                      ? null
+                      : () async {
+                          if (!_dialogFormKey.currentState!.validate()) {
+                            return;
+                          }
+                          final messageText = _msgController.text.trim();
+                          setDialogState(() {
+                            _isSending = true;
+                          });
+
+                          final modifiedBy = int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0") ?? 0;
+                          final swIDs = selectedSwayamsevakIDs.join(',');
+                          final parsedEventID = int.tryParse(eventID?.toString() ?? "0") ?? 0;
+
+                          final result = await Statics.sendEventNotiToSwayamsevak(
+                            modifiedBy: modifiedBy,
+                            swayamsevakids: swIDs,
+                            text: messageText,
+                            eventID: parsedEventID,
+                          );
+
+                          setDialogState(() {
+                            _isSending = false;
+                          });
+
+                          Navigator.pop(dialogContext);
+
+                          if (result.success) {
+                            Statics.showToast(result.message.isNotEmpty ? result.message : 'Notification sent successfully');
+                          } else {
+                            Statics.showErrorDialog(context, result.message.isNotEmpty ? result.message : Statics.getLabel('unableToCompleteProcess'));
+                          }
+                        },
+                  child: _isSending
+                      ? SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : Text(
+                          Statics.getLabel('Send', returnKey: true),
+                        ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
-  void onUnCheckCard(var emailID, var mobileNum) {
-    if (strEmail.contains(emailID)) {
-      strEmail.remove(emailID);
-    }
-    if (strMobile.contains(mobileNum)) {
-      strMobile.remove(mobileNum);
-    }
+  void onCheckCard(var emailID, var mobileNum, [var swayamsevakID]) {
+    setState(() {
+      if (emailID != null && !strEmail.contains(emailID)) {
+        strEmail.add(emailID);
+      }
+      if (mobileNum != null && !strMobile.contains(mobileNum)) {
+        strMobile.add(mobileNum);
+      }
+      if (swayamsevakID != null) {
+        final idStr = swayamsevakID.toString();
+        if (idStr.isNotEmpty && idStr != "0" && !selectedSwayamsevakIDs.contains(idStr)) {
+          selectedSwayamsevakIDs.add(idStr);
+        }
+      }
+    });
+  }
+
+  void onUnCheckCard(var emailID, var mobileNum, [var swayamsevakID]) {
+    setState(() {
+      if (emailID != null && strEmail.contains(emailID)) {
+        strEmail.remove(emailID);
+      }
+      if (mobileNum != null && strMobile.contains(mobileNum)) {
+        strMobile.remove(mobileNum);
+      }
+      if (swayamsevakID != null) {
+        final idStr = swayamsevakID.toString();
+        selectedSwayamsevakIDs.remove(idStr);
+      }
+    });
   }
 
   void onSelectAll(value) {
     _memberList!.then((dataList) {
-      for (var data in dataList) {
-        if (value == true)
-          onCheckCard(data["Email"], data["MobileNumber"]);
-        else
-          onUnCheckCard(data["Email"], data["MobileNumber"]);
-      }
-    });
-    setState(() {
-      _isSelectAll = value!;
+      setState(() {
+        _isSelectAll = value ?? false;
+        if (value == true) {
+          for (var data in dataList) {
+            final email = data["Email"];
+            final mobile = data["MobileNumber"];
+            final swID = data["SwayamsevakID"]?.toString();
+            if (email != null && !strEmail.contains(email)) {
+              strEmail.add(email);
+            }
+            if (mobile != null && !strMobile.contains(mobile)) {
+              strMobile.add(mobile);
+            }
+            if (swID != null && swID.isNotEmpty && swID != "0" && !selectedSwayamsevakIDs.contains(swID)) {
+              selectedSwayamsevakIDs.add(swID);
+            }
+          }
+        } else {
+          strEmail.clear();
+          strMobile.clear();
+          selectedSwayamsevakIDs.clear();
+        }
+      });
     });
   }
 
@@ -128,6 +294,12 @@ class _EventMembersState extends State<EventMembers> {
         return;
       }
       UrlLauncher.launch("sms:" + strMobile.join(','));
+    } else if (choice.menuType == "SendNotification") {
+      if (selectedSwayamsevakIDs.isEmpty) {
+        Statics.showToast("Please select atleast one Member");
+        return;
+      }
+      _showSendNotificationDialog();
     }
   }
 
@@ -234,18 +406,28 @@ class _EventMembersState extends State<EventMembers> {
           style: TextStyle(fontSize: 24),
         ),
         actions: <Widget>[
-          PopupMenuButton<MenuChoices>(
-            onSelected: onMenuSelected,
-            icon: Icon(FontAwesomeIcons.ellipsisV),
-            itemBuilder: (BuildContext context) {
-              return choices.map((MenuChoices choice) {
-                return PopupMenuItem<MenuChoices>(
-                  value: choice,
-                  child: ListTile(leading: Icon(choice.icon), title: Text(choice.menuText!)),
-                );
-              }).toList();
-            },
-          ),
+          if (selectedSwayamsevakIDs.isNotEmpty)
+            PopupMenuButton<MenuChoices>(
+              onSelected: onMenuSelected,
+              icon: Icon(FontAwesomeIcons.ellipsisV),
+              itemBuilder: (BuildContext context) {
+                List<MenuChoices> menuList = [
+                  new MenuChoices("SendMail", Icons.mail, Statics.getLabel('SendMail')),
+                  new MenuChoices("SendSMS", Icons.sms, Statics.getLabel('SendSMS')),
+                  new MenuChoices(
+                    "SendNotification",
+                    Icons.notifications,
+                    Statics.getLabel('SendNotification', returnKey: true),
+                  ),
+                ];
+                return menuList.map((MenuChoices choice) {
+                  return PopupMenuItem<MenuChoices>(
+                    value: choice,
+                    child: ListTile(leading: Icon(choice.icon), title: Text(choice.menuText!)),
+                  );
+                }).toList();
+              },
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -469,7 +651,18 @@ class _EventMembersState extends State<EventMembers> {
                   }
                   return dataSnapshot.hasData && dataSnapshot.data!.length > 0
                       ? Column(
-                          children: dataSnapshot.data!.map((members) => EventMembersCard(members, onSaveDetails, onCheckCard, onUnCheckCard, viewType, isSharing, _isSelectAll)).toList(),
+                          children: dataSnapshot.data!.map((members) {
+                            final isChecked = _isSelectAll || (members["SwayamsevakID"] != null && selectedSwayamsevakIDs.contains(members["SwayamsevakID"].toString()));
+                            return EventMembersCard(
+                              members,
+                              onSaveDetails,
+                              onCheckCard,
+                              onUnCheckCard,
+                              viewType,
+                              isSharing,
+                              isChecked,
+                            );
+                          }).toList(),
                         )
                       : Center(child: Text(Statics.getLabel('noDataFoundTryAnotherSearch')));
                 },

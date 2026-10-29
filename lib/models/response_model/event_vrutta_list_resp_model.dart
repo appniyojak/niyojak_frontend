@@ -1,3 +1,295 @@
+class EventVruttaNewRespModel {
+  String? message;
+  String? status;
+  Eventdetail? eventdetail;
+  Vruttadetail? vruttadetail;
+  UpasthitApekshitcount? apekshitcount;
+  UpasthitApekshitcount? upasitcount;
+  List<NamesModel>? apekshitAbsent;
+  List<NamesModel>? apekshitHalfpresent;
+  List<NamesModel>? apekshitPresent;
+  List<NamesModel>? apekshitnoResponse;
+  List<NamesModel>? upasitAbsent;
+  List<NamesModel>? upasitHalfpresent;
+  List<NamesModel>? upasitPresent;
+  List<NamesModel>? upasitnoResponse;
+
+  EventVruttaNewRespModel(
+      {this.message,
+      this.status,
+      this.apekshitAbsent,
+      this.apekshitHalfpresent,
+      this.apekshitPresent,
+      this.apekshitcount,
+      this.apekshitnoResponse,
+      this.eventdetail,
+      this.upasitAbsent,
+      this.upasitHalfpresent,
+      this.upasitPresent,
+      this.upasitcount,
+      this.upasitnoResponse,
+      this.vruttadetail});
+
+  EventVruttaNewRespModel.fromJson(Map<String, dynamic> json) {
+    message = json['Message'];
+    status = json['Status'];
+    if (json['apekshitAbsent'] != null) {
+      apekshitAbsent = <NamesModel>[];
+      json['apekshitAbsent'].forEach((v) {
+        apekshitAbsent!.add(new NamesModel.fromJson(v));
+      });
+    }
+    if (json['apekshitHalfpresent'] != null) {
+      apekshitHalfpresent = <NamesModel>[];
+      json['apekshitHalfpresent'].forEach((v) {
+        apekshitHalfpresent!.add(new NamesModel.fromJson(v));
+      });
+    }
+    if (json['apekshitPresent'] != null) {
+      apekshitPresent = <NamesModel>[];
+      json['apekshitPresent'].forEach((v) {
+        apekshitPresent!.add(new NamesModel.fromJson(v));
+      });
+    }
+    apekshitcount = json['apekshitcount'] != null ? new UpasthitApekshitcount.fromJson(json['apekshitcount']) : null;
+    if (json['apekshitnoResponse'] != null) {
+      apekshitnoResponse = <NamesModel>[];
+      json['apekshitnoResponse'].forEach((v) {
+        apekshitnoResponse!.add(new NamesModel.fromJson(v));
+      });
+    }
+    eventdetail = json['eventdetail'] != null ? new Eventdetail.fromJson(json['eventdetail']) : null;
+    if (json['upasitAbsent'] != null) {
+      upasitAbsent = <NamesModel>[];
+      json['upasitAbsent'].forEach((v) {
+        upasitAbsent!.add(new NamesModel.fromJson(v));
+      });
+    }
+    if (json['upasitHalfpresent'] != null) {
+      upasitHalfpresent = <NamesModel>[];
+      json['upasitHalfpresent'].forEach((v) {
+        upasitHalfpresent!.add(new NamesModel.fromJson(v));
+      });
+    }
+    if (json['upasitPresent'] != null) {
+      upasitPresent = <NamesModel>[];
+      json['upasitPresent'].forEach((v) {
+        upasitPresent!.add(new NamesModel.fromJson(v));
+      });
+    }
+    upasitcount = json['upasitcount'] != null ? new UpasthitApekshitcount.fromJson(json['upasitcount']) : null;
+    if (json['upasitnoResponse'] != null) {
+      upasitnoResponse = <NamesModel>[];
+      json['upasitnoResponse'].forEach((v) {
+        upasitnoResponse!.add(new NamesModel.fromJson(v));
+      });
+    }
+    vruttadetail = json['vruttadetail'] != null ? new Vruttadetail.fromJson(json['vruttadetail']) : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['Message'] = this.message;
+    data['Status'] = this.status;
+    if (this.apekshitAbsent != null) {
+      data['apekshitAbsent'] = this.apekshitAbsent!.map((v) => v.toJson()).toList();
+    }
+    if (this.apekshitHalfpresent != null) {
+      data['apekshitHalfpresent'] = this.apekshitHalfpresent!.map((v) => v.toJson()).toList();
+    }
+    if (this.apekshitPresent != null) {
+      data['apekshitPresent'] = this.apekshitPresent!.map((v) => v.toJson()).toList();
+    }
+    if (this.apekshitcount != null) {
+      data['apekshitcount'] = this.apekshitcount!.toJson();
+    }
+    if (this.apekshitnoResponse != null) {
+      data['apekshitnoResponse'] = this.apekshitnoResponse!.map((v) => v.toJson()).toList();
+    }
+    if (this.eventdetail != null) {
+      data['eventdetail'] = this.eventdetail!.toJson();
+    }
+    if (this.upasitAbsent != null) {
+      data['upasitAbsent'] = this.upasitAbsent!.map((v) => v.toJson()).toList();
+    }
+    if (this.upasitHalfpresent != null) {
+      data['upasitHalfpresent'] = this.upasitHalfpresent!.map((v) => v.toJson()).toList();
+    }
+    if (this.upasitPresent != null) {
+      data['upasitPresent'] = this.upasitPresent!.map((v) => v.toJson()).toList();
+    }
+    if (this.upasitcount != null) {
+      data['upasitcount'] = this.upasitcount!.toJson();
+    }
+    if (this.upasitnoResponse != null) {
+      data['upasitnoResponse'] = this.upasitnoResponse!.map((v) => v.toJson()).toList();
+    }
+    if (this.vruttadetail != null) {
+      data['vruttadetail'] = this.vruttadetail!.toJson();
+    }
+    return data;
+  }
+}
+
+class NamesModel {
+  int? expectedIsPresent;
+  String? fullName;
+  String? mobileNumber;
+  int? swayamsevakID;
+  String? dname;
+  String? reason;
+
+  NamesModel({this.expectedIsPresent, this.fullName, this.mobileNumber, this.swayamsevakID, this.dname, this.reason});
+
+  NamesModel.fromJson(Map<String, dynamic> json) {
+    expectedIsPresent = json['ExpectedIsPresent'];
+    fullName = json['FullName'];
+    mobileNumber = json['MobileNumber'];
+    swayamsevakID = json['SwayamsevakID'];
+    dname = json['dname'];
+    reason = json['reason'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['ExpectedIsPresent'] = this.expectedIsPresent;
+    data['FullName'] = this.fullName;
+    data['MobileNumber'] = this.mobileNumber;
+    data['SwayamsevakID'] = this.swayamsevakID;
+    data['dname'] = this.dname;
+    data['reason'] = this.reason;
+    return data;
+  }
+}
+
+class UpasthitApekshitcount {
+  int? isUpasthit;
+  int? noResponseCnt;
+  int? totalAbsentCnt;
+  int? totalExpected;
+  int? totalHalfpresentCnt;
+  int? totalPresentCnt;
+
+  UpasthitApekshitcount({this.isUpasthit, this.noResponseCnt, this.totalAbsentCnt, this.totalExpected, this.totalHalfpresentCnt, this.totalPresentCnt});
+
+  UpasthitApekshitcount.fromJson(Map<String, dynamic> json) {
+    isUpasthit = json['isUpasthit'];
+    noResponseCnt = json['noResponseCnt'];
+    totalAbsentCnt = json['totalAbsentCnt'];
+    totalExpected = json['totalExpected'];
+    totalHalfpresentCnt = json['totalHalfpresentCnt'];
+    totalPresentCnt = json['totalPresentCnt'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['isUpasthit'] = this.isUpasthit;
+    data['noResponseCnt'] = this.noResponseCnt;
+    data['totalAbsentCnt'] = this.totalAbsentCnt;
+    data['totalExpected'] = this.totalExpected;
+    data['totalHalfpresentCnt'] = this.totalHalfpresentCnt;
+    data['totalPresentCnt'] = this.totalPresentCnt;
+    return data;
+  }
+}
+
+class Eventdetail {
+  String? description;
+  int? eventID;
+  String? eventName;
+  String? eventType;
+  String? fromDate;
+  String? fromTimeStr;
+  int? ownerSwayamsevakID;
+  String? ownerSwayamsevakMobileNumber;
+  String? ownerSwayamsevakName;
+  int? praantID;
+  String? preparationDetail;
+  String? toDate;
+  String? toTimeStr;
+  String? trail;
+  String? venue;
+  String? eventdate;
+
+  Eventdetail(
+      {this.description,
+      this.eventID,
+      this.eventName,
+      this.eventType,
+      this.fromDate,
+      this.fromTimeStr,
+      this.ownerSwayamsevakID,
+      this.ownerSwayamsevakMobileNumber,
+      this.ownerSwayamsevakName,
+      this.praantID,
+      this.preparationDetail,
+      this.toDate,
+      this.toTimeStr,
+      this.trail,
+      this.eventdate,
+      this.venue});
+
+  Eventdetail.fromJson(Map<String, dynamic> json) {
+    description = json['Description'];
+    eventID = json['EventID'];
+    eventName = json['EventName'];
+    eventType = json['EventType'];
+    fromDate = json['FromDate'];
+    fromTimeStr = json['FromTimeStr'];
+    ownerSwayamsevakID = json['OwnerSwayamsevakID'];
+    ownerSwayamsevakMobileNumber = json['OwnerSwayamsevakMobileNumber'];
+    ownerSwayamsevakName = json['OwnerSwayamsevakName'];
+    praantID = json['PraantID'];
+    preparationDetail = json['PreparationDetail'];
+    toDate = json['ToDate'];
+    toTimeStr = json['ToTimeStr'];
+    trail = json['Trail'];
+    venue = json['Venue'];
+    eventdate = json['eventdate'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['Description'] = this.description;
+    data['EventID'] = this.eventID;
+    data['EventName'] = this.eventName;
+    data['EventType'] = this.eventType;
+    data['FromDate'] = this.fromDate;
+    data['FromTimeStr'] = this.fromTimeStr;
+    data['OwnerSwayamsevakID'] = this.ownerSwayamsevakID;
+    data['OwnerSwayamsevakMobileNumber'] = this.ownerSwayamsevakMobileNumber;
+    data['OwnerSwayamsevakName'] = this.ownerSwayamsevakName;
+    data['PraantID'] = this.praantID;
+    data['PreparationDetail'] = this.preparationDetail;
+    data['ToDate'] = this.toDate;
+    data['ToTimeStr'] = this.toTimeStr;
+    data['Trail'] = this.trail;
+    data['Venue'] = this.venue;
+    data['eventdate'] = this.eventdate;
+    return data;
+  }
+}
+
+class Vruttadetail {
+  String? filepath;
+  String? mahiti;
+
+  Vruttadetail({this.filepath, this.mahiti});
+
+  Vruttadetail.fromJson(Map<String, dynamic> json) {
+    filepath = json['filepath'];
+    mahiti = json['mahiti'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['filepath'] = this.filepath;
+    data['mahiti'] = this.mahiti;
+    return data;
+  }
+}
+
+/*
 class EventVruttaListRespModel {
   List<EventVruttaModel>? listEventVrutta;
   String? message;
@@ -60,3 +352,4 @@ class EventVruttaModel {
     return data;
   }
 }
+*/

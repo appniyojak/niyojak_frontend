@@ -220,6 +220,7 @@ const String urlChangeEventOwnerForApp = baseUrlAPI + '/ChangeEventOwnerForApp';
 const String urlGetEventVruttaListForApp = baseUrlAPI + '/GetEventVruttaListForApp';
 const String urlSaveEventVruttaForApp = baseUrlAPI + '/SaveEventVruttaForApp';
 const String urlDeleteEventVruttaForApp = baseUrlAPI + '/DeleteEventVruttaForApp';
+const String urlSendEventNotiToSwayamsevak = baseUrlAPI + '/sendeventnotitoswayamsevak';
 const String urlGetShaakhaaVruttaListForApp = baseUrlAPI + '/GetShaakhaaVruttaListForApp';
 const String urlGetShaakhaaVruttabydate = baseUrlAPI + '/GetShaakhaaVruttabydate';
 const String urlSaveShaakhaaVruttaForApp = baseUrlAPI + '/SaveShaakhaaVruttaForApp';
@@ -4897,6 +4898,63 @@ Future<String> deleteEventMembers(String inputJson) async {
   return responseBody['Message'].toString();
 }
 
+Future<({bool success, String message})> sendEventNotiToSwayamsevak({
+  required int modifiedBy,
+  required String swayamsevakids,
+  required String text,
+  required int eventID,
+}) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) {
+    return (success: false, message: getLabel('internetNotConnected'));
+  }
+  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  final body = {
+    "modifiedBy": modifiedBy,
+    "swayamsevakids": swayamsevakids,
+    "text": text,
+    "eventID": eventID,
+  };
+  log("sendEventNotiToSwayamsevak request: ${jsonEncode(body)}");
+  try {
+    var response = await http.post(
+      Uri.parse(urlSendEventNotiToSwayamsevak),
+      headers: jHeaders,
+      body: json.encode(body),
+    );
+    log("sendEventNotiToSwayamsevak response: ${response.statusCode} ${response.body}");
+
+    if (response.statusCode == 200) {
+      final rawBody = response.body.trim();
+      final cleanBody = rawBody.replaceAll('"', '').toLowerCase();
+      if (cleanBody == '200' || cleanBody == 'success') {
+        return (success: true, message: 'Notification sent successfully');
+      }
+
+      try {
+        final decoded = json.decode(rawBody);
+        if (decoded is Map) {
+          final status = (decoded['Status'] ?? decoded['status'])?.toString().toLowerCase();
+          final message = (decoded['Message'] ?? decoded['message'])?.toString() ?? '';
+          if (status == '200' || status == 'success' || message.toLowerCase().contains('success')) {
+            return (success: true, message: message.isNotEmpty ? message : 'Notification sent successfully');
+          }
+        }
+      } catch (_) {
+        if (cleanBody.contains('success') || cleanBody.contains('200')) {
+          return (success: true, message: 'Notification sent successfully');
+        }
+      }
+
+      return (success: true, message: 'Notification sent successfully');
+    }
+    return (success: false, message: getLabel('unableToCompleteProcess'));
+  } catch (e, stack) {
+    log("sendEventNotiToSwayamsevak error: $e\n$stack");
+    return (success: false, message: getLabel('unableToCompleteProcess'));
+  }
+}
+
 Future<String> changeEventOwnerForApp(String inputJson) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
@@ -4918,28 +4976,38 @@ Future<String> saveEventVruttaForApp(String inputJson) async {
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
+  log("SaveEventVruttaForApp req: $inputJson");
   var response = await http.post(Uri.parse(urlSaveEventVruttaForApp), headers: jHeaders, body: inputJson);
+  log("SaveEventVruttaForApp resp: ${response.statusCode} ${response.body}");
 
-  var responseBody = json.decode(response.body);
-
-  return responseBody['Message'].toString();
+  try {
+    var responseBody = json.decode(response.body);
+    if (responseBody is Map) {
+      return (responseBody['Message'] ?? responseBody['message'] ?? responseBody['Status'] ?? responseBody['status'] ?? 'Success').toString();
+    }
+    return responseBody.toString();
+  } catch (_) {
+    return response.body;
+  }
 }
 
-Future<List<EventVruttaModel>> getEventVruttaList(var eventID, var eventVruttaID) async {
+Future<EventVruttaNewRespModel?> getEventVruttaList(var eventID, [var eventVruttaID]) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
-    return [];
+    return null;
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
-  var response = await http.post(Uri.parse(urlGetEventVruttaListForApp), headers: jHeaders, body: json.encode({"EventID": eventID, "EventVruttaID": eventVruttaID}));
+  var response = await http.post(
+    Uri.parse(urlGetEventVruttaListForApp),
+    headers: jHeaders,
+    body: json.encode({"EventID": eventID, "AppUserID": userDetails["userID"]}),
+  );
 
   final Map<String, dynamic> data = jsonDecode(response.body);
+  log("EventVruttaNewRespModel >>>>>>>>>>>>>>>>> ${(jsonEncode(data))}");
 
-  EventVruttaListRespModel model = EventVruttaListRespModel.fromJson(data);
-  log("EventVruttaListRespModel >>>>>>>>>>>>>>>>> ${(jsonEncode(data))}");
-
-  return model.listEventVrutta ?? [];
+  return EventVruttaNewRespModel.fromJson(data);
 }
 
 Future<String> deleteEventVrutta(String inputJson) async {

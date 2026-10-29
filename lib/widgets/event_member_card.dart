@@ -20,6 +20,13 @@ class EventMembersCard extends StatefulWidget {
 }
 
 class _EventMembersCardState extends State<EventMembersCard> {
+  @override
+  void didUpdateWidget(covariant EventMembersCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget._isChecked != widget._isChecked) {
+      widget._isChecked = widget._isChecked;
+    }
+  }
   void _deleteMember(var context, var eventID, var swayamsevakID, bool isSharing) async {
     try {
       bool isConnected = await Statics.isInternetConnected();
@@ -84,9 +91,9 @@ class _EventMembersCardState extends State<EventMembersCard> {
               setState(() {
                 widget._isChecked = value!;
                 if (value == true)
-                  widget.onCheckCard(widget.memberItem["Email"], widget.memberItem["MobileNumber"]);
+                  widget.onCheckCard(widget.memberItem["Email"], widget.memberItem["MobileNumber"], widget.memberItem["SwayamsevakID"]);
                 else
-                  widget.onUnCheckCard(widget.memberItem["Email"], widget.memberItem["MobileNumber"]);
+                  widget.onUnCheckCard(widget.memberItem["Email"], widget.memberItem["MobileNumber"], widget.memberItem["SwayamsevakID"]);
               });
             }),
         trailing: (widget.viewType != "ViewApekshitList" && widget.viewType != "ViewSharingList")
