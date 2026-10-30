@@ -6,9 +6,9 @@ import 'package:http/http.dart' as http;
 
 import '../helpers/static_data.dart' as Statics;
 import '../helpers/static_data.dart';
-import '../models/response_model/baithakvrutta_by_id_model.dart';
 import '../models/response_model/notification_list_model.dart';
 import 'edit_join_rss.dart';
+import 'search_event.dart';
 import 'shaakhaa_milan_module/shaakha_main_tab_screen.dart';
 
 class NotificationListPage extends StatefulWidget {
@@ -69,7 +69,7 @@ class _NotificationListPageState extends State<NotificationListPage> {
                     return GestureDetector(
                       onTap: () {
                         if (notification.activity == "ShakhaaVrutta") Navigator.of(context).pushNamed(ShaakhaMainTabScreen.routeName);
-                        handleCardClick(notification.pkID!, notification.swayamsevakID!, notification.activity!);
+                        handleCardClick(notification);
                       },
                       child: Card(
                         margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
@@ -131,56 +131,61 @@ class _NotificationListPageState extends State<NotificationListPage> {
     );
   }
 
-  Future<void> handleCardClick(int notificationId, int swjoinRssID, String activity) async {
-    print('Notification ID: $notificationId');
+  Future<void> handleCardClick(NotificationsList notification) async {
+    print('Notification ID: ${notification.toJson()}');
+
+    final _notifi = notifications.firstWhere((notif) => notif.pkID == notification.pkID);
 
     // try {
 
-    var response = await http.post(
-      Uri.parse(changenotificationstatus),
-      headers: jHeaders,
-      body: json.encode({
-        "swayamsevakid": notificationId,
-      }),
-    );
+    if (_notifi.isSeen != 1) {
+      var response = await http.post(
+        Uri.parse(changenotificationstatus),
+        headers: jHeaders,
+        body: json.encode({
+          "swayamsevakid": notification.swayamsevakID,
+        }),
+      );
 
-    print('Response status: ${response.statusCode}');
+      print('Response status: ${response.statusCode}');
 
-    if (response.statusCode == 200) {
-      print('Response body: ${response.body}');
-      var decodedResponse = jsonDecode(response.body);
-      print('Decoded Response: $decodedResponse');
+      if (response.statusCode == 200) {
+        print('Response body: ${response.body}');
+        var decodedResponse = jsonDecode(response.body);
+        print('Decoded Response: $decodedResponse');
 
-      setState(() {
-        final notification = notifications.firstWhere((notif) => notif.pkID == notificationId);
-        notification.isSeen = 1;
-      });
-
-      if (activity == "join") {
-        var joinResponse = await http.post(
-          Uri.parse(getJoinRSSGridForAppbyid),
-          headers: jHeaders,
-          body: json.encode({
-            "AppUserID": Statics.userDetails["userID"],
-            "JoinRSSID": swjoinRssID,
-          }),
-        );
-
-        if (joinResponse.statusCode == 200) {
-          print('Join Response: ${joinResponse.body}');
-          var joinData = jsonDecode(joinResponse.body);
-          JoinRssDetailByIDModel model = JoinRssDetailByIDModel.fromJson(joinData);
-
-          Navigator.of(context).pushNamed(
-            EditJoinRss.routeName,
-            arguments: Statics.ScreenArguments(model.listJoinRSS!.first.joinRSSID!, ""),
-          );
-        } else {
-          print('Join request failed with status: ${joinResponse.statusCode}');
-        }
+        setState(() {
+          _notifi.isSeen = 1;
+        });
+      } else {
+        print('Request failed with status: ${response.statusCode}');
       }
-    } else {
-      print('Request failed with status: ${response.statusCode}');
+    }
+
+    if (notification.activity?.toLowerCase() == "join") {
+      // var joinResponse = await http.post(
+      //   Uri.parse(getJoinRSSGridForAppbyid),
+      //   headers: jHeaders,
+      //   body: json.encode({
+      //     "AppUserID": Statics.userDetails["userID"],
+      //     "JoinRSSID": swjoinRssID,
+      //   }),
+      // );
+
+      // if (joinResponse.statusCode == 200) {
+      //   print('Join Response: ${joinResponse.body}');
+      //   var joinData = jsonDecode(joinResponse.body);
+      //   JoinRssDetailByIDModel model = JoinRssDetailByIDModel.fromJson(joinData);
+
+      Navigator.of(context).pushNamed(
+        EditJoinRss.routeName,
+        arguments: Statics.ScreenArguments(int.tryParse(notification.refID ?? "0") ?? 0, ""),
+      );
+      // } else {
+      //   print('Join request failed with status: ${joinResponse.statusCode}');
+      // }
+    } else if (notification.activity?.toLowerCase() == "event") {
+      Navigator.of(context).pushNamed(SearchEvent.routeName);
     }
     // } catch (e) {
     //   print('Error: $e');

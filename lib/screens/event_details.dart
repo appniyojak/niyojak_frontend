@@ -242,8 +242,7 @@ class _EventDetailsState extends State<EventDetails> {
     if (time != null) {
       setState(() {
         _fromTime = time;
-        _fromTimeCntrl.text =
-            DateFormat("hh:mm").format(new DateFormat("yyyy-MM-dd hh:mm").parse("2021-02-01 " + time.hour.toString() + ":" + time.minute.toString())) + (time.period == DayPeriod.am ? " AM" : " PM");
+        _fromTimeCntrl.text = time.format(context);
       });
     }
   }
@@ -257,8 +256,7 @@ class _EventDetailsState extends State<EventDetails> {
     if (time != null) {
       setState(() {
         _toTime = time;
-        _toTimeCntrl.text =
-            DateFormat("hh:mm").format(new DateFormat("yyyy-MM-dd hh:mm").parse("2021-02-01 " + time.hour.toString() + ":" + time.minute.toString())) + (time.period == DayPeriod.am ? " AM" : " PM");
+        _toTimeCntrl.text = time.format(context);
       });
     }
   }

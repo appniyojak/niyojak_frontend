@@ -2440,6 +2440,15 @@ Map<String, String> resEnglish = {
   'eventDate': "Event Date",
   'eventDetail': "Event Detail",
   'eventMedia': "Attached Media",
+
+  //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
+  'ChangeGeo': "Change Geo",
+  'ChangeGeoTitle': "Change Geo Location",
+  'SelectNewGeo': "Select New Location",
+  'SelectVastiOrGraamValidation': "Please select Vasti or Graam",
+  'GeoChangedSuccessfully': "Geo location changed successfully",
+  'SearchByNameOrMobile': "Search by name or mobile number",
+  'CurrentTrail': "Current Trail",
 };
 
 ///1,584
@@ -4896,6 +4905,15 @@ Map<String, String> resMarathi = {
   'eventDate': "कार्यक्रम दिनांक",
   'eventDetail': "वृत्त माहिती",
   'eventMedia': "संलग्न मीडिया",
+
+  //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
+  'ChangeGeo': "स्थान बदला",
+  'ChangeGeoTitle': "भौगोलिक स्थान बदला",
+  'SelectNewGeo': "नवीन स्थान निवडा",
+  'SelectVastiOrGraamValidation': "कृपया वस्ती किंवा ग्राम निवडा",
+  'GeoChangedSuccessfully': "स्थान यशस्वीरित्या बदलले",
+  'SearchByNameOrMobile': "नाव किंवा मोबाईल नंबर शोधा",
+  'CurrentTrail': "सध्याची रचना",
 };
 
 ///1,583
@@ -7351,4 +7369,13 @@ Map<String, String> resHindi = {
   'eventDate': "कार्यक्रम दिनांक",
   'eventDetail': "वृत्त माहिती",
   'eventMedia': "संलग्न मीडिया",
+
+  //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
+  'ChangeGeo': "स्थान बदलें",
+  'ChangeGeoTitle': "भौगोलिक स्थान बदलें",
+  'SelectNewGeo': "नया स्थान चुनें",
+  'SelectVastiOrGraamValidation': "कृपया बस्ती या ग्राम चुनें",
+  'GeoChangedSuccessfully': "स्थान सफलतापूर्वक बदल दिया गया",
+  'SearchByNameOrMobile': "नाम या मोबाइल नंबर खोजें",
+  'CurrentTrail': "वर्तमान रचना",
 };

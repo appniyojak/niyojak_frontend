@@ -93,6 +93,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
     if (args != null && geoidPassed != null && geoidPassed != "0") {
       final trail = await _controller.getTrailFromGeoUnitId(geoidPassed ?? "0");
       if (trail != null) await _controller.setHierarchyFromTrail(trail: trail);
+      if ([2, 3].contains(_controller.deepestSelectedLevelId)) showTypeOfForm = true;
     } else {
       await _controller.initialize(dm);
     }

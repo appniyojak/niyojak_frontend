@@ -232,9 +232,9 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
   SearchSajjanAnyaRespModel? response;
 
-  // selection is tracked by row index (pkid can be null)
-  final Set<int> _selectedSajjan = {};
-  final Set<int> _selectedAnya = {};
+  // selection is tracked by item references
+  final Set<Vastisarsajjanshakti> _selectedSajjan = {};
+  final Set<VastisarAnyaprabhavilokam> _selectedAnya = {};
 
   static const double _colW = 140;
   static const List<double> _sajjanWidths = [_colW, _colW, _colW, _colW, _colW];
@@ -398,9 +398,6 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
   }
 
   Future<void> _onDeletePressed() async {
-    final sajjanList = response?.sajjanlist ?? [];
-    final anyaList = response?.annyalist ?? [];
-
     final sajjanCount = _selectedSajjan.length;
     final anyaCount = _selectedAnya.length;
     if (sajjanCount + anyaCount == 0) return;
@@ -435,9 +432,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     );
     if (confirmed != true) return;
 
-    // collect pkids of the selected rows (rows with null pkid are skipped)
-    final sajjanIds = _selectedSajjan.where((i) => i < sajjanList.length).map((i) => sajjanList[i].pkid).whereType<int>().toList();
-    final anyaIds = _selectedAnya.where((i) => i < anyaList.length).map((i) => anyaList[i].pkid).whereType<int>().toList();
+    final sajjanIds = _selectedSajjan.map((e) => e.pkid).whereType<int>().toList();
+    final anyaIds = _selectedAnya.map((e) => e.pkid).whereType<int>().toList();
 
     if (sajjanIds.isEmpty && anyaIds.isEmpty) {
       _showSnack('Nothing to delete', isError: true); // TODO: label
@@ -514,14 +510,88 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
   bool get _hasData => (response?.sajjanlist?.isNotEmpty ?? false) || (response?.annyalist?.isNotEmpty ?? false);
 
+  void _onChangeGeoPressed() {
+    if (_totalSelected == 0) return;
+
+    final List<_SelectedPersonSummary> summaries = [
+      for (final s in _selectedSajjan)
+        _SelectedPersonSummary(
+          pkid: s.pkid,
+          name: s.name ?? '-',
+          mobile: s.doorabhaash ?? '-',
+          trail: [
+            s.mahanagar,
+            s.vibhag,
+            s.bhaag,
+            s.nagar,
+            s.upnagar,
+            s.mandal,
+            s.vastigram,
+          ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' -> '),
+          isSajjan: true,
+        ),
+      for (final a in _selectedAnya)
+        _SelectedPersonSummary(
+          pkid: a.pkid,
+          name: a.name ?? '-',
+          mobile: a.doorabhaash ?? '-',
+          trail: [
+            a.mahanagar,
+            a.vibhag,
+            a.bhaag,
+            a.nagar,
+            a.upnagar,
+            a.mandal,
+            a.vastigram,
+          ].where((v) => v != null && v.toString().trim().isNotEmpty).join(' -> '),
+          isSajjan: false,
+        ),
+    ];
+
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => _ChangeGeoDialog(selectedItems: summaries),
+    ).then((success) {
+      if (success == true && mounted) {
+        _showSnack(
+          Statics.getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
+              ? 'Geo location changed successfully'
+              : Statics.getLabel('GeoChangedSuccessfully'),
+        );
+        setState(() {
+          _selectedSajjan.clear();
+          _selectedAnya.clear();
+        });
+        _fetchData();
+      }
+    });
+  }
+
   Widget? _buildFabs() {
     if (_tabController?.index != 1 || !_hasData) return null;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 12,
+      spacing: 10,
       children: [
-        if (_totalSelected > 0)
+        if (_totalSelected > 0) ...[
+          FloatingActionButton.extended(
+            heroTag: 'fab_change_geo',
+            tooltip: Statics.getLabel('ChangeGeo', returnKey: true) == '--'
+                ? 'Change Geo'
+                : Statics.getLabel('ChangeGeo'),
+            onPressed: _onChangeGeoPressed,
+            backgroundColor: Theme.of(context).primaryColor,
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.edit_location_alt_rounded),
+            label: Text(
+              Statics.getLabel('ChangeGeo', returnKey: true) == '--'
+                  ? 'Change Geo'
+                  : Statics.getLabel('ChangeGeo'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ),
           FloatingActionButton(
             heroTag: 'fab_delete',
             tooltip: Statics.getLabel('Delete'),
@@ -530,14 +600,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             foregroundColor: Colors.white,
             child: const Icon(Icons.delete_outline_rounded),
           ),
-        /*FloatingActionButton(
-          heroTag: 'fab_export',
-          tooltip: Statics.getLabel('ExportToExcel'),
-          onPressed: _onExportPressed,
-          backgroundColor: Colors.green.shade600,
-          foregroundColor: Colors.white,
-          child: const Icon(Icons.download_rounded),
-        ),*/
+        ],
       ],
     );
   }
@@ -550,14 +613,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     // nothing selected -> everything; otherwise only the selected rows
     final bool selectedOnly = _totalSelected > 0;
 
-    List<T> pick<T>(List<T> all, Set<int> sel) {
-      if (!selectedOnly) return all;
-      final idx = sel.where((i) => i < all.length).toList()..sort(); // keep table order
-      return [for (final i in idx) all[i]];
-    }
-
-    final sajjan = pick(sajjanAll, _selectedSajjan);
-    final anya = pick(anyaAll, _selectedAnya);
+    final sajjan = selectedOnly ? _selectedSajjan.toList() : sajjanAll;
+    final anya = selectedOnly ? _selectedAnya.toList() : anyaAll;
     final total = sajjan.length + anya.length;
     if (total == 0) return;
 
@@ -901,11 +958,69 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     final isSajjanTab = _resultTabController.index == 0;
     final activeSelected = isSajjanTab ? _selectedSajjan : _selectedAnya;
 
+    final query = _searchController.text.trim().toLowerCase();
+
+    final filteredSajjan = sajjan.where((e) {
+      if (query.isEmpty) return true;
+      final name = (e.name ?? '').toLowerCase();
+      final phone = (e.doorabhaash ?? '').replaceAll(' ', '');
+      return name.contains(query) || phone.contains(query);
+    }).toList();
+
+    final filteredAnya = anya.where((e) {
+      if (query.isEmpty) return true;
+      final name = (e.name ?? '').toLowerCase();
+      final phone = (e.doorabhaash ?? '').replaceAll(' ', '');
+      return name.contains(query) || phone.contains(query);
+    }).toList();
+
     return Column(
       children: [
+        // ── Search bar (Name or Mobile number only) ──
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+          child: TextField(
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: Statics.getLabel('SearchByNameOrMobile', returnKey: true) == '--'
+                  ? 'नाव किंवा मोबाईल नंबर शोधा'
+                  : Statics.getLabel('SearchByNameOrMobile'),
+              hintStyle: TextStyle(fontSize: 13.5, color: Colors.grey.shade500),
+              prefixIcon: Icon(Icons.search_rounded, size: 20, color: Theme.of(context).primaryColor),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear_rounded, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                      },
+                    )
+                  : null,
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: Theme.of(context).primaryColor, width: 1.5),
+              ),
+            ),
+          ),
+        ),
+
         // ── Data filter chips ─────────────────────────
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
           child: Row(
             children: [
               Text(
@@ -924,9 +1039,9 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
 
         // ── Segmented tab switcher ─────────────────────
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
           child: Container(
-            height: 46,
+            height: 44,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: Colors.grey.shade200,
@@ -953,8 +1068,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               tabs: [
-                _segmentTab('sajjan', sajjan.length, isSajjanTab),
-                _segmentTab('anya', anya.length, !isSajjanTab),
+                _segmentTab('sajjan', filteredSajjan.length, isSajjanTab),
+                _segmentTab('anya', filteredAnya.length, !isSajjanTab),
               ],
             ),
           ),
@@ -967,11 +1082,11 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           child: activeSelected.isEmpty
               ? const SizedBox(width: double.infinity)
               : Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
                           color: Theme.of(context).primaryColor.withOpacity(0.10),
                           borderRadius: BorderRadius.circular(20),
@@ -993,6 +1108,21 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                         ),
                       ),
                       const Spacer(),
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: _onChangeGeoPressed,
+                        icon: const Icon(Icons.edit_location_alt_rounded, size: 16),
+                        label: Text(
+                          Statics.getLabel('ChangeGeo', returnKey: true) == '--'
+                              ? 'Change Geo'
+                              : Statics.getLabel('ChangeGeo'),
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
                       TextButton(
                         onPressed: () => setState(() => activeSelected.clear()),
                         child: Text(Statics.getLabel('clear')),
@@ -1007,31 +1137,25 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           child: TabBarView(
             controller: _resultTabController,
             children: [
-              _buildTable(
+              _buildTable<Vastisarsajjanshakti>(
                 headers: _sajjanHeaders,
                 widths: _sajjanWidths,
                 selected: _selectedSajjan,
-                itemCount: sajjan.length,
-                rowBuilder: (i) {
-                  final e = sajjan[i];
-                  return [e.name, e.doorabhaash, e.address, e.sanstheCheNaav, e.selectedDropdownValueName];
-                },
+                items: filteredSajjan,
+                rowBuilder: (e) => [e.name, e.doorabhaash, e.address, e.sanstheCheNaav, e.selectedDropdownValueName],
                 onView: showSajjanShaktiPopup,
-                onEdit: (index) => Navigator.of(context)
-                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 1, "sajjanAnyaModel": sajjan[index].toJson()}).then((value) => value == true ? _fetchData() : null),
+                onEdit: (item) => Navigator.of(context)
+                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 1, "sajjanAnyaModel": item.toJson()}).then((value) => value == true ? _fetchData() : null),
               ),
-              _buildTable(
+              _buildTable<VastisarAnyaprabhavilokam>(
                 headers: _anyaHeaders,
                 widths: _anyaWidths,
                 selected: _selectedAnya,
-                itemCount: anya.length,
-                rowBuilder: (i) {
-                  final e = anya[i];
-                  return [e.name, e.doorabhaash, e.address, e.selectedDropdownValueName];
-                },
+                items: filteredAnya,
+                rowBuilder: (e) => [e.name, e.doorabhaash, e.address, e.selectedDropdownValueName],
                 onView: showAnyaPopup,
-                onEdit: (index) => Navigator.of(context)
-                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "sajjanAnyaModel": anya[index].toJson()}).then((value) => value == true ? _fetchData() : null),
+                onEdit: (item) => Navigator.of(context)
+                    .pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "sajjanAnyaModel": item.toJson()}).then((value) => value == true ? _fetchData() : null),
               ),
             ],
           ),
@@ -1074,18 +1198,18 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
   static const double _actionsW = 84; // eye + edit icons
   static const double _rowH = 60;
 
-  Widget _buildTable({
+  Widget _buildTable<T>({
     required List<String> headers,
     required List<double> widths,
-    required int itemCount,
-    required List<String?> Function(int index) rowBuilder,
-    required Set<int> selected,
-    void Function(int index)? onView,
-    void Function(int index)? onEdit,
+    required List<T> items,
+    required List<String?> Function(T item) rowBuilder,
+    required Set<T> selected,
+    void Function(T item)? onView,
+    void Function(T item)? onEdit,
   }) {
     final primary = Theme.of(context).primaryColor;
 
-    if (itemCount == 0) {
+    if (items.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1101,8 +1225,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
       );
     }
 
-    final bool allSelected = selected.length == itemCount;
-    final bool noneSelected = selected.isEmpty;
+    final bool allSelected = items.isNotEmpty && items.every((e) => selected.contains(e));
+    final bool noneSelected = !items.any((e) => selected.contains(e));
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
@@ -1144,11 +1268,9 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                                 onChanged: (_) {
                                   setState(() {
                                     if (allSelected) {
-                                      selected.clear();
+                                      selected.removeAll(items);
                                     } else {
-                                      selected
-                                        ..clear()
-                                        ..addAll(List.generate(itemCount, (i) => i));
+                                      selected.addAll(items);
                                     }
                                   });
                                 },
@@ -1181,12 +1303,12 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                       // ── Virtualized rows: only visible ones are built ──
                       Expanded(
                         child: ListView.builder(
-                          itemCount: itemCount,
+                          itemCount: items.length,
                           itemExtent: _rowH, // fixed height = much cheaper layout
                           padding: const EdgeInsets.only(bottom: 96), // room for the FAB
-                          itemBuilder: (context, i) => _tableRow(
-                            index: i,
-                            cells: rowBuilder(i),
+                          itemBuilder: (context, i) => _tableRow<T>(
+                            item: items[i],
+                            cells: rowBuilder(items[i]),
                             widths: w,
                             selected: selected,
                             primary: primary,
@@ -1206,23 +1328,23 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     );
   }
 
-  Widget _tableRow({
-    required int index,
+  Widget _tableRow<T>({
+    required T item,
     required List<String?> cells,
     required List<double> widths,
-    required Set<int> selected,
+    required Set<T> selected,
     required Color primary,
-    void Function(int index)? onView,
-    void Function(int index)? onEdit,
+    void Function(T item)? onView,
+    void Function(T item)? onEdit,
   }) {
-    final isSel = selected.contains(index);
+    final isSel = selected.contains(item);
 
     void toggle() {
       setState(() {
         if (isSel) {
-          selected.remove(index);
+          selected.remove(item);
         } else {
-          selected.add(index);
+          selected.add(item);
         }
       });
     }
@@ -1250,8 +1372,8 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               width: _actionsW,
               child: Row(
                 children: [
-                  _rowAction(Icons.visibility_outlined, primary, () => onView?.call(index)),
-                  _rowAction(Icons.edit_outlined, Colors.orange.shade700, () => onEdit?.call(index)),
+                  _rowAction(Icons.visibility_outlined, primary, () => onView?.call(item)),
+                  _rowAction(Icons.edit_outlined, Colors.orange.shade700, () => onEdit?.call(item)),
                 ],
               ),
             ),
@@ -1292,9 +1414,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     );
   }
 
-  void showSajjanShaktiPopup(int index) {
-    final sajjan = response?.sajjanlist ?? [];
-    var selectedData = sajjan[index];
+  void showSajjanShaktiPopup(Vastisarsajjanshakti selectedData) {
 
     showDialog(
       context: context,
@@ -1379,10 +1499,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     );
   }
 
-  void showAnyaPopup(int index) {
-    final anya = response?.annyalist ?? [];
-
-    var selectedData = anya[index];
+  void showAnyaPopup(VastisarAnyaprabhavilokam selectedData) {
     showDialog(
       context: context,
       builder: (context) {
@@ -1492,6 +1609,514 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
           ),
         ),
       ],
+    );
+  }
+}
+
+
+class _SelectedPersonSummary {
+  final int? pkid;
+  final String name;
+  final String mobile;
+  final String trail;
+  final bool isSajjan;
+
+  _SelectedPersonSummary({
+    required this.pkid,
+    required this.name,
+    required this.mobile,
+    required this.trail,
+    required this.isSajjan,
+  });
+}
+
+class _ChangeGeoDialog extends StatefulWidget {
+  final List<_SelectedPersonSummary> selectedItems;
+
+  const _ChangeGeoDialog({super.key, required this.selectedItems});
+
+  @override
+  State<_ChangeGeoDialog> createState() => _ChangeGeoDialogState();
+}
+
+class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
+  final GeoHierarchyController _geoController = createGeoController();
+  bool _isLoadingGeo = true;
+  bool _isSubmitting = false;
+  bool _isSummaryExpanded = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _initGeo();
+  }
+
+  Future<void> _initGeo() async {
+    try {
+      DropDownModel dm = await MyAppGlobals.getLevelLDB();
+      await _geoController.initialize(dm);
+    } catch (e) {
+      log("Error initializing geo controller for ChangeGeo: $e");
+    } finally {
+      if (mounted) setState(() => _isLoadingGeo = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _geoController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitChangeGeo(String targetVastiGramId) async {
+    final sajjanPkids = widget.selectedItems
+        .where((e) => e.isSajjan && e.pkid != null)
+        .map((e) => e.pkid!)
+        .toList();
+
+    final anyaPkids = widget.selectedItems
+        .where((e) => !e.isSajjan && e.pkid != null)
+        .map((e) => e.pkid!)
+        .toList();
+
+    if (sajjanPkids.isEmpty && anyaPkids.isEmpty) {
+      Statics.showToast("No valid members selected");
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    final appUserId = int.tryParse(Statics.userDetails['userID']?.toString() ?? "0") ?? 0;
+    final vastiGramIdInt = int.tryParse(targetVastiGramId) ?? 0;
+
+    final result = await Statics.changeGeoForSajjanAnya(
+      appUserID: appUserId,
+      selectedSajjanIds: sajjanPkids.join(','),
+      selectedAnyaIds: anyaPkids.join(','),
+      vastiGramId: vastiGramIdInt,
+    );
+
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    if (result.success) {
+      Navigator.pop(context, true);
+    } else {
+      Statics.showErrorDialog(context, result.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).primaryColor;
+
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+          maxWidth: 620,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ── Dialog Header ──
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.edit_location_alt_rounded, size: 20, color: primary),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    Statics.getLabel('ChangeGeoTitle', returnKey: true) == '--'
+                        ? 'Change Geo Location'
+                        : Statics.getLabel('ChangeGeoTitle'),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: primary,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: primary.withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${widget.selectedItems.length}',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: primary),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: _isSubmitting ? null : () => Navigator.pop(context, false),
+                ),
+              ],
+            ),
+            const Divider(height: 16),
+
+            // ── Scrollable Body ──
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // ── 1. Expandable Summary Section ──
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => setState(() => _isSummaryExpanded = !_isSummaryExpanded),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.groups_rounded, size: 18, color: primary),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '${Statics.getLabel("SelectedMembers", returnKey: true) == "--" ? "Selected Members" : Statics.getLabel("SelectedMembers")} (${widget.selectedItems.length})',
+                                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: primary),
+                                    ),
+                                  ),
+                                  Text(
+                                    _isSummaryExpanded ? 'संक्षिप्त करा' : 'तपशील पहा',
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: primary),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(_isSummaryExpanded ? Icons.expand_less : Icons.expand_more, size: 20, color: primary),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_isSummaryExpanded) ...[
+                            const Divider(height: 1),
+                            Container(
+                              constraints: const BoxConstraints(maxHeight: 180),
+                              child: Scrollbar(
+                                thumbVisibility: true,
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.vertical,
+                                  child: SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: DataTable(
+                                      columnSpacing: 14,
+                                      horizontalMargin: 12,
+                                      dataRowMinHeight: 38,
+                                      dataRowMaxHeight: 46,
+                                      headingRowHeight: 38,
+                                      headingRowColor: WidgetStateProperty.all(primary.withOpacity(0.08)),
+                                      columns: [
+                                        const DataColumn(label: Text('#', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                                        DataColumn(label: Text(Statics.getLabel('Category', returnKey: true) == '--' ? 'Type' : Statics.getLabel('Category'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                                        DataColumn(label: Text(Statics.getLabel('Name', returnKey: true), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                                        DataColumn(label: Text(Statics.getLabel('doorBhash', returnKey: true), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                                        DataColumn(label: Text(Statics.getLabel('CurrentTrail', returnKey: true) == '--' ? 'Current Trail' : Statics.getLabel('CurrentTrail'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                                      ],
+                                      rows: [
+                                        for (int i = 0; i < widget.selectedItems.length; i++)
+                                          DataRow(
+                                            cells: [
+                                              DataCell(Text('${i + 1}', style: const TextStyle(fontSize: 12))),
+                                              DataCell(
+                                                Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: widget.selectedItems[i].isSajjan
+                                                        ? Colors.blue.shade50
+                                                        : Colors.teal.shade50,
+                                                    borderRadius: BorderRadius.circular(6),
+                                                    border: Border.all(
+                                                      color: widget.selectedItems[i].isSajjan
+                                                          ? Colors.blue.shade300
+                                                          : Colors.teal.shade300,
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    widget.selectedItems[i].isSajjan
+                                                        ? Statics.getLabel('sajjan', returnKey: true)
+                                                        : Statics.getLabel('anya', returnKey: true),
+                                                    style: TextStyle(
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: widget.selectedItems[i].isSajjan
+                                                          ? Colors.blue.shade800
+                                                          : Colors.teal.shade800,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              DataCell(Text(widget.selectedItems[i].name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12))),
+                                              DataCell(Text(widget.selectedItems[i].mobile, style: const TextStyle(fontSize: 12))),
+                                              DataCell(Text(widget.selectedItems[i].trail.isNotEmpty ? widget.selectedItems[i].trail : '-', style: const TextStyle(fontSize: 11.5))),
+                                            ],
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // ── 2. Select New Geo Location Section ──
+                    Row(
+                      children: [
+                        Icon(Icons.add_location_alt_rounded, size: 18, color: primary),
+                        const SizedBox(width: 6),
+                        Text(
+                          Statics.getLabel('SelectNewGeo', returnKey: true) == '--'
+                              ? 'Select New Geo Location'
+                              : Statics.getLabel('SelectNewGeo'),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: primary),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+
+                    if (_isLoadingGeo)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else
+                      ChangeNotifierProvider.value(
+                        value: _geoController,
+                        child: Consumer<GeoHierarchyController>(
+                          builder: (context, ctrl, _) {
+                            final vastiId = ctrl.getSelectedValue(GeoLevel.Vasti);
+                            final graamId = ctrl.getSelectedValue(GeoLevel.Graam);
+                            final bool isVastiOrGraamSelected = (vastiId != null && vastiId.trim().isNotEmpty) ||
+                                (graamId != null && graamId.trim().isNotEmpty);
+                            final selectedTargetName = (vastiId != null && vastiId.trim().isNotEmpty)
+                                ? ctrl.state.selectedNames[GeoLevel.Vasti]
+                                : ctrl.state.selectedNames[GeoLevel.Graam];
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                GeoDropdownWidget(
+                                  level: GeoLevel.Mahaanagar,
+                                  title: 'Mahaanagar',
+                                  controller: ctrl,
+                                  decoration: styledDropdownDecoration(Statics.getLabel("Mahaanagar")),
+                                ),
+                                const SizedBox(height: 8),
+                                GeoDropdownWidget(
+                                  level: GeoLevel.Vibhaag,
+                                  title: 'Vibhaag',
+                                  controller: ctrl,
+                                  decoration: styledDropdownDecoration(Statics.getLabel("Vibhaag")),
+                                ),
+                                if (ctrl.hasItems(GeoLevel.Bhaag)) ...[
+                                  const SizedBox(height: 8),
+                                  GeoDropdownWidget(
+                                    level: GeoLevel.Bhaag,
+                                    title: 'Bhaag',
+                                    controller: ctrl,
+                                    decoration: styledDropdownDecoration(Statics.getLabel("Bhaag")),
+                                  ),
+                                ],
+                                if (ctrl.hasItems(GeoLevel.Nagar)) ...[
+                                  const SizedBox(height: 8),
+                                  GeoDropdownWidget(
+                                    level: GeoLevel.Nagar,
+                                    title: 'Nagar',
+                                    controller: ctrl,
+                                    decoration: styledDropdownDecoration(Statics.getLabel("Nagar")),
+                                  ),
+                                ],
+                                if (ctrl.hasItems(GeoLevel.upnagarUpkhanda)) ...[
+                                  const SizedBox(height: 8),
+                                  GeoDropdownWidget(
+                                    level: GeoLevel.upnagarUpkhanda,
+                                    title: 'upnagarUpkhanda',
+                                    controller: ctrl,
+                                    decoration: styledDropdownDecoration(Statics.getLabel("upnagarUpkhanda")),
+                                  ),
+                                ],
+                                if (ctrl.hasItems(GeoLevel.Mandal)) ...[
+                                  const SizedBox(height: 8),
+                                  GeoDropdownWidget(
+                                    level: GeoLevel.Mandal,
+                                    title: 'Mandal',
+                                    controller: ctrl,
+                                    decoration: styledDropdownDecoration(Statics.getLabel("Mandal")),
+                                  ),
+                                ],
+                                if (ctrl.hasItems(GeoLevel.Graam)) ...[
+                                  const SizedBox(height: 8),
+                                  GeoDropdownWidget(
+                                    level: GeoLevel.Graam,
+                                    title: 'Graam',
+                                    controller: ctrl,
+                                    decoration: styledDropdownDecoration(Statics.getLabel("Graam")),
+                                    isSankalpit: true,
+                                  ),
+                                ],
+                                if (ctrl.hasItems(GeoLevel.Vasti)) ...[
+                                  const SizedBox(height: 8),
+                                  GeoDropdownWidget(
+                                    level: GeoLevel.Vasti,
+                                    title: 'Vasti',
+                                    controller: ctrl,
+                                    decoration: styledDropdownDecoration(Statics.getLabel("Vasti")),
+                                    isSankalpit: true,
+                                  ),
+                                ],
+                                const SizedBox(height: 10),
+
+                                // Validation Indicator Box
+                                if (!isVastiOrGraamSelected)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange.shade50,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(color: Colors.orange.shade300),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.info_outline, size: 16, color: Colors.orange.shade800),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            Statics.getLabel('SelectVastiOrGraamValidation', returnKey: true) == '--'
+                                                ? 'वस्ती किंवा ग्राम निवडणे आवश्यक आहे'
+                                                : Statics.getLabel('SelectVastiOrGraamValidation'),
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.orange.shade900,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                else
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.shade50,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(color: Colors.green.shade300),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.check_circle_rounded, size: 16, color: Colors.green),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            'निवडलेले स्थान: ${selectedTargetName ?? "-"}',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.green.shade900,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 14),
+            const Divider(height: 1),
+            const SizedBox(height: 10),
+
+            // ── Dialog Actions ──
+            ChangeNotifierProvider.value(
+              value: _geoController,
+              child: Consumer<GeoHierarchyController>(
+                builder: (context, ctrl, _) {
+                  final vastiId = ctrl.getSelectedValue(GeoLevel.Vasti);
+                  final graamId = ctrl.getSelectedValue(GeoLevel.Graam);
+                  final bool isVastiOrGraamSelected = (vastiId != null && vastiId.trim().isNotEmpty) ||
+                      (graamId != null && graamId.trim().isNotEmpty);
+                  final selectedTargetId = (vastiId != null && vastiId.trim().isNotEmpty)
+                      ? vastiId
+                      : (graamId ?? '');
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: _isSubmitting ? null : () => Navigator.pop(context, false),
+                        child: Text(Statics.getLabel('Cancel')),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: isVastiOrGraamSelected ? primary : Colors.grey.shade400,
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        ),
+                        onPressed: (isVastiOrGraamSelected && !_isSubmitting && !_isLoadingGeo)
+                            ? () => _submitChangeGeo(selectedTargetId)
+                            : null,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              )
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.check, size: 17),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    Statics.getLabel('Submit', returnKey: true) == '--'
+                                        ? 'Submit'
+                                        : Statics.getLabel('Submit'),
+                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

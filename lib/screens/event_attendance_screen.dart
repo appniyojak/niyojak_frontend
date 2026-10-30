@@ -1,10 +1,13 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../helpers/static_data.dart' as Statics;
 import '../models/response_model/event_attendance_resp_model.dart';
+import '../models/response_model/new_search_swayamsevak_model.dart';
 
 /// Attendance status for a single swayamsevak on this event.
 enum AttendanceStatus { present, half, absent, noResponse }
@@ -213,6 +216,18 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       combined.addAll(data.absent ?? []);
       combined.addAll(data.noResponse ?? []);
 
+      if (_isTakingAttendance) {
+        for (var sw in combined) {
+          final id = sw.swayamsevakID;
+          if (id != null && !_reasonControllers.containsKey(id)) {
+            _reasonControllers[id] = TextEditingController(text: sw.reason ?? '');
+            if (sw.status != AttendanceStatus.noResponse) {
+              _editedStatus[id] = sw.status;
+            }
+          }
+        }
+      }
+
       setState(() {
         _allSwayamsevak = combined;
         _isLoading = false;
@@ -376,6 +391,242 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     }
   }
 
+  Future<List<SwayamsevakNewData>> _populateSwayamSevak(String pattern) async {
+    if (pattern.trim().length < 2) return [];
+
+    bool isConnected = await Statics.isInternetConnected();
+    if (!isConnected) {
+      Statics.showToast(Statics.getLabel('internetNotConnected'));
+      return [];
+    }
+
+    try {
+      var inputData = {
+        'AppUserID': Statics.userDetails["userID"],
+        'GeounitId': 0,
+        "SearchText": pattern.trim(),
+        "From": "karyakram",
+      };
+
+      var swList = await Statics.searchSwayamsevakNewData(inputData);
+      return swList ?? [];
+    } catch (e, st) {
+      log("exception in _populateSwayamSevak >>> $e", error: e, stackTrace: st);
+      return [];
+    }
+  }
+
+  Future<void> _saveMemberFromDialog(
+    SwayamsevakNewData suggestion,
+    BuildContext dialogCtx,
+    void Function(void Function()) setDialogState,
+  ) async {
+    if (eventId == null) return;
+    final swId = suggestion.swayamSevakID;
+    if (swId == null) {
+      setDialogState(() {});
+      return;
+    }
+
+    bool isConnected = await Statics.isInternetConnected();
+    if (!isConnected) {
+      Statics.showToast(Statics.getLabel('internetNotConnected'));
+      setDialogState(() {});
+      return;
+    }
+
+    try {
+      var inputData = json.encode({
+        "PraantID": 1,
+        "EventID": int.parse(eventId.toString()),
+        "SwayamsevakID": swId,
+        "SoochiID": null,
+        "ApekshitOrSharing": "Apekshit",
+        "ModifiedBy": Statics.userDetails["userID"],
+      });
+
+      var data = await Statics.saveEventMembers(inputData);
+
+      if (data == "-1") {
+        Statics.showToast(Statics.getLabel('MemberExits'));
+        setDialogState(() {});
+      } else if (data.isNotEmpty) {
+        Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+        if (dialogCtx.mounted) {
+          Navigator.of(dialogCtx).pop();
+        }
+        await _fetchAttendance();
+      } else {
+        Statics.showToast(Statics.getLabel('unableToCompleteProcess'));
+        setDialogState(() {});
+      }
+    } catch (e, st) {
+      log("exception in saveEventMembers >>> $e", error: e, stackTrace: st);
+      Statics.showToast(Statics.getLabel('unableToCompleteProcess'));
+      setDialogState(() {});
+    }
+  }
+
+  void _showAddMoreMemberDialog() {
+    final TextEditingController swController = TextEditingController();
+    bool isSaving = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              titlePadding: const EdgeInsets.fromLTRB(20, 18, 12, 10),
+              contentPadding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF9C2AA0).withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF9C2AA0), size: 20),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      Statics.getLabel('AddMembers'),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1F2937),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.grey, size: 20),
+                    onPressed: isSaving ? null : () => Navigator.of(dialogCtx).pop(),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: Statics.getDeviceSize(context).width * 0.9,
+                child: isSaving
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(color: Color(0xFF9C2AA0)),
+                            SizedBox(height: 12),
+                            Text(
+                              'जोडत आहे...',
+                              style: TextStyle(fontSize: 13, color: Color(0xFF9C2AA0), fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TypeAheadField<SwayamsevakNewData>(
+                            controller: swController,
+                            autoFlipDirection: true,
+                            constraints: const BoxConstraints(maxHeight: 250),
+                            builder: (context, controller, focusNode) {
+                              return TextField(
+                                controller: controller,
+                                focusNode: focusNode,
+                                autofocus: true,
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  labelText: Statics.getLabel('searchSwayamsevakLabel'),
+                                  hintText: Statics.getLabel('searchSwayamsevakLabel'),
+                                  hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
+                                  labelStyle: const TextStyle(fontSize: 13),
+                                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF9C2AA0), size: 20),
+                                  suffixIcon: controller.text.isNotEmpty
+                                      ? IconButton(
+                                          icon: const Icon(Icons.cancel_rounded, color: Colors.grey, size: 18),
+                                          onPressed: () {
+                                            controller.clear();
+                                            setDialogState(() {});
+                                          },
+                                        )
+                                      : null,
+                                  border: const UnderlineInputBorder(),
+                                ),
+                                onChanged: (_) => setDialogState(() {}),
+                              );
+                            },
+                            suggestionsCallback: (pattern) async {
+                              return await _populateSwayamSevak(pattern);
+                            },
+                            itemBuilder: (context, suggestion) {
+                              return ListTile(
+                                dense: true,
+                                title: Text(
+                                  suggestion.fullName ?? "--",
+                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                ),
+                                subtitle: Wrap(
+                                  children: [
+                                    if (suggestion.daayitvaGeoUnitName != null && suggestion.daayitvaGeoUnitName!.isNotEmpty)
+                                      Text(
+                                        "${suggestion.daayitvaGeoUnitName} - ",
+                                        style: const TextStyle(fontSize: 11.5),
+                                      ),
+                                    if (suggestion.levelName != null && suggestion.levelName!.isNotEmpty)
+                                      Text(
+                                        "${suggestion.levelName} - ",
+                                        style: const TextStyle(fontSize: 11.5),
+                                      ),
+                                    if (suggestion.daayitvaName != null && suggestion.daayitvaName!.isNotEmpty)
+                                      Text(
+                                        suggestion.daayitvaName!,
+                                        style: const TextStyle(fontSize: 11.5),
+                                      ),
+                                    if (suggestion.mobileNumber != null && suggestion.mobileNumber!.isNotEmpty)
+                                      Text(
+                                        " • ${suggestion.mobileNumber}",
+                                        style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                                      ),
+                                  ],
+                                ),
+                              );
+                            },
+                            emptyBuilder: (context) {
+                              if (swController.text.trim().length < 2) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Center(
+                                  child: Text(
+                                    Statics.getLabel('NoDataFound'),
+                                    style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
+                                  ),
+                                ),
+                              );
+                            },
+                            onSelected: (suggestion) async {
+                              setDialogState(() {
+                                isSaving = true;
+                              });
+                              await _saveMemberFromDialog(suggestion, dialogCtx, setDialogState);
+                            },
+                          ),
+                        ],
+                      ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -403,7 +654,12 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18),
           ),
           actions: [
-            if (_isTakingAttendance)
+            if (_isTakingAttendance) ...[
+              IconButton(
+                icon: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white),
+                tooltip: Statics.getLabel('AddMore'),
+                onPressed: _showAddMoreMemberDialog,
+              ),
               TextButton.icon(
                 onPressed: _exitTakingAttendance,
                 icon: const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 18),
@@ -411,8 +667,8 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   Statics.getLabel('completed'),
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                 ),
-              )
-            else
+              ),
+            ] else
               IconButton(
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                 tooltip: 'रिफ्रेश करा',
@@ -488,40 +744,95 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           ),
           const SizedBox(height: 14),
 
-          // "Take Attendance" CTA - ONLY shown if isUpasthit == 1
-          if (_isUpasthit == 1) ...[
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF9C2AA0), Color(0xFF7B1FA2)],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF9C2AA0).withValues(alpha: 0.35),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+          // Action Buttons: Take Attendance (if isUpasthit == 1) + Add More (whether isUpasthit == 1 or 0)
+          Row(
+            children: [
+              if (_isUpasthit == 1) ...[
+                Expanded(
+                  flex: 3,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF9C2AA0), Color(0xFF7B1FA2)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF9C2AA0).withValues(alpha: 0.35),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton.icon(
+                      onPressed: _allSwayamsevak.isEmpty ? null : _startTakingAttendance,
+                      icon: const Icon(Icons.checklist_rounded, size: 19, color: Colors.white),
+                      label: Text(
+                        Statics.getLabel("TakeAttendanceButton"),
+                        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
                   ),
-                ],
-              ),
-              child: ElevatedButton.icon(
-                onPressed: _allSwayamsevak.isEmpty ? null : _startTakingAttendance,
-                icon: const Icon(Icons.checklist_rounded, size: 20, color: Colors.white),
-                label: Text(
-                  Statics.getLabel("TakeAttendanceButton"),
-                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Colors.white),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                flex: _isUpasthit == 1 ? 2 : 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: _isUpasthit == 1
+                        ? null
+                        : const LinearGradient(
+                            colors: [Color(0xFF9C2AA0), Color(0xFF7B1FA2)],
+                          ),
+                    color: _isUpasthit == 1 ? Colors.white : null,
+                    border: _isUpasthit == 1 ? Border.all(color: const Color(0xFF9C2AA0), width: 1.5) : null,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF9C2AA0).withValues(alpha: _isUpasthit == 1 ? 0.12 : 0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: ElevatedButton.icon(
+                    onPressed: _showAddMoreMemberDialog,
+                    icon: Icon(
+                      Icons.person_add_alt_1_rounded,
+                      size: 19,
+                      color: _isUpasthit == 1 ? const Color(0xFF9C2AA0) : Colors.white,
+                    ),
+                    label: Text(
+                      Statics.getLabel("AddMore"),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: _isUpasthit == 1 ? const Color(0xFF9C2AA0) : Colors.white,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-          ],
+            ],
+          ),
+          const SizedBox(height: 14),
 
           // Search bar
           _buildSearchBar(hintText: Statics.getLabel('gruhSearchByNameOrNumber')),

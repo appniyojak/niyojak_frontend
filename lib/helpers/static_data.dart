@@ -373,6 +373,7 @@ const String urlGetSajjanAndAnya = baseUrlAPI + '/getsajjanshaktiAnyaprabhavilok
 const String urlDeleteSajjanAnya = baseUrlAPI + '/deletesajjanshaktiAnyaprabhavilokam';
 const String urlUpdateSajjan = baseUrlAPI + '/updatesajjanshaktibyid';
 const String urlUpdateAnyaPrabhavi = baseUrlAPI + '/updateAnyaprabhavilokambyid';
+const String urlChangeGeoForSajjanAnya = baseUrlAPI + '/changeGeoForSajjanAnya';
 //////////////////////////////////////////////////////////////////////////////////////////
 const String patchSuffix = '';
 const String dbVersion = '7';
@@ -2884,6 +2885,90 @@ Future<({bool success, String message, int status})> updateSajjanAnyaData(Map<St
   } catch (e) {
     log("update failed: $e");
     return (success: false, message: "errorOccurred", status: 500);
+  }
+}
+
+Future<({bool success, String message})> changeGeoForSajjanAnya({
+  required int appUserID,
+  required dynamic selectedSajjanIds,
+  required dynamic selectedAnyaIds,
+  required int vastiGramId,
+}) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) {
+    return (success: false, message: getLabel('internetNotConnected'));
+  }
+  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  final body = {
+    "AppUserID": appUserID,
+    "selectedSajjanIds": selectedSajjanIds is Iterable
+        ? selectedSajjanIds.join(',')
+        : (selectedSajjanIds?.toString() ?? ""),
+    "selectedAnyaIds": selectedAnyaIds is Iterable
+        ? selectedAnyaIds.join(',')
+        : (selectedAnyaIds?.toString() ?? ""),
+    "vastiGramId": vastiGramId,
+  };
+  log("changeGeoForSajjanAnya request: ${jsonEncode(body)}");
+  try {
+    var response = await http.post(
+      Uri.parse(urlChangeGeoForSajjanAnya),
+      headers: jHeaders,
+      body: json.encode(body),
+    );
+    log("changeGeoForSajjanAnya response: ${response.statusCode} ${response.body}");
+
+    if (response.statusCode == 200) {
+      final rawBody = response.body.trim();
+      final cleanBody = rawBody.replaceAll('"', '').toLowerCase();
+      if (cleanBody == '200' || cleanBody == 'success') {
+        return (
+          success: true,
+          message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
+              ? 'Geo location changed successfully'
+              : getLabel('GeoChangedSuccessfully')
+        );
+      }
+
+      try {
+        final decoded = json.decode(rawBody);
+        if (decoded is Map) {
+          final status = (decoded['Status'] ?? decoded['status'])?.toString().toLowerCase();
+          final message = (decoded['Message'] ?? decoded['message'])?.toString() ?? '';
+          if (status == '200' || status == 'success' || message.toLowerCase().contains('success')) {
+            return (
+              success: true,
+              message: message.isNotEmpty
+                  ? message
+                  : (getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
+                      ? 'Geo location changed successfully'
+                      : getLabel('GeoChangedSuccessfully'))
+            );
+          }
+          return (success: false, message: message.isNotEmpty ? message : getLabel('unableToCompleteProcess'));
+        }
+      } catch (_) {
+        if (cleanBody.contains('success') || cleanBody.contains('200')) {
+          return (
+            success: true,
+            message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
+                ? 'Geo location changed successfully'
+                : getLabel('GeoChangedSuccessfully')
+          );
+        }
+      }
+
+      return (
+        success: true,
+        message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
+            ? 'Geo location changed successfully'
+            : getLabel('GeoChangedSuccessfully')
+      );
+    }
+    return (success: false, message: getLabel('unableToCompleteProcess'));
+  } catch (e, stack) {
+    log("changeGeoForSajjanAnya error: $e\n$stack");
+    return (success: false, message: getLabel('unableToCompleteProcess'));
   }
 }
 
