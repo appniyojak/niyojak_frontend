@@ -15,21 +15,22 @@ class VastiSarvekshanRespModel {
   List<DurjanList>? durjanList;
   List<HinduVirayadiList>? hinduVirayadiList;
 
-  VastiSarvekshanRespModel({this.status,
-    this.message,
-    this.vasahatList,
-    this.sajjanList,
-    this.anyaList,
-    this.mahatvaCesanaList,
-    this.samajikKaryakramList,
-    this.motheVyavasayiList,
-    this.motherUgnalayaList,
-    this.schoolList,
-    this.maidanList,
-    this.karyakramList,
-    this.dharmikList,
-    this.durjanList,
-    this.hinduVirayadiList});
+  VastiSarvekshanRespModel(
+      {this.status,
+      this.message,
+      this.vasahatList,
+      this.sajjanList,
+      this.anyaList,
+      this.mahatvaCesanaList,
+      this.samajikKaryakramList,
+      this.motheVyavasayiList,
+      this.motherUgnalayaList,
+      this.schoolList,
+      this.maidanList,
+      this.karyakramList,
+      this.dharmikList,
+      this.durjanList,
+      this.hinduVirayadiList});
 
   VastiSarvekshanRespModel.fromJson(Map<String, dynamic> json) {
     status = json['Status'];
@@ -218,19 +219,28 @@ class SajjanList {
   String? samparkSthiti;
   String? prabhaavkshetr;
   String? gender;
+  String? samparkasutranava;
+  String? samparkasutraMobileNumber;
+  String? sanstheCheNaav;
+  String? sansthechaKuthalaPadavar;
 
-  SajjanList({this.vibhagName,
-    this.bhaagJilhaName,
-    this.nagarTalukaName,
-    this.mandalName,
-    this.vastigramName,
-    this.name,
-    this.address,
-    this.doorabhaash,
-    this.shrenee,
-    this.samparkSthiti,
-    this.prabhaavkshetr,
-    this.gender});
+  SajjanList(
+      {this.vibhagName,
+      this.bhaagJilhaName,
+      this.nagarTalukaName,
+      this.mandalName,
+      this.vastigramName,
+      this.name,
+      this.address,
+      this.doorabhaash,
+      this.shrenee,
+      this.samparkSthiti,
+      this.prabhaavkshetr,
+      this.gender,
+      this.samparkasutranava,
+      this.samparkasutraMobileNumber,
+      this.sanstheCheNaav,
+      this.sansthechaKuthalaPadavar});
 
   SajjanList.fromJson(Map<String, dynamic> json) {
     vibhagName = json['VibhagName'];
@@ -245,6 +255,10 @@ class SajjanList {
     samparkSthiti = json['SamparkSthiti'];
     prabhaavkshetr = json['Prabhaavkshetr'];
     gender = json['Gender'];
+    samparkasutranava = json['Samparkasutranava'];
+    samparkasutraMobileNumber = json['samparkasutraMobileNumber'];
+    sanstheCheNaav = json['sanstheCheNaav'];
+    sansthechaKuthalaPadavar = json['sansthechaKuthalaPadavar'];
   }
 
   Map<String, dynamic> toJson() {
@@ -261,6 +275,10 @@ class SajjanList {
     data['SamparkSthiti'] = this.samparkSthiti;
     data['Prabhaavkshetr'] = this.prabhaavkshetr;
     data['Gender'] = this.gender;
+    data['Samparkasutranava'] = this.samparkasutranava;
+    data['samparkasutraMobileNumber'] = this.samparkasutraMobileNumber;
+    data['sanstheCheNaav'] = this.sanstheCheNaav;
+    data['sansthechaKuthalaPadavar'] = this.sansthechaKuthalaPadavar;
     return data;
   }
 }
@@ -288,27 +306,28 @@ class AnyaList {
   String? samparkaSutraDoorbhash;
   String? gender;
 
-  AnyaList({this.vibhagName,
-    this.bhaagJilhaName,
-    this.nagarTalukaName,
-    this.mandalName,
-    this.vastigramName,
-    this.name,
-    this.address,
-    this.doorabhaash,
-    this.shrenee,
-    this.upshrenee,
-    this.upshrenee2,
-    this.vishesh,
-    this.prabhaavkshetr,
-    this.anyavisesaMahiti,
-    this.samparkSthiti,
-    this.samparkSutraNav,
-    this.otherUpshrenee,
-    this.otherUpshrenee2,
-    this.otherVishesh,
-    this.samparkaSutraDoorbhash,
-    this.gender});
+  AnyaList(
+      {this.vibhagName,
+      this.bhaagJilhaName,
+      this.nagarTalukaName,
+      this.mandalName,
+      this.vastigramName,
+      this.name,
+      this.address,
+      this.doorabhaash,
+      this.shrenee,
+      this.upshrenee,
+      this.upshrenee2,
+      this.vishesh,
+      this.prabhaavkshetr,
+      this.anyavisesaMahiti,
+      this.samparkSthiti,
+      this.samparkSutraNav,
+      this.otherUpshrenee,
+      this.otherUpshrenee2,
+      this.otherVishesh,
+      this.samparkaSutraDoorbhash,
+      this.gender});
 
   AnyaList.fromJson(Map<String, dynamic> json) {
     vibhagName = json['VibhagName'];
@@ -373,16 +392,17 @@ class MahatvaCesanaList {
   String? ayojakSamparkSootr;
   String? otherSajareSan;
 
-  MahatvaCesanaList({this.vibhagName,
-    this.bhaagJilhaName,
-    this.nagarTalukaName,
-    this.mandalName,
-    this.vastigramName,
-    this.saan,
-    this.ayojakaSansthaChiNaav,
-    this.ayojakanchiNaav,
-    this.ayojakSamparkSootr,
-    this.otherSajareSan});
+  MahatvaCesanaList(
+      {this.vibhagName,
+      this.bhaagJilhaName,
+      this.nagarTalukaName,
+      this.mandalName,
+      this.vastigramName,
+      this.saan,
+      this.ayojakaSansthaChiNaav,
+      this.ayojakanchiNaav,
+      this.ayojakSamparkSootr,
+      this.otherSajareSan});
 
   MahatvaCesanaList.fromJson(Map<String, dynamic> json) {
     vibhagName = json['VibhagName'];
@@ -425,16 +445,17 @@ class SamajikKaryakramList {
   String? ayojakSamparkSootr;
   String? otherKaryakram;
 
-  SamajikKaryakramList({this.vibhagName,
-    this.bhaagJilhaName,
-    this.nagarTalukaName,
-    this.mandalName,
-    this.vastigramName,
-    this.saan,
-    this.ayojakaSansthaChiNaav,
-    this.ayojakanchiNaav,
-    this.ayojakSamparkSootr,
-    this.otherKaryakram});
+  SamajikKaryakramList(
+      {this.vibhagName,
+      this.bhaagJilhaName,
+      this.nagarTalukaName,
+      this.mandalName,
+      this.vastigramName,
+      this.saan,
+      this.ayojakaSansthaChiNaav,
+      this.ayojakanchiNaav,
+      this.ayojakSamparkSootr,
+      this.otherKaryakram});
 
   SamajikKaryakramList.fromJson(Map<String, dynamic> json) {
     vibhagName = json['VibhagName'];
@@ -546,17 +567,18 @@ class SchoolList {
   String? name;
   String? milkat;
 
-  SchoolList({this.vibhagName,
-    this.bhaagJilhaName,
-    this.nagarTalukaName,
-    this.mandalName,
-    this.vastigramName,
-    this.shaikshanikSansthaan,
-    this.prakaar,
-    this.maadhyam,
-    this.chaalakPrakaar,
-    this.name,
-    this.milkat});
+  SchoolList(
+      {this.vibhagName,
+      this.bhaagJilhaName,
+      this.nagarTalukaName,
+      this.mandalName,
+      this.vastigramName,
+      this.shaikshanikSansthaan,
+      this.prakaar,
+      this.maadhyam,
+      this.chaalakPrakaar,
+      this.name,
+      this.milkat});
 
   SchoolList.fromJson(Map<String, dynamic> json) {
     vibhagName = json['VibhagName'];
@@ -746,12 +768,7 @@ class HinduVirayadiList {
   String? vastigramName;
   String? name;
 
-  HinduVirayadiList({this.vibhagName,
-    this.bhaagJilhaName,
-    this.nagarTalukaName,
-    this.mandalName,
-    this.vastigramName,
-    this.name});
+  HinduVirayadiList({this.vibhagName, this.bhaagJilhaName, this.nagarTalukaName, this.mandalName, this.vastigramName, this.name});
 
   HinduVirayadiList.fromJson(Map<String, dynamic> json) {
     vibhagName = json['VibhagName'];

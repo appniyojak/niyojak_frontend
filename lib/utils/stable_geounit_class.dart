@@ -255,11 +255,32 @@ final shakhaaNode = GeoHierarchyNode(
   },
 );
 
-GeoHierarchyController createGeoController({DynamicDropdownFeature? fromCacheNamespace}) {
+GeoHierarchyController createGeoController({
+  GeoLevel startLevel = GeoLevel.Mahaanagar,
+  DynamicDropdownFeature? fromCacheNamespace,
+}) {
+  final fullHierarchy = [
+    ...baseHierarchy,
+    shakhaaNode,
+  ];
+
+  // 1. Find the starting level index
+  final startIdx = fullHierarchy.indexWhere((e) => e.level == startLevel);
+  final activeNodes = startIdx != -1 ? fullHierarchy.sublist(startIdx) : fullHierarchy;
+
+  // 2. Clone the first node so it becomes the ROOT (no parentResolver)
+  // ONLY for this controller instance!
+  final rootNode = GeoHierarchyNode(
+    level: activeNodes.first.level,
+    levelName: activeNodes.first.levelName,
+    levelIdKey: activeNodes.first.levelIdKey,
+    parentResolver: (_) => null, // Root for this screen has no parent
+  );
+
   return GeoHierarchyController(
     hierarchy: [
-      ...baseHierarchy,
-      shakhaaNode,
+      rootNode,
+      ...activeNodes.sublist(1), // Child levels keep their strict parent resolvers
     ],
     fromCacheNamespace: fromCacheNamespace,
   );
@@ -283,14 +304,14 @@ class GeoHierarchyController extends ChangeNotifier {
 
   ////////////////////////////////////////////
 
-  Future<void> initialize(DropDownModel dm, {GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all}) async {
+  Future<void> initialize(DropDownModel dm, {GeoLevel startFromLevel = GeoLevel.Mahaanagar, GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all}) async {
     ctrlUserData = dm;
 
     ctrlUserLevelId = dm.levelID;
 
     userGeoUnitId = (dm.geoUnitID ?? 0).toString();
 
-    await loadHierarchyForUser(fetchMode: fetchMode);
+    await loadHierarchyForUser(startFromLevel: startFromLevel, fetchMode: fetchMode);
   }
 
   ////////////////////////////////////////////
@@ -455,113 +476,91 @@ class GeoHierarchyController extends ChangeNotifier {
     setSelectedValue(level: level, id: resolvedId, name: resolvedName);
   }
 
-  Future<void> loadHierarchyForUser({int? loadFromLevel, GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all}) async {
+  Future<void> loadHierarchyForUser({GeoLevel startFromLevel = GeoLevel.Mahaanagar, GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all}) async {
     try {
       print("Loading hierarchy for user with level ID: $ctrlUserLevelId and geo unit ID: $userGeoUnitId and fetchMode: $fetchMode");
+      if (hierarchy.isEmpty) return;
 
-      clearBelow(GeoLevel.Mahaanagar);
-
+      // Clear starting from this controller's root level
+      clearBelow(hierarchy.first.level);
       final selection = prepareSelection(ctrlUserData!);
 
-      await _loadAndSetLevel(
-        level: GeoLevel.Mahaanagar,
-        trailValue: selection.mahaanagar,
-        fetchMode: fetchMode,
-      );
-      // if (_isRestrictedAt(9)) return;
+      if (_hasLevel(GeoLevel.Mahaanagar))
+        await _loadAndSetLevel(
+          level: GeoLevel.Mahaanagar,
+          trailValue: selection.mahaanagar,
+          fetchMode: fetchMode,
+        );
 
-      await _loadAndSetLevel(
-        level: GeoLevel.Vibhaag,
-        trailValue: selection.vibhaag,
-        fetchMode: fetchMode,
-      );
-      // if (_isRestrictedAt(9)) return;
+      if (_hasLevel(GeoLevel.Vibhaag))
+        await _loadAndSetLevel(
+          level: GeoLevel.Vibhaag,
+          trailValue: selection.vibhaag,
+          fetchMode: fetchMode,
+        );
 
-      await _loadAndSetLevel(
-        level: GeoLevel.Bhaag,
-        trailValue: selection.bhaag,
-        fetchMode: fetchMode,
-      );
-      // if (_isRestrictedAt(8)) return;
+      if (_hasLevel(GeoLevel.Bhaag))
+        await _loadAndSetLevel(
+          level: GeoLevel.Bhaag,
+          trailValue: selection.bhaag,
+          fetchMode: fetchMode,
+        );
 
-      // if (shouldLoadLevel(GeoLevel.Nagar)) {
-      await _loadAndSetLevel(
-        level: GeoLevel.Nagar,
-        trailValue: selection.nagar,
-        fetchMode: fetchMode,
-      );
+      if (_hasLevel(GeoLevel.Nagar))
+        await _loadAndSetLevel(
+          level: GeoLevel.Nagar,
+          trailValue: selection.nagar,
+          fetchMode: fetchMode,
+        );
+
       // }
       // if (_isRestrictedAt(7)) return;
 
       /// UPNAGAR
 
-      await loadLevel(GeoLevel.upnagarUpkhanda);
+      if (_hasLevel(GeoLevel.upnagarUpkhanda)) {
+        await loadLevel(GeoLevel.upnagarUpkhanda);
 
-      final hasUpnagar = state.items[GeoLevel.upnagarUpkhanda]?.isNotEmpty ?? false;
+        final hasUpnagar = state.items[GeoLevel.upnagarUpkhanda]?.isNotEmpty ?? false;
 
-      if (hasUpnagar) {
-        final resolvedId = _resolveSelectedValue(
-          level: GeoLevel.upnagarUpkhanda,
-          trailValue: selection.upnagar,
-        );
+        if (hasUpnagar) {
+          final resolvedId = _resolveSelectedValue(
+            level: GeoLevel.upnagarUpkhanda,
+            trailValue: selection.upnagar,
+          );
 
-        final resolvedName = _resolveSelectedName(
-          level: GeoLevel.upnagarUpkhanda,
-          items: state.items[GeoLevel.upnagarUpkhanda] ?? [],
-          selectedId: resolvedId,
-        );
-        // if (shouldLoadLevel(GeoLevel.upnagarUpkhanda)) {
-        setSelectedValue(
-          level: GeoLevel.upnagarUpkhanda,
-          id: resolvedId,
-          name: resolvedName,
-        );
-        // if (_isRestrictedAt(6)) return;
-        // }
+          final resolvedName = _resolveSelectedName(
+            level: GeoLevel.upnagarUpkhanda,
+            items: state.items[GeoLevel.upnagarUpkhanda] ?? [],
+            selectedId: resolvedId,
+          );
+          // if (shouldLoadLevel(GeoLevel.upnagarUpkhanda)) {
+          setSelectedValue(
+            level: GeoLevel.upnagarUpkhanda,
+            id: resolvedId,
+            name: resolvedName,
+          );
+          // if (_isRestrictedAt(6)) return;
+          // }
+        }
       }
 
       /// MANDAL
 
-      // if (shouldLoadLevel(GeoLevel.Mandal)) {
-      await _loadAndSetLevel(
-        level: GeoLevel.Mandal,
-        trailValue: selection.mandal,
-        fetchMode: fetchMode,
-      );
-      // }
-      // if (_isRestrictedAt(6) || _isRestrictedAt(13)) return;
+      if (_hasLevel(GeoLevel.Mandal)) await _loadAndSetLevel(level: GeoLevel.Mandal, trailValue: selection.mandal, fetchMode: fetchMode);
 
       /// GRAAM
 
-      // if (shouldLoadLevel(GeoLevel.Graam)) {
-      await _loadAndSetLevel(
-        level: GeoLevel.Graam,
-        trailValue: selection.graam,
-        fetchMode: fetchMode,
-      );
-      // }
-      // if (_isRestrictedAt(4)) return;
+      if (_hasLevel(GeoLevel.Graam)) await _loadAndSetLevel(level: GeoLevel.Graam, trailValue: selection.graam, fetchMode: fetchMode);
 
       /// VASTI
 
-      // if (shouldLoadLevel(GeoLevel.Vasti)) {
-      await _loadAndSetLevel(
-        level: GeoLevel.Vasti,
-        trailValue: selection.vasti,
-        fetchMode: fetchMode,
-      );
-      // }
-      // if (_isRestrictedAt(2)) return;
+      if (_hasLevel(GeoLevel.Vasti)) await _loadAndSetLevel(level: GeoLevel.Vasti, trailValue: selection.vasti, fetchMode: fetchMode);
 
       /// SHAKHAA
 
-      if (shouldLoadLevel(GeoLevel.Shaakhaa)) {
-        await _loadAndSetLevel(
-          level: GeoLevel.Shaakhaa,
-          trailValue: selection.shakhaa,
-          fetchMode: fetchMode,
-        );
-      }
+      if (_hasLevel(GeoLevel.Shaakhaa) && shouldLoadLevel(GeoLevel.Shaakhaa)) await _loadAndSetLevel(level: GeoLevel.Shaakhaa, trailValue: selection.shakhaa, fetchMode: fetchMode);
+
       // if (_isRestrictedAt(2)) return;
 
       notifyListeners();
@@ -592,6 +591,9 @@ class GeoHierarchyController extends ChangeNotifier {
   ////////////////////////////////////////////
 
   Future<void> loadLevel(GeoLevel level, {GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all, bool isSankalpit = false}) async {
+    // If this controller doesn't manage this level (e.g. Mahaanagar in a Bhaag-level screen), exit
+    if (!_hasLevel(level)) return;
+
     /// DO NOT LOAD SHAAKHAA
     /// UNTIL GRAAM OR VASTI IS SELECTED
 
@@ -1111,7 +1113,12 @@ class GeoHierarchyController extends ChangeNotifier {
     }
 
     /// BHAAG
-    if (trail.bhaagId != null && trail.bhaagId!.isNotEmpty) {
+    if (_hasLevel(GeoLevel.Bhaag) && trail.bhaagId != null && trail.bhaagId!.isNotEmpty) {
+      // If Vibhaag is not part of this hierarchy, load Bhaag directly
+      if (!_hasLevel(GeoLevel.Vibhaag)) {
+        await loadLevel(GeoLevel.Bhaag, fetchMode: fetchMode);
+      }
+
       final selectedItem = state.items[GeoLevel.Bhaag]?.firstWhere(
         (e) => e.geoUnitID.toString() == trail.bhaagId,
       );
@@ -1123,10 +1130,9 @@ class GeoHierarchyController extends ChangeNotifier {
       );
 
       ///LOADING NEXT DROPDOWN
-      await loadLevel(
-        GeoLevel.Nagar,
-        fetchMode: fetchMode,
-      );
+      if (_hasLevel(GeoLevel.Nagar)) {
+        await loadLevel(GeoLevel.Nagar, fetchMode: fetchMode);
+      }
     }
 
     /// NAGAR

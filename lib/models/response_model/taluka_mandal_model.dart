@@ -6,28 +6,20 @@ class TalukaMandalSampurnaModel {
   List<TalukamandalReligion>? talukamandalReligion;
   List<TalukamandalSamajikkaryakram>? talukamandalSamajikkaryakram;
   List<Talukamandalmahatvacesana>? talukamandalmahatvacesana;
-  List<TalukamandalsarvekshanReportwithname>?
-      talukamandalsarvekshanReportwithname;
-  TalukamandalsarvekshanReportwithselectedlevel?
-      talukamandalsarvekshanReportwithselectedlevel;
+  List<TalukamandalsarvekshanReportwithname>? talukamandalsarvekshanReportwithname;
+  TalukamandalsarvekshanReportwithselectedlevel? talukamandalsarvekshanReportwithselectedlevel;
   List<Talukamandalupaasana>? talukamandalupaasana;
-  List<TalukamandalListSwayamsevakCountByVyavasaayeeCategory>?
-      talukamandalListSwayamsevakCountByVyavasaayeeCategory;
-  List<TalukamandalListSwayamsevakCountByStudentCategory>?
-      talukamandalListSwayamsevakCountByStudentCategory;
-  List<TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation>?
-      talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation;
-  List<TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation>?
-      talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation;
-  List<TalukamandalListKaaryakartaaCountByAayaam>?
-      talukamandalListKaaryakartaaCountByAayaam;
-  List<TalukamandalListKaaryakartaaCountByGatividhi>?
-      talukamandalListKaaryakartaaCountByGatividhi;
+  List<TalukamandalListSwayamsevakCountByVyavasaayeeCategory>? talukamandalListSwayamsevakCountByVyavasaayeeCategory;
+  List<TalukamandalListSwayamsevakCountByStudentCategory>? talukamandalListSwayamsevakCountByStudentCategory;
+  List<TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation>? talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation;
+  List<TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation>? talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation;
+  List<TalukamandalListKaaryakartaaCountByAayaam>? talukamandalListKaaryakartaaCountByAayaam;
+  List<TalukamandalListKaaryakartaaCountByGatividhi>? talukamandalListKaaryakartaaCountByGatividhi;
   Loksankhyaformandal? loksankhyaformandal;
   List<Talukamandalsajjanshakkati>? talukamandalsajjanshakkati;
+  List<Talukamandalsajjanshakkati>? anyaprabhavidata;
   List<Talukamandaldurjanshakkati>? talukamandaldurjanshakkati;
-  List<TalukamandalvividhSampradhaySatsangKendra>?
-      talukamandalvividhSampradhaySatsangKendra;
+  List<TalukamandalvividhSampradhaySatsangKendra>? talukamandalvividhSampradhaySatsangKendra;
   TalukamandalvividhKshetaCheKam? talukamandalvividhKshetaCheKam;
   List<TalukamandalSewaPrakalpa>? talukamandalSewaPrakalpa;
 
@@ -50,6 +42,7 @@ class TalukaMandalSampurnaModel {
       this.talukamandalListKaaryakartaaCountByGatividhi,
       this.loksankhyaformandal,
       this.talukamandalsajjanshakkati,
+      this.anyaprabhavidata,
       this.talukamandaldurjanshakkati,
       this.talukamandalvividhSampradhaySatsangKendra,
       this.talukamandalvividhKshetaCheKam,
@@ -58,13 +51,8 @@ class TalukaMandalSampurnaModel {
   TalukaMandalSampurnaModel.fromJson(Map<String, dynamic> json) {
     message = json['Message'];
     status = json['Status'];
-    talukamandalHinduvirayadi = json['talukamandalHinduvirayadi'] != null
-        ? new TalukamandalHinduvirayadi.fromJson(
-            json['talukamandalHinduvirayadi'])
-        : null;
-    talukamandalMumbaikar = json['talukamandalMumbaikar'] != null
-        ? new TalukamandalMumbaikar.fromJson(json['talukamandalMumbaikar'])
-        : null;
+    talukamandalHinduvirayadi = json['talukamandalHinduvirayadi'] != null ? new TalukamandalHinduvirayadi.fromJson(json['talukamandalHinduvirayadi']) : null;
+    talukamandalMumbaikar = json['talukamandalMumbaikar'] != null ? new TalukamandalMumbaikar.fromJson(json['talukamandalMumbaikar']) : null;
     if (json['talukamandalReligion'] != null) {
       talukamandalReligion = <TalukamandalReligion>[];
       json['talukamandalReligion'].forEach((v) {
@@ -74,30 +62,23 @@ class TalukaMandalSampurnaModel {
     if (json['talukamandalSamajikkaryakram'] != null) {
       talukamandalSamajikkaryakram = <TalukamandalSamajikkaryakram>[];
       json['talukamandalSamajikkaryakram'].forEach((v) {
-        talukamandalSamajikkaryakram!
-            .add(new TalukamandalSamajikkaryakram.fromJson(v));
+        talukamandalSamajikkaryakram!.add(new TalukamandalSamajikkaryakram.fromJson(v));
       });
     }
     if (json['talukamandalmahatvacesana'] != null) {
       talukamandalmahatvacesana = <Talukamandalmahatvacesana>[];
       json['talukamandalmahatvacesana'].forEach((v) {
-        talukamandalmahatvacesana!
-            .add(new Talukamandalmahatvacesana.fromJson(v));
+        talukamandalmahatvacesana!.add(new Talukamandalmahatvacesana.fromJson(v));
       });
     }
     if (json['talukamandalsarvekshanReportwithname'] != null) {
-      talukamandalsarvekshanReportwithname =
-          <TalukamandalsarvekshanReportwithname>[];
+      talukamandalsarvekshanReportwithname = <TalukamandalsarvekshanReportwithname>[];
       json['talukamandalsarvekshanReportwithname'].forEach((v) {
-        talukamandalsarvekshanReportwithname!
-            .add(new TalukamandalsarvekshanReportwithname.fromJson(v));
+        talukamandalsarvekshanReportwithname!.add(new TalukamandalsarvekshanReportwithname.fromJson(v));
       });
     }
     talukamandalsarvekshanReportwithselectedlevel =
-        json['talukamandalsarvekshanReportwithselectedlevel'] != null
-            ? new TalukamandalsarvekshanReportwithselectedlevel.fromJson(
-                json['talukamandalsarvekshanReportwithselectedlevel'])
-            : null;
+        json['talukamandalsarvekshanReportwithselectedlevel'] != null ? new TalukamandalsarvekshanReportwithselectedlevel.fromJson(json['talukamandalsarvekshanReportwithselectedlevel']) : null;
     if (json['talukamandalupaasana'] != null) {
       talukamandalupaasana = <Talukamandalupaasana>[];
       json['talukamandalupaasana'].forEach((v) {
@@ -105,93 +86,67 @@ class TalukaMandalSampurnaModel {
       });
     }
     if (json['talukamandalListSwayamsevakCountByVyavasaayeeCategory'] != null) {
-      talukamandalListSwayamsevakCountByVyavasaayeeCategory =
-          <TalukamandalListSwayamsevakCountByVyavasaayeeCategory>[];
-      json['talukamandalListSwayamsevakCountByVyavasaayeeCategory']
-          .forEach((v) {
-        talukamandalListSwayamsevakCountByVyavasaayeeCategory!.add(
-            new TalukamandalListSwayamsevakCountByVyavasaayeeCategory.fromJson(
-                v));
+      talukamandalListSwayamsevakCountByVyavasaayeeCategory = <TalukamandalListSwayamsevakCountByVyavasaayeeCategory>[];
+      json['talukamandalListSwayamsevakCountByVyavasaayeeCategory'].forEach((v) {
+        talukamandalListSwayamsevakCountByVyavasaayeeCategory!.add(new TalukamandalListSwayamsevakCountByVyavasaayeeCategory.fromJson(v));
       });
     }
     if (json['talukamandalListSwayamsevakCountByStudentCategory'] != null) {
-      talukamandalListSwayamsevakCountByStudentCategory =
-          <TalukamandalListSwayamsevakCountByStudentCategory>[];
+      talukamandalListSwayamsevakCountByStudentCategory = <TalukamandalListSwayamsevakCountByStudentCategory>[];
       json['talukamandalListSwayamsevakCountByStudentCategory'].forEach((v) {
-        talukamandalListSwayamsevakCountByStudentCategory!.add(
-            new TalukamandalListSwayamsevakCountByStudentCategory.fromJson(v));
+        talukamandalListSwayamsevakCountByStudentCategory!.add(new TalukamandalListSwayamsevakCountByStudentCategory.fromJson(v));
       });
     }
-    if (json[
-            'talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation'] !=
-        null) {
-      talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation =
-          <TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation>[];
-      json['talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation']
-          .forEach((v) {
-        talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation!.add(
-            new TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation
-                .fromJson(v));
+    if (json['talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation'] != null) {
+      talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation = <TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation>[];
+      json['talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation'].forEach((v) {
+        talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation!.add(new TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation.fromJson(v));
       });
     }
-    if (json[
-            'talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation'] !=
-        null) {
-      talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation =
-          <TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation>[];
-      json['talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation']
-          .forEach((v) {
-        talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation!.add(
-            new TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation
-                .fromJson(v));
+    if (json['talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation'] != null) {
+      talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation = <TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation>[];
+      json['talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation'].forEach((v) {
+        talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation!.add(new TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation.fromJson(v));
       });
     }
     if (json['talukamandalListKaaryakartaaCountByAayaam'] != null) {
-      talukamandalListKaaryakartaaCountByAayaam =
-          <TalukamandalListKaaryakartaaCountByAayaam>[];
+      talukamandalListKaaryakartaaCountByAayaam = <TalukamandalListKaaryakartaaCountByAayaam>[];
       json['talukamandalListKaaryakartaaCountByAayaam'].forEach((v) {
-        talukamandalListKaaryakartaaCountByAayaam!
-            .add(new TalukamandalListKaaryakartaaCountByAayaam.fromJson(v));
+        talukamandalListKaaryakartaaCountByAayaam!.add(new TalukamandalListKaaryakartaaCountByAayaam.fromJson(v));
       });
     }
     if (json['talukamandalListKaaryakartaaCountByGatividhi'] != null) {
-      talukamandalListKaaryakartaaCountByGatividhi =
-          <TalukamandalListKaaryakartaaCountByGatividhi>[];
+      talukamandalListKaaryakartaaCountByGatividhi = <TalukamandalListKaaryakartaaCountByGatividhi>[];
       json['talukamandalListKaaryakartaaCountByGatividhi'].forEach((v) {
-        talukamandalListKaaryakartaaCountByGatividhi!
-            .add(new TalukamandalListKaaryakartaaCountByGatividhi.fromJson(v));
+        talukamandalListKaaryakartaaCountByGatividhi!.add(new TalukamandalListKaaryakartaaCountByGatividhi.fromJson(v));
       });
     }
-    loksankhyaformandal = json['loksankhyaformandal'] != null
-        ? new Loksankhyaformandal.fromJson(json['loksankhyaformandal'])
-        : null;
+    loksankhyaformandal = json['loksankhyaformandal'] != null ? new Loksankhyaformandal.fromJson(json['loksankhyaformandal']) : null;
     if (json['talukamandalsajjanshakkati'] != null) {
       talukamandalsajjanshakkati = <Talukamandalsajjanshakkati>[];
       json['talukamandalsajjanshakkati'].forEach((v) {
-        talukamandalsajjanshakkati!
-            .add(new Talukamandalsajjanshakkati.fromJson(v));
+        talukamandalsajjanshakkati!.add(new Talukamandalsajjanshakkati.fromJson(v));
+      });
+    }
+    if (json['anyaprabhavidata'] != null) {
+      anyaprabhavidata = <Talukamandalsajjanshakkati>[];
+      json['anyaprabhavidata'].forEach((v) {
+        anyaprabhavidata!.add(new Talukamandalsajjanshakkati.fromJson(v));
       });
     }
     if (json['talukamandaldurjanshakkati'] != null) {
       talukamandaldurjanshakkati = <Talukamandaldurjanshakkati>[];
       json['talukamandaldurjanshakkati'].forEach((v) {
-        talukamandaldurjanshakkati!
-            .add(new Talukamandaldurjanshakkati.fromJson(v));
+        talukamandaldurjanshakkati!.add(new Talukamandaldurjanshakkati.fromJson(v));
       });
     }
     if (json['talukamandalvividhSampradhaySatsangKendra'] != null) {
-      talukamandalvividhSampradhaySatsangKendra =
-          <TalukamandalvividhSampradhaySatsangKendra>[];
+      talukamandalvividhSampradhaySatsangKendra = <TalukamandalvividhSampradhaySatsangKendra>[];
       json['talukamandalvividhSampradhaySatsangKendra'].forEach((v) {
-        talukamandalvividhSampradhaySatsangKendra!
-            .add(new TalukamandalvividhSampradhaySatsangKendra.fromJson(v));
+        talukamandalvividhSampradhaySatsangKendra!.add(new TalukamandalvividhSampradhaySatsangKendra.fromJson(v));
       });
     }
-    talukamandalvividhKshetaCheKam =
-        json['talukamandalvividhKshetaCheKam'] != null
-            ? new TalukamandalvividhKshetaCheKam.fromJson(
-                json['talukamandalvividhKshetaCheKam'])
-            : null;
+    talukamandalvividhKshetaCheKam = json['talukamandalvividhKshetaCheKam'] != null ? new TalukamandalvividhKshetaCheKam.fromJson(json['talukamandalvividhKshetaCheKam']) : null;
     if (json['talukamandalSewaPrakalpa'] != null) {
       talukamandalSewaPrakalpa = <TalukamandalSewaPrakalpa>[];
       json['talukamandalSewaPrakalpa'].forEach((v) {
@@ -205,102 +160,67 @@ class TalukaMandalSampurnaModel {
     data['Message'] = this.message;
     data['Status'] = this.status;
     if (this.talukamandalHinduvirayadi != null) {
-      data['talukamandalHinduvirayadi'] =
-          this.talukamandalHinduvirayadi!.toJson();
+      data['talukamandalHinduvirayadi'] = this.talukamandalHinduvirayadi!.toJson();
     }
     if (this.talukamandalMumbaikar != null) {
       data['talukamandalMumbaikar'] = this.talukamandalMumbaikar!.toJson();
     }
     if (this.talukamandalReligion != null) {
-      data['talukamandalReligion'] =
-          this.talukamandalReligion!.map((v) => v.toJson()).toList();
+      data['talukamandalReligion'] = this.talukamandalReligion!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalSamajikkaryakram != null) {
-      data['talukamandalSamajikkaryakram'] =
-          this.talukamandalSamajikkaryakram!.map((v) => v.toJson()).toList();
+      data['talukamandalSamajikkaryakram'] = this.talukamandalSamajikkaryakram!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalmahatvacesana != null) {
-      data['talukamandalmahatvacesana'] =
-          this.talukamandalmahatvacesana!.map((v) => v.toJson()).toList();
+      data['talukamandalmahatvacesana'] = this.talukamandalmahatvacesana!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalsarvekshanReportwithname != null) {
-      data['talukamandalsarvekshanReportwithname'] = this
-          .talukamandalsarvekshanReportwithname!
-          .map((v) => v.toJson())
-          .toList();
+      data['talukamandalsarvekshanReportwithname'] = this.talukamandalsarvekshanReportwithname!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalsarvekshanReportwithselectedlevel != null) {
-      data['talukamandalsarvekshanReportwithselectedlevel'] =
-          this.talukamandalsarvekshanReportwithselectedlevel!.toJson();
+      data['talukamandalsarvekshanReportwithselectedlevel'] = this.talukamandalsarvekshanReportwithselectedlevel!.toJson();
     }
     if (this.talukamandalupaasana != null) {
-      data['talukamandalupaasana'] =
-          this.talukamandalupaasana!.map((v) => v.toJson()).toList();
+      data['talukamandalupaasana'] = this.talukamandalupaasana!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalListSwayamsevakCountByVyavasaayeeCategory != null) {
-      data['talukamandalListSwayamsevakCountByVyavasaayeeCategory'] = this
-          .talukamandalListSwayamsevakCountByVyavasaayeeCategory!
-          .map((v) => v.toJson())
-          .toList();
+      data['talukamandalListSwayamsevakCountByVyavasaayeeCategory'] = this.talukamandalListSwayamsevakCountByVyavasaayeeCategory!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalListSwayamsevakCountByStudentCategory != null) {
-      data['talukamandalListSwayamsevakCountByStudentCategory'] = this
-          .talukamandalListSwayamsevakCountByStudentCategory!
-          .map((v) => v.toJson())
-          .toList();
+      data['talukamandalListSwayamsevakCountByStudentCategory'] = this.talukamandalListSwayamsevakCountByStudentCategory!.map((v) => v.toJson()).toList();
     }
-    if (this.talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation !=
-        null) {
-      data['talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation'] =
-          this
-              .talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation!
-              .map((v) => v.toJson())
-              .toList();
+    if (this.talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation != null) {
+      data['talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation'] = this.talukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation!.map((v) => v.toJson()).toList();
     }
-    if (this.talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation !=
-        null) {
-      data['talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation'] =
-          this
-              .talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation!
-              .map((v) => v.toJson())
-              .toList();
+    if (this.talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation != null) {
+      data['talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation'] = this.talukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalListKaaryakartaaCountByAayaam != null) {
-      data['talukamandalListKaaryakartaaCountByAayaam'] = this
-          .talukamandalListKaaryakartaaCountByAayaam!
-          .map((v) => v.toJson())
-          .toList();
+      data['talukamandalListKaaryakartaaCountByAayaam'] = this.talukamandalListKaaryakartaaCountByAayaam!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalListKaaryakartaaCountByGatividhi != null) {
-      data['talukamandalListKaaryakartaaCountByGatividhi'] = this
-          .talukamandalListKaaryakartaaCountByGatividhi!
-          .map((v) => v.toJson())
-          .toList();
+      data['talukamandalListKaaryakartaaCountByGatividhi'] = this.talukamandalListKaaryakartaaCountByGatividhi!.map((v) => v.toJson()).toList();
     }
     if (this.loksankhyaformandal != null) {
       data['loksankhyaformandal'] = this.loksankhyaformandal!.toJson();
     }
     if (this.talukamandalsajjanshakkati != null) {
-      data['talukamandalsajjanshakkati'] =
-          this.talukamandalsajjanshakkati!.map((v) => v.toJson()).toList();
+      data['talukamandalsajjanshakkati'] = this.talukamandalsajjanshakkati!.map((v) => v.toJson()).toList();
+    }
+    if (this.anyaprabhavidata != null) {
+      data['anyaprabhavidata'] = this.anyaprabhavidata!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandaldurjanshakkati != null) {
-      data['talukamandaldurjanshakkati'] =
-          this.talukamandaldurjanshakkati!.map((v) => v.toJson()).toList();
+      data['talukamandaldurjanshakkati'] = this.talukamandaldurjanshakkati!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalvividhSampradhaySatsangKendra != null) {
-      data['talukamandalvividhSampradhaySatsangKendra'] = this
-          .talukamandalvividhSampradhaySatsangKendra!
-          .map((v) => v.toJson())
-          .toList();
+      data['talukamandalvividhSampradhaySatsangKendra'] = this.talukamandalvividhSampradhaySatsangKendra!.map((v) => v.toJson()).toList();
     }
     if (this.talukamandalvividhKshetaCheKam != null) {
-      data['talukamandalvividhKshetaCheKam'] =
-          this.talukamandalvividhKshetaCheKam!.toJson();
+      data['talukamandalvividhKshetaCheKam'] = this.talukamandalvividhKshetaCheKam!.toJson();
     }
     if (this.talukamandalSewaPrakalpa != null) {
-      data['talukamandalSewaPrakalpa'] =
-          this.talukamandalSewaPrakalpa!.map((v) => v.toJson()).toList();
+      data['talukamandalSewaPrakalpa'] = this.talukamandalSewaPrakalpa!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -312,8 +232,7 @@ class TalukamandalHinduvirayadi {
   int? sankhya;
   String? value;
 
-  TalukamandalHinduvirayadi(
-      {this.gramCount, this.mandalCount, this.sankhya, this.value});
+  TalukamandalHinduvirayadi({this.gramCount, this.mandalCount, this.sankhya, this.value});
 
   TalukamandalHinduvirayadi.fromJson(Map<String, dynamic> json) {
     gramCount = json['gramCount'];
@@ -338,8 +257,7 @@ class TalukamandalMumbaikar {
   Null? sankhya;
   Null? value;
 
-  TalukamandalMumbaikar(
-      {this.gramCount, this.mandalCount, this.sankhya, this.value});
+  TalukamandalMumbaikar({this.gramCount, this.mandalCount, this.sankhya, this.value});
 
   TalukamandalMumbaikar.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
@@ -364,8 +282,7 @@ class TalukamandalReligion {
   int? sankhya;
   String? value;
 
-  TalukamandalReligion(
-      {this.gramCount, this.mandalCount, this.sankhya, this.value});
+  TalukamandalReligion({this.gramCount, this.mandalCount, this.sankhya, this.value});
 
   TalukamandalReligion.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
@@ -569,8 +486,7 @@ class TalukamandalsarvekshanReportwithselectedlevel {
       this.vastiStepsNotstartedNames,
       this.vasticount});
 
-  TalukamandalsarvekshanReportwithselectedlevel.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalsarvekshanReportwithselectedlevel.fromJson(Map<String, dynamic> json) {
     geounitid = json['geounitid'];
     mandalAllStepsCompleteCount = json['mandal_all_steps_complete_count'];
     mandalStep1CompleteCount = json['mandal_step1_complete_count'];
@@ -641,8 +557,7 @@ class TalukamandalSamajikkaryakram {
   int? sankhya;
   String? value;
 
-  TalukamandalSamajikkaryakram(
-      {this.gramCount, this.mandalCount, this.sankhya, this.value});
+  TalukamandalSamajikkaryakram({this.gramCount, this.mandalCount, this.sankhya, this.value});
 
   TalukamandalSamajikkaryakram.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
@@ -667,8 +582,7 @@ class Talukamandalmahatvacesana {
   int? sankhya;
   String? value;
 
-  Talukamandalmahatvacesana(
-      {this.gramCount, this.mandalCount, this.sankhya, this.value});
+  Talukamandalmahatvacesana({this.gramCount, this.mandalCount, this.sankhya, this.value});
 
   Talukamandalmahatvacesana.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
@@ -693,8 +607,7 @@ class Talukamandalupaasana {
   int? sankhya;
   String? value;
 
-  Talukamandalupaasana(
-      {this.gramCount, this.mandalCount, this.sankhya, this.value});
+  Talukamandalupaasana({this.gramCount, this.mandalCount, this.sankhya, this.value});
 
   Talukamandalupaasana.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
@@ -718,13 +631,9 @@ class TalukamandalListSwayamsevakCountByVyavasaayeeCategory {
   int? vyavasaayeeCategoryID;
   String? vyavasaayeeCategoryName;
 
-  TalukamandalListSwayamsevakCountByVyavasaayeeCategory(
-      {this.countByVyavasaayeeCategory,
-      this.vyavasaayeeCategoryID,
-      this.vyavasaayeeCategoryName});
+  TalukamandalListSwayamsevakCountByVyavasaayeeCategory({this.countByVyavasaayeeCategory, this.vyavasaayeeCategoryID, this.vyavasaayeeCategoryName});
 
-  TalukamandalListSwayamsevakCountByVyavasaayeeCategory.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalListSwayamsevakCountByVyavasaayeeCategory.fromJson(Map<String, dynamic> json) {
     countByVyavasaayeeCategory = json['CountByVyavasaayeeCategory'];
     vyavasaayeeCategoryID = json['VyavasaayeeCategoryID'];
     vyavasaayeeCategoryName = json['VyavasaayeeCategoryName'];
@@ -744,13 +653,9 @@ class TalukamandalListSwayamsevakCountByStudentCategory {
   int? studentCategoryID;
   String? studentCategoryName;
 
-  TalukamandalListSwayamsevakCountByStudentCategory(
-      {this.countByStudentCategory,
-      this.studentCategoryID,
-      this.studentCategoryName});
+  TalukamandalListSwayamsevakCountByStudentCategory({this.countByStudentCategory, this.studentCategoryID, this.studentCategoryName});
 
-  TalukamandalListSwayamsevakCountByStudentCategory.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalListSwayamsevakCountByStudentCategory.fromJson(Map<String, dynamic> json) {
     countByStudentCategory = json['CountByStudentCategory'];
     studentCategoryID = json['StudentCategoryID'];
     studentCategoryName = json['StudentCategoryName'];
@@ -770,11 +675,9 @@ class TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation {
   int? areaOfOperationID;
   int? kaaryakartaaCount;
 
-  TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation(
-      {this.areaOfOperation, this.areaOfOperationID, this.kaaryakartaaCount});
+  TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation({this.areaOfOperation, this.areaOfOperationID, this.kaaryakartaaCount});
 
-  TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalListSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation.fromJson(Map<String, dynamic> json) {
     areaOfOperation = json['AreaOfOperation'];
     areaOfOperationID = json['AreaOfOperationID'];
     kaaryakartaaCount = json['KaaryakartaaCount'];
@@ -794,13 +697,9 @@ class TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation {
   int? areaOfOperation;
   int? kaaryakartaaCount;
 
-  TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation(
-      {this.mainAreaOfOperationID,
-      this.areaOfOperation,
-      this.kaaryakartaaCount});
+  TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation({this.mainAreaOfOperationID, this.areaOfOperation, this.kaaryakartaaCount});
 
-  TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalListSocialOrganizationKaaryakartaaCountByAreaOfOperation.fromJson(Map<String, dynamic> json) {
     mainAreaOfOperationID = json['MainAreaOfOperationID'];
     areaOfOperation = json['AreaOfOperation'];
     kaaryakartaaCount = json['KaaryakartaaCount'];
@@ -820,11 +719,9 @@ class TalukamandalListKaaryakartaaCountByAayaam {
   String? aayaamName;
   int? kaaryakartaaCount;
 
-  TalukamandalListKaaryakartaaCountByAayaam(
-      {this.aayaamID, this.aayaamName, this.kaaryakartaaCount});
+  TalukamandalListKaaryakartaaCountByAayaam({this.aayaamID, this.aayaamName, this.kaaryakartaaCount});
 
-  TalukamandalListKaaryakartaaCountByAayaam.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalListKaaryakartaaCountByAayaam.fromJson(Map<String, dynamic> json) {
     aayaamID = json['AayaamID'];
     aayaamName = json['AayaamName'];
     kaaryakartaaCount = json['KaaryakartaaCount'];
@@ -844,11 +741,9 @@ class TalukamandalListKaaryakartaaCountByGatividhi {
   String? gatividhiName;
   int? kaaryakartaaCount;
 
-  TalukamandalListKaaryakartaaCountByGatividhi(
-      {this.gatividhiID, this.gatividhiName, this.kaaryakartaaCount});
+  TalukamandalListKaaryakartaaCountByGatividhi({this.gatividhiID, this.gatividhiName, this.kaaryakartaaCount});
 
-  TalukamandalListKaaryakartaaCountByGatividhi.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalListKaaryakartaaCountByGatividhi.fromJson(Map<String, dynamic> json) {
     gatividhiID = json['GatividhiID'];
     gatividhiName = json['GatividhiName'];
     kaaryakartaaCount = json['KaaryakartaaCount'];
@@ -964,12 +859,10 @@ class Loksankhyaformandal {
     pravaaseeKaaryakartaaCount = json['PravaaseeKaaryakartaaCount'];
     proudhaVyavasaayeeCount = json['ProudhaVyavasaayeeCount'];
     saaptaahikMilanKaaryakartaaCount = json['SaaptaahikMilanKaaryakartaaCount'];
-    sanghaPreritSansthaaKaaryakartaaCount =
-        json['SanghaPreritSansthaaKaaryakartaaCount'];
+    sanghaPreritSansthaaKaaryakartaaCount = json['SanghaPreritSansthaaKaaryakartaaCount'];
     shaharKaaryakartaaCount = json['ShaharKaaryakartaaCount'];
     shishuCount = json['ShishuCount'];
-    socialOrganizationKaaryakartaaCount =
-        json['SocialOrganizationKaaryakartaaCount'];
+    socialOrganizationKaaryakartaaCount = json['SocialOrganizationKaaryakartaaCount'];
     tarunVidyaarthiCount = json['TarunVidyaarthiCount'];
     tarunVyavasaayeeCount = json['TarunVyavasaayeeCount'];
     totalKaaryakartaaCount = json['TotalKaaryakartaaCount'];
@@ -985,12 +878,10 @@ class Loksankhyaformandal {
     data['AayaamKaaryakartaaCount'] = this.aayaamKaaryakartaaCount;
     data['graamcount'] = this.graamcount;
     data['mandalCount'] = this.mandalCount;
-    data['AkhilBhaaratiyaKaaryakartaaCount'] =
-        this.akhilBhaaratiyaKaaryakartaaCount;
+    data['AkhilBhaaratiyaKaaryakartaaCount'] = this.akhilBhaaratiyaKaaryakartaaCount;
     data['BaalCount'] = this.baalCount;
     data['BhaagKaaryakartaaCount'] = this.bhaagKaaryakartaaCount;
-    data['DailyShaakhaaKaaryakartaaCount'] =
-        this.dailyShaakhaaKaaryakartaaCount;
+    data['DailyShaakhaaKaaryakartaaCount'] = this.dailyShaakhaaKaaryakartaaCount;
     data['DwitiyaVarshaShikshitCount'] = this.dwitiyaVarshaShikshitCount;
     data['GatividhiKaaryakartaaCount'] = this.gatividhiKaaryakartaaCount;
     data['GraamKaaryakartaaCount'] = this.graamKaaryakartaaCount;
@@ -1007,14 +898,11 @@ class Loksankhyaformandal {
     data['PratidnyitCount'] = this.pratidnyitCount;
     data['PravaaseeKaaryakartaaCount'] = this.pravaaseeKaaryakartaaCount;
     data['ProudhaVyavasaayeeCount'] = this.proudhaVyavasaayeeCount;
-    data['SaaptaahikMilanKaaryakartaaCount'] =
-        this.saaptaahikMilanKaaryakartaaCount;
-    data['SanghaPreritSansthaaKaaryakartaaCount'] =
-        this.sanghaPreritSansthaaKaaryakartaaCount;
+    data['SaaptaahikMilanKaaryakartaaCount'] = this.saaptaahikMilanKaaryakartaaCount;
+    data['SanghaPreritSansthaaKaaryakartaaCount'] = this.sanghaPreritSansthaaKaaryakartaaCount;
     data['ShaharKaaryakartaaCount'] = this.shaharKaaryakartaaCount;
     data['ShishuCount'] = this.shishuCount;
-    data['SocialOrganizationKaaryakartaaCount'] =
-        this.socialOrganizationKaaryakartaaCount;
+    data['SocialOrganizationKaaryakartaaCount'] = this.socialOrganizationKaaryakartaaCount;
     data['TarunVidyaarthiCount'] = this.tarunVidyaarthiCount;
     data['TarunVyavasaayeeCount'] = this.tarunVyavasaayeeCount;
     data['TotalKaaryakartaaCount'] = this.totalKaaryakartaaCount;
@@ -1033,11 +921,7 @@ class Talukamandalsajjanshakkati {
   String? samparkashiti;
   int? vasticnt;
 
-  Talukamandalsajjanshakkati(
-      {this.prabhavishetra,
-      this.sajjanshakkati,
-      this.samparkashiti,
-      this.vasticnt});
+  Talukamandalsajjanshakkati({this.prabhavishetra, this.sajjanshakkati, this.samparkashiti, this.vasticnt});
 
   Talukamandalsajjanshakkati.fromJson(Map<String, dynamic> json) {
     prabhavishetra = json['prabhavishetra'];
@@ -1062,8 +946,7 @@ class Talukamandaldurjanshakkati {
   int? sankhya;
   String? subtype;
 
-  Talukamandaldurjanshakkati(
-      {this.gramCount, this.maintype, this.sankhya, this.subtype});
+  Talukamandaldurjanshakkati({this.gramCount, this.maintype, this.sankhya, this.subtype});
 
   Talukamandaldurjanshakkati.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
@@ -1089,15 +972,9 @@ class TalukamandalvividhSampradhaySatsangKendra {
   Null? sankhya;
   String? value;
 
-  TalukamandalvividhSampradhaySatsangKendra(
-      {this.gramCount,
-      this.mandalCount,
-      this.karyasankhya,
-      this.sankhya,
-      this.value});
+  TalukamandalvividhSampradhaySatsangKendra({this.gramCount, this.mandalCount, this.karyasankhya, this.sankhya, this.value});
 
-  TalukamandalvividhSampradhaySatsangKendra.fromJson(
-      Map<String, dynamic> json) {
+  TalukamandalvividhSampradhaySatsangKendra.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
     mandalCount = json['MandalCount'];
     karyasankhya = json['karyasankhya'];
@@ -1123,12 +1000,7 @@ class TalukamandalvividhKshetaCheKam {
   int? sankhya;
   Null? value;
 
-  TalukamandalvividhKshetaCheKam(
-      {this.gramCount,
-      this.mandalCount,
-      this.karyasankhya,
-      this.sankhya,
-      this.value});
+  TalukamandalvividhKshetaCheKam({this.gramCount, this.mandalCount, this.karyasankhya, this.sankhya, this.value});
 
   TalukamandalvividhKshetaCheKam.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];
@@ -1155,8 +1027,7 @@ class TalukamandalSewaPrakalpa {
   int? sankhya;
   String? subtype;
 
-  TalukamandalSewaPrakalpa(
-      {this.gramCount, this.maintype, this.sankhya, this.subtype});
+  TalukamandalSewaPrakalpa({this.gramCount, this.maintype, this.sankhya, this.subtype});
 
   TalukamandalSewaPrakalpa.fromJson(Map<String, dynamic> json) {
     gramCount = json['GramCount'];

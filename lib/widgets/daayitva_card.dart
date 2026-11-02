@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../screens/edit_daayitva.dart';
-import '../screens/swayamsevak_module/swayamsevak_daayitva_edit.dart';
+
 import '../helpers/static_data.dart' as Statics;
+import '../screens/edit_daayitva.dart';
 
 class DaayitvaCard extends StatelessWidget {
   final _daayitvaItem;
@@ -66,15 +66,65 @@ class DaayitvaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isCurrent = _daayitvaItem["iscurrent"] == 1 ||
+        _daayitvaItem["iscurrent"] == "1" ||
+        _daayitvaItem["iscurrent"] == true ||
+        _daayitvaItem["IsCurrent"] == 1 ||
+        _daayitvaItem["IsCurrent"] == "1" ||
+        _daayitvaItem["IsCurrent"] == true;
+
     return Card(
-      margin: EdgeInsets.all(5),
-      elevation: 5,
+      margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+      elevation: isCurrent ? 5 : 2,
+      color: isCurrent ? const Color(0xFFF1F8E9) : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: isCurrent ? const BorderSide(color: Colors.green, width: 1.5) : BorderSide(color: Colors.grey.shade300, width: 0.5),
+      ),
       child: ListTile(
         dense: true,
         onTap: () {
           print("object");
         },
-        title: Text(_daayitvaItem["StringValue"]),
+        title: Row(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                _daayitvaItem["StringValue"]?.toString() ?? '',
+                style: TextStyle(
+                  fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+                  color: isCurrent ? Colors.green.shade900 : Colors.black87,
+                ),
+              ),
+            ),
+            if (isCurrent)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade100,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.green, width: 0.8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.check_circle, size: 12, color: Colors.green.shade700),
+                    const SizedBox(width: 3),
+                    Text(
+                      Statics.getLabel('isactive'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green.shade800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
         trailing: Container(
           height: 50,
           width: 0.1 * Statics.getDeviceSize(context).width,

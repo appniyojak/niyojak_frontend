@@ -289,7 +289,7 @@ class SwayamsevakProvider {
 
       var body = json.decode(response.body);
       var data = body['PageData'];
-      print("data-=-=-=->  $data");
+      log("data-=-=-=->  $data");
       if (tab == 'DaayitvaPage') {
         return SwayamsevakDaayitvaPageBAL(data["SwayamsevakID"], data["MaxPastDaayitva"], data["MaxPastDaayitvaFromYear"], data["MaxPastDaayitvaToYear"], data["HasBeenVistaarak"],
             data["VistaarakWeekCount"], data["VistaarakMonthCount"], data["VistaarakYearCount"], data["HasBeenPrachaarak"], data["PrachaarakYearCount"], data["MaxDaayitvaWhenPrachaarak"]);
