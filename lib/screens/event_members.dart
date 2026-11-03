@@ -39,6 +39,7 @@ class _EventMembersState extends State<EventMembers> {
 
   TextEditingController _swController = TextEditingController();
   String? _swValue = "";
+  final List<SwayamsevakNewData> _stagedMembers = [];
 
   TextEditingController _soochiController = TextEditingController();
   String? _soochiValue = "";
@@ -351,6 +352,10 @@ class _EventMembersState extends State<EventMembers> {
       // Invalid!
       return;
     }
+    if (_stagedMembers.isEmpty && (_swValue == null || _swValue!.isEmpty) && (_soochiValue == null || _soochiValue!.isEmpty)) {
+      Statics.showToast(Statics.getLabel('MemberValidationMessage'));
+      return;
+    }
     _formKey.currentState!.save();
     setState(() {
       _isLoading = true;
@@ -374,27 +379,82 @@ class _EventMembersState extends State<EventMembers> {
   }
 
   saveEventMembers() async {
-    var inputData = json.encode({
-      "PraantID": 1,
-      "EventID": int.parse(eventID.toString()),
-      "SwayamsevakID": (_swValue == "") ? null : _swValue,
-      "SoochiID": (_soochiValue == "") ? null : _soochiValue,
-      "ApekshitOrSharing": isSharing == true ? "Sharing" : "Apekshit",
-      "ModifiedBy": Statics.userDetails["userID"]
-    });
+    int successCount = 0;
+    int duplicateCount = 0;
 
-    var data = await Statics.saveEventMembers(inputData);
-    if (data == "-1") {
+    // 1. Save all staged members if any
+    if (_stagedMembers.isNotEmpty) {
+      for (final member in _stagedMembers) {
+        var inputData = json.encode({
+          "PraantID": 1,
+          "EventID": int.parse(eventID.toString()),
+          "SwayamsevakID": member.swayamSevakID,
+          "SoochiID": null,
+          "ApekshitOrSharing": isSharing == true ? "Sharing" : "Apekshit",
+          "ModifiedBy": Statics.userDetails["userID"]
+        });
+
+        var data = await Statics.saveEventMembers(inputData);
+        if (data == "-1") {
+          duplicateCount++;
+        } else {
+          successCount++;
+        }
+      }
+    } else if (_swValue != null && _swValue!.isNotEmpty) {
+      // Fallback if single member selected
+      var inputData = json.encode({
+        "PraantID": 1,
+        "EventID": int.parse(eventID.toString()),
+        "SwayamsevakID": _swValue,
+        "SoochiID": null,
+        "ApekshitOrSharing": isSharing == true ? "Sharing" : "Apekshit",
+        "ModifiedBy": Statics.userDetails["userID"]
+      });
+
+      var data = await Statics.saveEventMembers(inputData);
+      if (data == "-1") {
+        duplicateCount++;
+      } else {
+        successCount++;
+      }
+    }
+
+    // 2. Save Soochi if selected
+    if (_soochiValue != null && _soochiValue!.isNotEmpty) {
+      var inputData = json.encode({
+        "PraantID": 1,
+        "EventID": int.parse(eventID.toString()),
+        "SwayamsevakID": null,
+        "SoochiID": _soochiValue,
+        "ApekshitOrSharing": isSharing == true ? "Sharing" : "Apekshit",
+        "ModifiedBy": Statics.userDetails["userID"]
+      });
+
+      var data = await Statics.saveEventMembers(inputData);
+      if (data == "-1") {
+        duplicateCount++;
+      } else {
+        successCount++;
+      }
+    }
+
+    if (successCount > 0) {
+      Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+      setState(() {
+        _memberList = _getMembersList();
+      });
+    } else if (duplicateCount > 0) {
       Statics.showToast(Statics.getLabel('MemberExits'));
     }
+
     setState(() {
-      _memberList = _getMembersList();
-      Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+      _stagedMembers.clear();
+      _swController.text = "";
+      _swValue = "";
+      _soochiController.text = "";
+      _soochiValue = "";
     });
-    _swController.text = "";
-    _swValue = null;
-    _soochiController.text = "";
-    _soochiValue = null;
   }
 
   @override
@@ -457,7 +517,7 @@ class _EventMembersState extends State<EventMembers> {
                                   decoration: InputDecoration(
                                     isDense: true,
                                     border: UnderlineInputBorder(),
-                                    labelText: Statics.getLabel('SoochiName'),
+                                    labelText: Statics.getLabel('MemberName'),
                                   ));
                             },
                             suggestionsCallback: (pattern) {
@@ -485,24 +545,16 @@ class _EventMembersState extends State<EventMembers> {
                                 ),
                               );
                             },
-                            // validator: (value) {
-                            //   if ((value.isEmpty ||
-                            //           _swValue == null ||
-                            //           _swValue.isEmpty) &&
-                            //       (_soochiValue == null ||
-                            //           _soochiValue.isEmpty)) {
-                            //     return Statics.getLabel(
-                            //         'MemberValidationMessage');
-                            //   }
-                            //   return null;
-                            // },
-                            // transitionBuilder:
-                            //     (context, suggestionsBox, controller) {
-                            //   return suggestionsBox;
-                            // },
                             onSelected: (suggestion) {
-                              this._swController.text = suggestion.fullName ?? "";
-                              _swValue = suggestion.swayamSevakID.toString();
+                              if (_stagedMembers.any((m) => m.swayamSevakID == suggestion.swayamSevakID)) {
+                                Statics.showToast(Statics.getLabel('MemberExits'));
+                              } else {
+                                setState(() {
+                                  _stagedMembers.add(suggestion);
+                                });
+                              }
+                              _swController.text = "";
+                              _swValue = "";
                             },
                           ),
                         ),
@@ -517,6 +569,32 @@ class _EventMembersState extends State<EventMembers> {
                             icon: Icon(Icons.cancel)),
                       ],
                     ),
+                    if (_stagedMembers.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Wrap(
+                            spacing: 8.0,
+                            runSpacing: 4.0,
+                            children: _stagedMembers.map((member) {
+                              return Chip(
+                                backgroundColor: const Color(0xFFF1EEF6),
+                                label: Text(
+                                  member.fullName ?? "--",
+                                  style: const TextStyle(fontSize: 13, color: Colors.black87),
+                                ),
+                                deleteIcon: const Icon(Icons.close, size: 16, color: Colors.purple),
+                                onDeleted: () {
+                                  setState(() {
+                                    _stagedMembers.removeWhere((m) => m.swayamSevakID == member.swayamSevakID);
+                                  });
+                                },
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
                     SizedBox(
                       height: 10,
                     ),

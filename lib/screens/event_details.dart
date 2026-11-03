@@ -136,7 +136,7 @@ class _EventDetailsState extends State<EventDetails> {
       if (data.geoUnitID != null && data.geoUnitID != 0) {
         final _trail = await controller.getTrailFromGeoUnitId(data.geoUnitID!.toString());
 
-        if (_trail != null) await controller.setHierarchyFromTrail(trail: _trail);
+        if (_trail != null) await controller.setHierarchyFromTrail(trail: _trail, setMahanagar: false);
       }
 
       if (event != null) {
@@ -145,20 +145,37 @@ class _EventDetailsState extends State<EventDetails> {
           _descriptionCtrl.text = event!.description == null ? "" : event!.description!;
 
           // if(widget.viewType!="DuplicateEvent"){
-          _fromDate = ((event!.fromDate != null && event!.fromDate != "") ? DateTime.parse(event!.fromDate!) : null);
-          _fromDateCntrl.text = ((event!.fromDate != null && event!.fromDate != "") ? DateFormat('dd-MMM-yyyy').format(_fromDate!) : '');
-          _toDate = ((event!.toDate != null && event!.toDate != "") ? DateTime.parse(event!.toDate!) : null);
-          _toDateCntrl.text = ((event!.toDate != null && event!.toDate != "") ? DateFormat('dd-MMM-yyyy').format(_toDate!) : '');
+          final rawFromDate = event!.fromDate;
+          _fromDate = (rawFromDate != null && rawFromDate.isNotEmpty) ? (DateTime.tryParse(rawFromDate) ?? (rawFromDate.contains('-') ? DateFormat('dd-MM-yyyy').tryParse(rawFromDate) : null)) : null;
+          _fromDateCntrl.text = _fromDate != null ? DateFormat('dd-MMM-yyyy').format(_fromDate!) : '';
 
-          final format = DateFormat("hh:mm a");
+          final rawToDate = event!.toDate;
+          _toDate = (rawToDate != null && rawToDate.isNotEmpty) ? (DateTime.tryParse(rawToDate) ?? (rawToDate.contains('-') ? DateFormat('dd-MM-yyyy').tryParse(rawToDate) : null)) : null;
+          _toDateCntrl.text = _toDate != null ? DateFormat('dd-MMM-yyyy').format(_toDate!) : '';
 
-          _fromTime = ((event!.fromTime != null && event!.fromTime != "") ? TimeOfDay.fromDateTime(format.parse(event!.fromTime!)) : null);
+          final rawFromTime = event!.fromTime;
+          if (rawFromTime != null && rawFromTime.isNotEmpty) {
+            try {
+              _fromTime = TimeOfDay.fromDateTime(DateFormat("hh:mm a").parse(rawFromTime.trim()));
+            } catch (_) {
+              try {
+                _fromTime = TimeOfDay.fromDateTime(DateFormat("HH:mm").parse(rawFromTime.trim()));
+              } catch (_) {}
+            }
+            _fromTimeCntrl.text = rawFromTime;
+          }
 
-          _fromTimeCntrl.text = event!.fromTime == null ? "" : event!.fromTime!;
-
-          _toTime = ((event!.toTime != null && event!.toTime != "") ? TimeOfDay.fromDateTime(format.parse(event!.toTime!)) : null);
-
-          _toTimeCntrl.text = event!.toTime == null ? "" : event!.toTime!;
+          final rawToTime = event!.toTime;
+          if (rawToTime != null && rawToTime.isNotEmpty) {
+            try {
+              _toTime = TimeOfDay.fromDateTime(DateFormat("hh:mm a").parse(rawToTime.trim()));
+            } catch (_) {
+              try {
+                _toTime = TimeOfDay.fromDateTime(DateFormat("HH:mm").parse(rawToTime.trim()));
+              } catch (_) {}
+            }
+            _toTimeCntrl.text = rawToTime;
+          }
           // }
           _eventTypeValue = event!.eventTypeID == null ? null : event!.eventTypeID.toString();
 
@@ -168,13 +185,13 @@ class _EventDetailsState extends State<EventDetails> {
           _ownerID = event!.ownerSwayamsevakID.toString();
           _ownerCtrl.text = event!.ownerSwayamsevakName.toString();
         });
-        var _geoUnitID = event!.geoUnitID == null ? null : event!.geoUnitID.toString();
-
-        if (_geoUnitID != null) {
-          final controller = context.read<GeoHierarchyController>();
-
-          final trail = await controller.getTrailFromGeoUnitId(_geoUnitID.toString());
-        }
+        // var _geoUnitID = event!.geoUnitID == null ? null : event!.geoUnitID.toString();
+        //
+        // if (_geoUnitID != null) {
+        //   final controller = context.read<GeoHierarchyController>();
+        //
+        //   final trail = await controller.getTrailFromGeoUnitId(_geoUnitID.toString());
+        // }
         setState(() {});
       }
     }
@@ -220,8 +237,8 @@ class _EventDetailsState extends State<EventDetails> {
       Statics.showToast(Statics.getLabel('CanNotCreateEventInPast'));
       return;
     }
-    if (date != null && _fromDate!.isAfter(date)) {
-      Statics.showToast(Statics.getLabel('CanNotCreateEventInPast'));
+    if (date != null && _fromDate != null && _fromDate!.isAfter(date)) {
+      Statics.showToast(Statics.getLabel('ToDateCanNotBeBeforeFromDate'));
       return;
     }
 
@@ -240,6 +257,17 @@ class _EventDetailsState extends State<EventDetails> {
     );
 
     if (time != null) {
+      if (_fromDate != null && _toDate != null && _toTime != null) {
+        bool isSameDay = _fromDate!.year == _toDate!.year && _fromDate!.month == _toDate!.month && _fromDate!.day == _toDate!.day;
+        if (isSameDay) {
+          int fromMinutes = time.hour * 60 + time.minute;
+          int toMinutes = _toTime!.hour * 60 + _toTime!.minute;
+          if (toMinutes < fromMinutes) {
+            Statics.showToast(Statics.getLabel('ToTimeCanNotBeBeforeFromTime'));
+            return;
+          }
+        }
+      }
       setState(() {
         _fromTime = time;
         _fromTimeCntrl.text = time.format(context);
@@ -254,6 +282,17 @@ class _EventDetailsState extends State<EventDetails> {
     );
 
     if (time != null) {
+      if (_fromDate != null && _toDate != null && _fromTime != null) {
+        bool isSameDay = _fromDate!.year == _toDate!.year && _fromDate!.month == _toDate!.month && _fromDate!.day == _toDate!.day;
+        if (isSameDay) {
+          int fromMinutes = _fromTime!.hour * 60 + _fromTime!.minute;
+          int toMinutes = time.hour * 60 + time.minute;
+          if (toMinutes < fromMinutes) {
+            Statics.showToast(Statics.getLabel('ToTimeCanNotBeBeforeFromTime'));
+            return;
+          }
+        }
+      }
       setState(() {
         _toTime = time;
         _toTimeCntrl.text = time.format(context);
@@ -264,6 +303,11 @@ class _EventDetailsState extends State<EventDetails> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       // Invalid!
+      return;
+    }
+    final geoUnitId = context.read<GeoHierarchyController>().deepestSelectedGeoUnitId;
+    if (geoUnitId == null || geoUnitId.isEmpty || geoUnitId == '0') {
+      Statics.showToast(Statics.getLabel('GeoUnitValidationMessage'));
       return;
     }
     _formKey.currentState!.save();
@@ -293,6 +337,17 @@ class _EventDetailsState extends State<EventDetails> {
       Statics.showErrorDialog(context, Statics.getLabel('ToDateCanNotBeBeforeFromDate'));
       return;
     }
+
+    bool isSameDay = _fromDate!.year == _toDate!.year && _fromDate!.month == _toDate!.month && _fromDate!.day == _toDate!.day;
+
+    if (isSameDay && _fromTime != null && _toTime != null) {
+      int fromMinutes = _fromTime!.hour * 60 + _fromTime!.minute;
+      int toMinutes = _toTime!.hour * 60 + _toTime!.minute;
+      if (toMinutes < fromMinutes) {
+        Statics.showErrorDialog(context, Statics.getLabel('ToTimeCanNotBeBeforeFromTime'));
+        return;
+      }
+    }
     var inputData = json.encode({
       "EventID": widget.eventId,
       "PraantID": 1,
@@ -317,14 +372,18 @@ class _EventDetailsState extends State<EventDetails> {
     });
 
     var data = await Statics.saveEventDetails(inputData);
-    setState(() {
-      widget.eventId = int.parse(data.toString());
-      widget.onSaveDetails(widget.eventId);
-      if (data == '-1')
-        Statics.showToast(Statics.getLabel('unableToSaveData'));
-      else
+    if (data == '-1') {
+      Statics.showToast(Statics.getLabel('unableToSaveData'));
+    } else {
+      setState(() {
+        widget.eventId = int.tryParse(data.toString()) ?? widget.eventId;
+        widget.onSaveDetails(widget.eventId);
         Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
-    });
+      });
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
+    }
   }
 
   @override
@@ -371,16 +430,19 @@ class _EventDetailsState extends State<EventDetails> {
                         children: [
                           SizedBox(
                             width: Statics.getDeviceSize(context).width * 0.7,
-                            child: AbsorbPointer(
-                              absorbing: true,
-                              child: TextFormField(
-                                controller: _fromDateCntrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('FromEventDate')),
-                                textInputAction: TextInputAction.done,
-                                validator: (value) {
-                                  if (value!.isEmpty) return (Statics.getLabel('FromEventDateValidationMessage'));
-                                  return null;
-                                },
+                            child: GestureDetector(
+                              onTap: _pickFromDate,
+                              child: AbsorbPointer(
+                                absorbing: true,
+                                child: TextFormField(
+                                  controller: _fromDateCntrl,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('FromEventDate')),
+                                  textInputAction: TextInputAction.done,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) return (Statics.getLabel('FromEventDateValidationMessage'));
+                                    return null;
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -396,16 +458,19 @@ class _EventDetailsState extends State<EventDetails> {
                         children: [
                           SizedBox(
                             width: Statics.getDeviceSize(context).width * 0.7,
-                            child: AbsorbPointer(
-                              absorbing: true,
-                              child: TextFormField(
-                                controller: _fromTimeCntrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('FromTime')),
-                                textInputAction: TextInputAction.done,
-                                validator: (value) {
-                                  if (value!.isEmpty) return (Statics.getLabel('FromTimeValidationMessage'));
-                                  return null;
-                                },
+                            child: GestureDetector(
+                              onTap: _pickFrmTime,
+                              child: AbsorbPointer(
+                                absorbing: true,
+                                child: TextFormField(
+                                  controller: _fromTimeCntrl,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('FromTime')),
+                                  textInputAction: TextInputAction.done,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) return (Statics.getLabel('FromTimeValidationMessage'));
+                                    return null;
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -421,16 +486,19 @@ class _EventDetailsState extends State<EventDetails> {
                         children: [
                           SizedBox(
                             width: Statics.getDeviceSize(context).width * 0.7,
-                            child: AbsorbPointer(
-                              absorbing: true,
-                              child: TextFormField(
-                                controller: _toDateCntrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('ToEventDate')),
-                                textInputAction: TextInputAction.done,
-                                validator: (value) {
-                                  if (value!.isEmpty) return (Statics.getLabel('ToEventDateValidationMessage'));
-                                  return null;
-                                },
+                            child: GestureDetector(
+                              onTap: _pickToDate,
+                              child: AbsorbPointer(
+                                absorbing: true,
+                                child: TextFormField(
+                                  controller: _toDateCntrl,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('ToEventDate')),
+                                  textInputAction: TextInputAction.done,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) return (Statics.getLabel('ToEventDateValidationMessage'));
+                                    return null;
+                                  },
+                                ),
                               ),
                             ),
                           ),
@@ -446,16 +514,29 @@ class _EventDetailsState extends State<EventDetails> {
                         children: [
                           SizedBox(
                             width: Statics.getDeviceSize(context).width * 0.7,
-                            child: AbsorbPointer(
-                              absorbing: true,
-                              child: TextFormField(
-                                controller: _toTimeCntrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('ToTime')),
-                                textInputAction: TextInputAction.done,
-                                validator: (value) {
-                                  if (value!.isEmpty) return (Statics.getLabel('ToTimeValidationMessage'));
-                                  return null;
-                                },
+                            child: GestureDetector(
+                              onTap: _pickToTime,
+                              child: AbsorbPointer(
+                                absorbing: true,
+                                child: TextFormField(
+                                  controller: _toTimeCntrl,
+                                  decoration: InputDecoration(labelText: Statics.getLabel('ToTime')),
+                                  textInputAction: TextInputAction.done,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) return (Statics.getLabel('ToTimeValidationMessage'));
+                                    if (_fromDate != null && _toDate != null && _fromTime != null && _toTime != null) {
+                                      bool isSameDay = _fromDate!.year == _toDate!.year && _fromDate!.month == _toDate!.month && _fromDate!.day == _toDate!.day;
+                                      if (isSameDay) {
+                                        int fromMinutes = _fromTime!.hour * 60 + _fromTime!.minute;
+                                        int toMinutes = _toTime!.hour * 60 + _toTime!.minute;
+                                        if (toMinutes < fromMinutes) {
+                                          return Statics.getLabel('ToTimeCanNotBeBeforeFromTime');
+                                        }
+                                      }
+                                    }
+                                    return null;
+                                  },
+                                ),
                               ),
                             ),
                           ),

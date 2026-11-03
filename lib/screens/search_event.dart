@@ -279,8 +279,13 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                   EditEvent.routeName,
                   arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu')),
                 )
-                    .then((_) {
-                  if (_hasSearched) {
+                    .then((result) {
+                  if (result == true) {
+                    _hasSearched = true;
+                    _tabController.animateTo(1);
+                    _tabController2.animateTo(0);
+                    _fetchTabEvents(0, isRefresh: true);
+                  } else if (_hasSearched) {
                     _fetchTabEvents(_tabController2.index, isRefresh: true);
                   }
                 });

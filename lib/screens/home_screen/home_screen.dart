@@ -785,58 +785,59 @@ class _HomeScreenState extends State<HomeScreen> {
     //   sd['ListKaaryakartaaCountByAayaam'].forEach((v) => Statics.tgLstAayaamKaaryakartaa.add(AayaamKaaryakartaaCountBAL.fromJson(v)));
     // }
 
-    setState(() {
-      tgTotalKaaryakartaaCount = sd["TotalKaaryakartaaCount"].toString();
-      tgTotalSwayamsevakCount = sd["TotalSwayamsevakCount"].toString();
-      tgPratidnyitCount = sd["PratidnyitCount"].toString();
-      tgShaakhaaKaaryakartaaCount = sd["ShaakhaaKaaryakartaaCount"].toString();
-      tgShishuCount = sd["ShishuCount"].toString();
-      tgBaalCount = sd["BaalCount"].toString();
-      tgTarunVidyaarthiCount = sd["TarunVidyaarthiCount"].toString();
-      tgTarunVyavasaayeeCount = sd["TarunVyavasaayeeCount"].toString();
-      tgProudhaVyavasaayeeCount = sd["ProudhaVyavasaayeeCount"].toString();
-      tgUnknownAgeCount = sd["UnknownAgeCount"].toString();
-      tgPraarambhikShikshitCount = sd["PrarambhikShikshitCount"].toString();
-      tgPraathamikShikshitCount = sd["PraathamikShikshitCount"].toString();
-      tgPrathamVarshaShikshitCount = sd["PrathamVarshaShikshitCount"].toString();
-      tgDwitiyaVarshaShikshitCount = sd["DwitiyaVarshaShikshitCount"].toString();
-      tgTrutiyaVarshaShikshitCount = sd["TrutiyaVarshaShikshitCount"].toString();
-      tgNoShikshanCount = sd["NoShikshanCount"].toString();
-      tgDailyShaakhaaKaaryakartaaCount = sd["DailyShaakhaaKaaryakartaaCount"].toString();
-      tgSaaptaahikMilanKaaryakartaaCount = sd["SaaptaahikMilanKaaryakartaaCount"].toString();
-      tgMaasikMilanKaaryakartaaCount = sd["MaasikMilanKaaryakartaaCount"].toString();
-      tgVastiKaaryakartaaCount = sd["VastiKaaryakartaaCount"].toString();
-      tgGraamKaaryakartaaCount = sd["GraamKaaryakartaaCount"].toString();
-      tgMandalKaaryakartaaCount = sd["MandalKaaryakartaaCount"].toString();
-      tgNagarKaaryakartaaCount = sd["NagarKaaryakartaaCount"].toString();
-      tgShaharKaaryakartaaCount = sd["ShaharKaaryakartaaCount"].toString();
-      tgBhaagKaaryakartaaCount = sd["BhaagKaaryakartaaCount"].toString();
-      tgVibhaagKaaryakartaaCount = sd["VibhaagKaaryakartaaCount"].toString();
-      tgMahaanagarKaaryakartaaCount = sd["MahaanagarKaaryakartaaCount"].toString();
-      tgPraantKaaryakartaaCount = sd["PraantKaaryakartaaCount"].toString();
-      tgKshetraKaaryakartaaCount = sd["KshetraKaaryakartaaCount"].toString();
-      tgAkhilBhaaratiyaKaaryakartaaCount = sd["AkhilBhaaratiyaKaaryakartaaCount"].toString();
-      tgPravaaseeKaaryakartaaCount = sd["PravaaseeKaaryakartaaCount"].toString();
-      tgGatividhiKaaryakartaaCount = sd["GatividhiKaaryakartaaCount"].toString();
-      tgAayaamKaaryakartaaCount = sd["AayaamKaaryakartaaCount"].toString();
-      tgSanghaPreritSansthaaKaaryakartaaCount = sd["SanghaPreritSansthaaKaaryakartaaCount"].toString();
-      tgSocialOrganizationKaaryakartaaCount = sd["SocialOrganizationKaaryakartaaCount"].toString();
-      notificationCount = (sd["Notificationcount"] ?? 0).toString();
+    if (mounted)
+      setState(() {
+        tgTotalKaaryakartaaCount = sd["TotalKaaryakartaaCount"].toString();
+        tgTotalSwayamsevakCount = sd["TotalSwayamsevakCount"].toString();
+        tgPratidnyitCount = sd["PratidnyitCount"].toString();
+        tgShaakhaaKaaryakartaaCount = sd["ShaakhaaKaaryakartaaCount"].toString();
+        tgShishuCount = sd["ShishuCount"].toString();
+        tgBaalCount = sd["BaalCount"].toString();
+        tgTarunVidyaarthiCount = sd["TarunVidyaarthiCount"].toString();
+        tgTarunVyavasaayeeCount = sd["TarunVyavasaayeeCount"].toString();
+        tgProudhaVyavasaayeeCount = sd["ProudhaVyavasaayeeCount"].toString();
+        tgUnknownAgeCount = sd["UnknownAgeCount"].toString();
+        tgPraarambhikShikshitCount = sd["PrarambhikShikshitCount"].toString();
+        tgPraathamikShikshitCount = sd["PraathamikShikshitCount"].toString();
+        tgPrathamVarshaShikshitCount = sd["PrathamVarshaShikshitCount"].toString();
+        tgDwitiyaVarshaShikshitCount = sd["DwitiyaVarshaShikshitCount"].toString();
+        tgTrutiyaVarshaShikshitCount = sd["TrutiyaVarshaShikshitCount"].toString();
+        tgNoShikshanCount = sd["NoShikshanCount"].toString();
+        tgDailyShaakhaaKaaryakartaaCount = sd["DailyShaakhaaKaaryakartaaCount"].toString();
+        tgSaaptaahikMilanKaaryakartaaCount = sd["SaaptaahikMilanKaaryakartaaCount"].toString();
+        tgMaasikMilanKaaryakartaaCount = sd["MaasikMilanKaaryakartaaCount"].toString();
+        tgVastiKaaryakartaaCount = sd["VastiKaaryakartaaCount"].toString();
+        tgGraamKaaryakartaaCount = sd["GraamKaaryakartaaCount"].toString();
+        tgMandalKaaryakartaaCount = sd["MandalKaaryakartaaCount"].toString();
+        tgNagarKaaryakartaaCount = sd["NagarKaaryakartaaCount"].toString();
+        tgShaharKaaryakartaaCount = sd["ShaharKaaryakartaaCount"].toString();
+        tgBhaagKaaryakartaaCount = sd["BhaagKaaryakartaaCount"].toString();
+        tgVibhaagKaaryakartaaCount = sd["VibhaagKaaryakartaaCount"].toString();
+        tgMahaanagarKaaryakartaaCount = sd["MahaanagarKaaryakartaaCount"].toString();
+        tgPraantKaaryakartaaCount = sd["PraantKaaryakartaaCount"].toString();
+        tgKshetraKaaryakartaaCount = sd["KshetraKaaryakartaaCount"].toString();
+        tgAkhilBhaaratiyaKaaryakartaaCount = sd["AkhilBhaaratiyaKaaryakartaaCount"].toString();
+        tgPravaaseeKaaryakartaaCount = sd["PravaaseeKaaryakartaaCount"].toString();
+        tgGatividhiKaaryakartaaCount = sd["GatividhiKaaryakartaaCount"].toString();
+        tgAayaamKaaryakartaaCount = sd["AayaamKaaryakartaaCount"].toString();
+        tgSanghaPreritSansthaaKaaryakartaaCount = sd["SanghaPreritSansthaaKaaryakartaaCount"].toString();
+        tgSocialOrganizationKaaryakartaaCount = sd["SocialOrganizationKaaryakartaaCount"].toString();
+        notificationCount = (sd["Notificationcount"] ?? 0).toString();
 
-      // Vrutta summary
-      tgMaasikEQ0 = vd["MaasikEQ0"].toString();
-      tgMaasikEQ1 = vd["MaasikEQ1"].toString();
-      tgSaaptaahikEQ0 = vd["SaaptaahikEQ0"].toString();
-      tgSaaptaahik1To3 = vd["Saaptaahik1To3"].toString();
-      tgSaaptaahikGTE4 = vd["SaaptaahikGTE4"].toString();
-      tgShaakhaaEQ0 = vd["ShaakhaaEQ0"].toString();
-      tgShaakhaa1To24 = vd["Shaakhaa1To24"].toString();
-      tgShaakhaaGTE25 = vd["ShaakhaaGTE25"].toString();
-      tgShaakhaaEQ30 = vd["ShaakhaaEQ30"].toString();
+        // Vrutta summary
+        tgMaasikEQ0 = vd["MaasikEQ0"].toString();
+        tgMaasikEQ1 = vd["MaasikEQ1"].toString();
+        tgSaaptaahikEQ0 = vd["SaaptaahikEQ0"].toString();
+        tgSaaptaahik1To3 = vd["Saaptaahik1To3"].toString();
+        tgSaaptaahikGTE4 = vd["SaaptaahikGTE4"].toString();
+        tgShaakhaaEQ0 = vd["ShaakhaaEQ0"].toString();
+        tgShaakhaa1To24 = vd["Shaakhaa1To24"].toString();
+        tgShaakhaaGTE25 = vd["ShaakhaaGTE25"].toString();
+        tgShaakhaaEQ30 = vd["ShaakhaaEQ30"].toString();
 
-      setSearching(false);
-      _isTgSearched = true;
-    });
+        setSearching(false);
+        _isTgSearched = true;
+      });
   }
 
   void _clearPanelData(void Function(bool) setSearching, {bool isAnya = true}) {
