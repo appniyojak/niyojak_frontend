@@ -59,6 +59,8 @@ class EventMaster {
   String? reason;
   String? areason;
   int? enableattendence;
+  int? viewonly;
+  int? viewattend;
 
   EventMaster(
       {this.description,
@@ -91,7 +93,9 @@ class EventMaster {
       this.isSharing,
       this.reason,
       this.areason,
-      this.enableattendence});
+      this.enableattendence,
+      this.viewonly,
+      this.viewattend});
 
   EventMaster.fromJson(Map<String, dynamic> json) {
     description = json['Description'];
@@ -124,6 +128,8 @@ class EventMaster {
     isSharing = json['isSharing'];
     reason = json['reason'];
     areason = json['areason'];
+    viewonly = json['ViewOnly'];
+    viewattend = json['viewattend'];
     enableattendence = json['enableattendence'] is int ? json['enableattendence'] : int.tryParse('${json['enableattendence']}');
   }
 
@@ -159,6 +165,8 @@ class EventMaster {
     data['isSharing'] = this.isSharing;
     data['reason'] = this.reason;
     data['areason'] = this.areason;
+    data['ViewOnly'] = this.viewonly;
+    data['viewattend'] = this.viewattend;
     data['enableattendence'] = this.enableattendence;
     return data;
   }

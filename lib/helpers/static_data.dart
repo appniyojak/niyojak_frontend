@@ -74,6 +74,7 @@ import '../models/response_model/yuva_sangam_model.dart';
 import '../models/response_model/yuva_sangam_report_model.dart';
 import '../models/response_model/yuva_sangam_vrutta_resp.dart';
 import '../providers/bals.dart';
+import '../repositories/event_repository.dart';
 import '../utils/globals.dart';
 import './database_helper.dart';
 import 'media_downloader/media_downloader_service.dart';
@@ -2901,12 +2902,8 @@ Future<({bool success, String message})> changeGeoForSajjanAnya({
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
   final body = {
     "AppUserID": appUserID,
-    "selectedSajjanIds": selectedSajjanIds is Iterable
-        ? selectedSajjanIds.join(',')
-        : (selectedSajjanIds?.toString() ?? ""),
-    "selectedAnyaIds": selectedAnyaIds is Iterable
-        ? selectedAnyaIds.join(',')
-        : (selectedAnyaIds?.toString() ?? ""),
+    "selectedSajjanIds": selectedSajjanIds is Iterable ? selectedSajjanIds.join(',') : (selectedSajjanIds?.toString() ?? ""),
+    "selectedAnyaIds": selectedAnyaIds is Iterable ? selectedAnyaIds.join(',') : (selectedAnyaIds?.toString() ?? ""),
     "vastiGramId": vastiGramId,
   };
   log("changeGeoForSajjanAnya request: ${jsonEncode(body)}");
@@ -2922,12 +2919,7 @@ Future<({bool success, String message})> changeGeoForSajjanAnya({
       final rawBody = response.body.trim();
       final cleanBody = rawBody.replaceAll('"', '').toLowerCase();
       if (cleanBody == '200' || cleanBody == 'success') {
-        return (
-          success: true,
-          message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
-              ? 'Geo location changed successfully'
-              : getLabel('GeoChangedSuccessfully')
-        );
+        return (success: true, message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--' ? 'Geo location changed successfully' : getLabel('GeoChangedSuccessfully'));
       }
 
       try {
@@ -2938,32 +2930,18 @@ Future<({bool success, String message})> changeGeoForSajjanAnya({
           if (status == '200' || status == 'success' || message.toLowerCase().contains('success')) {
             return (
               success: true,
-              message: message.isNotEmpty
-                  ? message
-                  : (getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
-                      ? 'Geo location changed successfully'
-                      : getLabel('GeoChangedSuccessfully'))
+              message: message.isNotEmpty ? message : (getLabel('GeoChangedSuccessfully', returnKey: true) == '--' ? 'Geo location changed successfully' : getLabel('GeoChangedSuccessfully'))
             );
           }
           return (success: false, message: message.isNotEmpty ? message : getLabel('unableToCompleteProcess'));
         }
       } catch (_) {
         if (cleanBody.contains('success') || cleanBody.contains('200')) {
-          return (
-            success: true,
-            message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
-                ? 'Geo location changed successfully'
-                : getLabel('GeoChangedSuccessfully')
-          );
+          return (success: true, message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--' ? 'Geo location changed successfully' : getLabel('GeoChangedSuccessfully'));
         }
       }
 
-      return (
-        success: true,
-        message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
-            ? 'Geo location changed successfully'
-            : getLabel('GeoChangedSuccessfully')
-      );
+      return (success: true, message: getLabel('GeoChangedSuccessfully', returnKey: true) == '--' ? 'Geo location changed successfully' : getLabel('GeoChangedSuccessfully'));
     }
     return (success: false, message: getLabel('unableToCompleteProcess'));
   } catch (e, stack) {
@@ -4784,149 +4762,20 @@ Future<List<dynamic>> getSanghaPreritSanstha(String praantID, String? sanghaPrer
   return responseBody['SanghaPreritSansthaaList'];
 }
 
-Future<List<EventMaster>> getEventList({int? eventID, String? searchPattern, String? fromDate, String? toDate, int isfuture = 1, int isanya = 0}) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return [];
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+Future<List<EventMaster>> getEventList({int? eventID, String? searchPattern, String? fromDate, String? toDate, int isfuture = 1, int isanya = 0}) =>
+    EventRepository.instance.getEventList(eventID: eventID, searchPattern: searchPattern, fromDate: fromDate, toDate: toDate, isfuture: isfuture, isanya: isanya);
 
-  final _body = {"EventID": eventID, "AppUserID": userDetails['userID'], "EventName": searchPattern, "FromDateStr": fromDate, "ToDateStr": toDate, "isfuture": isfuture, "isanya": isanya};
+Future<EvenAttendanceRespModel?> getEventStatusForAllSwayamsevakData(Map<String, dynamic> inputJson) => EventRepository.instance.getEventStatusForAllSwayamsevakData(inputJson);
 
-  log(json.encode(_body));
-  log(urlGetEventListForApp);
+Future<bool> changeEventStatusForSwayamsevakData(Map<String, dynamic> inputJson) => EventRepository.instance.changeEventStatusForSwayamsevakData(inputJson);
 
-  var response = await http.post(
-    Uri.parse(urlGetEventListForApp),
-    headers: jHeaders,
-    body: json.encode(_body),
-  );
+Future<String> saveEventDetails(String inputJson) => EventRepository.instance.saveEventDetails(inputJson);
 
-  final Map<String, dynamic> data = jsonDecode(response.body);
+Future<bool?> saveDuplicateEventDetails(String inputJson) => EventRepository.instance.saveDuplicateEventDetails(inputJson);
 
-  EvenMasterRespModel model = EvenMasterRespModel.fromJson(data);
-  log("EvenMasterRespModel >>>>>>>>>>>>>>>>> ${(response.body)}");
+Future<List<dynamic>> getCalenderEventsList(String? swayamsevakCalendarID, String month, String year) => EventRepository.instance.getCalenderEventsList(swayamsevakCalendarID, month, year);
 
-  return model.listEventMaster ?? []; // ✅ return karna zaroori hai
-}
-
-Future<EvenAttendanceRespModel?> getEventStatusForAllSwayamsevakData(Map<String, dynamic> inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return null;
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  log("req >>>>>>>>>>>> ${jsonEncode(inputJson)}");
-  log(urlGetEventStatusForAllSwayamsevak);
-
-  var response = await http.post(
-    Uri.parse(urlGetEventStatusForAllSwayamsevak),
-    headers: jHeaders,
-    body: jsonEncode(inputJson),
-  );
-
-  log(response.body);
-
-  final Map<String, dynamic> data = jsonDecode(response.body);
-
-  EvenAttendanceRespModel model = EvenAttendanceRespModel.fromJson(data);
-  log("EvenAttendanceRespModel >>>>>>>>>>>>>>>>> ${(jsonEncode(data))}");
-
-  return model; // ✅ return karna zaroori hai
-}
-
-Future<bool> changeEventStatusForSwayamsevakData(Map<String, dynamic> inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return false;
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  log("req >>>>>>>>>>>> ${jsonEncode(inputJson)}");
-  log(urlChangeEventStatusForSwayamsevak);
-
-  var response = await http.post(
-    Uri.parse(urlChangeEventStatusForSwayamsevak),
-    headers: jHeaders,
-    body: jsonEncode(inputJson),
-  );
-
-  log(response.body);
-
-  final Map<String, dynamic> data = jsonDecode(response.body);
-
-  // EvenMasterRespModel model = EvenMasterRespModel.fromJson(data);
-  // log("EvenMasterRespModel >>>>>>>>>>>>>>>>> ${(jsonEncode(data))}");
-
-  return data["Status"] == "200" || data["Status"] == "Success"; // ✅ return karna zaroori hai
-}
-
-Future<String> saveEventDetails(String inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return "";
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-  print(inputJson);
-  print(Uri.parse(urlSaveEventDataForApp));
-  var response = await http.post(Uri.parse(urlSaveEventDataForApp), headers: jHeaders, body: inputJson);
-  log(response.body);
-  var responseBody = json.decode(response.body);
-
-  return responseBody['OutputEventID'].toString();
-}
-
-Future<bool?> saveDuplicateEventDetails(String inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return null;
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-  log(inputJson);
-  log(urlSaveDuplicateEventDataForApp);
-  var response = await http.post(Uri.parse(urlSaveDuplicateEventDataForApp), headers: jHeaders, body: inputJson);
-  log(response.body);
-  var responseBody = json.decode(response.body);
-
-  return responseBody["Status"] == "200" || responseBody["Status"].toString().toLowerCase() == "success";
-}
-
-Future<List<dynamic>> getCalenderEventsList(String? swayamsevakCalendarID, String month, String year) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return [];
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  var response = await http.post(
-    Uri.parse(urlGetSwayamsevakCalendarForApp),
-    headers: jHeaders,
-    body: json.encode({"SwayamsevakCalendarID": swayamsevakCalendarID, "SwayamsevakID": userDetails['userID'], "CalendarMonth": month, "CalendarYear": year}),
-  );
-
-  var responseBody = json.decode(response.body);
-
-  return responseBody['ListSwayamsevakCalendar'];
-}
-
-Future<List<dynamic>> getEventMembers(var eventID, var swayamSevakID, var apekshitOrSharing) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return [];
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  var response = await http.post(
-    Uri.parse(urlGetEventApekshitListForApp),
-    headers: jHeaders,
-    body: json.encode({"EventID": eventID, "SwayamsevakID": swayamSevakID, "ApekshitOrSharing": apekshitOrSharing}),
-  );
-
-  var responseBody = json.decode(response.body);
-
-  return responseBody['ListEventApekshitSwayamsevak'];
-}
+Future<List<dynamic>> getEventMembers(var eventID, var swayamSevakID, var apekshitOrSharing) => EventRepository.instance.getEventMembers(eventID, swayamSevakID, apekshitOrSharing);
 
 Future<void> deleteUserToken() async {
   print("started");
@@ -4950,164 +4799,32 @@ Future<void> deleteUserToken() async {
   }
 }
 
-Future<String> saveEventMembers(String inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return "";
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+Future<String> saveEventMembers(String inputJson) => EventRepository.instance.saveEventMembers(inputJson);
 
-  print("req >>>>>>>>>>>> ${jsonEncode(inputJson)}");
-  log(urlSaveEventApekshitSwayamsevakForApp);
+Future<String> deleteEventMembers(String inputJson) => EventRepository.instance.deleteEventMembers(inputJson);
 
-  var response = await http.post(Uri.parse(urlSaveEventApekshitSwayamsevakForApp), headers: jHeaders, body: inputJson);
-
-  var responseBody = json.decode(response.body);
-
-  log("saveEventMembers >>>>>>>>>>>>>>>>> ${(jsonEncode(responseBody))}");
-
-  return responseBody['OutputEventID'].toString();
-}
-
-Future<String> deleteEventMembers(String inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return "";
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  var response = await http.post(Uri.parse(urlDeleteEventApekshitSwayamsevakForApp), headers: jHeaders, body: inputJson);
-
-  var responseBody = json.decode(response.body);
-
-  return responseBody['Message'].toString();
-}
+Future<bool> deleteEventData(String inputJson) => EventRepository.instance.deleteEventData(inputJson);
 
 Future<({bool success, String message})> sendEventNotiToSwayamsevak({
   required int modifiedBy,
   required String swayamsevakids,
   required String text,
   required int eventID,
-}) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return (success: false, message: getLabel('internetNotConnected'));
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-  final body = {
-    "modifiedBy": modifiedBy,
-    "swayamsevakids": swayamsevakids,
-    "text": text,
-    "eventID": eventID,
-  };
-  log("sendEventNotiToSwayamsevak request: ${jsonEncode(body)}");
-  try {
-    var response = await http.post(
-      Uri.parse(urlSendEventNotiToSwayamsevak),
-      headers: jHeaders,
-      body: json.encode(body),
+}) =>
+    EventRepository.instance.sendEventNotiToSwayamsevak(
+      modifiedBy: modifiedBy,
+      swayamsevakids: swayamsevakids,
+      text: text,
+      eventID: eventID,
     );
-    log("sendEventNotiToSwayamsevak response: ${response.statusCode} ${response.body}");
 
-    if (response.statusCode == 200) {
-      final rawBody = response.body.trim();
-      final cleanBody = rawBody.replaceAll('"', '').toLowerCase();
-      if (cleanBody == '200' || cleanBody == 'success') {
-        return (success: true, message: 'Notification sent successfully');
-      }
+Future<String> changeEventOwnerForApp(String inputJson) => EventRepository.instance.changeEventOwnerForApp(inputJson);
 
-      try {
-        final decoded = json.decode(rawBody);
-        if (decoded is Map) {
-          final status = (decoded['Status'] ?? decoded['status'])?.toString().toLowerCase();
-          final message = (decoded['Message'] ?? decoded['message'])?.toString() ?? '';
-          if (status == '200' || status == 'success' || message.toLowerCase().contains('success')) {
-            return (success: true, message: message.isNotEmpty ? message : 'Notification sent successfully');
-          }
-        }
-      } catch (_) {
-        if (cleanBody.contains('success') || cleanBody.contains('200')) {
-          return (success: true, message: 'Notification sent successfully');
-        }
-      }
+Future<String> saveEventVruttaForApp(String inputJson) => EventRepository.instance.saveEventVruttaForApp(inputJson);
 
-      return (success: true, message: 'Notification sent successfully');
-    }
-    return (success: false, message: getLabel('unableToCompleteProcess'));
-  } catch (e, stack) {
-    log("sendEventNotiToSwayamsevak error: $e\n$stack");
-    return (success: false, message: getLabel('unableToCompleteProcess'));
-  }
-}
+Future<EventVruttaNewRespModel?> getEventVruttaList(var eventID, [var eventVruttaID]) => EventRepository.instance.getEventVruttaList(eventID, eventVruttaID);
 
-Future<String> changeEventOwnerForApp(String inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return "";
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  var response = await http.post(Uri.parse(urlChangeEventOwnerForApp), headers: jHeaders, body: inputJson);
-
-  var responseBody = json.decode(response.body);
-
-  return responseBody['Message'].toString();
-}
-
-Future<String> saveEventVruttaForApp(String inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return "";
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  log("SaveEventVruttaForApp req: $inputJson");
-  var response = await http.post(Uri.parse(urlSaveEventVruttaForApp), headers: jHeaders, body: inputJson);
-  log("SaveEventVruttaForApp resp: ${response.statusCode} ${response.body}");
-
-  try {
-    var responseBody = json.decode(response.body);
-    if (responseBody is Map) {
-      return (responseBody['Message'] ?? responseBody['message'] ?? responseBody['Status'] ?? responseBody['status'] ?? 'Success').toString();
-    }
-    return responseBody.toString();
-  } catch (_) {
-    return response.body;
-  }
-}
-
-Future<EventVruttaNewRespModel?> getEventVruttaList(var eventID, [var eventVruttaID]) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return null;
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  var response = await http.post(
-    Uri.parse(urlGetEventVruttaListForApp),
-    headers: jHeaders,
-    body: json.encode({"EventID": eventID, "AppUserID": userDetails["userID"]}),
-  );
-
-  final Map<String, dynamic> data = jsonDecode(response.body);
-  log("EventVruttaNewRespModel >>>>>>>>>>>>>>>>> ${(jsonEncode(data))}");
-
-  return EventVruttaNewRespModel.fromJson(data);
-}
-
-Future<String> deleteEventVrutta(String inputJson) async {
-  bool? connected = await isInternetConnected();
-  if (connected != true) {
-    return "";
-  }
-  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
-
-  var response = await http.post(Uri.parse(urlDeleteEventVruttaForApp), headers: jHeaders, body: inputJson);
-
-  var responseBody = json.decode(response.body);
-
-  return responseBody['Message'].toString();
-}
+Future<String> deleteEventVrutta(String inputJson) => EventRepository.instance.deleteEventVrutta(inputJson);
 
 Future<dynamic> getAnnualBaithakEkatritVruttaForApp(String strInput) async {
   bool? connected = await isInternetConnected();

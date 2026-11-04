@@ -15,14 +15,27 @@ class SyncManager {
 
   static bool _isSyncing = false;
   static bool _isDialogShowing = false;
+  static StreamSubscription? _networkSub;
 
   static final _syncCompletedController = StreamController<List<SyncResult>>.broadcast();
 
   /// Listen to this stream to know when background sync finishes (e.g. to reload badge counters)
   static Stream<List<SyncResult>> get onSyncCompleted => _syncCompletedController.stream;
 
+  /// Initializes the SyncManager to automatically react to NetworkProvider reconnected events
+  static void init() {
+    _networkSub?.cancel();
+    _networkSub = NetworkProvider.instance.onReconnected.listen((_) {
+      debugPrint('[SyncManager] onReconnected event received -> syncAllParallel()');
+      unawaited(syncAllParallel());
+    });
+  }
+
   /// Register any new SyncTask here
   static void register(SyncTask task) {
+    if (_networkSub == null) {
+      init();
+    }
     if (!_tasks.any((t) => t.module == task.module && t.tableName == task.tableName)) {
       _tasks.add(task);
     }
@@ -136,9 +149,14 @@ class SyncManager {
   /// Displays ONE consolidated dialog summarizing conflicts across all modules
   static void _showConsolidatedConflictDialog(List<SyncResult> conflicts) {
     final context = PushNotificationService.instance.navigatorKey.currentContext;
-    if (context == null || _isDialogShowing) return;
+    if (context == null || !context.mounted || _isDialogShowing) return;
 
     _isDialogShowing = true;
+
+    final titleText = Statics.getLabel('duplicateRecordsFound');
+    final descText = Statics.getLabel('duplicateRecordsDescription');
+    final fixNowText = Statics.getLabel('fixNow');
+    final reviewLaterText = Statics.getLabel('reviewLater');
 
     showDialog(
       context: context,
@@ -149,10 +167,10 @@ class SyncManager {
           children: [
             Icon(Icons.warning_amber_rounded, color: Colors.orange.shade800, size: 28),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Duplicate Records Found',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                titleText.isNotEmpty ? titleText : 'Duplicate Records Found',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -162,62 +180,71 @@ class SyncManager {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Some offline records were already saved on the server. Please review and delete the duplicate drafts:',
-                style: TextStyle(fontSize: 14, color: Colors.black87),
+              Text(
+                descText.isNotEmpty
+                    ? descText
+                    : 'Some offline records were already saved on the server. Please review and delete the duplicate drafts:',
+                style: const TextStyle(fontSize: 14, color: Colors.black87),
               ),
               const SizedBox(height: 16),
-              ...conflicts.map((c) => Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.red.shade200),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                c.module,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${c.conflictCount} duplicate entries found',
-                                style: TextStyle(fontSize: 13, color: Colors.red.shade700),
-                              ),
-                            ],
-                          ),
+              ...conflicts.map((c) {
+                final conflictTemplate = Statics.getLabel('duplicateEntriesFound');
+                final countText = conflictTemplate.isNotEmpty
+                    ? conflictTemplate.replaceAll('{count}', c.conflictCount.toString())
+                    : '${c.conflictCount} duplicate entries found';
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.red.shade200),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              c.module,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              countText,
+                              style: TextStyle(fontSize: 13, color: Colors.red.shade700),
+                            ),
+                          ],
                         ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.purple,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                          ),
-                          onPressed: () {
-                            Navigator.of(dialogCtx).pop();
-                            _navigateToConflictScreen(c);
-                          },
-                          child: const Text('Fix Now ➔'),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.purple,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                         ),
-                      ],
-                    ),
-                  )),
+                        onPressed: () {
+                          Navigator.of(dialogCtx).pop();
+                          _navigateToConflictScreen(c);
+                        },
+                        child: Text('${fixNowText.isNotEmpty ? fixNowText : "Fix Now"} ➔'),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogCtx).pop(),
-            child: const Text(
-              'Review Later',
-              style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+            child: Text(
+              reviewLaterText.isNotEmpty ? reviewLaterText : 'Review Later',
+              style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
             ),
           ),
         ],

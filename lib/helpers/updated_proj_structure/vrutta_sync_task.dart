@@ -1,12 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart' as intl;
 import 'package:niyojak_prod/helpers/database_helper.dart';
 import 'package:niyojak_prod/helpers/static_data.dart' as Statics;
 import 'package:niyojak_prod/screens/home_screen/draft_vrutta_screen.dart';
 
+import 'api_client.dart';
 import 'sync_models.dart';
 
 class VruttaSyncTask extends SyncTask {
@@ -50,22 +48,21 @@ class VruttaSyncTask extends SyncTask {
 
       debugPrint('[VruttaSyncTask] Syncing ${shaakhaRows.length} shaakha, ${vistarRows.length} vistar drafts to ${Statics.urlsyncshaakhaavruttadata}...');
 
-      final response = await http.post(
-        Uri.parse(Statics.urlsyncshaakhaavruttadata),
-        headers: {'Content-Type': 'application/json', 'Accept': '*/*'},
-        body: jsonEncode(body),
+      final decoded = await ApiClient.instance.post(
+        Statics.urlsyncshaakhaavruttadata,
+        body,
       );
 
-      debugPrint('[VruttaSyncTask] HTTP ${response.statusCode} response: ${response.body}');
+      debugPrint('[VruttaSyncTask] API response: $decoded');
 
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      if (response.statusCode != 200 || decoded['Status'] != 'Success') {
-        debugPrint('[VruttaSyncTask] Sync failed with status: ${response.statusCode}, response: $decoded');
+      if (!ApiResponseHelper.isSuccess(decoded['Status'])) {
+        final err = ApiResponseHelper.extractMessage(decoded) ?? 'Sync failed with status: ${decoded['Status']}';
+        debugPrint('[VruttaSyncTask] Sync failed: $err');
         return SyncResult.failure(
           module: module,
           tableName: tableName,
           routeName: routeName,
-          errorMessage: 'Sync failed with status: ${response.statusCode}',
+          errorMessage: err,
         );
       }
 

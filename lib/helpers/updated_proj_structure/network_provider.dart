@@ -6,7 +6,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 import '../static_data.dart' as Statics;
-import 'sync_manager.dart';
 
 enum NetStatus { unknown, offline, serverUnreachable, slow, good }
 
@@ -19,8 +18,8 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
     this.healthUrl = Statics.hearlthUrl,
     this.slowThreshold = const Duration(seconds: 3),
     this.showToasts = true,
-    this.disconnectedMessage = 'Internet not available',
-    this.reconnectedMessage = 'Back online',
+    this.disconnectedMessage,
+    this.reconnectedMessage,
   }) {
     _instance = this;
     // Uses default public endpoints (Google, Cloudflare, etc.)
@@ -31,8 +30,8 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
   final String? healthUrl;
   final Duration slowThreshold;
   final bool showToasts;
-  final String disconnectedMessage;
-  final String reconnectedMessage;
+  final String? disconnectedMessage;
+  final String? reconnectedMessage;
 
   late final InternetConnection _connection;
 
@@ -169,8 +168,7 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
 
     if (wasOffline && isNowOnline) {
       _reconnected.add(null);
-      debugPrint('[NetworkProvider] Reconnected! Triggering SyncManager.syncAllParallel()...');
-      unawaited(SyncManager.syncAllParallel());
+      debugPrint('[NetworkProvider] Reconnected event emitted.');
     }
 
     // Suppress toasts on the very first cold-start check
@@ -178,8 +176,8 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
       _isFirstCheck = false;
       notifyListeners();
       if (isNowOnline) {
-        debugPrint('[NetworkProvider] Startup online check passed. Triggering SyncManager.syncAllParallel()...');
-        unawaited(SyncManager.syncAllParallel());
+        debugPrint('[NetworkProvider] Startup online check passed, event emitted.');
+        _reconnected.add(null);
       }
       return;
     }
@@ -187,13 +185,15 @@ class NetworkProvider extends ChangeNotifier with WidgetsBindingObserver {
     if (showToasts) {
       final wasOnline = oldStatus == NetStatus.good || oldStatus == NetStatus.slow;
       if (wasOnline && isNowOffline) {
+        final msg = disconnectedMessage ?? Statics.getLabel('internetNotConnected');
         _showToast(
-          disconnectedMessage,
+          msg,
           backgroundColor: const Color(0xFFD32F2F), // Red 700
         );
       } else if (oldStatus == NetStatus.offline && isNowOnline) {
+        final msg = reconnectedMessage ?? Statics.getLabel('backOnline');
         _showToast(
-          reconnectedMessage,
+          msg,
           backgroundColor: const Color(0xFF2E7D32), // Green 800
         );
       }

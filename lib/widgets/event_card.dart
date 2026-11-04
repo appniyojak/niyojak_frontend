@@ -378,6 +378,54 @@ class _EventCardState extends State<EventCard> {
     );
   }
 
+  deleteEventFun() async {
+    final _res = await _showDeleteConfirmDialog();
+
+    final inputJson = {"EventID": widget.eventItem.eventID, "ModifiedBy": Statics.userDetails["userID"]};
+
+    if (_res == true) {
+      final _stat = await Statics.deleteEventData(jsonEncode(inputJson));
+      if (_stat)
+        Statics.showToast(Statics.getLabel('EventDeletedSuccessfully'));
+      else
+        Statics.showToast(Statics.getLabel('CouldnotDeleteEvent'));
+      widget.search.call();
+    }
+  }
+
+  /// Generic confirm-delete dialog — returns `true` if user confirms.
+  Future<bool?> _showDeleteConfirmDialog() {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(
+          Statics.getLabel('AskConfirmation'),
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red.shade700, fontSize: 18),
+        ),
+        content: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(Statics.getLabel("AreyouSureYouWantToDeleteEvent"), style: TextStyle(fontSize: 16, color: Colors.red.shade800)),
+        ),
+        actions: [
+          TextButton(
+            child: Text(Statics.getLabel('ConfirmationNo')),
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.red.shade700,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Statics.getLabel('ConfirmationYes'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   _submitDuplicate(BuildContext ctx) async {
     if (_fromDate!.isAfter(_toDate!)) {
       Statics.showErrorDialog(context, Statics.getLabel('ToDateCanNotBeBeforeFromDate'));
@@ -586,6 +634,8 @@ class _EventCardState extends State<EventCard> {
     return false;
   }
 
+  bool get _viewonly => widget.eventItem.viewonly == 1;
+
   @override
   Widget build(BuildContext context) {
     final eventItem = widget.eventItem;
@@ -730,6 +780,10 @@ class _EventCardState extends State<EventCard> {
           print("value  == $value");
           showDuplicateDialog();
           // Navigator.of(context).pushNamed(EditEvent.routeName, arguments: Statics.ScreenArguments(eventItem.eventID!, value)).then((value) => widget._search());
+        } else if (value == "DeleteMenu") {
+          print("value  == $value");
+          deleteEventFun();
+          // Navigator.of(context).pushNamed(EditEvent.routeName, arguments: Statics.ScreenArguments(eventItem.eventID!, value)).then((value) => widget._search());
         }
       },
       icon: Icon(
@@ -739,15 +793,16 @@ class _EventCardState extends State<EventCard> {
       ),
       itemBuilder: (BuildContext context) {
         return [
-          if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
-          if ((_isOwner || _isSharing) && eventItem.enableattendence == 1) Statics.MenuItem(Statics.getLabel('attendance'), Icons.playlist_add_check_rounded, 'attendance'),
-          Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
+          if ((_isOwner || _isSharing) && eventItem.viewattend == 1)
+            Statics.MenuItem(Statics.getLabel('attendance') + (eventItem.enableattendence == 1).toString(), Icons.playlist_add_check_rounded, 'attendance'),
+          Statics.MenuItem(Statics.getLabel('Vrutta') + "$_viewonly", FontAwesomeIcons.eye, ((_isOwner || _isSharing) && !_viewonly) ? 'EditVrutta' : 'ViewVrutta'),
           Statics.MenuItem(Statics.getLabel('ApekshitList'), Icons.people, ((_isOwner || _isSharing) && !_isEventCompleted) ? 'AddApekshitList' : 'ViewApekshitList'),
-          Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, ((_isOwner || _isSharing) && !_isEventCompleted) ? 'AddSharingList' : 'ViewSharingList'),
-          if ((_isOwner || _isSharing) && !_isEventCompleted) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
-          Statics.MenuItem(Statics.getLabel('Vrutta'), FontAwesomeIcons.eye,
-              ((_isOwner || _isSharing) && (DateTime.parse(eventItem.fromDateStr!).isBefore(_todaysDate) || DateTime.parse(eventItem.fromDateStr!) == _todaysDate)) ? 'EditVrutta' : 'ViewVrutta'),
+          if ((_isOwner || _isSharing) && !_viewonly) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
+          Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
+          Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, ((_isOwner || _isSharing) && _viewonly) ? 'AddSharingList' : 'ViewSharingList'),
           if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('DuplicateEvent'), Icons.sticky_note_2, 'DuplicateEvent'),
+          if ((_isOwner || _isSharing) && !_viewonly) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
+          if (_isOwner) Statics.MenuItem(Statics.getLabel('DeleteMenu'), Icons.delete_forever_rounded, 'DeleteMenu'),
         ].map((Statics.MenuItem menuItem) {
           return PopupMenuItem(
             //value: menuItem.menuVal,
