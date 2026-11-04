@@ -1311,10 +1311,10 @@ class _ShaakhaaReportTabScreenState extends State<ShaakhaaReportTabScreen> {
                 const SizedBox(height: 8),
                 Flexible(
                   child: details.isEmpty
-                      ? const Padding(
+                      ? Padding(
                           padding: EdgeInsets.symmetric(vertical: 28),
                           child: Text(
-                            'माहिती उपलब्ध नाही',
+                            Statics.getLabel("NoDataFound"),
                             style: TextStyle(color: Colors.black54),
                           ),
                         )

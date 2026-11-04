@@ -841,6 +841,7 @@ Map<String, String> resEnglish = {
   'TitleValidationMessage': 'Please Enter Title',
   'VruttaDetailsValidationMessage': 'Please Enter Vrutta Details',
   'AreyouSureYouWantToDeleteVrutta': 'Are you Sure You Want To Delete Vrutta',
+  'EventVrutta': 'Event Vrutta',
   'EventVruttaDeletedSuccessfully': 'Event Vrutta Deleted Successfully',
   'CouldnotDeleteVrutta': 'Could not Delete Vrutta',
   'ShishuCount': 'Shishu Sankhyaa',
@@ -2446,6 +2447,11 @@ Map<String, String> resEnglish = {
   'eventDate': "Event Date",
   'eventDetail': "Event Detail",
   'eventMedia': "Attached Media",
+  'refresh': "Refresh",
+  'seeAll': "View All",
+  'tapToViewImage': "Tap to view full image",
+  'NoMediaAttached': "No media attached",
+  'AttendanceCounts': "Attendance Counts",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "Change Geo",
@@ -2456,6 +2462,17 @@ Map<String, String> resEnglish = {
   'SearchByNameOrMobile': "Search by name or mobile number",
   'CurrentTrail': "Current Trail",
   'isactive': "Active",
+
+  //--------------------- FILE PICKER & UPLOAD KEYS ---------------------
+  'fileSizeExceedsLimit': "File size exceeds limit of {max} MB. Cannot be uploaded.",
+  'imageCompressFailed': "Image exceeds 5 MB even after compression. Please choose a smaller image.",
+  'camera': "Camera",
+  'gallery': "Gallery",
+  'chooseFileSource': "Choose File Source",
+  'noFileChosen': "No file selected",
+  'Image': "Image",
+  'Video': "Video",
+  'Document': "Document",
 };
 
 ///1,584
@@ -3313,6 +3330,7 @@ Map<String, String> resMarathi = {
   'TitleValidationMessage': 'शीर्षक आवश्यक',
   'VruttaDetailsValidationMessage': 'वृत्त तपशील आवश्यक',
   'AreyouSureYouWantToDeleteVrutta': 'आपण वृत्त काढून टाकू इच्छिता',
+  'EventVrutta': 'कार्यक्रम वृत्त',
   'EventVruttaDeletedSuccessfully': 'वृत्त यशस्वीरित्या काढून टाकले',
   'CouldnotDeleteVrutta': 'वृत्त काढून टाकू शकलो नाही',
   'ShishuCount': 'शिशु संख्या',
@@ -4918,6 +4936,11 @@ Map<String, String> resMarathi = {
   'eventDate': "कार्यक्रम दिनांक",
   'eventDetail': "वृत्त माहिती",
   'eventMedia': "संलग्न मीडिया",
+  'refresh': "रिफ्रेश करा",
+  'seeAll': "सर्व पहा",
+  'tapToViewImage': "पूर्ण प्रतिमा पाहण्यासाठी टॅप करा",
+  'NoMediaAttached': "कोणतेही मीडिया संलग्न नाही",
+  'AttendanceCounts': "उपस्थिती तपशील",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदला",
@@ -4928,6 +4951,17 @@ Map<String, String> resMarathi = {
   'SearchByNameOrMobile': "नाव किंवा मोबाईल नंबर शोधा",
   'CurrentTrail': "सध्याची रचना",
   'isactive': "सक्रिय",
+
+  //--------------------- FILE PICKER & UPLOAD KEYS ---------------------
+  'fileSizeExceedsLimit': "फाईलचा आकार {max} MB पेक्षा जास्त आहे. अपलोड करता येत नाही.",
+  'imageCompressFailed': "कॉम्प्रेशननंतरही प्रतिमेचा आकार 5 MB पेक्षा जास्त आहे. कृपया लहान प्रतिमा निवडा.",
+  'camera': "कॅमेरा",
+  'gallery': "गॅलरी",
+  'chooseFileSource': "फाईलचा स्रोत निवडा",
+  'noFileChosen': "कोणतीही फाईल निवडली नाही",
+  'Image': "प्रतिमा (Image)",
+  'Video': "व्हिडिओ (Video)",
+  'Document': "दस्तऐवज (Document)",
 };
 
 ///1,583
@@ -5782,6 +5816,7 @@ Map<String, String> resHindi = {
   'TitleValidationMessage': 'शीर्षक आवश्यक',
   'VruttaDetailsValidationMessage': 'वृत्त विवरण आवश्यक',
   'AreyouSureYouWantToDeleteVrutta': 'क्या आप वृत्त को हटाना चाहते है',
+  'EventVrutta': 'कार्यक्रम वृत्त',
   'EventVruttaDeletedSuccessfully': 'वृत्त सफलतापूर्वक हटा दिया गया',
   'CouldnotDeleteVrutta': 'वृत्त को नहीं हटा सके',
   'ShishuCount': 'शिशु संख्या',
@@ -7389,6 +7424,11 @@ Map<String, String> resHindi = {
   'eventDate': "कार्यक्रम दिनांक",
   'eventDetail': "वृत्त माहिती",
   'eventMedia': "संलग्न मीडिया",
+  'refresh': "रिफ्रेश करें",
+  'seeAll': "सभी देखें",
+  'tapToViewImage': "पूरी तस्वीर देखने के लिए टैप करें",
+  'NoMediaAttached': "कोई मीडिया संलग्न नहीं है",
+  'AttendanceCounts': "उपस्थिती तपशील",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदलें",
@@ -7399,4 +7439,15 @@ Map<String, String> resHindi = {
   'SearchByNameOrMobile': "नाम या मोबाइल नंबर खोजें",
   'CurrentTrail': "वर्तमान रचना",
   'isactive': "सक्रिय",
+
+  //--------------------- FILE PICKER & UPLOAD KEYS ---------------------
+  'fileSizeExceedsLimit': "फ़ाइल का आकार {max} MB से अधिक है। अपलोड नहीं किया जा सकता।",
+  'imageCompressFailed': "कंप्रेशन के बाद भी छवि 5 MB से अधिक है। कृपया छोटी छवि चुनें।",
+  'camera': "कैमरा",
+  'gallery': "गैलरी",
+  'chooseFileSource': "फ़ाइल स्रोत चुनें",
+  'noFileChosen': "कोई फ़ाइल नहीं चुनी गई",
+  'Image': "छवि (Image)",
+  'Video': "वीडियो (Video)",
+  'Document': "दस्तावेज़ (Document)",
 };

@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -12,6 +11,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../helpers/file_picker_helper.dart';
 import '../helpers/static_data.dart' as Statics;
 import '../models/response_model/event_vrutta_list_resp_model.dart';
 import '../utils/globals.dart';
@@ -41,7 +41,7 @@ class _EventVruttaState extends State<EventVrutta> {
   final TextEditingController _mahitiController = TextEditingController();
   String _initialMahiti = "";
   String _existingFilePath = "";
-  PlatformFile? _newPickedFile;
+  AppPickedFile? _newPickedFile;
 
   // Visual Theme matching ViewPustikaScreen (_buildResultsBook)
   static const Color _saffron = Color(0xFF8600D4);
@@ -110,13 +110,15 @@ class _EventVruttaState extends State<EventVrutta> {
 
   Future<void> _pickMediaFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.any,
-        withData: true,
+      final picked = await AppFilePicker.pickFile(
+        context: context,
+        mode: FilePickMode.any,
+        maxImageSizeMb: 5.0,
+        maxNonImageSizeMb: 10.0,
       );
-      if (result != null && result.files.isNotEmpty) {
+      if (picked != null) {
         setState(() {
-          _newPickedFile = result.files.first;
+          _newPickedFile = picked;
         });
       }
     } catch (e) {
@@ -143,21 +145,7 @@ class _EventVruttaState extends State<EventVrutta> {
       if (_newPickedFile != null) {
         // If file changed, empty filepath and send base64
         filepathToSend = "";
-        Uint8List? fileBytes;
-        if (_newPickedFile!.bytes != null) {
-          fileBytes = _newPickedFile!.bytes!;
-        } else if (_newPickedFile!.path != null) {
-          fileBytes = await File(_newPickedFile!.path!).readAsBytes();
-        } else {
-          Statics.showToast(Statics.getLabel("FailedToReadFile"));
-          setState(() => _isSaving = false);
-          return;
-        }
-
-        final rawExt = (_newPickedFile!.extension ?? '').trim().toLowerCase().replaceAll('.', '');
-        final ext = rawExt.isEmpty ? 'dat' : rawExt;
-        final encoded = base64Encode(fileBytes);
-        base64Data = 'data:file/$ext;base64,$encoded';
+        base64Data = _newPickedFile!.base64DataUrl;
       }
 
       final body = {
@@ -210,6 +198,22 @@ class _EventVruttaState extends State<EventVrutta> {
     const imageExt = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
     final lower = path.toLowerCase();
     return imageExt.any((ext) => lower.endsWith(ext));
+  }
+
+  String _getFileTypeDisplayName(String pathOrExt) {
+    final lower = pathOrExt.toLowerCase();
+    if (_isAudio(lower) || lower == 'mp3' || lower == 'wav' || lower == 'm4a' || lower == 'aac' || lower == 'ogg') {
+      return Statics.getLabel('AudioFile', returnKey: true);
+    } else if (_isImage(lower) || lower == 'jpg' || lower == 'jpeg' || lower == 'png' || lower == 'webp' || lower == 'gif' || lower == 'bmp') {
+      return Statics.getLabel('Image', returnKey: true);
+    } else if (lower.endsWith('.mp4') || lower.endsWith('.mov') || lower.endsWith('.avi') || lower.endsWith('.mkv') || lower == 'mp4' || lower == 'mov' || lower == 'avi' || lower == 'mkv') {
+      return Statics.getLabel('Video', returnKey: true);
+    } else if (lower.endsWith('.pdf') || lower == 'pdf') {
+      return "PDF ${Statics.getLabel('Document', returnKey: true)}";
+    } else if (lower.endsWith('.doc') || lower.endsWith('.docx') || lower.endsWith('.xls') || lower.endsWith('.xlsx') || lower == 'doc' || lower == 'docx' || lower == 'xls' || lower == 'xlsx') {
+      return Statics.getLabel('Document', returnKey: true);
+    }
+    return Statics.getLabel('File', returnKey: true);
   }
 
   Future<void> _openAnyaFile(int id, String url, String filenameSave) async {
@@ -530,10 +534,10 @@ class _EventVruttaState extends State<EventVrutta> {
               const SizedBox(width: 6),
               InkWell(
                 onTap: onViewAll,
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Text(
-                    "सर्व पहा",
+                    Statics.getLabel("seeAll"),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -653,7 +657,7 @@ class _EventVruttaState extends State<EventVrutta> {
                   ...?data.upasitAbsent,
                   ...?data.upasitnoResponse,
                 ];
-                _showNamesDialog("${Statics.getLabel("Present")} - एकूण उपस्थिती", all);
+                _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", all);
               },
             ),
             _buildCountRow(
@@ -810,7 +814,7 @@ class _EventVruttaState extends State<EventVrutta> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                    hintText: "वृत्त माहिती प्रविष्ट करा...",
+                    hintText: "${Statics.getLabel("VruttaDetailsValidationMessage")}...",
                     fillColor: Colors.white,
                     filled: true,
                     isDense: true,
@@ -820,7 +824,7 @@ class _EventVruttaState extends State<EventVrutta> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
-                    _mahitiController.text.trim().isEmpty ? "कोणतीही माहिती उपलब्ध नाही" : _mahitiController.text,
+                    _mahitiController.text.trim().isEmpty ? Statics.getLabel("NoDataFound") : _mahitiController.text,
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
@@ -900,13 +904,13 @@ class _EventVruttaState extends State<EventVrutta> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _newPickedFile!.name,
+                              _getFileTypeDisplayName(_newPickedFile!.extension),
                               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
-                              "${(_newPickedFile!.size / 1024).toStringAsFixed(1)} KB (New file chosen)",
+                              "${(_newPickedFile!.sizeInBytes / 1024).toStringAsFixed(1)} KB${_newPickedFile!.wasCompressed ? ' (Compressed)' : ' (New file chosen)'}",
                               style: TextStyle(fontSize: 11.5, color: Colors.green.shade800),
                             ),
                           ],
@@ -934,6 +938,8 @@ class _EventVruttaState extends State<EventVrutta> {
                     remoteRelativePath: _existingFilePath,
                     resolvedUrlForDiskCheck: existingUrl,
                     title: _vruttaData?.eventdetail?.eventName ?? 'Event Vrutta Audio',
+                    showDeleteIcon: true,
+                    hasDatabaseTable: false,
                   ),
                 )
               // Existing Image
@@ -964,13 +970,13 @@ class _EventVruttaState extends State<EventVrutta> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _existingFilePath.split('/').last,
+                                _getFileTypeDisplayName(_existingFilePath),
                                 style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _saffron, decoration: TextDecoration.underline),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 2),
-                              const Text("Tap to view full image", style: TextStyle(fontSize: 11.5, color: Colors.grey)),
+                              Text(Statics.getLabel("tapToViewImage"), style: TextStyle(fontSize: 11.5, color: Colors.grey)),
                             ],
                           ),
                         ),
@@ -991,11 +997,17 @@ class _EventVruttaState extends State<EventVrutta> {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.insert_drive_file_rounded, size: 22, color: _saffron),
+                        Icon(
+                          _existingFilePath.toLowerCase().endsWith('.mp4') || _existingFilePath.toLowerCase().endsWith('.mov')
+                              ? Icons.videocam_rounded
+                              : (_existingFilePath.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf_rounded : Icons.insert_drive_file_rounded),
+                          size: 22,
+                          color: _saffron,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            _existingFilePath.split('/').last,
+                            _getFileTypeDisplayName(_existingFilePath),
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 13,
@@ -1014,7 +1026,7 @@ class _EventVruttaState extends State<EventVrutta> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
-                    "कोणतेही माध्यम संलग्न नाही (No media attached)",
+                    Statics.getLabel("NoMediaAttached"),
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
                   ),
                 ),
@@ -1107,7 +1119,7 @@ class _EventVruttaState extends State<EventVrutta> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          eventDetail?.eventName ?? 'कार्यक्रम वृत्त (Event Vrutta)',
+                          eventDetail?.eventName ?? Statics.getLabel('EventVrutta'),
                           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -1142,12 +1154,12 @@ class _EventVruttaState extends State<EventVrutta> {
                 // 1. Top Part: Event details
                 _buildEventDetailsSection(eventDetail),
 
-                _buildDivider("उपस्थिती तपशील"), // (Attendance Counts)
+                _buildDivider(Statics.getLabel("AttendanceCounts")), // (Attendance Counts)
 
                 // 2. Middle Part: Apekshit & Upasthit Counts
                 _buildAttendanceCountsSection(_vruttaData!),
 
-                _buildDivider("वृत्त माहिती आणि माध्यम"), // (Vrutta Details & Media)
+                _buildDivider(Statics.getLabel("eventDetail")), // (Vrutta Details & Media)
 
                 // 3. Bottom Section: Vruttadetail (mahiti & media)
                 _buildVruttaDetailSection(_vruttaData!.vruttadetail),

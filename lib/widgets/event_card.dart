@@ -574,9 +574,10 @@ class _EventCardState extends State<EventCard> {
 
   bool get _isEventCompleted {
     if (widget.eventItem.isfuture == 0) return true;
-    if (widget.eventItem.toDateStr != null) {
+    final dateStr = widget.eventItem.toDateStr ?? widget.eventItem.fromDateStr;
+    if (dateStr != null) {
       try {
-        final toDate = DateTime.parse(widget.eventItem.toDateStr!);
+        final toDate = DateTime.parse(dateStr);
         final now = DateTime.now();
         final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
         if (now.isAfter(endOfDay)) return true;
@@ -741,9 +742,9 @@ class _EventCardState extends State<EventCard> {
           if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
           if ((_isOwner || _isSharing) && eventItem.enableattendence == 1) Statics.MenuItem(Statics.getLabel('attendance'), Icons.playlist_add_check_rounded, 'attendance'),
           Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
-          Statics.MenuItem(Statics.getLabel('ApekshitList'), Icons.people, (_isOwner || _isSharing) ? 'AddApekshitList' : 'ViewApekshitList'),
-          Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, (_isOwner || _isSharing) ? 'AddSharingList' : 'ViewSharingList'),
-          if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
+          Statics.MenuItem(Statics.getLabel('ApekshitList'), Icons.people, ((_isOwner || _isSharing) && !_isEventCompleted) ? 'AddApekshitList' : 'ViewApekshitList'),
+          Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, ((_isOwner || _isSharing) && !_isEventCompleted) ? 'AddSharingList' : 'ViewSharingList'),
+          if ((_isOwner || _isSharing) && !_isEventCompleted) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
           Statics.MenuItem(Statics.getLabel('Vrutta'), FontAwesomeIcons.eye,
               ((_isOwner || _isSharing) && (DateTime.parse(eventItem.fromDateStr!).isBefore(_todaysDate) || DateTime.parse(eventItem.fromDateStr!) == _todaysDate)) ? 'EditVrutta' : 'ViewVrutta'),
           if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('DuplicateEvent'), Icons.sticky_note_2, 'DuplicateEvent'),

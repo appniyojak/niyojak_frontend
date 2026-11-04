@@ -671,7 +671,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             ] else
               IconButton(
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white),
-                tooltip: 'रिफ्रेश करा',
+                tooltip: Statics.getLabel('refresh'),
                 onPressed: _fetchAttendance,
               ),
           ],
@@ -745,9 +745,10 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           const SizedBox(height: 14),
 
           // Action Buttons: Take Attendance (if isUpasthit == 1) + Add More (whether isUpasthit == 1 or 0)
-          Row(
-            children: [
-              if (_isUpasthit == 1) ...[
+          if (_isUpasthit == 1)
+            Row(
+              spacing: 12,
+              children: [
                 Expanded(
                   flex: 3,
                   child: Container(
@@ -782,56 +783,54 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                flex: _isUpasthit == 1 ? 2 : 1,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: _isUpasthit == 1
-                        ? null
-                        : const LinearGradient(
-                            colors: [Color(0xFF9C2AA0), Color(0xFF7B1FA2)],
-                          ),
-                    color: _isUpasthit == 1 ? Colors.white : null,
-                    border: _isUpasthit == 1 ? Border.all(color: const Color(0xFF9C2AA0), width: 1.5) : null,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF9C2AA0).withValues(alpha: _isUpasthit == 1 ? 0.12 : 0.35),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: ElevatedButton.icon(
-                    onPressed: _showAddMoreMemberDialog,
-                    icon: Icon(
-                      Icons.person_add_alt_1_rounded,
-                      size: 19,
-                      color: _isUpasthit == 1 ? const Color(0xFF9C2AA0) : Colors.white,
+                Expanded(
+                  flex: 2,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: _isUpasthit == 1
+                          ? null
+                          : const LinearGradient(
+                              colors: [Color(0xFF9C2AA0), Color(0xFF7B1FA2)],
+                            ),
+                      color: _isUpasthit == 1 ? Colors.white : null,
+                      border: _isUpasthit == 1 ? Border.all(color: const Color(0xFF9C2AA0), width: 1.5) : null,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF9C2AA0).withValues(alpha: _isUpasthit == 1 ? 0.12 : 0.35),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    label: Text(
-                      Statics.getLabel("AddMore"),
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                    child: ElevatedButton.icon(
+                      onPressed: _showAddMoreMemberDialog,
+                      icon: Icon(
+                        Icons.person_add_alt_1_rounded,
+                        size: 19,
                         color: _isUpasthit == 1 ? const Color(0xFF9C2AA0) : Colors.white,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      label: Text(
+                        Statics.getLabel("AddMore"),
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: _isUpasthit == 1 ? const Color(0xFF9C2AA0) : Colors.white,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           const SizedBox(height: 14),
 
           // Search bar
@@ -1178,9 +1177,11 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         ],
       ),
       child: Column(
+        spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            spacing: 10,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Avatar with initial
@@ -1196,7 +1197,6 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
 
               // Swayamsevak name & details
               Expanded(
@@ -1242,7 +1242,6 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
 
               // Actual attendance status pill
               Container(
@@ -1272,14 +1271,10 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           ),
 
           // Previous RSVP commitment badge - ONLY when isUpasthit == 1
-          if (_isUpasthit == 1) ...[
-            const SizedBox(height: 8),
-            _buildCommitmentBadge(person),
-          ],
+          if (_isUpasthit == 1) _buildCommitmentBadge(person),
 
           // Reason if available
-          if (hasReason && _isUpasthit == 1) ...[
-            const SizedBox(height: 6),
+          if (hasReason && _isUpasthit == 1)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(
@@ -1304,7 +1299,6 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                 ],
               ),
             ),
-          ],
         ],
       ),
     );

@@ -41,9 +41,22 @@ class MediaDownloadQueueDao {
   // Add more entries here as other content types gain media support.
   static const Map<String, String> _apiTableToSqlTable = {
     'shaakhapustika': 'OfflineShaakhaPustika',
+    'eventvrutta': 'EventVrutta',
   };
 
   static String _resolveSqlTable(String apiTableName) => _apiTableToSqlTable[apiTableName] ?? apiTableName;
+
+  static Future<bool> _tableExists(dynamic dbOrTxn, String tableName) async {
+    try {
+      final res = await dbOrTxn.rawQuery(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        [tableName],
+      );
+      return res.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   static Future<List<MediaDownloadQueueItem>> enqueueNewMedia(
     List<Map<String, dynamic>> rawMediaList,
@@ -76,6 +89,14 @@ class MediaDownloadQueueDao {
     for (final entry in itemsByTable.entries) {
       final sqlTable = entry.key;
       final items = entry.value;
+
+      final tableExists = await _tableExists(db, sqlTable);
+      if (!tableExists) {
+        // Parent table does not exist in local database (e.g. online-only module)
+        print('Skipping media for non-existent parent table: $sqlTable');
+        continue;
+      }
+
       final pkids = items.map((i) => i.pkid).toSet().toList();
 
       final placeholders = List.filled(pkids.length, '?').join(',');
@@ -201,13 +222,16 @@ class MediaDownloadQueueDao {
         if (rows.isEmpty) return; // nothing to reconcile — already handled or stale update
 
         final item = MediaDownloadQueueItem.fromMap(rows.first);
-
-        await txn.update(
-          _resolveSqlTable(item.tablename), // dynamic — supports future tables beyond OfflineShaakhaPustika
-          {'filepath': localFilepath},
-          where: 'pkid = ?',
-          whereArgs: [item.pkid],
-        );
+        final sqlTable = _resolveSqlTable(item.tablename);
+        final tableExists = await _tableExists(txn, sqlTable);
+        if (tableExists) {
+          await txn.update(
+            sqlTable, // dynamic — supports future tables beyond OfflineShaakhaPustika
+            {'filepath': localFilepath},
+            where: 'pkid = ?',
+            whereArgs: [item.pkid],
+          );
+        }
 
         await txn.delete(kMediaQueueTable, where: 'taskId = ?', whereArgs: [taskId]);
       });
@@ -226,6 +250,9 @@ class MediaDownloadQueueDao {
   }) async {
     final db = await DatabaseHelper.database;
     final sqlTable = _resolveSqlTable(tablename);
+    final tableExists = await _tableExists(db, sqlTable);
+    if (!tableExists) return;
+
     await db.update(
       sqlTable,
       {'filepath': null},

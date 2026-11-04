@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../../helpers/media_downloader/media_downloader_helper.dart';
 import '../../helpers/media_downloader/media_downloader_service.dart';
@@ -20,6 +21,7 @@ class DownloadPlayCell extends StatefulWidget {
   final String title;
   final bool fromDataTable;
   final bool showDeleteIcon;
+  final bool hasDatabaseTable;
 
   const DownloadPlayCell({
     required this.pkid,
@@ -29,6 +31,7 @@ class DownloadPlayCell extends StatefulWidget {
     required this.title,
     this.fromDataTable = false,
     this.showDeleteIcon = false,
+    this.hasDatabaseTable = true,
   });
 
   @override
@@ -41,6 +44,7 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
   int _progress = 0;
   String? _errorMessage;
   StreamSubscription<DownloadLiveEvent>? _liveSub;
+  http.Client? _standaloneClient;
 
   final AudioPlayer _player = AudioPlayer();
   PlayerState _playerState = PlayerState.stopped;
@@ -59,11 +63,14 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async => await AudioPlayer.global.setAudioContext(AudioContextConfig().build()));
     _bootstrap();
-    _liveSub = MediaDownloadService.instance.liveEvents.listen(_onLiveEvent);
+    if (widget.hasDatabaseTable) {
+      _liveSub = MediaDownloadService.instance.liveEvents.listen(_onLiveEvent);
+    }
   }
 
   @override
   void dispose() {
+    _standaloneClient?.close();
     _liveSub?.cancel();
     _playerStateSub?.cancel();
     _durationSub?.cancel();
@@ -93,6 +100,12 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
       return;
     }
 
+    if (!widget.hasDatabaseTable) {
+      if (!mounted) return;
+      setState(() => _state = _CellState.notDownloaded);
+      return;
+    }
+
     // Not on disk — check whether the background auto-sync already has this
     // queued or in progress, so we don't show a plain "tap to download"
     // icon for something that's already moving.
@@ -113,10 +126,20 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
     }
   }
 
+  String _resolveMimeType(String? path) {
+    if (path == null) return 'audio/mp3';
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.wav')) return 'audio/wav';
+    if (lower.endsWith('.m4a')) return 'audio/mp4';
+    if (lower.endsWith('.aac')) return 'audio/aac';
+    if (lower.endsWith('.ogg')) return 'audio/ogg';
+    return 'audio/mp3';
+  }
+
   Future<void> _setupPlayerIfNeeded() async {
     if (_playerReady || _localPath == null) return;
     _playerReady = true;
-    await _player.setSourceDeviceFile(_localPath!, mimeType: 'audio/mp3'); //'audio/${_localPath.toString().split(".").last}');
+    await _player.setSourceDeviceFile(_localPath!, mimeType: _resolveMimeType(_localPath));
     final dur = await _player.getDuration();
     if (dur != null && mounted) setState(() => _duration = dur);
 
@@ -145,7 +168,7 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
     } else if (_playerState == PlayerState.completed) {
       // await _player.seek(Duration.zero);
       // await _player.resume();
-      await _player.play(DeviceFileSource(_localPath!, mimeType: 'audio/mp3')); //'audio/${_localPath.toString().split(".").last}'));
+      await _player.play(DeviceFileSource(_localPath!, mimeType: _resolveMimeType(_localPath)));
     } else {
       await _player.resume();
     }
@@ -183,6 +206,11 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
   }
 
   Future<void> _startDownload() async {
+    if (!widget.hasDatabaseTable) {
+      await _startStandaloneDownload();
+      return;
+    }
+
     setState(() => _state = _CellState.queuedOrDownloading);
     final result = await MediaDownloadService.instance.requestDownload(
       pkid: widget.pkid,
@@ -196,6 +224,100 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
       await _bootstrap();
     }
     // alreadyInProgress / startedNow: liveEvents will drive further updates
+  }
+
+  Future<void> _startStandaloneDownload() async {
+    setState(() {
+      _state = _CellState.queuedOrDownloading;
+      _progress = 0;
+      _errorMessage = null;
+    });
+
+    http.Client? client;
+    IOSink? sink;
+    File? tempFile;
+
+    try {
+      final targetPath = await AudioFileHelper.getLocalFilePath(widget.resolvedUrlForDiskCheck);
+      tempFile = File('$targetPath.tmp');
+      if (await tempFile.exists()) {
+        await tempFile.delete();
+      }
+
+      String downloadUrl = widget.resolvedUrlForDiskCheck;
+      if (!downloadUrl.startsWith('http://') && !downloadUrl.startsWith('https://')) {
+        final base = MediaDownloadService.instance.mediaBaseUrl;
+        final rel = widget.remoteRelativePath.startsWith('/')
+            ? widget.remoteRelativePath.substring(1)
+            : widget.remoteRelativePath;
+        downloadUrl = '$base/$rel';
+      }
+
+      client = http.Client();
+      _standaloneClient = client;
+
+      final request = http.Request('GET', Uri.parse(downloadUrl));
+      final response = await client.send(request);
+
+      if (response.statusCode != 200) {
+        throw Exception('Download failed (status: ${response.statusCode})');
+      }
+
+      final contentLength = response.contentLength ?? 0;
+      sink = tempFile.openWrite();
+      int received = 0;
+
+      await response.stream.listen((chunk) {
+        sink?.add(chunk);
+        received += chunk.length;
+        if (contentLength > 0 && mounted) {
+          final p = ((received / contentLength) * 100).round();
+          if (p != _progress) {
+            setState(() => _progress = p);
+          }
+        }
+      }).asFuture();
+
+      await sink.flush();
+      await sink.close();
+      sink = null;
+
+      if (await tempFile.exists()) {
+        final targetFile = File(targetPath);
+        if (await targetFile.exists()) {
+          await targetFile.delete();
+        }
+        await tempFile.rename(targetPath);
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _localPath = targetPath;
+        _state = _CellState.downloaded;
+      });
+      _setupPlayerIfNeeded();
+    } catch (e) {
+      if (sink != null) {
+        try {
+          await sink.close();
+        } catch (_) {}
+      }
+      if (tempFile != null && await tempFile.exists()) {
+        try {
+          await tempFile.delete();
+        } catch (_) {}
+      }
+      if (!mounted) return;
+      setState(() {
+        _state = _CellState.failed;
+        _errorMessage = e.toString();
+      });
+    } finally {
+      client?.close();
+      if (_standaloneClient == client) {
+        _standaloneClient = null;
+      }
+    }
   }
 
   Future<void> _deleteFile() async {
@@ -223,14 +345,14 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
         final file = File(_localPath!);
         if (await file.exists()) await file.delete();
 
-        // Keep the local DB in sync — if this pkid's row was pointing at
-        // the file we just deleted, clear it so other screens reading the
-        // local table don't serve a dangling path.
-        await MediaDownloadQueueDao.clearLocalFilepathIfMatches(
-          tablename: widget.tablename,
-          pkid: widget.pkid,
-          localPathToClear: _localPath!,
-        );
+        // Keep the local DB in sync only if backed by a database table
+        if (widget.hasDatabaseTable) {
+          await MediaDownloadQueueDao.clearLocalFilepathIfMatches(
+            tablename: widget.tablename,
+            pkid: widget.pkid,
+            localPathToClear: _localPath!,
+          );
+        }
       }
       if (!mounted) return;
       setState(() {
@@ -324,7 +446,10 @@ class DownloadPlayCellState extends State<DownloadPlayCell> {
         return Center(
           child: InkWell(
             onTap: _startDownload,
-            child: const Icon(Icons.refresh, color: Colors.orange, size: 19),
+            child: Tooltip(
+              message: _errorMessage ?? 'Download failed. Tap to retry.',
+              child: const Icon(Icons.refresh, color: Colors.orange, size: 19),
+            ),
           ),
         );
 

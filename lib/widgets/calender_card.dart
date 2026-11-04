@@ -193,6 +193,20 @@ class CalenderCard extends StatelessWidget {
     }
   }
 
+  bool get _isEventDone {
+    if (eventItem["Isfuture"] == 0 || eventItem["isfuture"] == 0) return true;
+    final dateStr = eventItem["ToDateStr"] ?? eventItem["toDateStr"] ?? eventItem["FromDateStr"] ?? eventItem["fromDateStr"];
+    if (dateStr != null) {
+      try {
+        final toDate = DateTime.parse(dateStr.toString());
+        final now = DateTime.now();
+        final endOfDay = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        if (now.isAfter(endOfDay)) return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -235,24 +249,26 @@ class CalenderCard extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   itemBuilder: (BuildContext context) {
+                    final bool isOwner = eventItem["EventOwnerSwayamsevakID"].toString() == Statics.userDetails["userID"];
+                    final bool isDone = _isEventDone;
                     return [
-                      if (eventItem["EventOwnerSwayamsevakID"].toString() == Statics.userDetails["userID"])
+                      if (isOwner)
                         Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
                       Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
                       Statics.MenuItem(
                           Statics.getLabel('ApekshitList'),
                           Icons.people,
-                          (eventItem["EventOwnerSwayamsevakID"].toString() == Statics.userDetails["userID"])
+                          (isOwner && !isDone)
                               ? 'AddApekshitList'
                               : 'ViewApekshitList'),
                       Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share,
-                          (eventItem["EventOwnerSwayamsevakID"].toString() == Statics.userDetails["userID"]) ? 'AddSharingList' : 'ViewSharingList'),
-                      if (eventItem["EventOwnerSwayamsevakID"].toString() == Statics.userDetails["userID"])
+                          (isOwner && !isDone) ? 'AddSharingList' : 'ViewSharingList'),
+                      if (isOwner && !isDone)
                         Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
                       Statics.MenuItem(
                           Statics.getLabel('Vrutta'),
                           FontAwesomeIcons.eye,
-                          ((eventItem["EventOwnerSwayamsevakID"].toString() == Statics.userDetails["userID"]) &&
+                          (isOwner &&
                                   (DateTime.parse(eventItem["FromDateStr"]).isBefore(_todaysDate)))
                               ? 'EditVrutta'
                               : 'ViewVrutta'),
