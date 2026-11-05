@@ -1754,11 +1754,13 @@ Future<List<dynamic>> getSoochiList(String searchPattern, bool includeOwnedSooch
     return [];
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  final body = {"AppUserID": userDetails['userID'], "SearchCriteria": searchPattern, "IncludeOwned": includeOwnedSoochi, "IncludeShared": includeSharedSoochi};
 
+  log(jsonEncode(body));
   var response = await http.post(
     Uri.parse(urlGetSoochisForAppGrid),
     headers: jHeaders,
-    body: json.encode({"AppUserID": userDetails['userID'], "SearchCriteria": searchPattern, "IncludeOwned": includeOwnedSoochi, "IncludeShared": includeSharedSoochi}),
+    body: json.encode(body),
   );
 
   print("Request ==>  ${{"AppUserID": userDetails['userID'], "SearchCriteria": searchPattern, "IncludeOwned": includeOwnedSoochi, "IncludeShared": includeSharedSoochi}}");
@@ -1774,13 +1776,18 @@ Future<dynamic> getSoochiDetails(var soochiID) async {
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
-  var response = await http.post(Uri.parse(urlGetSoochiDetailsForApp), headers: jHeaders, body: json.encode({"SoochiID": soochiID}));
+  final body = {"SoochiID": soochiID, "AppUserID": userDetails["userID"]};
+
+  log(jsonEncode(body));
+
+  var response = await http.post(Uri.parse(urlGetSoochiDetailsForApp), headers: jHeaders, body: json.encode(body));
 
   var responseBody = json.decode(response.body);
 
   var data = responseBody['SoochiItem'];
 
-  return SoochiMasterBAL(data["SoochiID"], data["PraantID"], data["SoochiName"], data["OwnerSwayamsevakID"], data["OwnerSwayamsevakFullName"], data["StatusID"], data["StatusCode"], data["Remark"]);
+  return SoochiMasterBAL(
+      data["SoochiID"], data["PraantID"], data["SoochiName"], data["OwnerSwayamsevakID"], data["OwnerSwayamsevakFullName"], data["StatusID"], data["StatusCode"], data["Remark"], data["ispublish"]);
 }
 
 Future<List<dynamic>> getSoochiMembers(var soochiID) async {
@@ -1790,9 +1797,11 @@ Future<List<dynamic>> getSoochiMembers(var soochiID) async {
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
-  var response = await http.post(Uri.parse(urlGetSoochiMembersForApp), headers: jHeaders, body: json.encode({"SoochiID": soochiID}));
+  var response = await http.post(Uri.parse(urlGetSoochiMembersForApp), headers: jHeaders, body: json.encode({"SoochiID": soochiID, "AppUserID": userDetails["userID"]}));
 
   var responseBody = json.decode(response.body);
+
+  log(json.encode(responseBody));
 
   return responseBody['MembersList'];
 }

@@ -10,7 +10,7 @@ import '../models/response_model/event_attendance_resp_model.dart';
 import '../models/response_model/new_search_swayamsevak_model.dart';
 
 /// Attendance status for a single swayamsevak on this event.
-enum AttendanceStatus { present, half, absent, noResponse }
+enum AttendanceStatus { total, present, half, absent, noResponse, isnew }
 
 extension AttendanceStatusVars on AttendanceStatus {
   /// Maps to the same Status codes used by updateSwayamsevakEventStatus
@@ -19,12 +19,16 @@ extension AttendanceStatusVars on AttendanceStatus {
   /// for local filtering/display before a status exists.
   int? get pkValue {
     switch (this) {
+      case AttendanceStatus.total:
+        return 10;
       case AttendanceStatus.present:
         return 1;
       case AttendanceStatus.absent:
         return 0;
       case AttendanceStatus.half:
         return 2;
+      case AttendanceStatus.isnew:
+        return 7;
       case AttendanceStatus.noResponse:
         return null;
     }
@@ -32,6 +36,8 @@ extension AttendanceStatusVars on AttendanceStatus {
 
   String get label {
     switch (this) {
+      case AttendanceStatus.total:
+        return Statics.getLabel('Total');
       case AttendanceStatus.present:
         return Statics.getLabel('AttendancePresent');
       case AttendanceStatus.half:
@@ -40,18 +46,24 @@ extension AttendanceStatusVars on AttendanceStatus {
         return Statics.getLabel('AttendanceAbsent');
       case AttendanceStatus.noResponse:
         return Statics.getLabel('AttendanceNoResponse');
+      case AttendanceStatus.isnew:
+        return Statics.getLabel('NewLabel');
     }
   }
 
   /// Short label used inside the take-attendance 3-way toggle.
   String get shortLabel {
     switch (this) {
+      case AttendanceStatus.total:
+        return Statics.getLabel('Total');
       case AttendanceStatus.present:
         return Statics.getLabel('AttendancePresentShort');
       case AttendanceStatus.half:
         return Statics.getLabel('AttendanceHalfShort');
       case AttendanceStatus.absent:
         return Statics.getLabel('AttendanceAbsentShort');
+      case AttendanceStatus.isnew:
+        return Statics.getLabel('NewLabel');
       case AttendanceStatus.noResponse:
         return label;
     }
@@ -59,6 +71,8 @@ extension AttendanceStatusVars on AttendanceStatus {
 
   Color get fgColor {
     switch (this) {
+      case AttendanceStatus.total:
+        return const Color(0xFF651E8E);
       case AttendanceStatus.present:
         return const Color(0xFF1E8E3E);
       case AttendanceStatus.half:
@@ -67,24 +81,32 @@ extension AttendanceStatusVars on AttendanceStatus {
         return const Color(0xFFC62828);
       case AttendanceStatus.noResponse:
         return const Color(0xFF5F5F5F);
+      case AttendanceStatus.isnew:
+        return const Color(0xFF1E4B8E);
     }
   }
 
   Color get bgColor {
     switch (this) {
+      case AttendanceStatus.total:
+        return const Color(0xFFEEE8F5);
       case AttendanceStatus.present:
-        return const Color(0xFFE8F5E9);
+        return const Color(0xFFF5F5F5);
       case AttendanceStatus.half:
         return const Color(0xFFFFF8E1);
       case AttendanceStatus.absent:
         return const Color(0xFFFFEBEE);
       case AttendanceStatus.noResponse:
         return const Color(0xFFF5F5F5);
+      case AttendanceStatus.isnew:
+        return const Color(0xFFE8EEF5);
     }
   }
 
   Color get borderColor {
     switch (this) {
+      case AttendanceStatus.total:
+        return const Color(0xFFEDCDFF);
       case AttendanceStatus.present:
         return const Color(0xFFA5D6A7);
       case AttendanceStatus.half:
@@ -93,11 +115,15 @@ extension AttendanceStatusVars on AttendanceStatus {
         return const Color(0xFFFFCDD2);
       case AttendanceStatus.noResponse:
         return const Color(0xFFE0E0E0);
+      case AttendanceStatus.isnew:
+        return const Color(0xFFA5B6D6);
     }
   }
 
   IconData get icon {
     switch (this) {
+      case AttendanceStatus.total:
+        return Icons.group;
       case AttendanceStatus.present:
         return Icons.check_circle_rounded;
       case AttendanceStatus.half:
@@ -106,6 +132,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return Icons.cancel_rounded;
       case AttendanceStatus.noResponse:
         return Icons.help_outline_rounded;
+      case AttendanceStatus.isnew:
+        return Icons.new_releases;
     }
   }
 }
@@ -134,11 +162,13 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
   int _totalHalf = 0;
   int _totalAbsent = 0;
   int _totalNoResponse = 0;
+  int _totalisnewCnt = 0;
+  int _totalCnt = 0;
 
   List<AttendanceSwayamsevak> _allSwayamsevak = [];
 
   /// null == "सगळे" (no status filter).
-  AttendanceStatus? _activeFilter;
+  AttendanceStatus? _activeFilter = AttendanceStatus.total;
 
   /// Search keyword (filters by name, daayitva, or mobile).
   String _searchQuery = '';
@@ -208,6 +238,8 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       _totalHalf = data.totalHalfpresentCnt ?? 0;
       _totalAbsent = data.totalAbsentCnt ?? 0;
       _totalNoResponse = data.noResponseCnt ?? 0;
+      _totalisnewCnt = data.totalisnewCnt ?? 0;
+      _totalCnt = data.totalCnt ?? 0;
       _isUpasthit = data.isUpasthit ?? 0;
 
       List<AttendanceSwayamsevak> combined = [];
@@ -240,12 +272,23 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
   }
 
   List<AttendanceSwayamsevak> get _filteredList {
+    final q = _searchQuery.trim().toLowerCase();
+
     return _allSwayamsevak.where((e) {
-      if (_activeFilter != null && e.status != _activeFilter) {
-        return false;
+      // 1. Status filter
+      switch (_activeFilter) {
+        case null:
+        case AttendanceStatus.total:
+          break; // no status restriction
+        case AttendanceStatus.isnew:
+          if (e.isnew != 1) return false;
+          break;
+        default:
+          if (e.status != _activeFilter) return false;
       }
-      if (_searchQuery.isNotEmpty) {
-        final q = _searchQuery.toLowerCase();
+
+      // 2. Search filter
+      if (q.isNotEmpty) {
         final name = (e.fullName ?? '').toLowerCase();
         final dname = (e.dname ?? '').toLowerCase();
         final mobile = (e.mobileNumber ?? '').toLowerCase();
@@ -253,6 +296,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           return false;
         }
       }
+
       return true;
     }).toList();
   }
@@ -699,39 +743,45 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           const SizedBox(height: 12),
 
           // 2x2 Stat Cards Grid
-          Row(
+          Row(spacing: 10,
             children: [
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.total,
+                  count: _totalCnt,
+                  label: AttendanceStatus.total.label,
+                  icon: AttendanceStatus.total.icon,
+                ),
+              ),
               Expanded(
                 child: _buildStatCard(
                   status: AttendanceStatus.present,
                   count: _totalPresent,
                   label: AttendanceStatus.present.label,
-                  icon: Icons.check_circle_rounded,
+                  icon: AttendanceStatus.present.icon,
                 ),
               ),
-              const SizedBox(width: 10),
               Expanded(
                 child: _buildStatCard(
                   status: AttendanceStatus.half,
                   count: _totalHalf,
                   label: AttendanceStatus.half.label,
-                  icon: Icons.access_time_rounded,
+                  icon: AttendanceStatus.half.icon,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Row(
+          Row(spacing: 10,
             children: [
               Expanded(
                 child: _buildStatCard(
                   status: AttendanceStatus.absent,
                   count: _totalAbsent,
                   label: AttendanceStatus.absent.label,
-                  icon: Icons.cancel_rounded,
+                  icon: AttendanceStatus.absent.icon,
                 ),
               ),
-              const SizedBox(width: 10),
               Expanded(
                 child: _buildStatCard(
                   status: AttendanceStatus.noResponse,
@@ -740,8 +790,20 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   icon: Icons.help_outline_rounded,
                 ),
               ),
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.isnew,
+                  count: _totalisnewCnt,
+                  label: AttendanceStatus.isnew.label,
+                  icon: AttendanceStatus.isnew.icon,
+                ),
+              ),
             ],
           ),
+          const SizedBox(height: 10),
+
+          // Informational note for "New" (isnew) label definition
+          _buildIsNewNote(),
           const SizedBox(height: 14),
 
           // Action Buttons: Take Attendance (if isUpasthit == 1) + Add More (whether isUpasthit == 1 or 0)
@@ -1079,23 +1141,15 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
   }
 
   Widget _buildFilterChips() {
-    final options = <AttendanceStatus?>[
-      null,
-      AttendanceStatus.present,
-      AttendanceStatus.half,
-      AttendanceStatus.absent,
-      AttendanceStatus.noResponse,
-    ];
+    final options = AttendanceStatus.values;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: options.map((opt) {
           final isSelected = _activeFilter == opt;
-          final label = opt == null ? 'allOnly' : opt.label;
-          final count = opt == null
-              ? _allSwayamsevak.length
-              : (opt == AttendanceStatus.present ? _totalPresent : (opt == AttendanceStatus.half ? _totalHalf : (opt == AttendanceStatus.absent ? _totalAbsent : _totalNoResponse)));
+          final label =  opt.label;
+          final count = (opt == AttendanceStatus.total ? _totalCnt : opt == AttendanceStatus.present ? _totalPresent : (opt == AttendanceStatus.half ? _totalHalf :  (opt == AttendanceStatus.isnew ? _totalisnewCnt : (opt == AttendanceStatus.absent ? _totalAbsent : _totalNoResponse))));
 
           return Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -1203,13 +1257,21 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      fullName,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1F2937),
-                      ),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          fullName,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1F2937),
+                          ),
+                        ),
+                        if (person.isnew == 1) _buildNewBadge(),
+                      ],
                     ),
                     if (person.dname != null && person.dname!.isNotEmpty) ...[
                       const SizedBox(height: 2),
@@ -1316,7 +1378,13 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     IconData icon;
     String text;
 
-    if (expected == 1) {
+    if (person.isnew == 1) {
+      bg = const Color(0xFFE8EEF5);
+      border = const Color(0xFFA5B6D6);
+      textCol = const Color(0xFF1E4B8E);
+      icon = Icons.person_add_alt_1_rounded;
+      text = '${Statics.getLabel("NewLabel")}: ${Statics.getLabel("isNewAttendeeShortNote")}';
+    } else if (expected == 1) {
       // Promised Present
       if (actual == AttendanceStatus.present) {
         bg = const Color(0xFFE8F5E9);
@@ -1514,10 +1582,18 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      person.fullName ?? "--",
-                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.black87),
-                      overflow: TextOverflow.ellipsis,
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          person.fullName ?? "--",
+                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.black87),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (person.isnew == 1) _buildNewBadge(),
+                      ],
                     ),
                     if (person.dname != null && person.dname!.isNotEmpty) ...[
                       const SizedBox(height: 2),
@@ -1575,6 +1651,27 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
 
   /// Compact expected RSVP commitment tag for edit mode rows.
   Widget _buildEditCommitmentBadge(AttendanceSwayamsevak person) {
+    if (person.isnew == 1) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE8EEF5),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFFA5B6D6), width: 0.8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.person_add_alt_1_rounded, size: 11, color: Color(0xFF1E4B8E)),
+            const SizedBox(width: 4),
+            Text(
+              '${Statics.getLabel("NewLabel")}: ${Statics.getLabel("isNewAttendeeShortNote")}',
+              style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF1E4B8E)),
+            ),
+          ],
+        ),
+      );
+    }
     final expected = person.expectedIsPresent;
     String text = '${Statics.getLabel("Apekshit")}: ${person.expectedLabel}';
     Color col;
@@ -1645,4 +1742,74 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       }).toList(),
     );
   }
+  /// Informational note for the "New" attendee label
+  Widget _buildIsNewNote() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F4F8),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFD0DCEB), width: 0.8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 16, color: AttendanceStatus.isnew.fgColor),
+          const SizedBox(width: 8),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: Colors.blueGrey.shade900,
+                  height: 1.35,
+                ),
+                children: [
+                  TextSpan(
+                    text: '${Statics.getLabel("NewLabel")}: ',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AttendanceStatus.isnew.fgColor,
+                    ),
+                  ),
+                  TextSpan(
+                    text: Statics.getLabel('isNewAttendeeNote'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Compact badge indicating an attendee with isnew == 1
+  Widget _buildNewBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+      decoration: BoxDecoration(
+        color: AttendanceStatus.isnew.bgColor,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AttendanceStatus.isnew.borderColor, width: 0.8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(AttendanceStatus.isnew.icon, size: 10, color: AttendanceStatus.isnew.fgColor),
+          const SizedBox(width: 3),
+          Text(
+            Statics.getLabel('NewLabel'),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              color: AttendanceStatus.isnew.fgColor,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }

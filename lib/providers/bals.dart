@@ -1267,8 +1267,9 @@ class SoochiMasterBAL {
   int? statusID;
   String? statusCode;
   String? remark;
+  int? ispublish;
 
-  SoochiMasterBAL(this.soochiID, this.praantID, this.soochiName, this.ownerSwayamsevakID, this.ownerSwayamsevakFullName, this.statusID, this.statusCode, this.remark);
+  SoochiMasterBAL(this.soochiID, this.praantID, this.soochiName, this.ownerSwayamsevakID, this.ownerSwayamsevakFullName, this.statusID, this.statusCode, this.remark, this.ispublish);
 }
 
 class AbhiyaanVruttaBAL {

@@ -9,6 +9,8 @@ class EvenAttendanceRespModel {
   int? totalAbsentCnt;
   int? noResponseCnt;
   int? isUpasthit;
+  int? totalisnewCnt;
+  int? totalCnt;
   List<AttendanceSwayamsevak>? noResponse;
   List<AttendanceSwayamsevak>? absent;
   List<AttendanceSwayamsevak>? present;
@@ -19,6 +21,8 @@ class EvenAttendanceRespModel {
       this.message,
       this.totalExpected,
       this.totalPresentCnt,
+      this.totalisnewCnt,
+      this.totalCnt,
       this.totalHalfpresentCnt,
       this.totalAbsentCnt,
       this.noResponseCnt,
@@ -32,14 +36,14 @@ class EvenAttendanceRespModel {
     status = json['Status'];
     message = json['Message'];
     totalExpected = json['totalExpected'];
+    totalisnewCnt = json['totalisnewCnt'];
+    totalCnt = json['totalCnt'];
     totalPresentCnt = json['totalPresentCnt'];
     totalHalfpresentCnt = json['totalHalfpresentCnt'];
     totalAbsentCnt = json['totalAbsentCnt'];
     noResponseCnt = json['noResponseCnt'];
     final rawIsUpasthit = json['isUpasthit'] ?? json['IsUpasthit'];
-    isUpasthit = rawIsUpasthit is int
-        ? rawIsUpasthit
-        : (rawIsUpasthit != null ? int.tryParse('$rawIsUpasthit') : null);
+    isUpasthit = rawIsUpasthit is int ? rawIsUpasthit : (rawIsUpasthit != null ? int.tryParse('$rawIsUpasthit') : null);
     if (json['noResponse'] != null) {
       noResponse = <AttendanceSwayamsevak>[];
       json['noResponse'].forEach((v) {
@@ -71,6 +75,8 @@ class EvenAttendanceRespModel {
     data['Status'] = this.status;
     data['Message'] = this.message;
     data['totalExpected'] = this.totalExpected;
+    data['totalisnewCnt'] = this.totalisnewCnt;
+    data['totalCnt'] = this.totalCnt;
     data['totalPresentCnt'] = this.totalPresentCnt;
     data['totalHalfpresentCnt'] = this.totalHalfpresentCnt;
     data['totalAbsentCnt'] = this.totalAbsentCnt;
@@ -99,21 +105,22 @@ class AttendanceSwayamsevak {
   String? dname;
   String? reason;
   int? expectedIsPresent;
+  int? isnew;
   final AttendanceStatus status;
 
-  AttendanceSwayamsevak({this.swayamsevakID, this.fullName, this.mobileNumber, this.dname, this.reason, this.expectedIsPresent, required this.status});
+  AttendanceSwayamsevak({this.swayamsevakID, this.fullName, this.mobileNumber, this.dname, this.reason, this.expectedIsPresent, this.isnew, required this.status});
 
   factory AttendanceSwayamsevak.fromJson(Map<String, dynamic> json, AttendanceStatus status) {
     final rawExpected = json['ExpectedIsPresent'] ?? json['expectedIsPresent'];
+    final rawisnew = json['isnew'] ?? json['isnew'];
     return AttendanceSwayamsevak(
       swayamsevakID: json['SwayamsevakID'] is int ? json['SwayamsevakID'] : int.tryParse('${json['SwayamsevakID']}') ?? 0,
       fullName: json['FullName'] ?? '--',
       mobileNumber: json['MobileNumber'] ?? '',
       dname: json['dname'] ?? '',
       reason: json['reason'] ?? '',
-      expectedIsPresent: rawExpected is int
-          ? rawExpected
-          : (rawExpected != null ? int.tryParse('$rawExpected') : null),
+      expectedIsPresent: rawExpected is int ? rawExpected : (rawExpected != null ? int.tryParse('$rawExpected') : null),
+      isnew: rawisnew is int ? rawisnew : (rawisnew != null ? int.tryParse('$rawisnew') : null),
       status: status,
     );
   }

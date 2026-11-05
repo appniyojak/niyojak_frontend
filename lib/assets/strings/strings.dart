@@ -2434,6 +2434,8 @@ Map<String, String> resEnglish = {
   'RetryConnection': "Retry Connection",
 
   //--------------------- NEW EVENT KEYS ---------------------
+  'isNewAttendeeNote': 'Swayamsevaks who were not on the expected list and were added after the event started.',
+  'isNewAttendeeShortNote': 'Added during event',
   'totalDisplayed': "Total Displayed",
   'attdRegistration': "Attendance Registration",
   'expectedAttendees': "Expected Attendees",
@@ -4932,6 +4934,8 @@ Map<String, String> resMarathi = {
   'RetryConnection': "पुन्हा प्रयत्न करा",
 
   //--------------------- NEW EVENT KEYS ---------------------
+  'isNewAttendeeNote': 'अपेक्षित यादीत नसलेले आणि कार्यक्रम सुरू झाल्यानंतर उपस्थित राहिलेले/जोडलेले स्वयंसेवक.',
+  'isNewAttendeeShortNote': 'कार्यक्रमादरम्यान जोडले',
   'totalDisplayed': "एकूण दाखवलेले",
   'attdRegistration': "उपस्थिती नोंदणी",
   'expectedAttendees': "अपेक्षित उपस्थिति",
@@ -7428,6 +7432,8 @@ Map<String, String> resHindi = {
   'RetryConnection': "पुनः प्रयास करें",
 
   //--------------------- NEW EVENT KEYS ---------------------
+  'isNewAttendeeNote': 'अपेक्षित सूची में शामिल न होने वाले और कार्यक्रम शुरू होने के बाद जोड़े गए/उपस्थित स्वयंसेवक।',
+  'isNewAttendeeShortNote': 'कार्यक्रम के दौरान जोड़े गए',
   'totalDisplayed': "कुल प्रदर्शित",
   'attdRegistration': "उपस्थिति पंजीकरण",
   'expectedAttendees': "अपेक्षित उपस्थिति",

@@ -398,8 +398,8 @@ class PushNotificationService with WidgetsBindingObserver {
   }
 
   void _dispatchRoute(NavigatorState navigator, String action, Map<String, dynamic> data) {
-    switch (action) {
-      case 'ShakhaaVrutta':
+    switch (action.toLowerCase()) {
+      case 'shakhaavrutta':
         navigator.pushNamed(ShaakhaMainTabScreen.routeName); //, arguments: data);
         debugPrint('[PushNotification] Route -> ShakhaaVrutta with data: $data');
         break;

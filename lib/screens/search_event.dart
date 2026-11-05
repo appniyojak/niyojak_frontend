@@ -1,13 +1,191 @@
+import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:excel/excel.dart' as ex;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../helpers/static_data.dart' as Statics;
 import '../models/response_model/event_master_list_resp_model.dart';
 import '../screens/edit_event.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/event_card.dart';
+
+String _formatDate(String? d) {
+  if (d == null || d.trim().isEmpty) return '-';
+  try {
+    return DateFormat('dd/MM/yyyy').format(DateTime.parse(d));
+  } catch (_) {
+    return d;
+  }
+}
+
+String _getStatusLabel(int? isfuture) {
+  if (isfuture == 1) return Statics.getLabel('upcomingEventLabel');
+  if (isfuture == 2) return Statics.getLabel('ongoingEventLabel');
+  if (isfuture == 0) return Statics.getLabel('completedEventLabel');
+  return '-';
+}
+
+String _getRsvpStatus(int? code) {
+  if (code == 1) return Statics.getLabel('Present');
+  if (code == 2) return Statics.getLabel('AttendanceHalf');
+  if (code == 0) return Statics.getLabel('Absent');
+  return '-';
+}
+
+/// Columns exported for each sheet: header = field key name, value = getter.
+final Map<String, Object? Function(EventMaster)> _eventExcelColumns = {
+  'ID': (e) => e.eventID,
+  Statics.getLabel('EventName'): (e) => e.eventName,
+  Statics.getLabel('EventType'): (e) => e.eventTypeCode,
+  Statics.getLabel('Description'): (e) => e.description,
+  Statics.getLabel('PreparationDetail'): (e) => e.preparationDetail,
+  Statics.getLabel('FromDate'): (e) => _formatDate(e.fromDateStr ?? e.eventDateStr),
+  Statics.getLabel('ToDate'): (e) => _formatDate(e.toDateStr ?? e.eventDateStr ?? e.fromDateStr),
+  Statics.getLabel('FromTime'): (e) => e.fromTimeStr,
+  Statics.getLabel('ToTime'): (e) => e.toTimeStr,
+  Statics.getLabel('Venue'): (e) => e.venue,
+  Statics.getLabel('TargetGeoUnit'): (e) => e.geoUnitName,
+  Statics.getLabel('EventOwner'): (e) => e.ownerSwayamsevakName,
+  Statics.getLabel('doorabhaash'): (e) => e.ownerSwayamsevakMobileNumber,
+  Statics.getLabel('Apekshit'): (e) => e.apekshitCnt ?? 0,
+  Statics.getLabel('Present'): (e) => e.presentCnt ?? 0,
+  Statics.getLabel('AttendanceHalf'): (e) => e.halfCnt ?? 0,
+  Statics.getLabel('Absent'): (e) => e.absentCnt ?? 0,
+  Statics.getLabel('Status'): (e) => _getStatusLabel(e.isfuture),
+  Statics.getLabel('attendance'): (e) => _getRsvpStatus(e.pStatus),
+  Statics.getLabel('ReasonLabel'): (e) => (e.reason != null && e.reason!.isNotEmpty) ? e.reason : ((e.areason != null && e.areason!.isNotEmpty) ? e.areason : '-'),
+  Statics.getLabel('Sharing'): (e) => e.isSharing == 1 ? Statics.getLabel('ConfirmationYes') : Statics.getLabel('ConfirmationNo'),
+};
+
+/// Everything the background isolate needs (plain data only).
+class _EventExcelPayload {
+  final List<EventMaster> upcoming;
+  final List<EventMaster> ongoing;
+  final List<EventMaster> past;
+  final String upcomingSheetName;
+  final String ongoingSheetName;
+  final String pastSheetName;
+  final String? languagePreference;
+
+  _EventExcelPayload({
+    required this.upcoming,
+    required this.ongoing,
+    required this.past,
+    required this.upcomingSheetName,
+    required this.ongoingSheetName,
+    required this.pastSheetName,
+    this.languagePreference,
+  });
+}
+
+/// Runs in a background isolate via compute().
+Uint8List? _buildEventExcel(_EventExcelPayload p) {
+  if (p.languagePreference != null) {
+    Statics.userDetails['languagePreference'] = p.languagePreference;
+  }
+  final excel = ex.Excel.createExcel(); // always has 'Sheet1'
+
+  // First available dataset goes INTO 'Sheet1', which gets renamed afterwards.
+  String? firstName;
+  ex.Sheet sheetFor(String name) {
+    if (firstName == null) {
+      firstName = name;
+      return excel['Sheet1'];
+    }
+    return excel[name];
+  }
+
+  if (p.ongoing.isNotEmpty) {
+    _writeSheet<EventMaster>(sheetFor(p.ongoingSheetName), _eventExcelColumns, p.ongoing);
+  }
+  if (p.upcoming.isNotEmpty) {
+    _writeSheet<EventMaster>(sheetFor(p.upcomingSheetName), _eventExcelColumns, p.upcoming);
+  }
+  if (p.past.isNotEmpty) {
+    _writeSheet<EventMaster>(sheetFor(p.pastSheetName), _eventExcelColumns, p.past);
+  }
+
+  final bytes = excel.encode();
+  if (bytes == null) return null;
+  if (firstName == null) return Uint8List.fromList(bytes);
+
+  return _renameDefaultSheet(bytes, firstName!);
+}
+
+/// Excel.rename()/delete() crash with the installed archive version, so the
+/// default sheet is renamed directly inside the saved .xlsx (a zip file).
+Uint8List _renameDefaultSheet(List<int> xlsx, String newName) {
+  try {
+    final src = ZipDecoder().decodeBytes(xlsx);
+    final out = Archive();
+
+    final safe = newName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+    bool renamed = false;
+
+    for (final f in src.files) {
+      if (!f.isFile) continue;
+      List<int> data = List<int>.from(f.content as List<int>);
+
+      if (f.name == 'xl/workbook.xml') {
+        final xml = utf8.decode(data);
+        final updated = xml.replaceFirstMapped(
+          RegExp(r'(<sheet\b[^>]*?\bname=")Sheet1(")'),
+          (m) => '${m[1]}$safe${m[2]}',
+        );
+        renamed = updated != xml;
+        if (!renamed) debugPrint('workbook.xml has no Sheet1 entry: $xml');
+        data = utf8.encode(updated);
+      }
+      out.addFile(ArchiveFile(f.name, data.length, data));
+    }
+
+    final encoded = ZipEncoder().encode(out);
+    debugPrint('Sheet1 -> "$newName" renamed: $renamed');
+    return Uint8List.fromList(encoded ?? xlsx);
+  } catch (e) {
+    debugPrint('Sheet rename failed: $e');
+    return Uint8List.fromList(xlsx);
+  }
+}
+
+void _writeSheet<T>(ex.Sheet sheet, Map<String, Object? Function(T)> cols, List<T> items) {
+  final keys = cols.keys.toList();
+  final getters = cols.values.toList();
+
+  sheet.appendRow(['Index', ...keys]);
+  try {
+    for (int c = 0; c <= keys.length; c++) {
+      sheet.cell(ex.CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 0)).cellStyle = ex.CellStyle(bold: true);
+    }
+  } catch (_) {} // cosmetic only
+
+  for (int i = 0; i < items.length; i++) {
+    final item = items[i];
+    sheet.appendRow([
+      i + 1,
+      for (final g in getters) g(item) ?? '-',
+    ]);
+  }
+}
+
+/// Excel sheet names: max 31 chars, none of  [ ] : * ? / \
+String _safeSheetName(String name, String fallback) {
+  var s = name.replaceAll(RegExp(r'[\[\]:*?/\\]'), ' ').trim();
+  if (s.isEmpty) s = fallback;
+  return s.length > 31 ? s.substring(0, 31) : s;
+}
+
+String _safeFileName(String name) => name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
 
 class SearchEvent extends StatefulWidget {
   static const routeName = '/search-event-screen';
@@ -48,8 +226,8 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     _tabController2 = TabController(length: 3, vsync: this);
-    _tabController.addListener(_handleTabChange);
-    _tabController2.addListener(_handleSubTabChange);
+    // _tabController.addListener(_handleTabChange);
+    // _tabController2.addListener(_handleSubTabChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => initData());
   }
 
@@ -62,8 +240,8 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
 
   @override
   void dispose() {
-    _tabController.removeListener(_handleTabChange);
-    _tabController2.removeListener(_handleSubTabChange);
+    // _tabController.removeListener(_handleTabChange);
+    // _tabController2.removeListener(_handleSubTabChange);
     _tabController.dispose();
     _tabController2.dispose();
     _searchController.dispose();
@@ -72,7 +250,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     super.dispose();
   }
 
-  void _handleTabChange() {
+  /*void _handleTabChange() {
     if (mounted) {
       if (_tabController.index == 1 && !_hasSearched) {
         _performSearch();
@@ -86,7 +264,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       final index = _tabController2.index;
       _fetchTabEvents(index);
     }
-  }
+  }*/
 
   _pickFromDate() async {
     DateTime? date = await showDatePicker(
@@ -188,31 +366,13 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     }
   }
 
-  /// Lazy loader / refresher for individual sub-tabs:
-  /// index 0 -> Upcoming (isfuture: 1)
-  /// index 1 -> Ongoing  (isfuture: 2)
-  /// index 2 -> Past     (isfuture: 0)
-  Future<void> _fetchTabEvents(int tabIndex, {bool isRefresh = false}) async {
-    int isfutureCode;
-    if (tabIndex == 0) {
-      isfutureCode = 1;
-      if (!isRefresh && _upcomingList != null) return;
-      setState(() => _isLoadingUpcoming = true);
-    } else if (tabIndex == 1) {
-      isfutureCode = 2;
-      if (!isRefresh && _ongoingList != null) return;
-      setState(() => _isLoadingOngoing = true);
-    } else {
-      isfutureCode = 0;
-      if (!isRefresh && _pastList != null) return;
-      setState(() => _isLoadingPast = true);
-    }
-
+  Future<List<EventMaster>> _fetchSubTabList(int tabIndex) async {
+    int isfutureCode = tabIndex == 0 ? 1 : (tabIndex == 1 ? 2 : 0);
     final searchString = _searchController.text.trim();
     final frmDate = _fromDate == null ? null : DateFormat('dd-MM-yyyy').format(_fromDate!);
     final toDate = _toDate == null ? null : DateFormat('dd-MM-yyyy').format(_toDate!);
 
-    final list = await Statics.getEventList(
+    return await Statics.getEventList(
       eventID: null,
       searchPattern: searchString.isEmpty ? null : searchString,
       fromDate: frmDate,
@@ -220,6 +380,25 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       isfuture: isfutureCode,
       isanya: isanya,
     );
+  }
+
+  /// Lazy loader / refresher for individual sub-tabs:
+  /// index 0 -> Upcoming (isfuture: 1)
+  /// index 1 -> Ongoing  (isfuture: 2)
+  /// index 2 -> Past     (isfuture: 0)
+  Future<void> _fetchTabEvents(int tabIndex, {bool isRefresh = false}) async {
+    if (tabIndex == 0) {
+      if (!isRefresh && _upcomingList != null) return;
+      setState(() => _isLoadingUpcoming = true);
+    } else if (tabIndex == 1) {
+      if (!isRefresh && _ongoingList != null) return;
+      setState(() => _isLoadingOngoing = true);
+    } else {
+      if (!isRefresh && _pastList != null) return;
+      setState(() => _isLoadingPast = true);
+    }
+
+    final list = await _fetchSubTabList(tabIndex);
 
     if (!mounted) return;
     setState(() {
@@ -234,6 +413,146 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
         _isLoadingPast = false;
       }
     });
+  }
+
+  Widget _confirmRow(IconData icon, String label, int count) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: const Color(0xFF9C2AA0)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(
+            '$count',
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _onExportPressed() async {
+    // If no search has been performed and no lists have been loaded
+    if (!_hasSearched && _upcomingList == null && _ongoingList == null && _pastList == null) {
+      Statics.showToast(Statics.getLabel('noDataFoundTryAnotherSearch'));
+      return;
+    }
+
+    // Lazy load any un-fetched lists so export includes all matching categories
+    Statics.showLoaderDialog(context);
+    try {
+      if (_upcomingList == null) _upcomingList = await _fetchSubTabList(0);
+      if (_ongoingList == null) _ongoingList = await _fetchSubTabList(1);
+      if (_pastList == null) _pastList = await _fetchSubTabList(2);
+      if (mounted) setState(() {});
+    } catch (e) {
+      log('Error fetching missing lists for export: $e');
+    } finally {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
+
+    final upcoming = _upcomingList ?? [];
+    final ongoing = _ongoingList ?? [];
+    final past = _pastList ?? [];
+    final total = upcoming.length + ongoing.length + past.length;
+
+    if (total == 0) {
+      if (mounted) Statics.showToast(Statics.getLabel('noDataFoundTryAnotherSearch'));
+      return;
+    }
+
+    // Summary + confirmation dialog
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(Statics.getLabel('ExportToExcel')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              Statics.getLabel('AllRecords'),
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 12),
+            if (ongoing.isNotEmpty) _confirmRow(Icons.event_available, Statics.getLabel('ongoingEventLabel'), ongoing.length),
+            if (upcoming.isNotEmpty) _confirmRow(Icons.event, Statics.getLabel('upcomingEventLabel'), upcoming.length),
+            if (past.isNotEmpty) _confirmRow(Icons.event_busy, Statics.getLabel('completedEventLabel'), past.length),
+            const Divider(height: 20),
+            _confirmRow(Icons.table_chart_rounded, Statics.getLabel('Total'), total),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(Statics.getLabel('Cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF9C2AA0)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Statics.getLabel('DoDownload')),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    Statics.showLoaderDialog(context);
+    try {
+      final bytes = await compute(
+        _buildEventExcel,
+        _EventExcelPayload(
+          upcoming: upcoming,
+          ongoing: ongoing,
+          past: past,
+          upcomingSheetName: _safeSheetName(Statics.getLabel('upcomingEventLabel'), 'Upcoming'),
+          ongoingSheetName: _safeSheetName(Statics.getLabel('ongoingEventLabel'), 'Ongoing'),
+          pastSheetName: _safeSheetName(Statics.getLabel('completedEventLabel'), 'Completed'),
+          languagePreference: Statics.userDetails['languagePreference']?.toString(),
+        ),
+      );
+      if (bytes == null) throw Exception('Could not build the Excel file');
+
+      final directory = await getApplicationDocumentsDirectory();
+      final fileName = '${_safeFileName(Statics.getLabel('searchEventsScreenLabel', returnKey: true).replaceAll(" / ", "_").replaceAll(" ", "_"))}_${DateTime.now().millisecondsSinceEpoch}.xlsx';
+      final path = '${directory.path}/$fileName';
+
+      final file = File(path);
+      await file.create(recursive: true);
+      await file.writeAsBytes(bytes, flush: true);
+
+      await OpenFilex.open(path);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(Statics.getLabel('ExportToExcelSuccess', returnKey: true)),
+            backgroundColor: Colors.green.shade700,
+          ),
+        );
+      }
+    } catch (e, st) {
+      log('exportToExcel failed: $e', error: e, stackTrace: st);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${Statics.getLabel("ExportToExcelFailed")}: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
   }
 
   void _clearFilters() {
@@ -269,6 +588,13 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white),
           ),
           actions: <Widget>[
+            if ((_upcomingList?.isNotEmpty ?? false) || (_ongoingList?.isNotEmpty ?? false) || (_pastList?.isNotEmpty ?? false))
+              IconButton(
+                padding: const EdgeInsets.all(8),
+                icon: const Icon(Icons.download_rounded, color: Colors.white),
+                tooltip: Statics.getLabel('ExportToExcel'),
+                onPressed: _onExportPressed,
+              ),
             IconButton(
               padding: const EdgeInsets.all(8),
               icon: const Icon(Icons.add, color: Colors.white),
@@ -858,6 +1184,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
           return EventCard(
             list[index],
             () => _fetchTabEvents(tabIndex, isRefresh: true),
+            isanya,
           );
         },
       ),

@@ -404,14 +404,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:niyojak_prod/screens/soochi_members.dart';
-import 'package:niyojak_prod/screens/soochi_sharing.dart';
-import '../screens/edit_soochi.dart';
-import '../widgets/sooochi_card.dart';
 
 import '../helpers/static_data.dart' as Statics;
-import '../widgets/app_drawer.dart';
 
 class SearchSwayamsewakSoochiScreen extends StatefulWidget {
   static const routeName = '/search-swayamsewak-soochi-screen';
@@ -633,6 +628,7 @@ class _SwayamsewakSocchiCardState extends State<SwayamsewakSocchiCard> {
     _soochiController.text = "";
     _swValue = null;
     _soochiValue = null;
+    Navigator.pop(context);
   }
 
   @override
@@ -642,7 +638,7 @@ class _SwayamsewakSocchiCardState extends State<SwayamsewakSocchiCard> {
       elevation: 5,
       child: ListTile(
         onTap: () {
-          print("DJKGHBJKDGH${widget.swId}");
+          print("DJKGHBJKDGH ${widget.swId}");
           showDialog(
             context: context,
             builder: (BuildContext context) {

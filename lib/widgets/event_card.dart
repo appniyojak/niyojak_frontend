@@ -43,9 +43,10 @@ extension RsvpStatusVars on RsvpStatus {
 
 class EventCard extends StatefulWidget {
   final EventMaster eventItem;
+  final int isanya;
   final void Function() search;
 
-  EventCard(this.eventItem, this.search);
+  EventCard(this.eventItem, this.search, this.isanya);
 
   @override
   State<EventCard> createState() => _EventCardState();
@@ -720,7 +721,7 @@ class _EventCardState extends State<EventCard> {
                 ),
 
                 // .stats (owner) / .rsvp-inline (not owner)
-                if (isOwner || !_isEventCompleted || (_selectedRsvp ?? _rsvpStatusFromCode(eventItem.pStatus)) != null)
+                if ((isOwner || !_isEventCompleted || (_selectedRsvp ?? _rsvpStatusFromCode(eventItem.pStatus)) != null) && widget.isanya == 0)
                   Padding(
                     padding: const EdgeInsets.only(right: 14),
                     child: (isOwner)
@@ -739,7 +740,7 @@ class _EventCardState extends State<EventCard> {
             left: 12,
             child: Row(
               spacing: 4,
-              children: [if (!isOwner) _buildMineBadge("Apekshit"), if (isSharing) _buildMineBadge("Sharing")],
+              children: [if (!isOwner && widget.isanya == 0) _buildMineBadge("Apekshit"), if (isSharing) _buildMineBadge("Sharing")],
             ),
           ),
         ],
@@ -793,13 +794,12 @@ class _EventCardState extends State<EventCard> {
       ),
       itemBuilder: (BuildContext context) {
         return [
-          if ((_isOwner || _isSharing) && eventItem.viewattend == 1)
-            Statics.MenuItem(Statics.getLabel('attendance') + (eventItem.enableattendence == 1).toString(), Icons.playlist_add_check_rounded, 'attendance'),
-          Statics.MenuItem(Statics.getLabel('Vrutta') + "$_viewonly", FontAwesomeIcons.eye, ((_isOwner || _isSharing) && !_viewonly) ? 'EditVrutta' : 'ViewVrutta'),
+          if ((_isOwner || _isSharing) && eventItem.viewattend == 1) Statics.MenuItem(Statics.getLabel('attendance'), Icons.playlist_add_check_rounded, 'attendance'),
+          Statics.MenuItem(Statics.getLabel('Vrutta'), FontAwesomeIcons.eye, ((_isOwner || _isSharing) && !_viewonly) ? 'EditVrutta' : 'ViewVrutta'),
           Statics.MenuItem(Statics.getLabel('ApekshitList'), Icons.people, ((_isOwner || _isSharing) && !_isEventCompleted) ? 'AddApekshitList' : 'ViewApekshitList'),
           if ((_isOwner || _isSharing) && !_viewonly) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
           Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
-          Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, ((_isOwner || _isSharing) && _viewonly) ? 'AddSharingList' : 'ViewSharingList'),
+          Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, ((_isOwner || _isSharing) && !_viewonly) ? 'AddSharingList' : 'ViewSharingList'),
           if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('DuplicateEvent'), Icons.sticky_note_2, 'DuplicateEvent'),
           if ((_isOwner || _isSharing) && !_viewonly) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
           if (_isOwner) Statics.MenuItem(Statics.getLabel('DeleteMenu'), Icons.delete_forever_rounded, 'DeleteMenu'),

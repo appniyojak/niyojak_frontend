@@ -143,7 +143,7 @@ class _NotificationListPageState extends State<NotificationListPage> {
         Uri.parse(changenotificationstatus),
         headers: jHeaders,
         body: json.encode({
-          "swayamsevakid": notification.swayamsevakID,
+          "swayamsevakid": notification.pkID,
         }),
       );
 
@@ -185,7 +185,7 @@ class _NotificationListPageState extends State<NotificationListPage> {
       //   print('Join request failed with status: ${joinResponse.statusCode}');
       // }
     } else if (notification.activity?.toLowerCase() == "event") {
-      Navigator.of(context).pushNamed(SearchEvent.routeName);
+      Navigator.of(context).pushNamed(SearchEvent.routeName, arguments: (notification.refID ?? 0).toString());
     }
     // } catch (e) {
     //   print('Error: $e');

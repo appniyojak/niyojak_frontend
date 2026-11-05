@@ -29,6 +29,7 @@ class SoochiDetailsState extends State<SoochiDetails> {
   List<StaticMasterBAL>? _status;
   String? _statusValue;
   String? _ownerID;
+  bool ispublish = false;
 
   var _soochinameCtrl = TextEditingController();
   var _remarkCtrl = TextEditingController();
@@ -52,7 +53,7 @@ class SoochiDetailsState extends State<SoochiDetails> {
     } else {
       if (!mounted) return;
       setState(() {
-        soochi = new SoochiMasterBAL(null, 1, "", Statics.userDetails["UserID"], Statics.userDetails["FullName"], null, "", "");
+        soochi = new SoochiMasterBAL(null, 1, "", Statics.userDetails["UserID"], Statics.userDetails["FullName"], null, "", "", 0);
         _ownerCtrl.text = Statics.userDetails["FullName"];
         _ownerID = Statics.userDetails["userID"];
       });
@@ -77,6 +78,7 @@ class SoochiDetailsState extends State<SoochiDetails> {
           _ownerCtrl.text = soochi!.ownerSwayamsevakFullName.toString();
           _ownerID = soochi!.ownerSwayamsevakID.toString();
           _remarkCtrl.text = soochi!.remark.toString();
+          ispublish = soochi?.ispublish == 1;
         }
       });
     }
@@ -125,10 +127,11 @@ class SoochiDetailsState extends State<SoochiDetails> {
       "SoochiID": int.parse(widget.soochiId),
       "PraantID": 1,
       "OwnerSwayamsevakID": _ownerID,
-      "SoochiName": soochi!.soochiName,
-      "Remark": soochi!.remark,
-      "StatusID": soochi!.statusID,
-      "ModifiedBy": Statics.userDetails["userID"]
+      "SoochiName": _soochinameCtrl.text,
+      "Remark": _remarkCtrl.text,
+      "StatusID": _statusValue ?? soochi?.statusID,
+      "ModifiedBy": Statics.userDetails["userID"],
+      "ispublish": ispublish ? 1 : 0
     });
 
     var data = await Statics.saveSoochiDetails(inputData);
@@ -169,9 +172,7 @@ class SoochiDetailsState extends State<SoochiDetails> {
                           soochi!.soochiName = value;
                         },
                       ),
-                      SizedBox(
-                        height: 10,
-                      ),
+                      SizedBox(height: 10),
                       if (_status != null)
                         DropdownButtonFormField(
                           decoration: InputDecoration(labelText: Statics.getLabel('Status')),
@@ -194,9 +195,7 @@ class SoochiDetailsState extends State<SoochiDetails> {
                               soochi!.statusID = null;
                           },
                         ),
-                      SizedBox(
-                        height: 10,
-                      ),
+                      SizedBox(height: 10),
                       TextFormField(
                         textInputAction: TextInputAction.next,
                         controller: _remarkCtrl,
@@ -206,15 +205,27 @@ class SoochiDetailsState extends State<SoochiDetails> {
                           soochi!.remark = value;
                         },
                       ),
-                      SizedBox(
-                        height: 10,
-                      ),
+                      SizedBox(height: 10),
                       TextFormField(
                         textInputAction: TextInputAction.next,
                         enabled: false,
                         controller: _ownerCtrl,
                         decoration: InputDecoration(labelText: Statics.getLabel('SoochiOwner')),
                         keyboardType: TextInputType.text,
+                      ),
+                      SizedBox(height: 10),
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                        title: Text(Statics.getLabel('AddSharing'), style: TextStyle(fontSize: 15)),
+                        checkColor: Colors.white,
+                        activeColor: Colors.purple,
+                        value: ispublish,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        onChanged: (value) {
+                          setState(() {
+                            ispublish = value!;
+                          });
+                        },
                       ),
                       SizedBox(
                         height: 20,

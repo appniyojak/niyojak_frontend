@@ -52,6 +52,7 @@ class EventMaster {
   int? apekshitCnt;
   int? presentCnt;
   int? absentCnt;
+  int? halfCnt;
   int? pStatus;
   int? aStatus;
   int? isfuture;
@@ -87,6 +88,7 @@ class EventMaster {
       this.apekshitCnt,
       this.presentCnt,
       this.absentCnt,
+      this.halfCnt,
       this.pStatus,
       this.aStatus,
       this.isfuture,
@@ -122,6 +124,9 @@ class EventMaster {
     apekshitCnt = json['apekshitCnt'];
     presentCnt = json['presentCnt'];
     absentCnt = json['absentCnt'];
+    halfCnt = json['halfCnt'] is int
+        ? json['halfCnt']
+        : int.tryParse('${json['halfCnt'] ?? json['halfpresentCnt'] ?? json['totalHalfpresentCnt']}');
     pStatus = json['pStatus'];
     aStatus = json['aStatus'];
     isfuture = json['isfuture'];
@@ -159,6 +164,7 @@ class EventMaster {
     data['apekshitCnt'] = this.apekshitCnt;
     data['presentCnt'] = this.presentCnt;
     data['absentCnt'] = this.absentCnt;
+    data['halfCnt'] = this.halfCnt;
     data['pStatus'] = this.pStatus;
     data['aStatus'] = this.aStatus;
     data['isfuture'] = this.isfuture;
