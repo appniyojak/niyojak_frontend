@@ -55,7 +55,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
 
   DateTime? _birthDate;
 
-  bool _canUseApp = false;
+  bool _canUseApp = true;
 
   @override
   void initState() {
@@ -75,28 +75,46 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
     await _linkedGeoController.initialize(dm);
     setState(() {});
   }
-
   Future<void> initData() async {
     int swID = int.parse(widget.swId.toString());
+
+    // set pre-filled values first
+    nameController.text = widget.preFilledName ?? '';
+    mobileController.text = widget.preFilledMobile ?? '';
+    emailController.text = widget.preFilledEmail ?? '';
+
     if (swID > 0) {
       if (widget.viewType != "JoinRss") getSwDetails(widget.swId);
-      // if (widget.viewType != "JoinRss") WidgetsBinding.instance.addPostFrameCallback((timeStamp) => getSwDetails(widget.swId));
-    } else {
-      if (!mounted) return;
-      if (mounted)
-        setState(() {
-          swDetails = new SwayamsevakBAL(swID, 1, "", "", "", "", null, "", null, "", null, "", false, false);
-        });
     }
-    print("viewType ${widget.viewType} -- name ${widget.preFilledName} -- email ${widget.preFilledEmail} -- mobile ${widget.preFilledMobile}");
-    // Initialize controllers with pre-filled data
-    nameController = TextEditingController(text: widget.preFilledName ?? '');
-    mobileController = TextEditingController(text: widget.preFilledMobile ?? '');
-    emailController = TextEditingController(text: widget.preFilledEmail ?? '');
-    setState(() {});
 
-    //await populateAllDropdowns(userLevelId!, dm);
+    if (!mounted) return;
+    setState(() {
+      // always have a non-null object, even for JoinRss / failed fetch
+      swDetails ??= SwayamsevakBAL(swID, 1, "", "", "", "", null, "", null, "", null, "", false, false);
+    });
   }
+  // Future<void> initData() async {
+  //
+  //   int swID = int.parse(widget.swId.toString());
+  //   if (swID > 0) {
+  //     if (widget.viewType != "JoinRss") getSwDetails(widget.swId);
+  //     // if (widget.viewType != "JoinRss") WidgetsBinding.instance.addPostFrameCallback((timeStamp) => getSwDetails(widget.swId));
+  //   } else {
+  //     if (!mounted) return;
+  //     if (mounted)
+  //       setState(() {
+  //         swDetails = new SwayamsevakBAL(swID, 1, "", "", "", "", null, "", null, "", null, "", false, false);
+  //       });
+  //   }
+  //   print("viewType ${widget.viewType} -- name ${widget.preFilledName} -- email ${widget.preFilledEmail} -- mobile ${widget.preFilledMobile}");
+  //   // Initialize controllers with pre-filled data
+  //   nameController = TextEditingController(text: widget.preFilledName ?? '');
+  //   mobileController = TextEditingController(text: widget.preFilledMobile ?? '');
+  //   emailController = TextEditingController(text: widget.preFilledEmail ?? '');
+  //   setState(() {});
+  //
+  //   //await populateAllDropdowns(userLevelId!, dm);
+  // }
 
   void getSwDetails(var theId) async {
     if (mounted)
@@ -166,13 +184,16 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
   }
 
   Future<void> saveSwDetails() async {
+    final name = nameController.text.trim();
+    final mobile = mobileController.text.trim();
+    final email = emailController.text.trim();
     var inputData = json.encode({
       "BasicInfo": {
         "SwayamsevakID": int.parse(widget.swId.toString()),
         "PraantID": 1,
-        "FullName": swDetails?.fullName,
-        "MobileNumber": swDetails?.mobileNumber,
-        "Email": swDetails?.email,
+        "FullName": name.isEmpty ? null : name,
+        "MobileNumber": mobile.isEmpty ? null : mobile,
+        "Email": email.isEmpty ? null : email,
         "BirthDateStr": (_birthDate != null ? DateFormat('dd-MM-yyyy').format(_birthDate!) : null),
         "LinkedGeoUnitID": _homeGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedGeoUnitID,
         "LinkedShaakhaaID": _linkedGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedShaakhaaID,
@@ -180,11 +201,27 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
       },
       "ModifiedBy": Statics.userDetails["userID"].toString()
     });
+    print("Save Swayamsevak - $inputData");
+    var data = await SwayamsevakProvider().saveSwayamsevakDetails(inputData);
+    // var inputData = json.encode({
+    //   "BasicInfo": {
+    //     "SwayamsevakID": int.parse(widget.swId.toString()),
+    //     "PraantID": 1,
+    //     "FullName": swDetails?.fullName,
+    //     "MobileNumber": swDetails?.mobileNumber,
+    //     "Email": swDetails?.email,
+    //     "BirthDateStr": (_birthDate != null ? DateFormat('dd-MM-yyyy').format(_birthDate!) : null),
+    //     "LinkedGeoUnitID": _homeGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedGeoUnitID,
+    //     "LinkedShaakhaaID": _linkedGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedShaakhaaID,
+    //     "CanUseApp": _canUseApp,
+    //   },
+    //   "ModifiedBy": Statics.userDetails["userID"].toString()
+    // });
 
     // print("Save Swayamsevak - " + inputData);
     // return;
 
-    var data = await SwayamsevakProvider().saveSwayamsevakDetails(inputData);
+  //  var data = await SwayamsevakProvider().saveSwayamsevakDetails(inputData);
     if (mounted)
       setState(() {
         if (data == '-11') {

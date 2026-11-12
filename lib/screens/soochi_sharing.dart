@@ -405,19 +405,19 @@ class _SoochiSharingState extends State<SoochiSharing> {
                                 },
                                 itemBuilder: (context, suggestion) {
                                   return ListTile(
-                                    title: Text(suggestion["FullName"]),
+                                    title: Text(suggestion["FullName"]??'' ),
                                     subtitle: Wrap(
                                       children: [
                                         Text(
-                                          suggestion["DaayitvaGeoUnitName"] + "-",
+                                          suggestion["DaayitvaGeoUnitName"]??'' + "-",
                                           style: TextStyle(fontSize: 12),
                                         ),
                                         Text(
-                                          suggestion["LevelName"] + "-",
+                                          suggestion["LevelName"] ??'' + "-",
                                           style: TextStyle(fontSize: 12),
                                         ),
                                         Text(
-                                          suggestion["DaayitvaName"],
+                                          suggestion["DaayitvaName"]??'' ,
                                           style: TextStyle(fontSize: 12),
                                         ),
                                       ],

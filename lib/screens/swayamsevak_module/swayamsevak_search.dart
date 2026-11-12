@@ -2063,18 +2063,52 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
 
   void _getCsv() async {
     FocusManager.instance.primaryFocus?.unfocus();
+    // NEW: nothing selected -> stop here
+    if (strSwId == null || strSwId!.isEmpty) {
+      Statics.showToast("Please select Swayamsevak first");
+      return;
+    }
     setState(() {
       _isSearching = true;
     });
     List<dynamic> dataList = await _getSwList("Export");
-    print("datalist :--   $dataList");
-    if (dataList == null || dataList.length == 0) {
+    // NEW: keep only the selected people
+    final selectedIds = strSwId!.toSet();
+    log('Selected IDs: $selectedIds');
+    dataList = dataList.where((d) {
+      final id = (d["BasicInfo"]?["SwayamsevakID"] ?? d["SwayamsevakID"])?.toString();
+      return id != null && selectedIds.contains(id);
+    }).toList();
+
+    if (dataList.isEmpty) {
       Statics.showMessageDialog(context, Statics.getLabel('noDataFoundTryAnotherSearch'));
       setState(() {
         _isSearching = false;
       });
       return;
     }
+    // ------------------------------------------------------------
+
+    if (dataList.isEmpty) {
+      Statics.showMessageDialog(context, Statics.getLabel('noDataFoundTryAnotherSearch'));
+      setState(() {
+        _isSearching = false;
+      });
+      return;
+    }
+    // FocusManager.instance.primaryFocus?.unfocus();
+    // setState(() {
+    //   _isSearching = true;
+    // });
+    // List<dynamic> dataList = await _getSwList("Export");
+    // print("datalist :--   $dataList");
+    // if (dataList == null || dataList.length == 0) {
+    //   Statics.showMessageDialog(context, Statics.getLabel('noDataFoundTryAnotherSearch'));
+    //   setState(() {
+    //     _isSearching = false;
+    //   });
+    //   return;
+    // }
 
     List<List<dynamic>> rows = [];
     List<dynamic> header = [];
@@ -2480,7 +2514,6 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       _isSearching = false;
     });
   }
-
   void onCheckCard(var emailID, var mobileNum, var swId) {
     if (!strEmail!.contains(emailID)) {
       strEmail!.add(emailID);
@@ -2488,24 +2521,43 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
     if (!strMobile!.contains(mobileNum)) {
       strMobile!.add(mobileNum);
     }
-    if (!strSwId!.contains(swId)) {
-      strSwId!.add(swId.toString());
+    final id = swId.toString();
+    if (!strSwId!.contains(id)) {
+      strSwId!.add(id);
     }
-    print(strSwId);
   }
 
   void onUnCheckCard(var emailID, var mobileNum, var swId) {
-    if (strEmail!.contains(emailID)) {
-      strEmail!.remove(emailID);
-    }
-    if (strMobile!.contains(mobileNum)) {
-      strMobile!.remove(mobileNum);
-    }
-    if (!strSwId!.contains(swId)) {
-      strSwId!.remove(swId.toString());
-    }
-    print(strSwId);
+    strEmail!.remove(emailID);
+    strMobile!.remove(mobileNum);
+    strSwId!.remove(swId.toString());
   }
+  //
+  // void onCheckCard(var emailID, var mobileNum, var swId) {
+  //   if (!strEmail!.contains(emailID)) {
+  //     strEmail!.add(emailID);
+  //   }
+  //   if (!strMobile!.contains(mobileNum)) {
+  //     strMobile!.add(mobileNum);
+  //   }
+  //   if (!strSwId!.contains(swId)) {
+  //     strSwId!.add(swId.toString());
+  //   }
+  //   print(strSwId);
+  // }
+  //
+  // void onUnCheckCard(var emailID, var mobileNum, var swId) {
+  //   if (strEmail!.contains(emailID)) {
+  //     strEmail!.remove(emailID);
+  //   }
+  //   if (strMobile!.contains(mobileNum)) {
+  //     strMobile!.remove(mobileNum);
+  //   }
+  //   if (!strSwId!.contains(swId)) {
+  //     strSwId!.remove(swId.toString());
+  //   }
+  //   print(strSwId);
+  // }
 
   void onSelectAll(value) {
     _swList!.then((dataList) {
@@ -2520,6 +2572,13 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       _isSelectAll = value;
       _isSelectAll = value;
     });
+  }
+
+  void _clearSelection() {
+    strEmail!.clear();
+    strMobile!.clear();
+    strSwId!.clear();
+    _isSelectAll = false;
   }
 
   void onMenuSelected(MenuChoices choice) async {
@@ -2575,6 +2634,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
 
   Future<void> _search(String strType) async {
     setState(() {
+      _clearSelection();   // NEW
       _isSearching = true;
     });
     _swList = _getSwList(strType);
@@ -2666,6 +2726,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
               tooltip: Statics.getLabel("Search"),
               onPressed: () async {
                 FocusManager.instance.primaryFocus?.unfocus();
+                _clearSelection();
                 _isSearching = true;
                 setState(() {
                   _isSearching = true;
@@ -2690,6 +2751,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
               onPressed: () async {
                 FocusManager.instance.primaryFocus?.unfocus();
                 setState(() {
+                  _clearSelection();   // NEW
                   _swList = null;
                   _daayitvaForValue = null;
                   _levelValue = null;
