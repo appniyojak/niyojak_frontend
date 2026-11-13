@@ -74,7 +74,7 @@ class _OfflineReportGuardState extends State<OfflineReportGuard> {
   @override
   Widget build(BuildContext context) {
     final network = context.watch<NetworkProvider>();
-    final isBlocked = !network.isBlocked;
+    final isBlocked = network.isBlocked;
     final isSlow = network.isSlow;
 
     return Stack(
