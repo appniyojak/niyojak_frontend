@@ -387,7 +387,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     var vsDD;
     if (haveParentUp) {
       log("i am in parents upnagar");
-      vsDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "Upnagar", '');
+      vsDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "upnagarUpkhanda", '');
       // print("${mnDD}");
     } else {
       vsDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "Nagar", '');
@@ -490,7 +490,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
           if ((6 > (swDaayitva?.levelID ?? 0) || swDaayitva?.levelID == 13)) await populatelinkedUpnagarDropdown(_linkednagarValue ?? "");
           _linkedupnagarValue = trail!.upnagarId;
           if (5 > (swDaayitva?.levelID ?? 0))
-            await populatelinkedMandalDropdown((_linkedupnagarValue != null && _linkedupnagarValue!.isNotEmpty) ? "Upnagar" : "Nagar",
+            await populatelinkedMandalDropdown((_linkedupnagarValue != null && _linkedupnagarValue!.isNotEmpty) ? "upnagarUpkhanda" : "Nagar",
                 (_linkedupnagarValue != null && _linkedupnagarValue!.isNotEmpty) ? _linkedupnagarValue! : (_linkednagarValue ?? ""));
           _linkedmandalValue = trail!.mandalId;
           if (4 > (swDaayitva?.levelID ?? 0)) await populatelinkedGraamDropdown(_linkedmandalValue ?? "");
@@ -1527,7 +1527,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   _selctedLevel = Statics.getLabel('upnagarUpkhanda');
                   _selctedLevelName = selectedItem.name ?? "";
                   _linkedupnagarName = selectedItem.name ?? "";
-                  populatelinkedMandalDropdown('Upnagar', value);
+                  populatelinkedMandalDropdown('upnagarUpkhanda', value);
                   populatelinkedVastiDropdown(true, value);
                 });
               },

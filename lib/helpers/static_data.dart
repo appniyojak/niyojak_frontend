@@ -1111,7 +1111,7 @@ Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevelAndParentForVasti(String levelI
                               ? " AND ParentShaharID=" + parentID
                               : parentType == "Nagar"
                                   ? " AND ParentNagarID=" + parentID
-                                  : parentType == "Upnagar"
+                                  : parentType == "upnagarUpkhanda"
                                       ? " AND ParentUpaNagarID=" + parentID
                                       : parentType == "Mandal"
                                           ? " AND ParentMandalID=" + parentID
@@ -1193,7 +1193,7 @@ Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevelAndParentForMandal(String level
                               ? " AND ParentShaharID=" + parentID
                               : parentType == "Nagar"
                                   ? " AND ParentNagarID=" + parentID
-                                  : parentType == "Upnagar"
+                                  : parentType == "upnagarUpkhanda"
                                       ? " AND ParentUpaNagarID=" + parentID
                                       : parentType == "Mandal"
                                           ? " AND ParentMandalID=" + parentID
@@ -1273,7 +1273,7 @@ Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevelAndParentForUpnagar(String leve
                               ? " AND ParentShaharID=" + parentID
                               : parentType == "Nagar"
                                   ? " AND ParentNagarID=" + parentID
-                                  : parentType == "Upnagar"
+                                  : parentType == "upnagarUpkhanda"
                                       ? " AND ParentUpaNagarID=" + parentID
                                       : parentType == "Mandal"
                                           ? " AND ParentMandalID=" + parentID
@@ -1347,7 +1347,7 @@ Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevelAndParent(String levelID, Strin
                               ? " AND ParentShaharID=" + parentID
                               : parentType == "Nagar"
                                   ? " AND ParentNagarID=" + parentID
-                                  : parentType == "Upnagar"
+                                  : parentType == "upnagarUpkhanda"
                                       ? " AND ParentUpaNagarID=" + parentID
                                       : parentType == "Mandal"
                                           ? " AND ParentMandalID=" + parentID
@@ -1765,7 +1765,7 @@ Future<List<dynamic>> getSoochiList(String searchPattern, bool includeOwnedSooch
 
   print("Request ==>  ${{"AppUserID": userDetails['userID'], "SearchCriteria": searchPattern, "IncludeOwned": includeOwnedSoochi, "IncludeShared": includeSharedSoochi}}");
   var responseBody = json.decode(response.body);
-  // print("getSoochiList ==> ${responseBody['SoochiList']}");
+  log("getSoochiList ==> ${responseBody['SoochiList']}");
   return responseBody['SoochiList'];
 }
 
@@ -8344,7 +8344,7 @@ class Edata {
       bhag: s(json['bhag'] ?? json['Bhag']),
       nagar: s(json['nagar'] ?? json['Nagar']),
       vasti: s(json['vasti'] ?? json['Vasti']),
-      upnagar: s(json['upnagar'] ?? json['Upnagar']),
+      upnagar: s(json['upnagar'] ?? json['Upnagar'] ?? json['upnagarUpkhanda']),
       mandal: s(json['mandal'] ?? json['Mandal']),
       gram: s(json['gram'] ?? json['Gram'] ?? json['graam'] ?? json['Graam']),
       createdname: s(json['createdname'] ?? json['CreatedName']),

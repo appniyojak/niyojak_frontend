@@ -8,6 +8,7 @@ import 'package:niyojak_prod/models/response_model/AbhiyanGruhasamparkResponse.d
 import 'package:niyojak_prod/models/response_model/VisheshVyaktiListResponse.dart';
 
 import '../helpers/static_data.dart' as Statics;
+import '../models/response_model/swayamsevak_search_item_model.dart';
 import './bals.dart';
 
 class SwayamsevakProvider {
@@ -366,7 +367,7 @@ class SwayamsevakProvider {
     }
   }
 
-  Future<List<dynamic>> getSwayamsevaks(String inputJson) async {
+  Future<List<SwayamsevakSearchItemModel>> getSwayamsevaks(String inputJson) async {
     Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
     log(inputJson);
     print(Statics.urlGetSwayamsevaksForAppGrid);
@@ -378,7 +379,8 @@ class SwayamsevakProvider {
       return [];
     } else {
       log('getSwayamsevaks() Swayamsevaks - ' + body['SwayamsevakList'].toString());
-      return body['SwayamsevakList'];
+      final list = (body['SwayamsevakList'] as List);
+      return list.map((e) => SwayamsevakSearchItemModel.fromJson(e as Map<String, dynamic>)).toList();
     }
   }
 

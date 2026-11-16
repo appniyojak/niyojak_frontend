@@ -1025,6 +1025,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../helpers/static_data.dart' as Statics;
+import '../models/response_model/swayamsevak_search_item_model.dart';
 import '../providers/swayamsevak_provider.dart';
 import '../screens/AbhiyanEditSwayamsevak.dart';
 import '../screens/AbhiyanViewSwayamsevak.dart';
@@ -1038,33 +1039,12 @@ import '../screens/swayamsevak_module/edit_module/edit_swayamsevak_transfer.dart
 // MODERNIZED SWAYAMSEVAK CARD
 // ============================================================================
 
-class PendingModule {
-  final String name;
-  final List<String> keys;
-
-  const PendingModule({
-    required this.name,
-    required this.keys,
-  });
-
-  factory PendingModule.fromJson(Map<String, dynamic> json) {
-    return PendingModule(
-      name: json['module']?.toString() ?? '',
-      keys: json['pkeys'] != null ? List<String>.from(json['pkeys'].map((e) => e.toString())) : [],
-    );
-  }
-}
-
-// ============================================================================
-// MODERNIZED SWAYAMSEVAK CARD
-// ============================================================================
-
 final regExp = RegExp(r'\$(\d+)\$');
 
 class SwayamsevakCard extends StatefulWidget {
-  final dynamic swItem;
-  final Function(String, String, String) onCheckCard;
-  final Function(String, String, String) onUnCheckCard;
+  final SwayamsevakSearchItemModel swItem;
+  final Function(SwayamsevakSearchItemModel) onCheckCard;
+  final Function(SwayamsevakSearchItemModel) onUnCheckCard;
   final bool isChecked;
   final Function(String) onSaveDetails;
 
@@ -1379,11 +1359,11 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
                       value: _isChecked,
                       onChanged: (value) {
                         setState(() {
-                          _isChecked = value!;
-                          if (value) {
-                            widget.onCheckCard(widget.swItem["Email"], widget.swItem["MobileNumber"], widget.swItem["SwayamsevakID"].toString());
+                          _isChecked = value ?? false;
+                          if (_isChecked) {
+                            widget.onCheckCard(widget.swItem);
                           } else {
-                            widget.onUnCheckCard(widget.swItem["Email"], widget.swItem["MobileNumber"], widget.swItem["SwayamsevakID"].toString());
+                            widget.onUnCheckCard(widget.swItem);
                           }
                         });
                       },
@@ -1972,9 +1952,12 @@ class PermissionSet {
 class SwayamsevakListContainer extends StatelessWidget {
   final bool isSelectAll;
   final Function(bool) onSelectAll;
-  final Future<List<dynamic>>? swList;
-  final Function(String, String, String) onCheckCard;
-  final Function(String, String, String) onUnCheckCard;
+  final Future<List<SwayamsevakSearchItemModel>>? swList;
+  final Function(SwayamsevakSearchItemModel) onCheckCard;
+  final Function(SwayamsevakSearchItemModel) onUnCheckCard;
+  final bool Function(SwayamsevakSearchItemModel)? isSelected;
+  final int selectedCount;
+  final void Function() onClearSelection;
   final Function(String) search;
 
   const SwayamsevakListContainer({
@@ -1984,6 +1967,9 @@ class SwayamsevakListContainer extends StatelessWidget {
     required this.swList,
     required this.onCheckCard,
     required this.onUnCheckCard,
+    this.isSelected,
+    this.selectedCount = 0,
+    required this.onClearSelection,
     required this.search,
   }) : super(key: key);
 
@@ -2035,28 +2021,67 @@ class SwayamsevakListContainer extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Colors.grey[300]!),
             ),
-            child: CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Row(
-                children: [
-                  // Icon(Icons.check_circle_outline, color: Colors.deepPurple, size: 20),
-                  // SizedBox(width: 8),
-                  Text(
-                    Statics.getLabel('SelectAll'),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+            child: Row(
+              children: [
+                Expanded(
+                  child: CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Row(
+                      children: [
+                        // Icon(Icons.check_circle_outline, color: Colors.deepPurple, size: 20),
+                        // SizedBox(width: 8),
+                        Text(
+                          Statics.getLabel('SelectAll'),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
+                    checkColor: Colors.white,
+                    activeColor: Colors.deepPurple,
+                    value: isSelectAll,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    onChanged: (value) => onSelectAll(value ?? false),
+                  ),
+                ),
+
+                // ── Selected Length Indicator ────────────
+                if (selectedCount > 0)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).primaryColor.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.check_circle_rounded, size: 16, color: Theme.of(context).primaryColor),
+                              const SizedBox(width: 6),
+                              Text(
+                                '$selectedCount ${Statics.getLabel("Selected")}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: Theme.of(context).primaryColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(onPressed: onClearSelection, icon: Icon(Icons.cancel, color: Colors.red))
+                      ],
                     ),
                   ),
-                ],
-              ),
-              checkColor: Colors.white,
-              activeColor: Colors.deepPurple,
-              value: isSelectAll,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-              controlAffinity: ListTileControlAffinity.leading,
-              onChanged: (value) => onSelectAll(value ?? false),
+              ],
             ),
           ),
 
@@ -2064,7 +2089,7 @@ class SwayamsevakListContainer extends StatelessWidget {
 
           // List
           Expanded(
-            child: FutureBuilder<List<dynamic>>(
+            child: FutureBuilder<List<SwayamsevakSearchItemModel>>(
               future: swList,
               builder: (ctx, dataSnapshot) {
                 if (dataSnapshot.connectionState != ConnectionState.done) {
@@ -2144,14 +2169,16 @@ class SwayamsevakListContainer extends StatelessWidget {
                   physics: BouncingScrollPhysics(),
                   itemCount: dataSnapshot.data!.length,
                   itemBuilder: (BuildContext context, int index) {
+                    final item = dataSnapshot.data![index];
+                    final checked = isSelected != null ? isSelected!(item) : isSelectAll;
                     return SwayamsevakCard(
-                      swItem: dataSnapshot.data![index],
+                      swItem: item,
                       onCheckCard: onCheckCard,
                       onUnCheckCard: onUnCheckCard,
-                      isChecked: isSelectAll,
+                      isChecked: checked,
                       onSaveDetails: search,
-                      percentage: (dataSnapshot.data![index]["percentage"] ?? 0).toDouble(),
-                      pendingModules: ((dataSnapshot.data![index]['pendindpoints'] as List?) ?? []).map((e) => PendingModule.fromJson(e as Map<String, dynamic>)).toList(),
+                      percentage: item.percentage ?? 0.0,
+                      pendingModules: item.pendingModules ?? [],
                     );
                   },
                 );

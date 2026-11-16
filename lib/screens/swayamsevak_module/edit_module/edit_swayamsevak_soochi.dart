@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:niyojak_prod/screens/search_swayamsewak_soochi.dart';
 
-import '../swayamsevak_basic_info.dart';
 import '../../../helpers/static_data.dart' as Statics;
 
 class EditSwayamsevakSoochiInfo extends StatefulWidget {
@@ -34,12 +33,10 @@ class EditSwayamsevakSoochiInfoState extends State<EditSwayamsevakSoochiInfo> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SearchSwayamsewakSoochiScreen(
-        swId: swID.toString(),
-        onSaveSwDetails: onSaveDetails,
-        viewType: viewType,
-      ),
+    return SearchSwayamsewakSoochiScreen(
+      swId: swID.toString(),
+      onSaveSwDetails: onSaveDetails,
+      viewType: viewType,
     );
   }
 }

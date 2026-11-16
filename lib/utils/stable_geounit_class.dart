@@ -189,7 +189,7 @@ final baseHierarchy = [
 
   GeoHierarchyNode(
     level: GeoLevel.upnagarUpkhanda,
-    levelName: 'Upnagar',
+    levelName: 'upnagarUpkhanda',
     levelIdKey: 'UpaNagarLevelID',
     parentResolver: (_) => GeoLevel.Nagar,
   ),
@@ -997,7 +997,7 @@ class GeoHierarchyController extends ChangeNotifier {
       'Vibhaag': trail.vibhaagName,
       'Bhaag': trail.bhaagName,
       'Nagar': trail.nagarName,
-      'Upnagar': trail.upnagarName,
+      'upnagarUpkhanda': trail.upnagarName,
       'Mandal': trail.mandalName,
       'Graam': trail.graamName,
       'Vasti': trail.vastiName,
@@ -1009,7 +1009,7 @@ class GeoHierarchyController extends ChangeNotifier {
       'Vibhaag',
       'Bhaag',
       'Nagar',
-      'Upnagar',
+      'upnagarUpkhanda',
       'Mandal',
       'Graam',
       'Vasti',
@@ -1026,9 +1026,9 @@ class GeoHierarchyController extends ChangeNotifier {
     // Default: last 3 levels (or fewer if not available).
     int start = selectedLevels.length > 3 ? selectedLevels.length - 3 : 0;
 
-    // If the returned trail starts with Upnagar,
+    // If the returned trail starts with upnagarUpkhanda,
     // include Nagar as well (making it 4).
-    if (start > 0 && selectedLevels[start] == 'Upnagar') {
+    if (start > 0 && selectedLevels[start] == 'upnagarUpkhanda') {
       start--;
     }
 

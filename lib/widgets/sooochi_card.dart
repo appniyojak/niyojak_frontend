@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../screens/soochi_members.dart';
-import '../screens/soochi_sharing.dart';
 
 import '../helpers/static_data.dart' as Statics;
 import '../screens/edit_soochi.dart';
+import '../screens/soochi_members.dart';
+import '../screens/soochi_sharing.dart';
 
 class SocchiCard extends StatelessWidget {
   final soochiItem;
@@ -63,8 +63,7 @@ class SocchiCard extends StatelessWidget {
       margin: EdgeInsets.all(5),
       elevation: 5,
       child: ListTile(
-        title: Text(
-            soochiItem["SoochiName"] + (soochiItem["SoochiMemberCount"] == null ? '' : (' (' + soochiItem["SoochiMemberCount"].toString() + ')'))),
+        title: Text(soochiItem["SoochiName"] + (soochiItem["SoochiMemberCount"] == null ? '' : (' (' + soochiItem["SoochiMemberCount"].toString() + ')'))),
         trailing: Container(
           height: 50,
           width: 0.1 * Statics.getDeviceSize(context).width,
@@ -76,17 +75,13 @@ class SocchiCard extends StatelessWidget {
                 child: PopupMenuButton(
                   onSelected: (value) {
                     if (value == "AddMembers" || value == "ViewMembers") {
-                      Navigator.of(context)
-                          .pushNamed(SoochiMembers.routeName, arguments: Statics.ScreenArguments(soochiItem["SoochiID"], value));
+                      Navigator.of(context).pushNamed(SoochiMembers.routeName, arguments: Statics.ScreenArguments(soochiItem["SoochiID"], value));
                     } else if (value == "AddSharing" || value == "ViewSharing") {
-
-                      Navigator.of(context)
-                          .pushNamed(SoochiSharing.routeName, arguments: Statics.ScreenArguments(soochiItem["SoochiID"], value));
+                      Navigator.of(context).pushNamed(SoochiSharing.routeName, arguments: Statics.ScreenArguments(soochiItem["SoochiID"], value));
                     } else if (value == "Delete") {
                       _deleteSoochi(context, soochiItem["SoochiID"].toString());
                     } else
-                      Navigator.of(context)
-                          .pushNamed(EditSoochiScreen.routeName, arguments: Statics.ScreenArguments(soochiItem["SoochiID"], value));
+                      Navigator.of(context).pushNamed(EditSoochiScreen.routeName, arguments: Statics.ScreenArguments(soochiItem["SoochiID"], value));
                   },
                   icon: Icon(
                     FontAwesomeIcons.ellipsisV,
@@ -94,7 +89,7 @@ class SocchiCard extends StatelessWidget {
                   ),
                   itemBuilder: (BuildContext context) {
                     return [
-                      if (soochiItem["AppUserCanEdit"] == true) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
+                      if (soochiItem["AppUserIsOwner"] == true) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
                       Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
                       if (soochiItem["AppUserCanEdit"] == true) Statics.MenuItem(Statics.getLabel('AddMembers'), Icons.people, 'AddMembers'),
                       if (soochiItem["AppUserIsOwner"] == true) Statics.MenuItem(Statics.getLabel('AddSharing'), Icons.share, 'AddSharing'),

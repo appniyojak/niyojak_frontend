@@ -119,7 +119,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
     _mandalList = _graamList = null;
     var mnDD;
     if (haveParentUp) {
-      mnDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['MandalLevelID'].toString(), nagarIDStr!, "Upnagar", '');
+      mnDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['MandalLevelID'].toString(), nagarIDStr!, "upnagarUpkhanda", '');
     } else {
       mnDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['MandalLevelID'].toString(), nagarIDStr, 'Nagar', '');
     }
@@ -141,7 +141,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
     var vsDD;
     if (haveParentUp) {
       print("i am in parents upnagar vasti");
-      vsDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "Upnagar", '');
+      vsDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "upnagarUpkhanda", '');
       // print("${mnDD}");
     } else {
       vsDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "Nagar", '');

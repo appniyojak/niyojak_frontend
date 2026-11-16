@@ -922,12 +922,44 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                         }
                         _isSearching = false;
                         return dataSnapshot.hasData && dataSnapshot.data!.length > 0
-                            ? ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: dataSnapshot.data!.length,
-                                itemBuilder: (context, index) {
-                                  return JoinRSSCard(dataSnapshot.data![index], _searchNew);
-                                })
+                            ? Column(
+                                spacing: 6,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                    child: Row(
+                                      spacing: 2,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "* " + Statics.getLabel('Note') + " : ",
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              color: Colors.red.shade700,
+                                              fontWeight: FontWeight.w600,
+                                              decoration: TextDecoration.underline,
+                                              decorationColor: Colors.red,
+                                              fontStyle: FontStyle.italic),
+                                        ),
+                                        Flexible(
+                                          child: Text(
+                                            Statics.getLabel('JoinRssNote'),
+                                            style: TextStyle(fontSize: 10, color: Colors.grey.shade700, fontWeight: FontWeight.w600, fontStyle: FontStyle.italic),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: ListView.builder(
+                                        shrinkWrap: true,
+                                        itemCount: dataSnapshot.data!.length,
+                                        itemBuilder: (context, index) {
+                                          return JoinRSSCard(dataSnapshot.data![index], _searchNew);
+                                        }),
+                                  ),
+                                ],
+                              )
                             // Column(
                             //         children: dataSnapshot.data!.map((joinRSSItem) =>
                             //

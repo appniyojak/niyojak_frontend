@@ -1381,6 +1381,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../../helpers/static_data.dart' as Statics;
+import '../../models/response_model/swayamsevak_search_item_model.dart';
 import '../../providers/bals.dart';
 import '../../providers/swayamsevak_provider.dart';
 import '../../utils/globals.dart';
@@ -1412,9 +1413,17 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   bool? _isMukhyaSharirikVishayExpanded = false;
   bool? _isAnyaSharirikVishayExpanded = false;
   bool? _isPratidnyit = null;
-  List<String>? strEmail = [];
-  List<String>? strMobile = [];
-  List<String>? strSwId = [];
+
+  // Single unified variable to hold all selected Swayamsevak models
+  final Map<int, SwayamsevakSearchItemModel> _selectedSwayamsevaks = {};
+
+  // Compatibility getters derived from the single selected collection
+  List<String> get strEmail => _selectedSwayamsevaks.values.map((s) => s.email?.trim() ?? '').where((e) => e.isNotEmpty).toList();
+
+  List<String> get strMobile => _selectedSwayamsevaks.values.map((s) => s.mobileNumber?.trim() ?? '').where((m) => m.isNotEmpty).toList();
+
+  List<String> get strSwId => _selectedSwayamsevaks.keys.map((id) => id.toString()).toList();
+
   bool _isSelectAll = false;
 
   String? _sanghaShikshaVarsha = "";
@@ -1533,7 +1542,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   ];
   bool? _hasVehicleDriver = false;
 
-  Future<List<dynamic>>? _swList;
+  Future<List<SwayamsevakSearchItemModel>>? _swList;
 
   TabController? _tabController;
 
@@ -1832,228 +1841,241 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
     return data3;
   }
 
-  Future<List<dynamic>> _getSwList(String strType) async {
-    // print("strType :- $strType");
+  String _buildSearchInputJson() {
+    String? mukhyaVishay = "";
+    String? anyaVishay = "";
+
+    if (_isTrainedInMukhyaDanda == true) mukhyaVishay += "Danda,";
+    if (_isTrainedInMukhyaDandaYuddha == true) mukhyaVishay += "DandaYuddha,";
+    if (_isTrainedInMukhyaNiyuddha == true) mukhyaVishay += "Niyuddha,";
+    if (_isTrainedInMukhyaPadavinyas == true) mukhyaVishay += "PadaVinyaas,";
+    if (_isTrainedInMukhyaYogaasan == true) mukhyaVishay += "Yogaasan,";
+    if (_isTrainedInMukhyaYogachaap == true) mukhyaVishay += "YogaChaap,";
+    if (_isTrainedInMukhyaYog == true) mukhyaVishay += "Yog,";
+    if (_isTrainedInMukhyaYashti == true) mukhyaVishay += "Yashti,";
+
+    mukhyaVishay = mukhyaVishay == "" ? null : mukhyaVishay.substring(0, mukhyaVishay.length - 1);
+
+    if (_isTrainedInAnyaDanda == true) anyaVishay += "Danda,";
+    if (_isTrainedInAnyaDandaYuddha == true) anyaVishay += "DandaYuddha,";
+    if (_isTrainedInAnyaNiyuddha == true) anyaVishay += "Niyuddha,";
+    if (_isTrainedInAnyaPadavinyas == true) anyaVishay += "PadaVinyaas,";
+    if (_isTrainedInAnyaYogaasan == true) anyaVishay += "Yogaasan,";
+    if (_isTrainedInAnyaYogachaap == true) anyaVishay += "YogaChaap,";
+    if (_isTrainedInAnyaYog == true) anyaVishay += "Yog,";
+    if (_isTrainedInAnyaYashti == true) anyaVishay += "Yashti,";
+
+    anyaVishay = anyaVishay == "" ? null : anyaVishay.substring(0, anyaVishay.length - 1);
+
+    String? prathamVaadya = "";
+    if (_isTrainedInPrathamAanak == true) prathamVaadya += "Aanak,";
+    if (_isTrainedInPrathamGomukha == true) prathamVaadya += "Gomukha,";
+    if (_isTrainedInPrathamNaagaanga == true) prathamVaadya += "Naagaanga,";
+    if (_isTrainedInPrathamShankha == true) prathamVaadya += "Shankha,";
+    if (_isTrainedInPrathamSwarad == true) prathamVaadya += "Swarada,";
+    if (_isTrainedInPrathamTurya == true) prathamVaadya += "Turya,";
+    if (_isTrainedInPrathamVanshi == true) prathamVaadya += "Vanshi,";
+    if (_isTrainedInPrathamVenu == true) prathamVaadya += "Venu,";
+
+    prathamVaadya = prathamVaadya == "" ? null : prathamVaadya.substring(0, prathamVaadya.length - 1);
+
+    String? dwitiyaVaadya = "";
+    if (_isTrainedInDwitiyaAanak == true) dwitiyaVaadya += "Aanak,";
+    if (_isTrainedInDwitiyaGomukha == true) dwitiyaVaadya += "Gomukha,";
+    if (_isTrainedInDwitiyaNaagaanga == true) dwitiyaVaadya += "Naagaanga,";
+    if (_isTrainedInDwitiyaShankha == true) dwitiyaVaadya += "Shankha,";
+    if (_isTrainedInDwitiyaSwarad == true) dwitiyaVaadya += "Swarada,";
+    if (_isTrainedInDwitiyaTurya == true) dwitiyaVaadya += "Turya,";
+    if (_isTrainedInDwitiyaVanshi == true) dwitiyaVaadya += "Vanshi,";
+    if (_isTrainedInDwitiyaVenu == true) dwitiyaVaadya += "Venu,";
+
+    dwitiyaVaadya = dwitiyaVaadya == "" ? null : dwitiyaVaadya.substring(0, dwitiyaVaadya.length - 1);
+
+    String? trutiyaVaadya = "";
+    if (_isTrainedInTrutiyaAanak == true) trutiyaVaadya += "Aanak,";
+    if (_isTrainedInTrutiyaGomukha == true) trutiyaVaadya += "Gomukha,";
+    if (_isTrainedInTrutiyaNaagaanga == true) trutiyaVaadya += "Naagaanga,";
+    if (_isTrainedInTrutiyaShankha == true) trutiyaVaadya += "Shankha,";
+    if (_isTrainedInTrutiyaSwarad == true) trutiyaVaadya += "Swarada,";
+    if (_isTrainedInTrutiyaTurya == true) trutiyaVaadya += "Turya,";
+    if (_isTrainedInTrutiyaVanshi == true) trutiyaVaadya += "Vanshi,";
+    if (_isTrainedInTrutiyaVenu == true) trutiyaVaadya += "Venu,";
+
+    trutiyaVaadya = trutiyaVaadya == "" ? null : trutiyaVaadya.substring(0, trutiyaVaadya.length - 1);
+
+    String? anyaVaadya = "";
+    if (_isTrainedInAnyaAanak == true) anyaVaadya += "Aanak,";
+    if (_isTrainedInAnyaGomukha == true) anyaVaadya += "Gomukha,";
+    if (_isTrainedInAnyaNaagaanga == true) anyaVaadya += "Naagaanga,";
+    if (_isTrainedInAnyaShankha == true) anyaVaadya += "Shankha,";
+    if (_isTrainedInAnyaSwarad == true) anyaVaadya += "Swarada,";
+    if (_isTrainedInAnyaTurya == true) anyaVaadya += "Turya,";
+    if (_isTrainedInAnyaVanshi == true) anyaVaadya += "Vanshi,";
+    if (_isTrainedInAnyaVenu == true) anyaVaadya += "Venu,";
+
+    anyaVaadya = anyaVaadya == "" ? null : anyaVaadya.substring(0, anyaVaadya.length - 1);
+    String? educationOrgName = "";
+
+    if (_categoryValue != null) {
+      if (_categoryValue!.code == "School Student") {
+        educationOrgName = _schoolNameCntrl.text.isEmpty ? null : _schoolNameCntrl.text;
+        _collegeID == null;
+      } else if (_categoryValue!.code == 'Jr College') {
+        _collegeID == null;
+        educationOrgName = _collegeOthrNameCntrl.text.isEmpty ? null : _collegeOthrNameCntrl.text;
+      } else if (_categoryValue!.code == 'Senior College' ||
+          _categoryValue!.code == 'Post Graduate' ||
+          _categoryValue!.code == 'Professional Studies' ||
+          _categoryValue!.code == 'Correspondence Course') {
+        educationOrgName = "";
+      }
+    }
+
+    String? _weeklyOffDay = "";
+    if (_isSun == true) _weeklyOffDay = _weeklyOffDay + "0,";
+    if (_isMon == true) _weeklyOffDay = _weeklyOffDay + "1,";
+    if (_isTue == true) _weeklyOffDay = _weeklyOffDay + "2,";
+    if (_isWed == true) _weeklyOffDay = _weeklyOffDay + "3,";
+    if (_isThu == true) _weeklyOffDay = _weeklyOffDay + "4,";
+    if (_isFri == true) _weeklyOffDay = _weeklyOffDay + "5,";
+    if (_isSat == true) _weeklyOffDay = _weeklyOffDay + "6,";
+    //
+    var areaOfInterestIDs = _areaOfInterestForSearch.where((data) => data.isSelected == true).map((data) => data.staticID.toString()).join(',');
+
+    var areaOfExpertiseIDs = _areaOfExpertiseForSearch.where((data) => data.isSelected == true).map((data) => data.staticID.toString()).join(',');
+
+    _weeklyOffDay = _weeklyOffDay == "" ? null : _weeklyOffDay.substring(0, _weeklyOffDay.length - 1);
+    print("_geoUnitsValue  $_geoUnitsValue");
+    var inputData = json.encode({
+      "AppUserID": Statics.userDetails["userID"],
+      "SearchCriteria": _searchController.text.isEmpty ? null : _searchController.text.trim(),
+      "BloodGroupID": _bldGrpvalue == "" ? null : _bldGrpvalue,
+      "MotherTongueID": _mthrTngvalue == "" ? null : _mthrTngvalue,
+      "ShaakhaaExperienceYearID": _shaakhaSanchalanvalue == "" ? null : _shaakhaSanchalanvalue,
+      "GeoUnitID": context.read<GeoHierarchyController>().deepestSelectedGeoUnitId,
+      "IsPratidnyit": _isPratidnyit,
+      "PratidnyaYear": _pratidnyaYearCtrl.text.isEmpty ? null : _pratidnyaYearCtrl.text,
+      "IsGanaveshComplete": _isGanveshComplete,
+      "NoCap": _noCap,
+      "NoShirt": _noShirt,
+      "NoPant": _noPant,
+      "NoBelt": _noBelt,
+      "NoShoes": _noShoes,
+      "NoSocks": _noSocks,
+      "NoDanda": _noDanda,
+      "VehicleType": _vehicleValue == "" ? null : _vehicleValue,
+      "HasDriver": _hasVehicleDriver,
+      "SanghaShikshanCode": _sanghaShikshaVarsha == "" ? null : _sanghaShikshaVarsha,
+      "SanghaShikshanYearFrom": _shikshaFromYearCntrl.text.isEmpty ? null : _shikshaFromYearCntrl.text,
+      "SanghaShikshanYearTo": _shikshaToYearCntrl.text.isEmpty ? null : _shikshaToYearCntrl.text,
+      "HasBeenOTCShikshak": _hasBeenShikshak,
+      "MukhyaShaaririkVishayCodes": mukhyaVishay == "" ? null : mukhyaVishay,
+      "AnyaShaaririkVishayCodes": anyaVishay == "" ? null : anyaVishay,
+      "PrathamVaadyaCodes": prathamVaadya == "" ? null : prathamVaadya,
+      "DwitiyaVaadyaCodes": dwitiyaVaadya == "" ? null : dwitiyaVaadya,
+      "TrutiyaVaadyaCodes": trutiyaVaadya == "" ? null : trutiyaVaadya,
+      "AnyaVaadyaCodes": anyaVaadya == "" ? null : anyaVaadya,
+      "IsUnderstandLipiPrathamVaadya": _isPrathamLipi,
+      "IsUnderstandLipiDwitiyaVaadya": _isDwitiyaLipi,
+      "IsUnderstandLipiTrutiyaVaadya": _isTrutiyaLipi,
+      "IsUnderstandLipiAnyaVaadya": _isAnyaLipi,
+      "RachanaaCountPrathamVaadya": _rachanaaCountPrathamCntrl.text.isEmpty ? null : _rachanaaCountPrathamCntrl.text,
+      "RachanaaCountDwitiyaVaadya": _rachanaaCountDwitiyaCntrl.text.isEmpty ? null : _rachanaaCountDwitiyaCntrl.text,
+      "RachanaaCountTrutiyaVaadya": _rachanaaCountTrutiyaCntrl.text.isEmpty ? null : _rachanaaCountTrutiyaCntrl.text,
+      "RachanaaCountAnyaVaadya": _rachanaaCountAnyaCntrl.text.isEmpty ? null : _rachanaaCountAnyaCntrl.text,
+      "OccupationCategoryID": _categoryValue == null ? null : _categoryValue!.staticID,
+      "EducationUniversityID": _educationUniversityID,
+      "EducationUniversityName": _educationUniversityNameCntrl.text.trim() != "Other"
+          ? null
+          : _educationOthrUniversityNameCntrl.text.trim() == ""
+              ? null
+              : _educationOthrUniversityNameCntrl.text,
+      "EducationInstitutionID": _collegeID,
+      "EducationInstitutionName": educationOrgName == "" ? null : educationOrgName,
+      "EducationProgramID": _educationProgramID,
+      "EducationProgramName": _educationProgramName.text.trim() != "Other"
+          ? null
+          : _educationOthrProgramName.text.trim() == ""
+              ? null
+              : _educationOthrProgramName.text,
+      "EducationCourseID": _educationCourseID,
+      "EducationCourseName": _educationCourseName.text.trim() != "Other"
+          ? null
+          : _educationOthrCourseName.text.trim() == ""
+              ? null
+              : _educationOthrCourseName.text,
+      "EducationStandardID": _standardValue == null ? null : _standardValue!.staticID,
+      "EducationStandardName": _standardValue != null && _standardValue!.code == "Other"
+          ? _educationOthrStandardNameCntrl.text.trim() == ""
+              ? null
+              : _educationStandardNameCntrl.text
+          : null,
+      "GovernmentDepartment": _govtDeptCtrl.text.isEmpty ? null : _govtDeptCtrl.text,
+      "Designation": null,
+      "OfficeLocation": _officeLocationCtrl.text.isEmpty ? null : _officeLocationCtrl.text,
+      "WeeklyOffDayIDs": _weeklyOffDay,
+      "OrganizationName": _organizationNameCtrl.text.isEmpty ? null : _organizationNameCtrl.text,
+      "IndustryVertical": _industrialVerticalCtrl.text.isEmpty ? null : _industrialVerticalCtrl.text,
+      "OrganizationAtRetirement": _organizationAtRetirementCtrl.text.isEmpty ? null : _organizationAtRetirementCtrl.text,
+      "DesignationAtRetirement": _desgAtRetirementCtrl.text.isEmpty ? null : _desgAtRetirementCtrl.text,
+      "DepartmentAtRetirement": _deptAtRetirementCtrl.text.isEmpty ? null : _deptAtRetirementCtrl.text,
+      "GatividhiForID": _gatividhiValue,
+      "DaayitvaForID": _daayitvaForValue == null ? null : _daayitvaForValue!.staticID,
+      "DaayitvaID": _daayitvaValue == "" ? null : _daayitvaValue,
+      "DaayitvaLevelID": _levelValue == "" ? null : _levelValue,
+      "DaayitvaGeoUnitID": _geoUnitsValue == "" ? null : _geoUnitsValue,
+      // "DaayitvaGeoUnitID": geoUnitID == "" ? null : geoUnitID,
+      "IsNoDaayitva": _noDaayitva,
+      "IsPravaasi": _pravaasi,
+      "SanghaPreritSansthaaID": _preritSansthaValue == "" ? null : _preritSansthaValue,
+      "SocialOrganizationName": _othOrgNameCtrl.text.isEmpty ? null : _othOrgNameCtrl.text,
+      "SortOrder": _sortingOnValue == "Name" ? "FullName" : "SwayamsevakID",
+//
+      "HasBeenVistaarak": _wasVistaarak,
+      "HasBeenPrachaarak": _wasPrachaarak,
+      //
+      "HasShaakhaaSanchaalanExperience": _hasShaakhaaExperience,
+      "HasBaalShaakhaaExperience": _hasBaalShaakhaaExperience,
+      "HasTarunVidyaarthiShaakhaaExperience": _hasTarunVidShaakhaaExperience,
+      "HasTarunVyavasaayeeShaakhaaExperience": _hasTarunVyavShaakhaaExperience,
+      "HasProudhaVyavasaayeeShaakhaaExperience": _hasProudhaVyavShaakhaaExperience,
+      //
+      "HasFacebook": _isfb,
+      "HasInstagram": _isinsta,
+      "HasTwitter": _istwt,
+      "FacebookUsage": _fbUsage,
+      "InstagramUsage": _instaUsage,
+      "TwitterUsage": _twtUsage,
+      //
+      "AreaOfInterestIDs": areaOfInterestIDs.trim() == '' ? null : areaOfInterestIDs,
+      "AreaOfExpertiseIDs": areaOfExpertiseIDs.trim() == '' ? null : areaOfExpertiseIDs,
+      //
+      "shishu": _shishu,
+      "baal": _baal,
+      "vidhyarthi": _tarunVidyarthi,
+      "vyavsai": _taarunVyavsai,
+      "proudhvyavsai": _prudhVyavsai,
+      "notavaiable": _isDobAvail,
+    });
+    return inputData;
+  }
+
+  Future<List<SwayamsevakSearchItemModel>> _getSwList([String strType = "Search"]) async {
     bool isConnected = await Statics.isInternetConnected();
     if (isConnected) {
-      String? mukhyaVishay = "";
-      String? anyaVishay = "";
+      String inputData = _buildSearchInputJson();
+      return SwayamsevakProvider().getSwayamsevaks(inputData);
+    } else {
+      Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+      return [];
+    }
+  }
 
-      if (_isTrainedInMukhyaDanda == true) mukhyaVishay += "Danda,";
-      if (_isTrainedInMukhyaDandaYuddha == true) mukhyaVishay += "DandaYuddha,";
-      if (_isTrainedInMukhyaNiyuddha == true) mukhyaVishay += "Niyuddha,";
-      if (_isTrainedInMukhyaPadavinyas == true) mukhyaVishay += "PadaVinyaas,";
-      if (_isTrainedInMukhyaYogaasan == true) mukhyaVishay += "Yogaasan,";
-      if (_isTrainedInMukhyaYogachaap == true) mukhyaVishay += "YogaChaap,";
-      if (_isTrainedInMukhyaYog == true) mukhyaVishay += "Yog,";
-      if (_isTrainedInMukhyaYashti == true) mukhyaVishay += "Yashti,";
-
-      mukhyaVishay = mukhyaVishay == "" ? null : mukhyaVishay.substring(0, mukhyaVishay.length - 1);
-
-      if (_isTrainedInAnyaDanda == true) anyaVishay += "Danda,";
-      if (_isTrainedInAnyaDandaYuddha == true) anyaVishay += "DandaYuddha,";
-      if (_isTrainedInAnyaNiyuddha == true) anyaVishay += "Niyuddha,";
-      if (_isTrainedInAnyaPadavinyas == true) anyaVishay += "PadaVinyaas,";
-      if (_isTrainedInAnyaYogaasan == true) anyaVishay += "Yogaasan,";
-      if (_isTrainedInAnyaYogachaap == true) anyaVishay += "YogaChaap,";
-      if (_isTrainedInAnyaYog == true) anyaVishay += "Yog,";
-      if (_isTrainedInAnyaYashti == true) anyaVishay += "Yashti,";
-
-      anyaVishay = anyaVishay == "" ? null : anyaVishay.substring(0, anyaVishay.length - 1);
-
-      String? prathamVaadya = "";
-      if (_isTrainedInPrathamAanak == true) prathamVaadya += "Aanak,";
-      if (_isTrainedInPrathamGomukha == true) prathamVaadya += "Gomukha,";
-      if (_isTrainedInPrathamNaagaanga == true) prathamVaadya += "Naagaanga,";
-      if (_isTrainedInPrathamShankha == true) prathamVaadya += "Shankha,";
-      if (_isTrainedInPrathamSwarad == true) prathamVaadya += "Swarada,";
-      if (_isTrainedInPrathamTurya == true) prathamVaadya += "Turya,";
-      if (_isTrainedInPrathamVanshi == true) prathamVaadya += "Vanshi,";
-      if (_isTrainedInPrathamVenu == true) prathamVaadya += "Venu,";
-
-      prathamVaadya = prathamVaadya == "" ? null : prathamVaadya.substring(0, prathamVaadya.length - 1);
-
-      String? dwitiyaVaadya = "";
-      if (_isTrainedInDwitiyaAanak == true) dwitiyaVaadya += "Aanak,";
-      if (_isTrainedInDwitiyaGomukha == true) dwitiyaVaadya += "Gomukha,";
-      if (_isTrainedInDwitiyaNaagaanga == true) dwitiyaVaadya += "Naagaanga,";
-      if (_isTrainedInDwitiyaShankha == true) dwitiyaVaadya += "Shankha,";
-      if (_isTrainedInDwitiyaSwarad == true) dwitiyaVaadya += "Swarada,";
-      if (_isTrainedInDwitiyaTurya == true) dwitiyaVaadya += "Turya,";
-      if (_isTrainedInDwitiyaVanshi == true) dwitiyaVaadya += "Vanshi,";
-      if (_isTrainedInDwitiyaVenu == true) dwitiyaVaadya += "Venu,";
-
-      dwitiyaVaadya = dwitiyaVaadya == "" ? null : dwitiyaVaadya.substring(0, dwitiyaVaadya.length - 1);
-
-      String? trutiyaVaadya = "";
-      if (_isTrainedInTrutiyaAanak == true) trutiyaVaadya += "Aanak,";
-      if (_isTrainedInTrutiyaGomukha == true) trutiyaVaadya += "Gomukha,";
-      if (_isTrainedInTrutiyaNaagaanga == true) trutiyaVaadya += "Naagaanga,";
-      if (_isTrainedInTrutiyaShankha == true) trutiyaVaadya += "Shankha,";
-      if (_isTrainedInTrutiyaSwarad == true) trutiyaVaadya += "Swarada,";
-      if (_isTrainedInTrutiyaTurya == true) trutiyaVaadya += "Turya,";
-      if (_isTrainedInTrutiyaVanshi == true) trutiyaVaadya += "Vanshi,";
-      if (_isTrainedInTrutiyaVenu == true) trutiyaVaadya += "Venu,";
-
-      trutiyaVaadya = trutiyaVaadya == "" ? null : trutiyaVaadya.substring(0, trutiyaVaadya.length - 1);
-
-      String? anyaVaadya = "";
-      if (_isTrainedInAnyaAanak == true) anyaVaadya += "Aanak,";
-      if (_isTrainedInAnyaGomukha == true) anyaVaadya += "Gomukha,";
-      if (_isTrainedInAnyaNaagaanga == true) anyaVaadya += "Naagaanga,";
-      if (_isTrainedInAnyaShankha == true) anyaVaadya += "Shankha,";
-      if (_isTrainedInAnyaSwarad == true) anyaVaadya += "Swarada,";
-      if (_isTrainedInAnyaTurya == true) anyaVaadya += "Turya,";
-      if (_isTrainedInAnyaVanshi == true) anyaVaadya += "Vanshi,";
-      if (_isTrainedInAnyaVenu == true) anyaVaadya += "Venu,";
-
-      anyaVaadya = anyaVaadya == "" ? null : anyaVaadya.substring(0, anyaVaadya.length - 1);
-      String? educationOrgName = "";
-
-      if (_categoryValue != null) {
-        if (_categoryValue!.code == "School Student") {
-          educationOrgName = _schoolNameCntrl.text.isEmpty ? null : _schoolNameCntrl.text;
-          _collegeID == null;
-        } else if (_categoryValue!.code == 'Jr College') {
-          _collegeID == null;
-          educationOrgName = _collegeOthrNameCntrl.text.isEmpty ? null : _collegeOthrNameCntrl.text;
-        } else if (_categoryValue!.code == 'Senior College' ||
-            _categoryValue!.code == 'Post Graduate' ||
-            _categoryValue!.code == 'Professional Studies' ||
-            _categoryValue!.code == 'Correspondence Course') {
-          educationOrgName = "";
-        }
-      }
-
-      String? _weeklyOffDay = "";
-      if (_isSun == true) _weeklyOffDay = _weeklyOffDay + "0,";
-      if (_isMon == true) _weeklyOffDay = _weeklyOffDay + "1,";
-      if (_isTue == true) _weeklyOffDay = _weeklyOffDay + "2,";
-      if (_isWed == true) _weeklyOffDay = _weeklyOffDay + "3,";
-      if (_isThu == true) _weeklyOffDay = _weeklyOffDay + "4,";
-      if (_isFri == true) _weeklyOffDay = _weeklyOffDay + "5,";
-      if (_isSat == true) _weeklyOffDay = _weeklyOffDay + "6,";
-      //
-      var areaOfInterestIDs = _areaOfInterestForSearch.where((data) => data.isSelected == true).map((data) => data.staticID.toString()).join(',');
-
-      var areaOfExpertiseIDs = _areaOfExpertiseForSearch.where((data) => data.isSelected == true).map((data) => data.staticID.toString()).join(',');
-
-      _weeklyOffDay = _weeklyOffDay == "" ? null : _weeklyOffDay.substring(0, _weeklyOffDay.length - 1);
-      print("_geoUnitsValue  $_geoUnitsValue");
-      var inputData = json.encode({
-        "AppUserID": Statics.userDetails["userID"],
-        "SearchCriteria": _searchController.text.isEmpty ? null : _searchController.text.trim(),
-        "BloodGroupID": _bldGrpvalue == "" ? null : _bldGrpvalue,
-        "MotherTongueID": _mthrTngvalue == "" ? null : _mthrTngvalue,
-        "ShaakhaaExperienceYearID": _shaakhaSanchalanvalue == "" ? null : _shaakhaSanchalanvalue,
-        "GeoUnitID": context.read<GeoHierarchyController>().deepestSelectedGeoUnitId,
-        "IsPratidnyit": _isPratidnyit,
-        "PratidnyaYear": _pratidnyaYearCtrl.text.isEmpty ? null : _pratidnyaYearCtrl.text,
-        "IsGanaveshComplete": _isGanveshComplete,
-        "NoCap": _noCap,
-        "NoShirt": _noShirt,
-        "NoPant": _noPant,
-        "NoBelt": _noBelt,
-        "NoShoes": _noShoes,
-        "NoSocks": _noSocks,
-        "NoDanda": _noDanda,
-        "VehicleType": _vehicleValue == "" ? null : _vehicleValue,
-        "HasDriver": _hasVehicleDriver,
-        "SanghaShikshanCode": _sanghaShikshaVarsha == "" ? null : _sanghaShikshaVarsha,
-        "SanghaShikshanYearFrom": _shikshaFromYearCntrl.text.isEmpty ? null : _shikshaFromYearCntrl.text,
-        "SanghaShikshanYearTo": _shikshaToYearCntrl.text.isEmpty ? null : _shikshaToYearCntrl.text,
-        "HasBeenOTCShikshak": _hasBeenShikshak,
-        "MukhyaShaaririkVishayCodes": mukhyaVishay == "" ? null : mukhyaVishay,
-        "AnyaShaaririkVishayCodes": anyaVishay == "" ? null : anyaVishay,
-        "PrathamVaadyaCodes": prathamVaadya == "" ? null : prathamVaadya,
-        "DwitiyaVaadyaCodes": dwitiyaVaadya == "" ? null : dwitiyaVaadya,
-        "TrutiyaVaadyaCodes": trutiyaVaadya == "" ? null : trutiyaVaadya,
-        "AnyaVaadyaCodes": anyaVaadya == "" ? null : anyaVaadya,
-        "IsUnderstandLipiPrathamVaadya": _isPrathamLipi,
-        "IsUnderstandLipiDwitiyaVaadya": _isDwitiyaLipi,
-        "IsUnderstandLipiTrutiyaVaadya": _isTrutiyaLipi,
-        "IsUnderstandLipiAnyaVaadya": _isAnyaLipi,
-        "RachanaaCountPrathamVaadya": _rachanaaCountPrathamCntrl.text.isEmpty ? null : _rachanaaCountPrathamCntrl.text,
-        "RachanaaCountDwitiyaVaadya": _rachanaaCountDwitiyaCntrl.text.isEmpty ? null : _rachanaaCountDwitiyaCntrl.text,
-        "RachanaaCountTrutiyaVaadya": _rachanaaCountTrutiyaCntrl.text.isEmpty ? null : _rachanaaCountTrutiyaCntrl.text,
-        "RachanaaCountAnyaVaadya": _rachanaaCountAnyaCntrl.text.isEmpty ? null : _rachanaaCountAnyaCntrl.text,
-        "OccupationCategoryID": _categoryValue == null ? null : _categoryValue!.staticID,
-        "EducationUniversityID": _educationUniversityID,
-        "EducationUniversityName": _educationUniversityNameCntrl.text.trim() != "Other"
-            ? null
-            : _educationOthrUniversityNameCntrl.text.trim() == ""
-                ? null
-                : _educationOthrUniversityNameCntrl.text,
-        "EducationInstitutionID": _collegeID,
-        "EducationInstitutionName": educationOrgName == "" ? null : educationOrgName,
-        "EducationProgramID": _educationProgramID,
-        "EducationProgramName": _educationProgramName.text.trim() != "Other"
-            ? null
-            : _educationOthrProgramName.text.trim() == ""
-                ? null
-                : _educationOthrProgramName.text,
-        "EducationCourseID": _educationCourseID,
-        "EducationCourseName": _educationCourseName.text.trim() != "Other"
-            ? null
-            : _educationOthrCourseName.text.trim() == ""
-                ? null
-                : _educationOthrCourseName.text,
-        "EducationStandardID": _standardValue == null ? null : _standardValue!.staticID,
-        "EducationStandardName": _standardValue != null && _standardValue!.code == "Other"
-            ? _educationOthrStandardNameCntrl.text.trim() == ""
-                ? null
-                : _educationStandardNameCntrl.text
-            : null,
-        "GovernmentDepartment": _govtDeptCtrl.text.isEmpty ? null : _govtDeptCtrl.text,
-        "Designation": null,
-        "OfficeLocation": _officeLocationCtrl.text.isEmpty ? null : _officeLocationCtrl.text,
-        "WeeklyOffDayIDs": _weeklyOffDay,
-        "OrganizationName": _organizationNameCtrl.text.isEmpty ? null : _organizationNameCtrl.text,
-        "IndustryVertical": _industrialVerticalCtrl.text.isEmpty ? null : _industrialVerticalCtrl.text,
-        "OrganizationAtRetirement": _organizationAtRetirementCtrl.text.isEmpty ? null : _organizationAtRetirementCtrl.text,
-        "DesignationAtRetirement": _desgAtRetirementCtrl.text.isEmpty ? null : _desgAtRetirementCtrl.text,
-        "DepartmentAtRetirement": _deptAtRetirementCtrl.text.isEmpty ? null : _deptAtRetirementCtrl.text,
-        "GatividhiForID": _gatividhiValue,
-        "DaayitvaForID": _daayitvaForValue == null ? null : _daayitvaForValue!.staticID,
-        "DaayitvaID": _daayitvaValue == "" ? null : _daayitvaValue,
-        "DaayitvaLevelID": _levelValue == "" ? null : _levelValue,
-        "DaayitvaGeoUnitID": _geoUnitsValue == "" ? null : _geoUnitsValue,
-        // "DaayitvaGeoUnitID": geoUnitID == "" ? null : geoUnitID,
-        "IsNoDaayitva": _noDaayitva,
-        "IsPravaasi": _pravaasi,
-        "SanghaPreritSansthaaID": _preritSansthaValue == "" ? null : _preritSansthaValue,
-        "SocialOrganizationName": _othOrgNameCtrl.text.isEmpty ? null : _othOrgNameCtrl.text,
-        "SortOrder": _sortingOnValue == "Name" ? "FullName" : "SwayamsevakID",
-//
-        "HasBeenVistaarak": _wasVistaarak,
-        "HasBeenPrachaarak": _wasPrachaarak,
-        //
-        "HasShaakhaaSanchaalanExperience": _hasShaakhaaExperience,
-        "HasBaalShaakhaaExperience": _hasBaalShaakhaaExperience,
-        "HasTarunVidyaarthiShaakhaaExperience": _hasTarunVidShaakhaaExperience,
-        "HasTarunVyavasaayeeShaakhaaExperience": _hasTarunVyavShaakhaaExperience,
-        "HasProudhaVyavasaayeeShaakhaaExperience": _hasProudhaVyavShaakhaaExperience,
-        //
-        "HasFacebook": _isfb,
-        "HasInstagram": _isinsta,
-        "HasTwitter": _istwt,
-        "FacebookUsage": _fbUsage,
-        "InstagramUsage": _instaUsage,
-        "TwitterUsage": _twtUsage,
-        //
-        "AreaOfInterestIDs": areaOfInterestIDs.trim() == '' ? null : areaOfInterestIDs,
-        "AreaOfExpertiseIDs": areaOfExpertiseIDs.trim() == '' ? null : areaOfExpertiseIDs,
-        //
-        "shishu": _shishu,
-        "baal": _baal,
-        "vidhyarthi": _tarunVidyarthi,
-        "vyavsai": _taarunVyavsai,
-        "proudhvyavsai": _prudhVyavsai,
-        "notavaiable": _isDobAvail,
-      });
-      if (strType == "Search")
-        return SwayamsevakProvider().getSwayamsevaks(inputData);
-      else if (strType == "Export") log('getSwayamsevaksForExport() Swayamsevaks - ' + inputData);
+  Future<List<dynamic>> _getSwExportList() async {
+    bool isConnected = await Statics.isInternetConnected();
+    if (isConnected) {
+      String inputData = _buildSearchInputJson();
+      log('getSwayamsevaksForExport() Swayamsevaks - ' + inputData);
       return SwayamsevakProvider().getSwayamsevaksForExport(inputData);
     } else {
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
@@ -2064,16 +2086,16 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   void _getCsv() async {
     FocusManager.instance.primaryFocus?.unfocus();
     // NEW: nothing selected -> stop here
-    if (strSwId == null || strSwId!.isEmpty) {
+    if (_selectedSwayamsevaks.isEmpty) {
       Statics.showToast("Please select Swayamsevak first");
       return;
     }
     setState(() {
       _isSearching = true;
     });
-    List<dynamic> dataList = await _getSwList("Export");
+    List<dynamic> dataList = await _getSwExportList();
     // NEW: keep only the selected people
-    final selectedIds = strSwId!.toSet();
+    final selectedIds = _selectedSwayamsevaks.keys.map((k) => k.toString()).toSet();
     log('Selected IDs: $selectedIds');
     dataList = dataList.where((d) {
       final id = (d["BasicInfo"]?["SwayamsevakID"] ?? d["SwayamsevakID"])?.toString();
@@ -2261,38 +2283,40 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       row.add(data["BasicInfo"]["FullName"].toString());
       row.add(data["BasicInfo"]["MobileNumber"].toString());
       row.add(data["BasicInfo"]["Email"].toString());
-      row.add(data["BasicInfo"]["LinkedGeoUnitName"] == null ? "" : data["BasicInfo"]["LinkedGeoUnitName"].toString());
-      row.add(data["BasicInfo"]["LinkedShaakhaaName"] == null ? "" : data["BasicInfo"]["LinkedShaakhaaName"].toString());
-      row.add(data["BasicInfo"]["PreferredLanguageCode"] == null ? "" : data["BasicInfo"]["PreferredLanguageCode"].toString());
-      row.add(data["BasicInfo"]["CanUseApp"] == null
-          ? ""
-          : data["BasicInfo"]["CanUseApp"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["CurrentDaayitva"]["DaayitvaGeoUnitName"] == null ? "" : data["CurrentDaayitva"]["DaayitvaGeoUnitName"].toString());
-      row.add(data["CurrentDaayitva"]["LevelName"] == null ? "" : data["CurrentDaayitva"]["LevelName"].toString());
-      row.add(data["CurrentDaayitva"]["DaayitvaName"] == null ? "" : data["CurrentDaayitva"]["DaayitvaName"].toString());
-      row.add(data["CurrentDaayitva"]["StartYear"] == null ? "" : data["CurrentDaayitva"]["StartYear"].toString());
-      row.add(data["CurrentDaayitva"]["AayaamName"] == null ? "" : data["CurrentDaayitva"]["AayaamName"].toString());
-      row.add(data["CurrentDaayitva"]["GatividhiName"] == null ? "" : data["CurrentDaayitva"]["GatividhiName"].toString());
+      row.add(data["BasicInfo"]["LinkedGeoUnitName"] == null ? "--" : data["BasicInfo"]["LinkedGeoUnitName"].toString());
+      row.add(data["BasicInfo"]["LinkedShaakhaaName"] == null ? "--" : data["BasicInfo"]["LinkedShaakhaaName"].toString());
+      row.add(data["BasicInfo"]["PreferredLanguageCode"] == null ? "--" : data["BasicInfo"]["PreferredLanguageCode"].toString());
+      row.add(Statics.getLabel(
+          data["BasicInfo"]["CanUseApp"] == null
+              ? "--"
+              : data["BasicInfo"]["CanUseApp"] == true
+                  ? "ConfirmationYes"
+                  : "ConfirmationNo",
+          returnKey: true));
+      row.add(data["CurrentDaayitva"]["DaayitvaGeoUnitName"] == null ? "--" : data["CurrentDaayitva"]["DaayitvaGeoUnitName"].toString());
+      row.add(data["CurrentDaayitva"]["LevelName"] == null ? "--" : data["CurrentDaayitva"]["LevelName"].toString());
+      row.add(data["CurrentDaayitva"]["DaayitvaName"] == null ? "--" : data["CurrentDaayitva"]["DaayitvaName"].toString());
+      row.add(data["CurrentDaayitva"]["StartYear"] == null ? "--" : data["CurrentDaayitva"]["StartYear"].toString());
+      row.add(data["CurrentDaayitva"]["AayaamName"] == null ? "--" : data["CurrentDaayitva"]["AayaamName"].toString());
+      row.add(data["CurrentDaayitva"]["GatividhiName"] == null ? "--" : data["CurrentDaayitva"]["GatividhiName"].toString());
 
-      row.add(data["OtherInfo"]["CurrentAddressLine1"] == null ? "" : data["OtherInfo"]["CurrentAddressLine1"].toString());
-      row.add(data["OtherInfo"]["CurrentAddressLine2"] == null ? "" : data["OtherInfo"]["CurrentAddressLine2"].toString());
-      row.add(data["OtherInfo"]["CurrentGraamName"] == null ? "" : data["OtherInfo"]["CurrentGraamName"].toString());
-      row.add(data["OtherInfo"]["CurrentPostOffice"] == null ? "" : data["OtherInfo"]["CurrentPostOffice"].toString());
-      row.add(data["OtherInfo"]["CurrentCity"] == null ? "" : data["OtherInfo"]["CurrentCity"].toString());
-      row.add(data["OtherInfo"]["CurrentDistrict"] == null ? "" : data["OtherInfo"]["CurrentDistrict"].toString());
-      row.add(data["OtherInfo"]["CurrentPinCode"] == null ? "" : data["OtherInfo"]["CurrentPinCode"].toString());
-      row.add(data["OtherInfo"]["CurrentStateName"] == null ? "" : data["OtherInfo"]["CurrentStateName"].toString());
+      row.add(data["OtherInfo"]["CurrentAddressLine1"] == null ? "--" : data["OtherInfo"]["CurrentAddressLine1"].toString());
+      row.add(data["OtherInfo"]["CurrentAddressLine2"] == null ? "--" : data["OtherInfo"]["CurrentAddressLine2"].toString());
+      row.add(data["OtherInfo"]["CurrentGraamName"] == null ? "--" : data["OtherInfo"]["CurrentGraamName"].toString());
+      row.add(data["OtherInfo"]["CurrentPostOffice"] == null ? "--" : data["OtherInfo"]["CurrentPostOffice"].toString());
+      row.add(data["OtherInfo"]["CurrentCity"] == null ? "--" : data["OtherInfo"]["CurrentCity"].toString());
+      row.add(data["OtherInfo"]["CurrentDistrict"] == null ? "--" : data["OtherInfo"]["CurrentDistrict"].toString());
+      row.add(data["OtherInfo"]["CurrentPinCode"] == null ? "--" : data["OtherInfo"]["CurrentPinCode"].toString());
+      row.add(data["OtherInfo"]["CurrentStateName"] == null ? "--" : data["OtherInfo"]["CurrentStateName"].toString());
 
-      row.add(data["OtherInfo"]["PermanentAddressLine1"] == null ? "" : data["OtherInfo"]["PermanentAddressLine1"].toString());
-      row.add(data["OtherInfo"]["PermanentAddressLine2"] == null ? "" : data["OtherInfo"]["PermanentAddressLine2"].toString());
-      row.add(data["OtherInfo"]["PermanentGraamName"] == null ? "" : data["OtherInfo"]["PermanentGraamName"].toString());
-      row.add(data["OtherInfo"]["PermanentPostOffice"] == null ? "" : data["OtherInfo"]["PermanentPostOffice"].toString());
-      row.add(data["OtherInfo"]["PermanentCity"] == null ? "" : data["OtherInfo"]["PermanentCity"].toString());
-      row.add(data["OtherInfo"]["PermanentDistrict"] == null ? "" : data["OtherInfo"]["PermanentDistrict"].toString());
-      row.add(data["OtherInfo"]["PermanentPinCode"] == null ? "" : data["OtherInfo"]["PermanentPinCode"].toString());
-      row.add(data["OtherInfo"]["PermanentStateName"] == null ? "" : data["OtherInfo"]["PermanentStateName"].toString());
+      row.add(data["OtherInfo"]["PermanentAddressLine1"] == null ? "--" : data["OtherInfo"]["PermanentAddressLine1"].toString());
+      row.add(data["OtherInfo"]["PermanentAddressLine2"] == null ? "--" : data["OtherInfo"]["PermanentAddressLine2"].toString());
+      row.add(data["OtherInfo"]["PermanentGraamName"] == null ? "--" : data["OtherInfo"]["PermanentGraamName"].toString());
+      row.add(data["OtherInfo"]["PermanentPostOffice"] == null ? "--" : data["OtherInfo"]["PermanentPostOffice"].toString());
+      row.add(data["OtherInfo"]["PermanentCity"] == null ? "--" : data["OtherInfo"]["PermanentCity"].toString());
+      row.add(data["OtherInfo"]["PermanentDistrict"] == null ? "--" : data["OtherInfo"]["PermanentDistrict"].toString());
+      row.add(data["OtherInfo"]["PermanentPinCode"] == null ? "--" : data["OtherInfo"]["PermanentPinCode"].toString());
+      row.add(data["OtherInfo"]["PermanentStateName"] == null ? "--" : data["OtherInfo"]["PermanentStateName"].toString());
 
       row.add(data["OtherInfo"]["SecondaryMobileNumber"].toString());
       row.add(data["OtherInfo"]["OfficePhoneNumber"].toString());
@@ -2303,82 +2327,84 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       row.add(data["OtherInfo"]["InstagramHandle"].toString());
       row.add(data["OtherInfo"]["KooHandle"] ?? "");
 
-      row.add(data["OtherInfo"]["IsPratidnyit"] == null
-          ? ""
-          : data["OtherInfo"]["IsPratidnyit"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["PratidnyaYear"] == null ? "" : data["OtherInfo"]["PratidnyaYear"].toString());
+      row.add(Statics.getLabel(
+          data["OtherInfo"]["IsPratidnyit"] == null
+              ? "--"
+              : data["OtherInfo"]["IsPratidnyit"] == true
+                  ? "ConfirmationYes"
+                  : "ConfirmationNo",
+          returnKey: true));
+      row.add(data["OtherInfo"]["PratidnyaYear"] == null ? "--" : data["OtherInfo"]["PratidnyaYear"].toString());
 
-      row.add(data["OtherInfo"]["IsGanaveshComplete"] == null
-          ? ""
+      row.add(Statics.getLabel(data["OtherInfo"]["IsGanaveshComplete"] == null
+          ? "--"
           : data["OtherInfo"]["IsGanaveshComplete"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["HasCap"] == null
-          ? ""
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
+      row.add(Statics.getLabel(data["OtherInfo"]["HasCap"] == null
+          ? "--"
           : data["OtherInfo"]["HasCap"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["HasShirt"] == null
-          ? ""
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
+      row.add(Statics.getLabel(data["OtherInfo"]["HasShirt"] == null
+          ? "--"
           : data["OtherInfo"]["HasShirt"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["HasPant"] == null
-          ? ""
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
+      row.add(Statics.getLabel(data["OtherInfo"]["HasPant"] == null
+          ? "--"
           : data["OtherInfo"]["HasPant"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["HasBelt"] == null
-          ? ""
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
+      row.add(Statics.getLabel(data["OtherInfo"]["HasBelt"] == null
+          ? "--"
           : data["OtherInfo"]["HasBelt"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["HasShoes"] == null
-          ? ""
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
+      row.add(Statics.getLabel(data["OtherInfo"]["HasShoes"] == null
+          ? "--"
           : data["OtherInfo"]["HasShoes"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["HasSocks"] == null
-          ? ""
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
+      row.add(Statics.getLabel(data["OtherInfo"]["HasSocks"] == null
+          ? "--"
           : data["OtherInfo"]["HasSocks"] == true
-              ? "Yes"
-              : "No");
-      row.add(data["OtherInfo"]["HasDanda"] == null
-          ? ""
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
+      row.add(Statics.getLabel(data["OtherInfo"]["HasDanda"] == null
+          ? "--"
           : data["OtherInfo"]["HasDanda"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
-      row.add(data["OtherInfo"]["Has2WVehicle"] == null
-          ? ""
+      row.add(Statics.getLabel(data["OtherInfo"]["Has2WVehicle"] == null
+          ? "--"
           : data["OtherInfo"]["Has2WVehicle"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
-      row.add(data["OtherInfo"]["Has3WVehicle"] == null
-          ? ""
+      row.add(Statics.getLabel(data["OtherInfo"]["Has3WVehicle"] == null
+          ? "--"
           : data["OtherInfo"]["Has3WVehicle"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
-      row.add(data["OtherInfo"]["Has4WVehicle"] == null
-          ? ""
+      row.add(Statics.getLabel(data["OtherInfo"]["Has4WVehicle"] == null
+          ? "--"
           : data["OtherInfo"]["Has4WVehicle"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
-      row.add(data["OtherInfo"]["HasVehicleDriver"] == null
-          ? ""
+      row.add(Statics.getLabel(data["OtherInfo"]["HasVehicleDriver"] == null
+          ? "--"
           : data["OtherInfo"]["HasVehicleDriver"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
-      row.add(data["OtherInfo"]["BloodGroupCode"] == null ? "" : data["OtherInfo"]["BloodGroupCode"].toString());
+      row.add(data["OtherInfo"]["BloodGroupCode"] == null ? "--" : data["OtherInfo"]["BloodGroupCode"].toString());
       row.add(data["OtherInfo"]["MotherTongueCode"].toString());
       row.add(data["OtherInfo"]["BirthDateStr"].toString());
-      row.add(data["OtherInfo"]["SanghaPraveshYear"] == null ? "" : data["OtherInfo"]["SanghaPraveshYear"].toString());
+      row.add(data["OtherInfo"]["SanghaPraveshYear"] == null ? "--" : data["OtherInfo"]["SanghaPraveshYear"].toString());
       row.add(data["OtherInfo"]["FacebookUsage"].toString());
       row.add(data["OtherInfo"]["TwitterUsage"].toString());
       row.add(data["OtherInfo"]["KooUsage"].toString());
@@ -2386,21 +2412,21 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       row.add(data["OtherInfo"]["Education"].toString());
       row.add(data["OtherInfo"]["ShaakhaaExperience"].toString());
 
-      row.add(data["OtherInfo"]["SanghaPreritSansthaaName"] == null ? "" : data["OtherInfo"]["SanghaPreritSansthaaName"].toString());
+      row.add(data["OtherInfo"]["SanghaPreritSansthaaName"] == null ? "--" : data["OtherInfo"]["SanghaPreritSansthaaName"].toString());
       row.add(data["OtherInfo"]["SanghaPreritSansthaaDesignation"].toString());
       row.add(data["OtherInfo"]["SanghaPreritSansthaaRemark"].toString());
       row.add(data["OtherInfo"]["OtherSocialOrganizationName"].toString());
       row.add(data["OtherInfo"]["OtherSocialOrganizationDesignation"].toString());
       row.add(data["OtherInfo"]["OtherSocialOrganizationRemark"].toString());
 
-      row.add(data["SanghaShikshan"]["PraathamikYear"] == null ? "" : data["SanghaShikshan"]["PraathamikYear"].toString());
-      row.add(data["SanghaShikshan"]["PrathamVarshaYear"] == null ? "" : data["SanghaShikshan"]["PrathamVarshaYear"].toString());
-      row.add(data["SanghaShikshan"]["DwitiyaVarshaYear"] == null ? "" : data["SanghaShikshan"]["DwitiyaVarshaYear"].toString());
-      row.add(data["SanghaShikshan"]["TrutiyaVarshaYear"] == null ? "" : data["SanghaShikshan"]["TrutiyaVarshaYear"].toString());
-      row.add(data["SanghaShikshan"]["YearsAsPraathamikShikshak"] == null ? "" : data["SanghaShikshan"]["YearsAsPraathamikShikshak"].toString());
-      row.add(data["SanghaShikshan"]["YearsAsPrathamVarshaShikshak"] == null ? "" : data["SanghaShikshan"]["YearsAsPrathamVarshaShikshak"].toString());
-      row.add(data["SanghaShikshan"]["YearsAsDwitiyaVarshaShikshak"] == null ? "" : data["SanghaShikshan"]["YearsAsDwitiyaVarshaShikshak"].toString());
-      row.add(data["SanghaShikshan"]["YearsAsTrutiyaVarshaShikshak"] == null ? "" : data["SanghaShikshan"]["YearsAsTrutiyaVarshaShikshak"].toString());
+      row.add(data["SanghaShikshan"]["PraathamikYear"] == null ? "--" : data["SanghaShikshan"]["PraathamikYear"].toString());
+      row.add(data["SanghaShikshan"]["PrathamVarshaYear"] == null ? "--" : data["SanghaShikshan"]["PrathamVarshaYear"].toString());
+      row.add(data["SanghaShikshan"]["DwitiyaVarshaYear"] == null ? "--" : data["SanghaShikshan"]["DwitiyaVarshaYear"].toString());
+      row.add(data["SanghaShikshan"]["TrutiyaVarshaYear"] == null ? "--" : data["SanghaShikshan"]["TrutiyaVarshaYear"].toString());
+      row.add(data["SanghaShikshan"]["YearsAsPraathamikShikshak"] == null ? "--" : data["SanghaShikshan"]["YearsAsPraathamikShikshak"].toString());
+      row.add(data["SanghaShikshan"]["YearsAsPrathamVarshaShikshak"] == null ? "--" : data["SanghaShikshan"]["YearsAsPrathamVarshaShikshak"].toString());
+      row.add(data["SanghaShikshan"]["YearsAsDwitiyaVarshaShikshak"] == null ? "--" : data["SanghaShikshan"]["YearsAsDwitiyaVarshaShikshak"].toString());
+      row.add(data["SanghaShikshan"]["YearsAsTrutiyaVarshaShikshak"] == null ? "--" : data["SanghaShikshan"]["YearsAsTrutiyaVarshaShikshak"].toString());
 
       row.add(data["AllShaaririkVishay"]["DandaFamiliarity"].toString());
       row.add(data["AllShaaririkVishay"]["NiyuddhaFamiliarity"].toString());
@@ -2410,68 +2436,68 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       row.add(data["AllShaaririkVishay"]["DandaYuddhaFamiliarity"].toString());
 
       row.add(data["AllGhoshVishay"]["VanshiFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["VanshiRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["VanshiRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["VanshiIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["VanshiRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["VanshiRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["VanshiIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["VanshiIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["AllGhoshVishay"]["VenuFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["VenuRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["VenuRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["VenuIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["VenuRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["VenuRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["VenuIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["VenuIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["AllGhoshVishay"]["AanakFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["AanakRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["AanakRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["AanakIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["AanakRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["AanakRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["AanakIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["AanakIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["AllGhoshVishay"]["ShankhaFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["ShankhaRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["ShankhaRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["ShankhaIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["ShankhaRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["ShankhaRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["ShankhaIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["ShankhaIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["AllGhoshVishay"]["NaagaangaFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["NaagaangaRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["NaagaangaRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["NaagaangaIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["NaagaangaRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["NaagaangaRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["NaagaangaIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["NaagaangaIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["AllGhoshVishay"]["TuryaFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["TuryaRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["TuryaRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["TuryaIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["TuryaRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["TuryaRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["TuryaIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["TuryaIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["AllGhoshVishay"]["SwaradaFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["SwaradaRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["SwaradaRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["SwaradaIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["SwaradaRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["SwaradaRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["SwaradaIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["SwaradaIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["AllGhoshVishay"]["GomukhaFamiliarity"].toString());
-      row.add(data["AllGhoshVishay"]["GomukhaRachanaaCount"] == null ? "" : data["AllGhoshVishay"]["GomukhaRachanaaCount"].toString());
-      row.add(data["AllGhoshVishay"]["GomukhaIsUnderstandLipi"] == null
-          ? ""
+      row.add(data["AllGhoshVishay"]["GomukhaRachanaaCount"] == null ? "--" : data["AllGhoshVishay"]["GomukhaRachanaaCount"].toString());
+      row.add(Statics.getLabel(data["AllGhoshVishay"]["GomukhaIsUnderstandLipi"] == null
+          ? "--"
           : data["AllGhoshVishay"]["GomukhaIsUnderstandLipi"] == true
-              ? "Yes"
-              : "No");
+              ? "ConfirmationYes"
+              : "ConfirmationNo"));
 
       row.add(data["Occupation"]["OccupationCategoryCode"].toString());
       row.add(data["Occupation"]["EducationUniversityName"].toString());
@@ -2479,7 +2505,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       row.add(data["Occupation"]["EducationStandardName"].toString());
       row.add(data["Occupation"]["EducationProgramName"].toString());
       row.add(data["Occupation"]["EducationCourseName"].toString());
-      row.add(data["Occupation"]["EducationExpectedCompletionYear"] == null ? "" : data["Occupation"]["EducationExpectedCompletionYear"].toString());
+      row.add(data["Occupation"]["EducationExpectedCompletionYear"] == null ? "--" : data["Occupation"]["EducationExpectedCompletionYear"].toString());
 
       row.add(data["Occupation"]["GovernmentDepartment"].toString());
       row.add(data["Occupation"]["OrganizationName"].toString());
@@ -2497,7 +2523,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
         if (weekdays[i] == "5") days = days + "Fri,";
         if (weekdays[i] == "6") days = days + "Sat,";
       }
-      row.add(days == "" ? "" : days.substring(0, days.length - 1));
+      row.add(days == "" ? "--" : days.substring(0, days.length - 1));
       row.add(data["Occupation"]["OfficeTimingFrom"].toString());
       row.add(data["Occupation"]["OfficeTimingTo"].toString());
       row.add(data["Occupation"]["OrganizationAtRetirement"].toString());
@@ -2514,87 +2540,71 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       _isSearching = false;
     });
   }
-  void onCheckCard(var emailID, var mobileNum, var swId) {
-    if (!strEmail!.contains(emailID)) {
-      strEmail!.add(emailID);
-    }
-    if (!strMobile!.contains(mobileNum)) {
-      strMobile!.add(mobileNum);
-    }
-    final id = swId.toString();
-    if (!strSwId!.contains(id)) {
-      strSwId!.add(id);
+
+  bool isCardSelected(SwayamsevakSearchItemModel item) {
+    if (item.swayamsevakID == null) return false;
+    return _selectedSwayamsevaks.containsKey(item.swayamsevakID);
+  }
+
+  void onCheckCard(SwayamsevakSearchItemModel item) {
+    if (item.swayamsevakID != null) {
+      setState(() {
+        _selectedSwayamsevaks[item.swayamsevakID!] = item;
+      });
     }
   }
 
-  void onUnCheckCard(var emailID, var mobileNum, var swId) {
-    strEmail!.remove(emailID);
-    strMobile!.remove(mobileNum);
-    strSwId!.remove(swId.toString());
+  void onUnCheckCard(SwayamsevakSearchItemModel item) {
+    if (item.swayamsevakID != null) {
+      setState(() {
+        _selectedSwayamsevaks.remove(item.swayamsevakID);
+        if (_isSelectAll) {
+          _isSelectAll = false;
+        }
+      });
+    }
   }
-  //
-  // void onCheckCard(var emailID, var mobileNum, var swId) {
-  //   if (!strEmail!.contains(emailID)) {
-  //     strEmail!.add(emailID);
-  //   }
-  //   if (!strMobile!.contains(mobileNum)) {
-  //     strMobile!.add(mobileNum);
-  //   }
-  //   if (!strSwId!.contains(swId)) {
-  //     strSwId!.add(swId.toString());
-  //   }
-  //   print(strSwId);
-  // }
-  //
-  // void onUnCheckCard(var emailID, var mobileNum, var swId) {
-  //   if (strEmail!.contains(emailID)) {
-  //     strEmail!.remove(emailID);
-  //   }
-  //   if (strMobile!.contains(mobileNum)) {
-  //     strMobile!.remove(mobileNum);
-  //   }
-  //   if (!strSwId!.contains(swId)) {
-  //     strSwId!.remove(swId.toString());
-  //   }
-  //   print(strSwId);
-  // }
 
-  void onSelectAll(value) {
-    _swList!.then((dataList) {
-      for (var data in dataList) {
-        if (value == true)
-          onCheckCard(data["Email"], data["MobileNumber"], data["SwayamsevakID"]);
-        else
-          onUnCheckCard(data["Email"], data["MobileNumber"], data["SwayamsevakID"]);
-      }
+  void onSelectAll(bool? value) {
+    final isSelected = value ?? false;
+    _swList?.then((dataList) {
+      setState(() {
+        if (isSelected) {
+          for (var item in dataList) {
+            if (item.swayamsevakID != null) {
+              _selectedSwayamsevaks[item.swayamsevakID!] = item;
+            }
+          }
+        } else {
+          _selectedSwayamsevaks.clear();
+        }
+      });
     });
     setState(() {
-      _isSelectAll = value;
-      _isSelectAll = value;
+      _isSelectAll = isSelected;
     });
   }
 
   void _clearSelection() {
-    strEmail!.clear();
-    strMobile!.clear();
-    strSwId!.clear();
+    _selectedSwayamsevaks.clear();
     _isSelectAll = false;
+    setState(() {});
   }
 
   void onMenuSelected(MenuChoices choice) async {
     if (choice.menuType == "SendMail") {
-      if (strEmail!.length == 0) {
+      if (strEmail.isEmpty) {
         Statics.showToast("Please select atleast one Member");
         return;
       }
-      UrlLauncher.launch("mailto:" + strEmail!.join(','));
+      UrlLauncher.launch("mailto:" + strEmail.join(','));
     } else if (choice.menuType == "SendSMS") {
-      if (strMobile!.length == 0) {
+      if (strMobile.isEmpty) {
         Statics.showToast("Please select atleast one Member");
         return;
       }
-      print(strMobile?.length);
-      UrlLauncher.launch("sms:" + strMobile!.join(','));
+      print(strMobile.length);
+      UrlLauncher.launch("sms:" + strMobile.join(','));
     } else if (choice.menuType == "EditMenu") {
       print("EditMenu");
       Navigator.of(context).pushNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(0, 'EditMenu'));
@@ -2603,11 +2613,11 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
 
       Navigator.of(context).pushNamed(EditSwayamsevakBasicInfo.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu')));
     } else if (choice.menuType == 'AddinSoochi') {
-      if (strMobile!.length == 0) {
+      if (strSwId.isEmpty) {
         Statics.showToast("Please select atleast one Member");
         return;
       }
-      Navigator.of(context).pushNamed(EditSwayamsevakSoochiInfo.routeName, arguments: Statics.ScreenArgumentsForSoochi(strSwId!.join(',').toString(), Statics.getLabel('addinSoochi')));
+      Navigator.of(context).pushNamed(EditSwayamsevakSoochiInfo.routeName, arguments: Statics.ScreenArgumentsForSoochi(strSwId.join(','), Statics.getLabel('addinSoochi')));
       // Navigator.of(context).pushNamed(EditSwayamsevakSoochiInfo.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu')));
     }
   }
@@ -2633,8 +2643,8 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   }
 
   Future<void> _search(String strType) async {
+    _clearSelection(); // NEW
     setState(() {
-      _clearSelection();   // NEW
       _isSearching = true;
     });
     _swList = _getSwList(strType);
@@ -2750,8 +2760,8 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
               tooltip: Statics.getLabel("Clear"),
               onPressed: () async {
                 FocusManager.instance.primaryFocus?.unfocus();
+                _clearSelection(); // NEW
                 setState(() {
-                  _clearSelection();   // NEW
                   _swList = null;
                   _daayitvaForValue = null;
                   _levelValue = null;
@@ -4434,7 +4444,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                                         //     decoration: InputDecoration(labelText: Statics.getLabel('SelectDaayitva'))),
                                         suggestionsCallback: (pattern) {
                                           this._daayitvaValue = "";
-                                          return populateDaayitva(_daayitvaForValue == null ? "" : _daayitvaForValue!.staticID.toString(), pattern);
+                                          return populateDaayitva(_daayitvaForValue == null ? "--" : _daayitvaForValue!.staticID.toString(), pattern);
                                         },
                                         itemBuilder: (context, suggestion) {
                                           return ListTile(
@@ -5690,6 +5700,9 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                 SwayamsevakListContainer(
                   swList: _swList,
                   isSelectAll: _isSelectAll,
+                  isSelected: isCardSelected,
+                  selectedCount: _selectedSwayamsevaks.length,
+                  onClearSelection: _clearSelection,
                   onSelectAll: (value) {
                     setState(() {
                       _isSelectAll = value;

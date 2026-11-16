@@ -61,7 +61,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) => _dmData());
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) => initData());
+    // WidgetsBinding.instance.addPostFrameCallback((timeStamp) => initData());
   }
 
   _dmData() async {
@@ -74,7 +74,9 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
     await _homeGeoController.initialize(dm);
     await _linkedGeoController.initialize(dm);
     setState(() {});
+    initData();
   }
+
   Future<void> initData() async {
     int swID = int.parse(widget.swId.toString());
 
@@ -93,6 +95,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
       swDetails ??= SwayamsevakBAL(swID, 1, "", "", "", "", null, "", null, "", null, "", false, false);
     });
   }
+
   // Future<void> initData() async {
   //
   //   int swID = int.parse(widget.swId.toString());
@@ -221,7 +224,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
     // print("Save Swayamsevak - " + inputData);
     // return;
 
-  //  var data = await SwayamsevakProvider().saveSwayamsevakDetails(inputData);
+    //  var data = await SwayamsevakProvider().saveSwayamsevakDetails(inputData);
     if (mounted)
       setState(() {
         if (data == '-11') {
