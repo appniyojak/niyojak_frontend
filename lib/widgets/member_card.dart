@@ -133,13 +133,11 @@ class _SoochiMembersCardState extends State<SoochiMembersCard> {
                 SizedBox(
                   height: 5,
                 ),
-                Wrap(
-                  children: [
-                    Text(widget.memberItem["DaayitvaGeoUnitName"]),
-                    Text(widget.memberItem["DaayitvaLevelName"]),
-                    Text(widget.memberItem["DaayitvaName"]),
-                  ],
-                ),
+                Text((widget.memberItem["DaayitvaGeoUnitName"] ?? "").trim() +
+                    "\t\t\t" +
+                    (widget.memberItem["DaayitvaLevelName"] ?? "").trim() +
+                    "\t\t\t" +
+                    (widget.memberItem["DaayitvaName"] ?? "").trim()),
               ],
             )),
       ),

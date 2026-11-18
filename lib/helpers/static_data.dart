@@ -1763,7 +1763,6 @@ Future<List<dynamic>> getSoochiList(String searchPattern, bool includeOwnedSooch
     body: json.encode(body),
   );
 
-  print("Request ==>  ${{"AppUserID": userDetails['userID'], "SearchCriteria": searchPattern, "IncludeOwned": includeOwnedSoochi, "IncludeShared": includeSharedSoochi}}");
   var responseBody = json.decode(response.body);
   log("getSoochiList ==> ${responseBody['SoochiList']}");
   return responseBody['SoochiList'];
@@ -1816,6 +1815,8 @@ Future<List<dynamic>> getSoochiSharing(var soochiID) async {
   var response = await http.post(Uri.parse(urlGetSoochiSharingsForApp), headers: jHeaders, body: json.encode({"SoochiID": soochiID}));
 
   var responseBody = json.decode(response.body);
+  log("urlGetSoochiSharingsForApp ==> $urlGetSoochiSharingsForApp");
+  log("SoochiID ==> $soochiID");
   print("responseBodyresponseBody ==> $responseBody");
 
   return responseBody['SharingsList'];
@@ -1857,7 +1858,9 @@ Future<String> saveSoochiSharing(String inputJson) async {
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
   var response = await http.post(Uri.parse(urlSaveSoochiSharingAppData), headers: jHeaders, body: inputJson);
-  print("responseresponse ==> $response");
+  log("urlSaveSoochiSharingAppData ==> $urlSaveSoochiSharingAppData");
+  log("response saveSoochiSharing ==> $inputJson");
+  print("responseresponse ==> ${response.body}");
   var responseBody = json.decode(response.body);
 
   return responseBody['OutputSoochiSharingID'].toString();

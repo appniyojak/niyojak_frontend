@@ -743,7 +743,8 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           const SizedBox(height: 12),
 
           // 2x2 Stat Cards Grid
-          Row(spacing: 10,
+          Row(
+            spacing: 10,
             children: [
               Expanded(
                 child: _buildStatCard(
@@ -772,7 +773,8 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             ],
           ),
           const SizedBox(height: 10),
-          Row(spacing: 10,
+          Row(
+            spacing: 10,
             children: [
               Expanded(
                 child: _buildStatCard(
@@ -1148,8 +1150,12 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       child: Row(
         children: options.map((opt) {
           final isSelected = _activeFilter == opt;
-          final label =  opt.label;
-          final count = (opt == AttendanceStatus.total ? _totalCnt : opt == AttendanceStatus.present ? _totalPresent : (opt == AttendanceStatus.half ? _totalHalf :  (opt == AttendanceStatus.isnew ? _totalisnewCnt : (opt == AttendanceStatus.absent ? _totalAbsent : _totalNoResponse))));
+          final label = opt.label;
+          final count = (opt == AttendanceStatus.total
+              ? _totalCnt
+              : opt == AttendanceStatus.present
+                  ? _totalPresent
+                  : (opt == AttendanceStatus.half ? _totalHalf : (opt == AttendanceStatus.isnew ? _totalisnewCnt : (opt == AttendanceStatus.absent ? _totalAbsent : _totalNoResponse))));
 
           return Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -1376,7 +1382,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     Color border;
     Color textCol;
     IconData icon;
-    String text;
+    String text = "${Statics.getLabel("Apekshit")}: {expected} • ${Statics.getLabel('Actually')} {actually}";
 
     if (person.isnew == 1) {
       bg = const Color(0xFFE8EEF5);
@@ -1391,25 +1397,25 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         border = const Color(0xFFA5D6A7);
         textCol = const Color(0xFF1B5E20);
         icon = Icons.check_circle_outline_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendancePresent')).replaceAll("{actually}", Statics.getLabel('AttendancePresent'));
       } else if (actual == AttendanceStatus.absent) {
         bg = const Color(0xFFFFEBEE);
         border = const Color(0xFFFFCDD2);
         textCol = const Color(0xFFB71C1C);
         icon = Icons.warning_amber_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('AttendanceAbsent')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendancePresent')).replaceAll("{actually}", Statics.getLabel('AttendanceAbsent'));
       } else if (actual == AttendanceStatus.half) {
         bg = const Color(0xFFFFF8E1);
         border = const Color(0xFFFFE082);
         textCol = const Color(0xFFB76E00);
         icon = Icons.info_outline_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('AttendanceHalf')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendancePresent')).replaceAll("{actually}", Statics.getLabel('AttendanceHalf'));
       } else {
         bg = const Color(0xFFF5F5F5);
         border = const Color(0xFFE0E0E0);
         textCol = const Color(0xFF616161);
         icon = Icons.history_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendancePresent')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendancePresent')).replaceAll("{actually}", Statics.getLabel('AttendanceNoResponse'));
       }
     } else if (expected == 0) {
       // Promised Absent
@@ -1418,34 +1424,52 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         border = const Color(0xFF90CAF9);
         textCol = const Color(0xFF0D47A1);
         icon = Icons.sentiment_satisfied_alt_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceAbsent')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('Present')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceAbsent')).replaceAll("{actually}", Statics.getLabel('Present'));
+      } else if (actual == AttendanceStatus.absent) {
+        bg = const Color(0xFFFFEBEE);
+        border = const Color(0xFFFFCDD2);
+        textCol = const Color(0xFFB71C1C);
+        icon = Icons.warning_amber_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceAbsent')).replaceAll("{actually}", Statics.getLabel('Absent'));
+      } else if (actual == AttendanceStatus.half) {
+        bg = const Color(0xFFFFF8E1);
+        border = const Color(0xFFFFE082);
+        textCol = const Color(0xFFB76E00);
+        icon = Icons.info_outline_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceAbsent')).replaceAll("{actually}", Statics.getLabel('AttendanceHalf'));
       } else {
         bg = const Color(0xFFFFEBEE);
         border = const Color(0xFFFFCDD2);
         textCol = const Color(0xFFC62828);
         icon = Icons.cancel_outlined;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceAbsent')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceAbsent')).replaceAll("{actually}", Statics.getLabel('AttendanceNoResponse'));
       }
     } else if (expected == 2) {
       // Promised Half
-      if (actual == AttendanceStatus.half) {
-        bg = const Color(0xFFFFF8E1);
-        border = const Color(0xFFFFE082);
-        textCol = const Color(0xFFB76E00);
-        icon = Icons.check_circle_outline_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceHalf')}';
-      } else if (actual == AttendanceStatus.present) {
+      if (actual == AttendanceStatus.present) {
         bg = const Color(0xFFE8F5E9);
         border = const Color(0xFFA5D6A7);
         textCol = const Color(0xFF1B5E20);
         icon = Icons.arrow_upward_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceHalf')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('Present')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceHalf')).replaceAll("{actually}", Statics.getLabel('Present'));
+      } else if (actual == AttendanceStatus.absent) {
+        bg = const Color(0xFFFFF8E1);
+        border = const Color(0xFFFFE082);
+        textCol = const Color(0xFFB76E00);
+        icon = Icons.check_circle_outline_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceHalf')).replaceAll("{actually}", Statics.getLabel('Absent'));
+      } else if (actual == AttendanceStatus.half) {
+        bg = const Color(0xFFFFF8E1);
+        border = const Color(0xFFFFE082);
+        textCol = const Color(0xFFB76E00);
+        icon = Icons.check_circle_outline_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceHalf')).replaceAll("{actually}", Statics.getLabel('AttendanceHalf'));
       } else {
         bg = const Color(0xFFFFEBEE);
         border = const Color(0xFFFFCDD2);
         textCol = const Color(0xFFB71C1C);
         icon = Icons.warning_amber_rounded;
-        text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceHalf')} • ${Statics.getLabel('Actually')} ${Statics.getLabel('AttendanceAbsent')}';
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceHalf')).replaceAll("{actually}", Statics.getLabel('AttendanceNoResponse'));
       }
     } else {
       // null / uncommitted
@@ -1453,7 +1477,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       border = const Color(0xFFE0E0E0);
       textCol = const Color(0xFF757575);
       icon = Icons.help_outline_rounded;
-      text = '${Statics.getLabel("Apekshit")}: ${Statics.getLabel('AttendanceNoResponse')}';
+      text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNoResponse')).replaceAll("{actually}", Statics.getLabel('AttendanceNoResponse'));
     }
 
     return Container(
@@ -1742,6 +1766,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       }).toList(),
     );
   }
+
   /// Informational note for the "New" attendee label
   Widget _buildIsNewNote() {
     return Container(
@@ -1811,5 +1836,4 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       ),
     );
   }
-
 }

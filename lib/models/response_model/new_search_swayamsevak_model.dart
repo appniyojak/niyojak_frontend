@@ -40,14 +40,14 @@ class SwayamsevakNewData {
   SwayamsevakNewData({this.swayamSevakID, this.levelID, this.isanya, this.fullName, this.mobileNumber, this.daayitvaName, this.daayitvaGeoUnitName, this.levelName});
 
   SwayamsevakNewData.fromJson(Map<String, dynamic> json) {
-    swayamSevakID = json['SwayamsevakID'] ?? json['swayamSevakID'];
+    swayamSevakID = json['SwayamsevakID'] ?? json['swayamsevakID'] ?? json['swayamSevakID'];
     levelID = json['LevelID'] ?? json['levelID'];
     isanya = json['IsAnya'] ?? json['isanya'];
-    fullName = json['FullName'] ?? json['fullName'];
-    mobileNumber = json['MobileNumber'] ?? json['mobileNumber'];
-    daayitvaName = json['DaayitvaName'] ?? json['daayitvaName'];
-    daayitvaGeoUnitName = json['DaayitvaGeoUnitName'] ?? json['daayitvaGeoUnitName'];
-    levelName = json['LevelName'] ?? json['levelName'];
+    fullName = (json['FullName'] ?? json['fullName'] ?? "").toString().trim().isEmpty ? null : (json['FullName'] ?? json['fullName']);
+    mobileNumber = (json['MobileNumber'] ?? json['mobileNumber'] ?? "").toString().trim().isEmpty ? null : (json['MobileNumber'] ?? json['mobileNumber']);
+    daayitvaName = (json['DaayitvaName'] ?? json['daayitvaName'] ?? "").toString().trim().isEmpty ? null : (json['DaayitvaName'] ?? json['daayitvaName']);
+    daayitvaGeoUnitName = (json['DaayitvaGeoUnitName'] ?? json['daayitvaGeoUnitName'] ?? "").toString().trim().isEmpty ? null : (json['DaayitvaGeoUnitName'] ?? json['daayitvaGeoUnitName']);
+    levelName = (json['LevelName'] ?? json['levelName'] ?? "").toString().trim().isEmpty ? null : (json['LevelName'] ?? json['levelName']);
   }
 
   Map<String, dynamic> toJson() {

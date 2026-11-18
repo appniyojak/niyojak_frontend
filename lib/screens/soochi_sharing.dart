@@ -8,8 +8,8 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../helpers/static_data.dart' as Statics;
+import '../models/response_model/new_search_swayamsevak_model.dart';
 import '../providers/bals.dart';
-import '../providers/swayamsevak_provider.dart';
 import '../widgets/legend.dart';
 import '../widgets/sharing_card.dart';
 
@@ -202,61 +202,21 @@ class _SoochiSharingState extends State<SoochiSharing> {
     });
   }
 
-  Future<List<dynamic>> populateSwayamSevak(String pattern) async {
+  Future<List<SwayamsevakNewData>> populateSwayamSevak(String pattern) async {
     bool isConnected = await Statics.isInternetConnected();
 
-    if (pattern.length < 4) return [];
+    if (pattern.length < 2) return [];
     if (isConnected) {
-      var inputData = json.encode({
-        "AppUserID": Statics.userDetails["userID"],
-        "SearchCriteria": _swController.text.isEmpty ? null : _swController.text,
-        "BloodGroupID": null,
-        "MotherTongueID": null,
-        "ShaakhaaExperience": null,
-        "GeoUnitID": null,
-        "IsPratidnyit": null,
-        "PratidnyaYear": null,
-        "IsGanaveshComplete": null,
-        "NoCap": null,
-        "NoShirt": null,
-        "NoPant": null,
-        "NoBelt": null,
-        "NoShoes": null,
-        "NoSocks": null,
-        "NoDanda": null,
-        "VehicleType": null,
-        "HasDriver": null,
-        "SanghaShikshanCode": null,
-        "SanghaShikshanYearFrom": null,
-        "SanghaShikshanYearTo": null,
-        "MukhyaShaaririkVishayCodes": null,
-        "AnyaShaaririkVishayCodes": null,
-        "PrathamVaadyaCodes": null,
-        "DwitiyaVaadyaCodes": null,
-        "TrutiyaVaadyaCodes": null,
-        "AnyaVaadyaCodes": null,
-        "OccupationCategoryID": null,
-        "EducationInstitutionName": null,
-        "EducationStandardID": null,
-        "EducationProgramID": null,
-        "EducationProgramName": null,
-        "GovernmentDepartment": null,
-        "Designation": null,
-        "OfficeLocation": null,
-        "WeeklyOffDayIDs": null,
-        "OrganizationName": null,
-        "IndustryVertical": null,
-        "OrganizationAtRetirement": null,
-        "DesignationAtRetirement": null,
-        "DepartmentAtRetirement": null,
-        "DaayitvaForID": null,
-        "DaayitvaID": null,
-        "DaayitvaLevelID": null,
-        "DaayitvaGeoUnitID": null,
-        "SortOrder": "Name",
-      });
+      var inputData = {
+        'AppUserID': Statics.userDetails["userID"],
+        'GeounitId': 0,
+        "SearchText": pattern.isEmpty ? "" : pattern,
+        "From": "karyakram",
+      };
 
-      return SwayamsevakProvider().getSwayamsevaks(inputData);
+      var swList = await Statics.searchSwayamsevakNewData(inputData);
+
+      return swList ?? [];
     } else {
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
       return [];
@@ -405,22 +365,10 @@ class _SoochiSharingState extends State<SoochiSharing> {
                                 },
                                 itemBuilder: (context, suggestion) {
                                   return ListTile(
-                                    title: Text(suggestion["FullName"]??'' ),
-                                    subtitle: Wrap(
-                                      children: [
-                                        Text(
-                                          suggestion["DaayitvaGeoUnitName"]??'' + "-",
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                        Text(
-                                          suggestion["LevelName"] ??'' + "-",
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                        Text(
-                                          suggestion["DaayitvaName"]??'' ,
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                      ],
+                                    title: Text(suggestion.fullName ?? '--'),
+                                    subtitle: Text(
+                                      suggestion.daayitvaGeoUnitName ?? '--' + " - " + (suggestion.levelName ?? '--') + " - " + (suggestion.daayitvaName ?? '--'),
+                                      style: TextStyle(fontSize: 12),
                                     ),
                                   );
                                 },
@@ -440,8 +388,8 @@ class _SoochiSharingState extends State<SoochiSharing> {
                                 //   return suggestionsBox;
                                 // },
                                 onSelected: (suggestion) {
-                                  this._swController.text = suggestion["FullName"];
-                                  _swValue = suggestion["SwayamsevakID"].toString();
+                                  this._swController.text = suggestion.fullName ?? "";
+                                  _swValue = suggestion.swayamSevakID.toString();
                                 },
                               ),
                             ),

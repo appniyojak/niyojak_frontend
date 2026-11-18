@@ -621,7 +621,7 @@ class _EventVruttaState extends State<EventVrutta> {
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.half.label}", data.apekshitHalfpresent),
             ),
             _buildCountRow(
-              label: AttendanceStatus.absent.label,
+              label: "ConfirmationNo",
               count: apekshit?.totalAbsentCnt ?? 0,
               color: Colors.red.shade700,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.absent.label}", data.apekshitAbsent),

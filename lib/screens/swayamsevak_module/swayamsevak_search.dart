@@ -1543,6 +1543,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   bool? _hasVehicleDriver = false;
 
   Future<List<SwayamsevakSearchItemModel>>? _swList;
+  List<SwayamsevakSearchItemModel>? nonFutureSwList;
 
   TabController? _tabController;
 
@@ -1635,6 +1636,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   @override
   void dispose() {
     super.dispose();
+    _tabController?.removeListener(_handleTabSelection);
     _searchController.dispose();
     _daayitvaController.dispose();
     _shikshaFromYearCntrl.dispose();
@@ -1668,10 +1670,15 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   void initState() {
     super.initState();
     _tabController = new TabController(length: 2, vsync: this);
+    _tabController?.addListener(_handleTabSelection);
     Future.delayed(Duration.zero, () {
       populateChoice();
     });
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) => initData());
+  }
+
+  void _handleTabSelection() {
+    if (mounted) setState(() {}); // Rebuilds to update the PopScope's allowed status
   }
 
   Future<void> initData() async {
@@ -1946,7 +1953,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
 
     _weeklyOffDay = _weeklyOffDay == "" ? null : _weeklyOffDay.substring(0, _weeklyOffDay.length - 1);
     print("_geoUnitsValue  $_geoUnitsValue");
-    var inputData = json.encode({
+    var inputData = {
       "AppUserID": Statics.userDetails["userID"],
       "SearchCriteria": _searchController.text.isEmpty ? null : _searchController.text.trim(),
       "BloodGroupID": _bldGrpvalue == "" ? null : _bldGrpvalue,
@@ -2056,15 +2063,21 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       "vyavsai": _taarunVyavsai,
       "proudhvyavsai": _prudhVyavsai,
       "notavaiable": _isDobAvail,
-    });
-    return inputData;
+    };
+
+    // if(_selectedSwayamsevaks.isNotEmpty && !_isSelectAll)inputData.addEntries([MapEntry("selectedSwayamsevakIds",_selectedSwayamsevaks.keys.map((k) => k.toString()).toSet().join(","))]);
+
+    return json.encode(inputData);
   }
 
   Future<List<SwayamsevakSearchItemModel>> _getSwList([String strType = "Search"]) async {
     bool isConnected = await Statics.isInternetConnected();
     if (isConnected) {
       String inputData = _buildSearchInputJson();
-      return SwayamsevakProvider().getSwayamsevaks(inputData);
+      final _list = SwayamsevakProvider().getSwayamsevaks(inputData);
+      nonFutureSwList = (await _list).toList();
+      setState(() {});
+      return _list;
     } else {
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
       return [];
@@ -2730,31 +2743,33 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
         ),
         drawer: AppDrawer(),
         floatingActionButton: Wrap(
+          spacing: 16,
           children: [
-            FloatingActionButton(
-              heroTag: "btn1",
-              tooltip: Statics.getLabel("Search"),
-              onPressed: () async {
-                FocusManager.instance.primaryFocus?.unfocus();
-                _clearSelection();
-                _isSearching = true;
-                setState(() {
+            if (_tabController?.index == 0)
+              FloatingActionButton(
+                heroTag: "btn1",
+                tooltip: Statics.getLabel("Search"),
+                onPressed: () async {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  _clearSelection();
                   _isSearching = true;
-                });
-                _swList = _getSwList("Search");
+                  setState(() {
+                    _isSearching = true;
+                  });
+                  _swList = _getSwList("Search");
 
-                // var data = await _getSwList("Search");
+                  // var data = await _getSwList("Search");
 
-                _tabController!.animateTo(1);
+                  _tabController!.animateTo(1);
 
-                setState(() {
-                  _isSearching = false;
-                });
-              },
-              child: Icon(Icons.search),
-              backgroundColor: Colors.green,
-            ),
-            SizedBox(width: 20),
+                  setState(() {
+                    _isSearching = false;
+                  });
+                },
+                child: Icon(Icons.search),
+                backgroundColor: Colors.green,
+              ),
+            // if (_tabController?.index == 0)
             FloatingActionButton(
               heroTag: "btn2",
               tooltip: Statics.getLabel("Clear"),
@@ -2763,6 +2778,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                 _clearSelection(); // NEW
                 setState(() {
                   _swList = null;
+                  nonFutureSwList = null;
                   _daayitvaForValue = null;
                   _levelValue = null;
                   _daayitvaValue = null;
@@ -2917,18 +2933,19 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                 });
                 populateDropdown();
                 context.read<GeoHierarchyController>().loadHierarchyForUser();
+                if (_tabController?.index == 1) _tabController?.animateTo(0);
               },
               child: Icon(Icons.cleaning_services_rounded),
               backgroundColor: Colors.green,
             ),
-            SizedBox(width: 20),
-            FloatingActionButton(
-              heroTag: "btn3",
-              tooltip: Statics.getLabel("ExportToExcel"),
-              onPressed: _getCsv,
-              child: Icon(Icons.download_sharp),
-              backgroundColor: Colors.green,
-            ),
+            if (_tabController?.index == 1 && nonFutureSwList?.isNotEmpty == true)
+              FloatingActionButton(
+                heroTag: "btn3",
+                tooltip: Statics.getLabel("ExportToExcel"),
+                onPressed: _getCsv,
+                child: Icon(Icons.download_sharp),
+                backgroundColor: Colors.green,
+              ),
           ],
         ),
         body: ModalProgressHUD(
