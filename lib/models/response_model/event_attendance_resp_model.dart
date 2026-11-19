@@ -7,6 +7,7 @@ class EvenAttendanceRespModel {
   int? totalPresentCnt;
   int? totalHalfpresentCnt;
   int? totalAbsentCnt;
+  int? totalNotSureCnt;
   int? noResponseCnt;
   int? isUpasthit;
   int? totalisnewCnt;
@@ -15,6 +16,7 @@ class EvenAttendanceRespModel {
   List<AttendanceSwayamsevak>? absent;
   List<AttendanceSwayamsevak>? present;
   List<AttendanceSwayamsevak>? halfpresent;
+  List<AttendanceSwayamsevak>? notSure;
 
   EvenAttendanceRespModel(
       {this.status,
@@ -25,12 +27,14 @@ class EvenAttendanceRespModel {
       this.totalCnt,
       this.totalHalfpresentCnt,
       this.totalAbsentCnt,
+      this.totalNotSureCnt,
       this.noResponseCnt,
       this.isUpasthit,
       this.noResponse,
       this.absent,
       this.present,
-      this.halfpresent});
+      this.halfpresent,
+      this.notSure});
 
   EvenAttendanceRespModel.fromJson(Map<String, dynamic> json) {
     status = json['Status'];
@@ -41,6 +45,8 @@ class EvenAttendanceRespModel {
     totalPresentCnt = json['totalPresentCnt'];
     totalHalfpresentCnt = json['totalHalfpresentCnt'];
     totalAbsentCnt = json['totalAbsentCnt'];
+    final rawNotSureCnt = json['totalNotSureCnt'] ?? json['totalNotsureCnt'] ?? json['notSureCnt'] ?? json['notsureCnt'];
+    totalNotSureCnt = rawNotSureCnt is int ? rawNotSureCnt : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
     noResponseCnt = json['noResponseCnt'];
     final rawIsUpasthit = json['isUpasthit'] ?? json['IsUpasthit'];
     isUpasthit = rawIsUpasthit is int ? rawIsUpasthit : (rawIsUpasthit != null ? int.tryParse('$rawIsUpasthit') : null);
@@ -68,6 +74,13 @@ class EvenAttendanceRespModel {
         halfpresent!.add(new AttendanceSwayamsevak.fromJson(v, AttendanceStatus.half));
       });
     }
+    final rawNotSure = json['NotSure'] ?? json['notSure'] ?? json['notsure'] ?? json['notinterested'];
+    if (rawNotSure != null && rawNotSure is List) {
+      notSure = <AttendanceSwayamsevak>[];
+      for (final v in rawNotSure) {
+        notSure!.add(new AttendanceSwayamsevak.fromJson(v, AttendanceStatus.notSure));
+      }
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -80,6 +93,7 @@ class EvenAttendanceRespModel {
     data['totalPresentCnt'] = this.totalPresentCnt;
     data['totalHalfpresentCnt'] = this.totalHalfpresentCnt;
     data['totalAbsentCnt'] = this.totalAbsentCnt;
+    data['totalNotSureCnt'] = this.totalNotSureCnt;
     data['noResponseCnt'] = this.noResponseCnt;
     data['isUpasthit'] = this.isUpasthit;
     if (this.noResponse != null) {
@@ -93,6 +107,9 @@ class EvenAttendanceRespModel {
     }
     if (this.halfpresent != null) {
       data['Halfpresent'] = this.halfpresent!.map((v) => v.toJson()).toList();
+    }
+    if (this.notSure != null) {
+      data['notinterested'] = this.notSure!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -125,17 +142,19 @@ class AttendanceSwayamsevak {
     );
   }
 
-  /// Marathi label for the pre-event RSVP commitment
+  /// Localized label for the pre-event RSVP commitment
   String get expectedLabel {
     switch (expectedIsPresent) {
       case 1:
-        return 'पूर्ण';
+        return AttendanceStatus.present.label;
       case 2:
-        return 'अर्ध';
+        return AttendanceStatus.half.label;
       case 0:
-        return 'गैरहजर';
+        return AttendanceStatus.absent.label;
+      case 3:
+        return AttendanceStatus.notSure.label;
       default:
-        return 'प्रतिसाद नाही';
+        return AttendanceStatus.noResponse.label;
     }
   }
 

@@ -10,11 +10,11 @@ import '../models/response_model/event_attendance_resp_model.dart';
 import '../models/response_model/new_search_swayamsevak_model.dart';
 
 /// Attendance status for a single swayamsevak on this event.
-enum AttendanceStatus { total, present, half, absent, noResponse, isnew }
+enum AttendanceStatus { total, present, half, absent, notSure, noResponse, isnew }
 
 extension AttendanceStatusVars on AttendanceStatus {
   /// Maps to the same Status codes used by updateSwayamsevakEventStatus
-  /// (1 = present/yes, 0 = absent/no, 2 = half).
+  /// (1 = present/yes, 0 = absent/no, 2 = half, 3 = notSure).
   /// noResponse has no pk value — it's never sent to the API, only used
   /// for local filtering/display before a status exists.
   int? get pkValue {
@@ -27,6 +27,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return 0;
       case AttendanceStatus.half:
         return 2;
+      case AttendanceStatus.notSure:
+        return 3;
       case AttendanceStatus.isnew:
         return 7;
       case AttendanceStatus.noResponse:
@@ -44,6 +46,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return Statics.getLabel('AttendanceHalf');
       case AttendanceStatus.absent:
         return Statics.getLabel('AttendanceAbsent');
+      case AttendanceStatus.notSure:
+        return Statics.getLabel('AttendanceNotSure');
       case AttendanceStatus.noResponse:
         return Statics.getLabel('AttendanceNoResponse');
       case AttendanceStatus.isnew:
@@ -51,7 +55,7 @@ extension AttendanceStatusVars on AttendanceStatus {
     }
   }
 
-  /// Short label used inside the take-attendance 3-way toggle.
+  /// Short label used inside the take-attendance status toggle.
   String get shortLabel {
     switch (this) {
       case AttendanceStatus.total:
@@ -62,6 +66,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return Statics.getLabel('AttendanceHalfShort');
       case AttendanceStatus.absent:
         return Statics.getLabel('AttendanceAbsentShort');
+      case AttendanceStatus.notSure:
+        return Statics.getLabel('AttendanceNotSureShort');
       case AttendanceStatus.isnew:
         return Statics.getLabel('NewLabel');
       case AttendanceStatus.noResponse:
@@ -79,6 +85,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return const Color(0xFFB76E00);
       case AttendanceStatus.absent:
         return const Color(0xFFC62828);
+      case AttendanceStatus.notSure:
+        return const Color(0xFF00796B);
       case AttendanceStatus.noResponse:
         return const Color(0xFF5F5F5F);
       case AttendanceStatus.isnew:
@@ -96,6 +104,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return const Color(0xFFFFF8E1);
       case AttendanceStatus.absent:
         return const Color(0xFFFFEBEE);
+      case AttendanceStatus.notSure:
+        return const Color(0xFFE0F2F1);
       case AttendanceStatus.noResponse:
         return const Color(0xFFF5F5F5);
       case AttendanceStatus.isnew:
@@ -113,6 +123,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return const Color(0xFFFFE082);
       case AttendanceStatus.absent:
         return const Color(0xFFFFCDD2);
+      case AttendanceStatus.notSure:
+        return const Color(0xFF80CBC4);
       case AttendanceStatus.noResponse:
         return const Color(0xFFE0E0E0);
       case AttendanceStatus.isnew:
@@ -130,6 +142,8 @@ extension AttendanceStatusVars on AttendanceStatus {
         return Icons.access_time_rounded;
       case AttendanceStatus.absent:
         return Icons.cancel_rounded;
+      case AttendanceStatus.notSure:
+        return Icons.help_center_rounded;
       case AttendanceStatus.noResponse:
         return Icons.help_outline_rounded;
       case AttendanceStatus.isnew:
@@ -161,6 +175,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
   int _totalPresent = 0;
   int _totalHalf = 0;
   int _totalAbsent = 0;
+  int _totalNotSure = 0;
   int _totalNoResponse = 0;
   int _totalisnewCnt = 0;
   int _totalCnt = 0;
@@ -237,6 +252,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       _totalPresent = data.totalPresentCnt ?? 0;
       _totalHalf = data.totalHalfpresentCnt ?? 0;
       _totalAbsent = data.totalAbsentCnt ?? 0;
+      _totalNotSure = data.totalNotSureCnt ?? (data.notSure?.length ?? 0);
       _totalNoResponse = data.noResponseCnt ?? 0;
       _totalisnewCnt = data.totalisnewCnt ?? 0;
       _totalCnt = data.totalCnt ?? 0;
@@ -246,6 +262,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       combined.addAll(data.present ?? []);
       combined.addAll(data.halfpresent ?? []);
       combined.addAll(data.absent ?? []);
+      combined.addAll(data.notSure ?? []);
       combined.addAll(data.noResponse ?? []);
 
       if (_isTakingAttendance) {
@@ -742,7 +759,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           if (_isUpasthit == 0) _buildViewOnlyInfoBanner() else _buildLiveAttendanceBanner(),
           const SizedBox(height: 12),
 
-          // 2x2 Stat Cards Grid
+          // Stat Cards Grid
           Row(
             spacing: 10,
             children: [
@@ -784,6 +801,20 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   icon: AttendanceStatus.absent.icon,
                 ),
               ),
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.notSure,
+                  count: _totalNotSure,
+                  label: AttendanceStatus.notSure.label,
+                  icon: AttendanceStatus.notSure.icon,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            spacing: 10,
+            children: [
               Expanded(
                 child: _buildStatCard(
                   status: AttendanceStatus.noResponse,
@@ -1151,11 +1182,15 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         children: options.map((opt) {
           final isSelected = _activeFilter == opt;
           final label = opt.label;
-          final count = (opt == AttendanceStatus.total
-              ? _totalCnt
-              : opt == AttendanceStatus.present
-                  ? _totalPresent
-                  : (opt == AttendanceStatus.half ? _totalHalf : (opt == AttendanceStatus.isnew ? _totalisnewCnt : (opt == AttendanceStatus.absent ? _totalAbsent : _totalNoResponse))));
+          final count = switch (opt) {
+            AttendanceStatus.total => _totalCnt,
+            AttendanceStatus.present => _totalPresent,
+            AttendanceStatus.half => _totalHalf,
+            AttendanceStatus.absent => _totalAbsent,
+            AttendanceStatus.notSure => _totalNotSure,
+            AttendanceStatus.noResponse => _totalNoResponse,
+            AttendanceStatus.isnew => _totalisnewCnt,
+          };
 
           return Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -1410,6 +1445,12 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         textCol = const Color(0xFFB76E00);
         icon = Icons.info_outline_rounded;
         text = text.replaceAll("{expected}", Statics.getLabel('AttendancePresent')).replaceAll("{actually}", Statics.getLabel('AttendanceHalf'));
+      } else if (actual == AttendanceStatus.notSure) {
+        bg = AttendanceStatus.notSure.bgColor;
+        border = AttendanceStatus.notSure.borderColor;
+        textCol = AttendanceStatus.notSure.fgColor;
+        icon = AttendanceStatus.notSure.icon;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendancePresent')).replaceAll("{actually}", Statics.getLabel('AttendanceNotSure'));
       } else {
         bg = const Color(0xFFF5F5F5);
         border = const Color(0xFFE0E0E0);
@@ -1437,6 +1478,12 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         textCol = const Color(0xFFB76E00);
         icon = Icons.info_outline_rounded;
         text = text.replaceAll("{expected}", Statics.getLabel('AttendanceAbsent')).replaceAll("{actually}", Statics.getLabel('AttendanceHalf'));
+      } else if (actual == AttendanceStatus.notSure) {
+        bg = AttendanceStatus.notSure.bgColor;
+        border = AttendanceStatus.notSure.borderColor;
+        textCol = AttendanceStatus.notSure.fgColor;
+        icon = AttendanceStatus.notSure.icon;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceAbsent')).replaceAll("{actually}", Statics.getLabel('AttendanceNotSure'));
       } else {
         bg = const Color(0xFFFFEBEE);
         border = const Color(0xFFFFCDD2);
@@ -1464,6 +1511,12 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         textCol = const Color(0xFFB76E00);
         icon = Icons.check_circle_outline_rounded;
         text = text.replaceAll("{expected}", Statics.getLabel('AttendanceHalf')).replaceAll("{actually}", Statics.getLabel('AttendanceHalf'));
+      } else if (actual == AttendanceStatus.notSure) {
+        bg = AttendanceStatus.notSure.bgColor;
+        border = AttendanceStatus.notSure.borderColor;
+        textCol = AttendanceStatus.notSure.fgColor;
+        icon = AttendanceStatus.notSure.icon;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceHalf')).replaceAll("{actually}", Statics.getLabel('AttendanceNotSure'));
       } else {
         bg = const Color(0xFFFFEBEE);
         border = const Color(0xFFFFCDD2);
@@ -1471,13 +1524,46 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         icon = Icons.warning_amber_rounded;
         text = text.replaceAll("{expected}", Statics.getLabel('AttendanceHalf')).replaceAll("{actually}", Statics.getLabel('AttendanceNoResponse'));
       }
+    } else if (expected == 4) {
+      // Promised Not Sure
+      if (actual == AttendanceStatus.present) {
+        bg = const Color(0xFFE8F5E9);
+        border = const Color(0xFFA5D6A7);
+        textCol = const Color(0xFF1B5E20);
+        icon = Icons.check_circle_outline_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNotSure')).replaceAll("{actually}", Statics.getLabel('AttendancePresent'));
+      } else if (actual == AttendanceStatus.half) {
+        bg = const Color(0xFFFFF8E1);
+        border = const Color(0xFFFFE082);
+        textCol = const Color(0xFFB76E00);
+        icon = Icons.info_outline_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNotSure')).replaceAll("{actually}", Statics.getLabel('AttendanceHalf'));
+      } else if (actual == AttendanceStatus.absent) {
+        bg = const Color(0xFFFFEBEE);
+        border = const Color(0xFFFFCDD2);
+        textCol = const Color(0xFFB71C1C);
+        icon = Icons.warning_amber_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNotSure')).replaceAll("{actually}", Statics.getLabel('AttendanceAbsent'));
+      } else if (actual == AttendanceStatus.notSure) {
+        bg = AttendanceStatus.notSure.bgColor;
+        border = AttendanceStatus.notSure.borderColor;
+        textCol = AttendanceStatus.notSure.fgColor;
+        icon = AttendanceStatus.notSure.icon;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNotSure')).replaceAll("{actually}", Statics.getLabel('AttendanceNotSure'));
+      } else {
+        bg = const Color(0xFFF5F5F5);
+        border = const Color(0xFFE0E0E0);
+        textCol = const Color(0xFF616161);
+        icon = Icons.history_rounded;
+        text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNotSure')).replaceAll("{actually}", Statics.getLabel('AttendanceNoResponse'));
+      }
     } else {
       // null / uncommitted
       bg = const Color(0xFFF5F5F5);
       border = const Color(0xFFE0E0E0);
       textCol = const Color(0xFF757575);
       icon = Icons.help_outline_rounded;
-      text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNoResponse')).replaceAll("{actually}", Statics.getLabel('AttendanceNoResponse'));
+      text = text.replaceAll("{expected}", Statics.getLabel('AttendanceNoResponse')).replaceAll("{actually}", actual.label);
     }
 
     return Container(
@@ -1634,17 +1720,20 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              if (isSaving)
+              if (isSaving) ...[
+                const SizedBox(width: 8),
                 const SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF9C2AA0)),
-                )
-              else
-                _buildThreeWayToggle(person, current),
+                ),
+              ],
             ],
           ),
+          if (!isSaving) ...[
+            const SizedBox(height: 8),
+            _buildStatusToggle(person, current),
+          ],
           if (showReason) ...[
             const SizedBox(height: 10),
             TextField(
@@ -1710,6 +1799,9 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     } else if (expected == 0) {
       col = const Color(0xFFC62828);
       bg = const Color(0xFFFFEBEE);
+    } else if (expected == 4) {
+      col = AttendanceStatus.notSure.fgColor;
+      bg = AttendanceStatus.notSure.bgColor;
     } else {
       col = const Color(0xFF757575);
       bg = const Color(0xFFF5F5F5);
@@ -1736,17 +1828,22 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     );
   }
 
-  Widget _buildThreeWayToggle(AttendanceSwayamsevak person, AttendanceStatus? current) {
-    final options = [AttendanceStatus.present, AttendanceStatus.half, AttendanceStatus.absent];
+  Widget _buildStatusToggle(AttendanceSwayamsevak person, AttendanceStatus? current) {
+    final options = [
+      AttendanceStatus.present,
+      AttendanceStatus.half,
+      AttendanceStatus.absent,
+      AttendanceStatus.notSure,
+    ];
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
       children: options.map((opt) {
         final isSelected = current == opt;
         return GestureDetector(
           onTap: isSelected ? null : () => _onToggleTapped(person, opt),
           child: Container(
-            margin: const EdgeInsets.only(left: 4),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: isSelected ? opt.fgColor : Colors.white,

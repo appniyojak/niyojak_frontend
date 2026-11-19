@@ -93,8 +93,8 @@ class SocchiCard extends StatelessWidget {
                       Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
                       if (soochiItem["AppUserCanEdit"] == true) Statics.MenuItem(Statics.getLabel('AddMembers'), Icons.people, 'AddMembers'),
                       if (soochiItem["AppUserIsOwner"] == true) Statics.MenuItem(Statics.getLabel('AddSharing'), Icons.share, 'AddSharing'),
-                      if (soochiItem["AppUserCanEdit"] == true) Statics.MenuItem(Statics.getLabel('ViewMembers'), Icons.people, 'ViewMembers'),
-                      if (soochiItem["AppUserCanEdit"] == false) Statics.MenuItem(Statics.getLabel('ViewSharing'), Icons.share, 'ViewSharing'),
+                      Statics.MenuItem(Statics.getLabel('ViewMembers'), Icons.people, 'ViewMembers'),
+                      if (soochiItem["AppUserIsOwner"] == true) Statics.MenuItem(Statics.getLabel('ViewSharing'), Icons.share, 'ViewSharing'),
                       if (soochiItem["AppUserIsOwner"] == true) Statics.MenuItem(Statics.getLabel('Delete'), Icons.delete, 'Delete'),
                     ].map((Statics.MenuItem menuItem) {
                       return PopupMenuItem(

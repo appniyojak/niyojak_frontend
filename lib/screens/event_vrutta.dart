@@ -589,6 +589,7 @@ class _EventVruttaState extends State<EventVrutta> {
               ...?data.apekshitPresent,
               ...?data.apekshitHalfpresent,
               ...?data.apekshitAbsent,
+              ...?data.apekshitNotSure,
               ...?data.apekshitnoResponse,
             ];
             _showNamesDialog("${Statics.getLabel("Apekshit")} - ${Statics.getLabel("allOnly")}", all);
@@ -603,6 +604,7 @@ class _EventVruttaState extends State<EventVrutta> {
                   ...?data.apekshitPresent,
                   ...?data.apekshitHalfpresent,
                   ...?data.apekshitAbsent,
+                  ...?data.apekshitNotSure,
                   ...?data.apekshitnoResponse,
                 ];
                 _showNamesDialog("${Statics.getLabel("Apekshit")} - ${Statics.getLabel("sadbhavReportTable7")}", all);
@@ -627,6 +629,12 @@ class _EventVruttaState extends State<EventVrutta> {
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.absent.label}", data.apekshitAbsent),
             ),
             _buildCountRow(
+              label: AttendanceStatus.notSure.label,
+              count: apekshit?.totalNotSureCnt ?? data.apekshitNotSure?.length ?? 0,
+              color: AttendanceStatus.notSure.fgColor,
+              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.notSure.label}", data.apekshitNotSure),
+            ),
+            _buildCountRow(
               label: AttendanceStatus.noResponse.label,
               count: apekshit?.noResponseCnt ?? 0,
               color: Colors.grey.shade700,
@@ -648,6 +656,7 @@ class _EventVruttaState extends State<EventVrutta> {
               ...?data.upasitPresent,
               ...?data.upasitHalfpresent,
               ...?data.upasitAbsent,
+              ...?data.upasitNotSure,
               ...?data.upasitnoResponse,
             ];
             _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("allOnly")}", all);
@@ -662,6 +671,7 @@ class _EventVruttaState extends State<EventVrutta> {
                   ...?data.upasitPresent,
                   ...?data.upasitHalfpresent,
                   ...?data.upasitAbsent,
+                  ...?data.upasitNotSure,
                   ...?data.upasitnoResponse,
                 ];
                 _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", all);
@@ -684,6 +694,12 @@ class _EventVruttaState extends State<EventVrutta> {
               count: upasit?.totalAbsentCnt ?? 0,
               color: Colors.red.shade700,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${AttendanceStatus.absent.label}", data.upasitAbsent),
+            ),
+            _buildCountRow(
+              label: AttendanceStatus.notSure.label,
+              count: upasit?.totalNotSureCnt ?? data.upasitNotSure?.length ?? 0,
+              color: AttendanceStatus.notSure.fgColor,
+              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${AttendanceStatus.notSure.label}", data.upasitNotSure),
             ),
             _buildCountRow(
               label: AttendanceStatus.noResponse.label,

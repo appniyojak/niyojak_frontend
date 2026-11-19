@@ -287,6 +287,10 @@ class SwayamsevakOccupationBAL {
   String? juniorCollegeProgramName;
   int? pracharakYear;
   String? currentCenter;
+  int? fulltimeYear;
+  String? fulltimeCurrentCenter;
+  int? vistarakYear;
+  String? vistarakCurrentCenter;
 
   SwayamsevakOccupationBAL(
       this.swayamsevakID,
@@ -321,7 +325,11 @@ class SwayamsevakOccupationBAL {
       this.schoolJuniorCollegeName,
       this.juniorCollegeProgramName,
       this.pracharakYear,
-      this.currentCenter);
+      this.currentCenter,
+      this.fulltimeYear,
+      this.fulltimeCurrentCenter,
+      this.vistarakYear,
+      this.vistarakCurrentCenter);
 }
 
 class SwayamsevakLinkedGeoUnitBAL {

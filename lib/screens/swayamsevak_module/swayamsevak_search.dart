@@ -5719,6 +5719,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                   isSelectAll: _isSelectAll,
                   isSelected: isCardSelected,
                   selectedCount: _selectedSwayamsevaks.length,
+                  totalCount: nonFutureSwList?.length ?? 0,
                   onClearSelection: _clearSelection,
                   onSelectAll: (value) {
                     setState(() {

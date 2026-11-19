@@ -14,9 +14,123 @@ import 'package:path_provider/path_provider.dart';
 
 import '../helpers/static_data.dart' as Statics;
 import '../models/response_model/event_master_list_resp_model.dart';
+import '../providers/bals.dart';
 import '../screens/edit_event.dart';
+import '../utils/globals.dart';
+import '../utils/stable_geounit_class.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/event_card.dart';
+
+/// Sort options for event lists on SearchEvent screen (Frontend sorting on Results tab).
+enum EventSortOption {
+  dateAsc,
+  dateDesc,
+  mineFirst,
+  othersFirst,
+}
+
+DateTime? parseEventStartDate(EventMaster e) {
+  final candidates = [e.fromDateStr, e.eventDateStr, e.fromDate, e.eventDate];
+  for (final raw in candidates) {
+    if (raw == null || raw.trim().isEmpty) continue;
+    final s = raw.trim();
+    final iso = DateTime.tryParse(s);
+    if (iso != null) return iso;
+    for (final fmt in ['dd-MM-yyyy', 'dd/MM/yyyy', 'dd-MMM-yyyy', 'yyyy-MM-dd']) {
+      try {
+        return DateFormat(fmt).parseStrict(s);
+      } catch (_) {}
+    }
+  }
+  return null;
+}
+
+List<EventMaster> sortEvents({
+  required List<EventMaster> source,
+  required String currentUserId,
+  EventSortOption sortOption = EventSortOption.dateAsc,
+}) {
+  final list = List<EventMaster>.from(source);
+
+  int compareDates(EventMaster a, EventMaster b, {bool descending = false}) {
+    final da = parseEventStartDate(a);
+    final db = parseEventStartDate(b);
+    if (da == null && db == null) return 0;
+    if (da == null) return 1;
+    if (db == null) return -1;
+    return descending ? db.compareTo(da) : da.compareTo(db);
+  }
+
+  list.sort((a, b) {
+    switch (sortOption) {
+      case EventSortOption.dateAsc:
+        return compareDates(a, b);
+      case EventSortOption.dateDesc:
+        return compareDates(a, b, descending: true);
+      case EventSortOption.mineFirst:
+        final aMine = a.ownerSwayamsevakID?.toString() == currentUserId ? 0 : 1;
+        final bMine = b.ownerSwayamsevakID?.toString() == currentUserId ? 0 : 1;
+        if (aMine != bMine) return aMine.compareTo(bMine);
+        return compareDates(a, b);
+      case EventSortOption.othersFirst:
+        final aOther = a.ownerSwayamsevakID?.toString() == currentUserId ? 1 : 0;
+        final bOther = b.ownerSwayamsevakID?.toString() == currentUserId ? 1 : 0;
+        if (aOther != bOther) return aOther.compareTo(bOther);
+        return compareDates(a, b);
+    }
+  });
+
+  return list;
+}
+
+/// Grouping structure for MonthYear grouping on SearchEvent screen.
+class EventMonthGroup {
+  final String monthYear;
+  final String displayMonthYear;
+  final List<EventMaster> events;
+
+  EventMonthGroup({
+    required this.monthYear,
+    required this.displayMonthYear,
+    required this.events,
+  });
+}
+
+List<EventMonthGroup> groupEventsByMonth(List<EventMaster> events) {
+  final Map<String, EventMonthGroup> groups = {};
+
+  for (final event in events) {
+    String my = (event.monthYear ?? '').trim();
+    String dmy = (event.displayMonthYear ?? '').trim();
+
+    // Fallback if API hasn't set DisplayMonthYear / MonthYear on some records
+    if (my.isEmpty || dmy.isEmpty) {
+      final date = parseEventStartDate(event);
+      if (date != null) {
+        if (my.isEmpty) {
+          my = '${date.year}-${date.month.toString().padLeft(2, '0')}';
+        }
+        if (dmy.isEmpty) {
+          dmy = '${monthNameMarathi(date.month)} ${date.year}';
+        }
+      } else {
+        if (my.isEmpty) my = 'other';
+        if (dmy.isEmpty) dmy = '-';
+      }
+    }
+
+    if (!groups.containsKey(my)) {
+      groups[my] = EventMonthGroup(
+        monthYear: my,
+        displayMonthYear: dmy,
+        events: [],
+      );
+    }
+    groups[my]!.events.add(event);
+  }
+
+  return groups.values.toList();
+}
 
 String _formatDate(String? d) {
   if (d == null || d.trim().isEmpty) return '-';
@@ -38,6 +152,7 @@ String _getRsvpStatus(int? code) {
   if (code == 1) return Statics.getLabel('Present');
   if (code == 2) return Statics.getLabel('AttendanceHalf');
   if (code == 0) return Statics.getLabel('Absent');
+  if (code == 4) return Statics.getLabel('AttendanceNotSure');
   return '-';
 }
 
@@ -60,6 +175,7 @@ final Map<String, Object? Function(EventMaster)> _eventExcelColumns = {
   Statics.getLabel('Present'): (e) => e.presentCnt ?? 0,
   Statics.getLabel('AttendanceHalf'): (e) => e.halfCnt ?? 0,
   Statics.getLabel('Absent'): (e) => e.absentCnt ?? 0,
+  Statics.getLabel('AttendanceNotSure'): (e) => e.notSureCnt ?? 0,
   Statics.getLabel('Status'): (e) => _getStatusLabel(e.isfuture),
   Statics.getLabel('attendance'): (e) => _getRsvpStatus(e.pStatus),
   Statics.getLabel('ReasonLabel'): (e) => (e.reason != null && e.reason!.isNotEmpty) ? e.reason : ((e.areason != null && e.areason!.isNotEmpty) ? e.areason : '-'),
@@ -197,6 +313,7 @@ class SearchEvent extends StatefulWidget {
 class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin {
   late TabController _tabController;
   late TabController _tabController2;
+  late final GeoHierarchyController _geoController;
 
   final _searchController = TextEditingController();
   DateTime? _fromDate;
@@ -204,10 +321,24 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
   DateTime? _toDate;
   final _toDateCntrl = TextEditingController();
 
-  // 0 = मी अपेक्षित, 1 = अन्य कार्यक्रम
-  int isanya = 0;
+  // Event Type dropdown (same StaticMasterBAL list as event_details.dart)
+  List<StaticMasterBAL>? _eventType;
+  String? _eventTypeValue;
 
-  // Separate event lists for sub-tabs:
+  // GeoUnit filter state
+  bool _applyGeoFilter = false;
+  bool _isGeoExpanded = false;
+
+  // Frontend Sorting state for Results tab (default: earliest date first)
+  EventSortOption _sortOption = EventSortOption.dateAsc;
+
+  // Track collapsed months on Results tab (empty by default -> all expanded)
+  final Set<String> _collapsedMonthYears = {};
+
+  // 0 = मी अपेक्षित, 1 = अन्य कार्यक्रम
+  int? isanya;
+
+  // Separate raw event lists for sub-tabs:
   // Tab 0: Upcoming (isfuture = 1)
   // Tab 1: Ongoing  (isfuture = 2) - Middle tab!
   // Tab 2: Past     (isfuture = 0) - Last tab!
@@ -224,47 +355,95 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 2, vsync: this, initialIndex: 1);
     _tabController2 = TabController(length: 3, vsync: this);
-    // _tabController.addListener(_handleTabChange);
-    // _tabController2.addListener(_handleSubTabChange);
+    _geoController = createGeoController();
+    _tabController.addListener(_handleTabChange);
+    _tabController2.addListener(_handleSubTabChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => initData());
   }
 
-  initData() async {
+  Future<void> initData() async {
     final args = ModalRoute.of(context)?.settings.arguments as String?;
-    if (args != null && args != "0") {
-      await _performSearch(specificEventId: int.tryParse(args) ?? 0);
+    final specificId = (args != null && args != "0") ? (int.tryParse(args) ?? 0) : null;
+
+    // Load EventType dropdown & GeoUnit hierarchy alongside the default event search
+    _initFilterDropdowns();
+    await _performSearch(specificEventId: specificId);
+  }
+
+  Future<void> _initFilterDropdowns() async {
+    try {
+      final eventTypes = await Statics.getStaticLDB("EventType");
+      if (mounted) {
+        setState(() {
+          _eventType = eventTypes;
+        });
+      }
+    } catch (e) {
+      log('Error loading EventType LDB: $e');
+    }
+
+    try {
+      final dm = await MyAppGlobals.getLevelLDB();
+      await _geoController.initialize(dm);
+      if (mounted) setState(() {});
+    } catch (e) {
+      log('Error initializing GeoHierarchyController in SearchEvent: $e');
     }
   }
 
   @override
   void dispose() {
-    // _tabController.removeListener(_handleTabChange);
-    // _tabController2.removeListener(_handleSubTabChange);
+    _tabController.removeListener(_handleTabChange);
+    _tabController2.removeListener(_handleSubTabChange);
     _tabController.dispose();
     _tabController2.dispose();
+    _geoController.dispose();
     _searchController.dispose();
     _fromDateCntrl.dispose();
     _toDateCntrl.dispose();
     super.dispose();
   }
 
-  /*void _handleTabChange() {
-    if (mounted) {
-      if (_tabController.index == 1 && !_hasSearched) {
-        _performSearch();
-      }
-      setState(() {});
-    }
+  void _handleTabChange() {
+    if (!mounted) return;
+    setState(() {});
   }
 
   void _handleSubTabChange() {
-    if (mounted && _tabController.index == 1) {
-      final index = _tabController2.index;
-      _fetchTabEvents(index);
+    if (!mounted || _tabController2.indexIsChanging) return;
+    setState(() {});
+    if (_tabController.index == 1 && _hasSearched && !_isSearching) {
+      _fetchTabEvents(_tabController2.index);
     }
-  }*/
+  }
+
+  List<EventMaster>? get _currentSubTabEvents {
+    switch (_tabController2.index) {
+      case 0:
+        return _upcomingList;
+      case 1:
+        return _ongoingList;
+      case 2:
+        return _pastList;
+      default:
+        return _upcomingList;
+    }
+  }
+
+  String? get _activeGeoUnitId => _applyGeoFilter ? _geoController.deepestSelectedGeoUnitId : null;
+
+  String get _currentUserId => Statics.userDetails['userID']?.toString() ?? '';
+
+  List<EventMaster>? _getSortedList(List<EventMaster>? raw) {
+    if (raw == null) return null;
+    return sortEvents(
+      source: raw,
+      currentUserId: _currentUserId,
+      sortOption: _sortOption,
+    );
+  }
 
   _pickFromDate() async {
     DateTime? date = await showDatePicker(
@@ -319,18 +498,22 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       _hasSearched = true;
     });
 
-    final searchString = _searchController.text.trim();
     final frmDate = _fromDate == null ? null : DateFormat('dd-MM-yyyy').format(_fromDate!);
     final toDate = _toDate == null ? null : DateFormat('dd-MM-yyyy').format(_toDate!);
+    final search = _searchController.text.trim().isEmpty ? null : _searchController.text.trim();
+    final geoId = (_applyGeoFilter && _activeGeoUnitId != null && _activeGeoUnitId!.isNotEmpty) ? int.tryParse(_activeGeoUnitId!) : null;
+    final evtType = (_eventTypeValue != null && _eventTypeValue!.isNotEmpty) ? int.tryParse(_eventTypeValue!) : null;
 
-    // Step 1: Check Ongoing first (isfuture: 2)
+    // Step 1: Check Ongoing / Current first (isfuture: 2)
     final ongoing = await Statics.getEventList(
       eventID: specificEventId == 0 ? null : specificEventId,
-      searchPattern: searchString.isEmpty ? null : searchString,
+      searchPattern: search,
       fromDate: frmDate,
       toDate: toDate,
       isfuture: 2,
-      isanya: isanya,
+      isanya: isanya ?? 0,
+      geounitid: geoId,
+      eventtype: evtType,
     );
 
     _ongoingList = ongoing;
@@ -342,17 +525,21 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
           _isSearching = false;
           _tabController2.index = 1;
         });
-        _tabController.animateTo(1);
+        if (_tabController.index != 1) {
+          _tabController.animateTo(1);
+        }
       }
     } else {
       // Ongoing is empty! Fetch Upcoming (isfuture: 1) and open Upcoming tab (first tab, index 0)
       final upcoming = await Statics.getEventList(
         eventID: specificEventId == 0 ? null : specificEventId,
-        searchPattern: searchString.isEmpty ? null : searchString,
+        searchPattern: search,
         fromDate: frmDate,
         toDate: toDate,
         isfuture: 1,
-        isanya: isanya,
+        isanya: isanya ?? 0,
+        geounitid: geoId,
+        eventtype: evtType,
       );
 
       if (mounted) {
@@ -361,25 +548,32 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
           _isSearching = false;
           _tabController2.index = 0;
         });
-        _tabController.animateTo(1);
+        if (_tabController.index != 1) {
+          _tabController.animateTo(1);
+        }
       }
     }
   }
 
   Future<List<EventMaster>> _fetchSubTabList(int tabIndex) async {
     int isfutureCode = tabIndex == 0 ? 1 : (tabIndex == 1 ? 2 : 0);
-    final searchString = _searchController.text.trim();
     final frmDate = _fromDate == null ? null : DateFormat('dd-MM-yyyy').format(_fromDate!);
     final toDate = _toDate == null ? null : DateFormat('dd-MM-yyyy').format(_toDate!);
+    final search = _searchController.text.trim().isEmpty ? null : _searchController.text.trim();
+    final geoId = (_applyGeoFilter && _activeGeoUnitId != null && _activeGeoUnitId!.isNotEmpty) ? int.tryParse(_activeGeoUnitId!) : null;
+    final evtType = (_eventTypeValue != null && _eventTypeValue!.isNotEmpty) ? int.tryParse(_eventTypeValue!) : null;
 
-    return await Statics.getEventList(
+    final list = await Statics.getEventList(
       eventID: null,
-      searchPattern: searchString.isEmpty ? null : searchString,
+      searchPattern: search,
       fromDate: frmDate,
       toDate: toDate,
       isfuture: isfutureCode,
-      isanya: isanya,
+      isanya: isanya ?? 0,
+      geounitid: geoId,
+      eventtype: evtType,
     );
+    return list;
   }
 
   /// Lazy loader / refresher for individual sub-tabs:
@@ -389,12 +583,15 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
   Future<void> _fetchTabEvents(int tabIndex, {bool isRefresh = false}) async {
     if (tabIndex == 0) {
       if (!isRefresh && _upcomingList != null) return;
+      if (_isLoadingUpcoming) return;
       setState(() => _isLoadingUpcoming = true);
     } else if (tabIndex == 1) {
       if (!isRefresh && _ongoingList != null) return;
+      if (_isLoadingOngoing) return;
       setState(() => _isLoadingOngoing = true);
     } else {
       if (!isRefresh && _pastList != null) return;
+      if (_isLoadingPast) return;
       setState(() => _isLoadingPast = true);
     }
 
@@ -458,9 +655,9 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       if (mounted) Navigator.of(context, rootNavigator: true).pop();
     }
 
-    final upcoming = _upcomingList ?? [];
-    final ongoing = _ongoingList ?? [];
-    final past = _pastList ?? [];
+    final upcoming = _getSortedList(_upcomingList) ?? [];
+    final ongoing = _getSortedList(_ongoingList) ?? [];
+    final past = _getSortedList(_pastList) ?? [];
     final total = upcoming.length + ongoing.length + past.length;
 
     if (total == 0) {
@@ -562,20 +759,26 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       _toDateCntrl.clear();
       _fromDate = null;
       _toDate = null;
-      isanya = 0;
+      _eventTypeValue = null;
+      _applyGeoFilter = false;
+      _isGeoExpanded = false;
+      isanya = null;
+      _collapsedMonthYears.clear();
     });
+    _geoController.loadHierarchyForUser();
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool canPopScreen = _tabController.index == 0;
+    final bool canPopScreen = _tabController.index == 1;
+    final hasAnyExportable = (_upcomingList?.isNotEmpty ?? false) || (_ongoingList?.isNotEmpty ?? false) || (_pastList?.isNotEmpty ?? false);
 
     return PopScope(
       canPop: canPopScreen,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (_tabController.index == 1) {
-          _tabController.animateTo(0);
+        if (_tabController.index == 0) {
+          _tabController.animateTo(1);
         }
       },
       child: Scaffold(
@@ -588,7 +791,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.white),
           ),
           actions: <Widget>[
-            if ((_upcomingList?.isNotEmpty ?? false) || (_ongoingList?.isNotEmpty ?? false) || (_pastList?.isNotEmpty ?? false))
+            if (hasAnyExportable)
               IconButton(
                 padding: const EdgeInsets.all(8),
                 icon: const Icon(Icons.download_rounded, color: Colors.white),
@@ -666,57 +869,171 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
 
   // ===================== 1. FILTERS TAB =====================
 
+  Widget _buildGeoUnitFilterCard() {
+    return AnimatedBuilder(
+      animation: _geoController,
+      builder: (context, _) {
+        final hasGeoSelected = _geoController.deepestSelectedGeoUnitId != null && _geoController.deepestSelectedGeoUnitId!.isNotEmpty;
+
+        void onGeoChanged(dynamic _) {
+          setState(() {
+            _applyGeoFilter = _geoController.deepestSelectedGeoUnitId != null && _geoController.deepestSelectedGeoUnitId!.isNotEmpty;
+          });
+        }
+
+        return Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFAF9FC),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: _applyGeoFilter && hasGeoSelected ? const Color(0xFF9C2AA0) : Colors.grey.shade300,
+              width: _applyGeoFilter && hasGeoSelected ? 1.3 : 1.0,
+            ),
+          ),
+          child: Column(
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => setState(() => _isGeoExpanded = !_isGeoExpanded),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.location_on_outlined, size: 18, color: Color(0xFF9C2AA0)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          Statics.getLabel('selectStar'),
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
+                        ),
+                      ),
+                      if (hasGeoSelected)
+                        SizedBox(
+                          height: 28,
+                          child: Checkbox(
+                            value: _applyGeoFilter,
+                            activeColor: const Color(0xFF9C2AA0),
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            onChanged: (val) {
+                              setState(() => _applyGeoFilter = val ?? false);
+                            },
+                          ),
+                        ),
+                      Icon(
+                        _isGeoExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                        color: Colors.grey.shade700,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_isGeoExpanded)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Column(
+                    children: [
+                      const Divider(height: 1),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          SizedBox(
+                            height: 26,
+                            child: TextButton.icon(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                foregroundColor: const Color(0xFF9C2AA0),
+                              ),
+                              icon: const Icon(Icons.clear_rounded, size: 14),
+                              label: Text(
+                                Statics.getLabel('clear'),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _applyGeoFilter = false;
+                                });
+                                _geoController.loadHierarchyForUser();
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                      GeoDropdownWidget(
+                        level: GeoLevel.Mahaanagar,
+                        title: 'Mahaanagar',
+                        controller: _geoController,
+                        onChanged: onGeoChanged,
+                      ),
+                      GeoDropdownWidget(
+                        level: GeoLevel.Vibhaag,
+                        title: 'Vibhaag',
+                        controller: _geoController,
+                        onChanged: onGeoChanged,
+                      ),
+                      if (_geoController.hasItems(GeoLevel.Bhaag))
+                        GeoDropdownWidget(
+                          level: GeoLevel.Bhaag,
+                          title: 'Bhaag',
+                          controller: _geoController,
+                          onChanged: onGeoChanged,
+                        ),
+                      if (_geoController.hasItems(GeoLevel.Nagar))
+                        GeoDropdownWidget(
+                          level: GeoLevel.Nagar,
+                          title: 'Nagar',
+                          controller: _geoController,
+                          onChanged: onGeoChanged,
+                        ),
+                      if (_geoController.hasItems(GeoLevel.upnagarUpkhanda))
+                        GeoDropdownWidget(
+                          level: GeoLevel.upnagarUpkhanda,
+                          title: 'upnagarUpkhanda',
+                          controller: _geoController,
+                          onChanged: onGeoChanged,
+                        ),
+                      if (_geoController.hasItems(GeoLevel.Mandal))
+                        GeoDropdownWidget(
+                          level: GeoLevel.Mandal,
+                          title: 'Mandal',
+                          controller: _geoController,
+                          onChanged: onGeoChanged,
+                        ),
+                      if (_geoController.hasItems(GeoLevel.Graam))
+                        GeoDropdownWidget(
+                          level: GeoLevel.Graam,
+                          title: 'Graam',
+                          controller: _geoController,
+                          onChanged: onGeoChanged,
+                        ),
+                      if (_geoController.hasItems(GeoLevel.Vasti))
+                        GeoDropdownWidget(
+                          level: GeoLevel.Vasti,
+                          title: 'Vasti',
+                          controller: _geoController,
+                          onChanged: onGeoChanged,
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildFilterTab() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          /*// Header description card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF3E5F5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(Icons.tune_rounded, color: Color(0xFF9C2AA0), size: 24),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        Statics.getLabel('Filters'),
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.black87),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'नाव, तारीख आणि वर्गवारीनुसार कार्यक्रम शोधा',
-                        style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),*/
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+
+          // ==================== GeoUnit Dropdowns ====================
+          _buildGeoUnitFilterCard(),
+          const SizedBox(height: 18),
 
           // Main form card
           Container(
@@ -735,15 +1052,205 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Event Name field
+                // ==================== Event Type Dropdown ====================
+                if (_eventType != null && _eventType!.isNotEmpty) ...[
+                  DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: Statics.getLabel('EventType'),
+                      prefixIcon: const Icon(Icons.event_available_outlined, color: Color(0xFF9C2AA0), size: 20),
+                      suffixIcon: (_eventTypeValue != null && _eventTypeValue!.isNotEmpty)
+                          ? IconButton(
+                              icon: const Icon(Icons.clear, size: 18),
+                              onPressed: () {
+                                setState(() => _eventTypeValue = null);
+                              },
+                            )
+                          : null,
+                      filled: true,
+                      fillColor: const Color(0xFFFAF9FC),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.grey.shade300),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xFF9C2AA0), width: 1.5),
+                      ),
+                    ),
+                    isExpanded: true,
+                    value: (_eventTypeValue == null || _eventTypeValue!.isEmpty) ? null : _eventTypeValue,
+                    items: _eventType!
+                        .map(
+                          (bg) => DropdownMenuItem<String>(
+                            value: bg.staticID.toString(),
+                            child: Text(bg.codeForDisplay ?? ''),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _eventTypeValue = value;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 18),
+                ],
+
+                // ==================== isanya Filter (मी अपेक्षित, अन्य कार्यक्रम) ====================
+                Row(
+                  children: [
+                    const Icon(Icons.person_outline_rounded, size: 16, color: Color(0xFF9C2AA0)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        Statics.getLabel('ProgramCreatedBy'),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
+                      ),
+                    ),
+                    if (isanya != null)
+                      SizedBox(
+                        height: 26,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            foregroundColor: const Color(0xFF9C2AA0),
+                          ),
+                          icon: const Icon(Icons.clear_rounded, size: 14),
+                          label: Text(
+                            Statics.getLabel('clear'),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              isanya = null;
+                            });
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1EEF6),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      // Option 0: मी अपेक्षित (Me Apekshit)
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            if (isanya != 0) {
+                              setState(() => isanya = 0);
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: isanya == 0 ? const Color(0xFF9C2AA0) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: isanya == 0
+                                  ? [
+                                      BoxShadow(
+                                        color: const Color(0xFF9C2AA0).withValues(alpha: 0.3),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.how_to_reg_outlined,
+                                  size: 16,
+                                  color: isanya == 0 ? Colors.white : Colors.black87,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  Statics.getLabel('meApekshit'),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: isanya == 0 ? FontWeight.w700 : FontWeight.w500,
+                                    color: isanya == 0 ? Colors.white : Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+
+                      // Option 1: अन्य कार्यक्रम (Other Events)
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            if (isanya != 1) {
+                              setState(() => isanya = 1);
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: isanya == 1 ? const Color(0xFF9C2AA0) : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                              boxShadow: isanya == 1
+                                  ? [
+                                      BoxShadow(
+                                        color: const Color(0xFF9C2AA0).withValues(alpha: 0.3),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.groups_outlined,
+                                  size: 16,
+                                  color: isanya == 1 ? Colors.white : Colors.black87,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  Statics.getLabel('anyaKaryakram'),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: isanya == 1 ? FontWeight.w700 : FontWeight.w500,
+                                    color: isanya == 1 ? Colors.white : Colors.black87,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Search by Event or Creator Name
                 TextFormField(
                   controller: _searchController,
                   textInputAction: TextInputAction.next,
                   keyboardType: TextInputType.text,
                   decoration: InputDecoration(
-                    labelText: Statics.getLabel('EventName'),
-                    hintText: 'उदा. शाखा वार्षिक उत्सव',
-                    prefixIcon: const Icon(Icons.event_outlined, color: Color(0xFF9C2AA0), size: 22),
+                    labelText: Statics.getLabel('EventOrCreatorName'),
+                    hintText: Statics.getLabel('SearchEventOrCreatorHint'),
+                    prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF9C2AA0), size: 22),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear, size: 18),
@@ -881,127 +1388,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
-
-                // ==================== isanya Filter (मी अपेक्षित, अन्य कार्यक्रम) ====================
-                Row(
-                  children: [
-                    const Icon(Icons.category_outlined, size: 16, color: Color(0xFF9C2AA0)),
-                    const SizedBox(width: 6),
-                    Text(
-                      Statics.getLabel('eventCategory'),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Modern Segmented Selector for isanya
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1EEF6),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      // Option 0: मी अपेक्षित (Me Apekshit)
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            if (isanya != 0) {
-                              setState(() => isanya = 0);
-                            }
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: isanya == 0 ? const Color(0xFF9C2AA0) : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: isanya == 0
-                                  ? [
-                                      BoxShadow(
-                                        color: const Color(0xFF9C2AA0).withValues(alpha: 0.3),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.how_to_reg_outlined,
-                                  size: 16,
-                                  color: isanya == 0 ? Colors.white : Colors.black87,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  Statics.getLabel('meApekshit'),
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: isanya == 0 ? FontWeight.w700 : FontWeight.w500,
-                                    color: isanya == 0 ? Colors.white : Colors.black87,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-
-                      // Option 1: अन्य कार्यक्रम (Other Events)
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            if (isanya != 1) {
-                              setState(() => isanya = 1);
-                            }
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: isanya == 1 ? const Color(0xFF9C2AA0) : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: isanya == 1
-                                  ? [
-                                      BoxShadow(
-                                        color: const Color(0xFF9C2AA0).withValues(alpha: 0.3),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.groups_outlined,
-                                  size: 16,
-                                  color: isanya == 1 ? Colors.white : Colors.black87,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  Statics.getLabel('anyaKaryakram'),
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: isanya == 1 ? FontWeight.w700 : FontWeight.w500,
-                                    color: isanya == 1 ? Colors.white : Colors.black87,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const SizedBox(height: 16),
               ],
             ),
           ),
@@ -1036,7 +1423,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                   ),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.grey.shade800,
-                    side: BorderSide(color: Colors.grey, width: 2),
+                    side: const BorderSide(color: Colors.grey, width: 2),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   onPressed: _clearFilters,
@@ -1051,7 +1438,178 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
 
   // ===================== 2. RESULTS TAB =====================
 
+  String _sortOptionLabel(EventSortOption opt) {
+    switch (opt) {
+      case EventSortOption.dateAsc:
+        return Statics.getLabel('SortByDateAsc');
+      case EventSortOption.dateDesc:
+        return Statics.getLabel('SortByDateDesc');
+      case EventSortOption.mineFirst:
+        return Statics.getLabel('SortByOwnerMineFirst');
+      case EventSortOption.othersFirst:
+        return Statics.getLabel('SortByOwnerOthersFirst');
+    }
+  }
+
+  IconData _sortOptionIcon(EventSortOption opt) {
+    switch (opt) {
+      case EventSortOption.dateAsc:
+        return Icons.arrow_upward_rounded;
+      case EventSortOption.dateDesc:
+        return Icons.arrow_downward_rounded;
+      case EventSortOption.mineFirst:
+        return Icons.person_rounded;
+      case EventSortOption.othersFirst:
+        return Icons.groups_rounded;
+    }
+  }
+
+  Widget _buildSortBar() {
+    return AnimatedBuilder(
+      animation: _tabController2,
+      builder: (context, _) {
+        final currentEvents = _currentSubTabEvents;
+        final groups = currentEvents != null ? groupEventsByMonth(currentEvents) : <EventMonthGroup>[];
+        final monthKeys = groups.map((g) => g.monthYear).toSet();
+        final bool hasGroups = monthKeys.isNotEmpty;
+        final bool areAllCollapsed = hasGroups && monthKeys.every((key) => _collapsedMonthYears.contains(key));
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              top: BorderSide(color: Colors.grey.shade200, width: 1),
+              bottom: BorderSide(color: Colors.grey.shade200, width: 1),
+            ),
+          ),
+          child: Row(
+            spacing: 8,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // ── Sort Dropdown Button ──────────────────
+              Flexible(
+                child: PopupMenuButton<EventSortOption>(
+                  initialValue: _sortOption,
+                  onSelected: (opt) {
+                    setState(() => _sortOption = opt);
+                  },
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  itemBuilder: (ctx) => EventSortOption.values.map((opt) {
+                    final selected = _sortOption == opt;
+                    return PopupMenuItem<EventSortOption>(
+                      value: opt,
+                      child: Row(
+                        children: [
+                          Icon(
+                            _sortOptionIcon(opt),
+                            size: 16,
+                            color: selected ? const Color(0xFF9C2AA0) : Colors.grey.shade700,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              _sortOptionLabel(opt),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                color: selected ? const Color(0xFF9C2AA0) : Colors.black87,
+                              ),
+                            ),
+                          ),
+                          if (selected) const Icon(Icons.check_rounded, size: 16, color: Color(0xFF9C2AA0)),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3E5F5),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFCE93D8)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.sort_rounded, size: 16, color: Color(0xFF9C2AA0)),
+                        const SizedBox(width: 5),
+                        Text(
+                          '${Statics.getLabel("EventSort")}: ',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF6A1B9A)),
+                        ),
+                        Flexible(
+                          child: Text(
+                            _sortOptionLabel(_sortOption),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF9C2AA0)),
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        const Icon(Icons.arrow_drop_down_rounded, size: 18, color: Color(0xFF9C2AA0)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Collapse All / Expand All Button ──────
+              InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: hasGroups
+                    ? () {
+                        setState(() {
+                          if (areAllCollapsed) {
+                            _collapsedMonthYears.removeAll(monthKeys);
+                          } else {
+                            _collapsedMonthYears.addAll(monthKeys);
+                          }
+                        });
+                      }
+                    : null,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: hasGroups ? const Color(0xFFF3E5F5) : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: hasGroups ? const Color(0xFFCE93D8) : Colors.grey.shade300,
+                    ),
+                  ),
+                  child: Row(
+                    spacing: 4,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        areAllCollapsed ? Icons.unfold_more_rounded : Icons.unfold_less_rounded,
+                        size: 16,
+                        color: hasGroups ? const Color(0xFF9C2AA0) : Colors.grey.shade500,
+                      ),
+                      Text(
+                        areAllCollapsed ? Statics.getLabel("ExpandAll") : Statics.getLabel("CollapseAll"),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: hasGroups ? const Color(0xFF9C2AA0) : Colors.grey.shade500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildResultsTab() {
+    final upcoming = _getSortedList(_upcomingList);
+    final ongoing = _getSortedList(_ongoingList);
+    final past = _getSortedList(_pastList);
+
     return Column(
       children: <Widget>[
         // Sub-TabBar (Upcoming | Ongoing | Past)
@@ -1082,14 +1640,17 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
           ),
         ),
 
+        // Sort Bar (Frontend sorting on Results tab)
+        _buildSortBar(),
+
         // Sub-TabBarView
         Expanded(
           child: TabBarView(
             controller: _tabController2,
             children: [
-              _buildTabList(0, _upcomingList, _isLoadingUpcoming, Statics.getLabel("upcomingEventLabel")),
-              _buildTabList(1, _ongoingList, _isLoadingOngoing, Statics.getLabel("ongoingEventLabel")),
-              _buildTabList(2, _pastList, _isLoadingPast, Statics.getLabel("completedEventLabel")),
+              _buildTabList(0, upcoming, _isLoadingUpcoming, Statics.getLabel("upcomingEventLabel")),
+              _buildTabList(1, ongoing, _isLoadingOngoing, Statics.getLabel("ongoingEventLabel")),
+              _buildTabList(2, past, _isLoadingPast, Statics.getLabel("completedEventLabel")),
             ],
           ),
         ),
@@ -1173,21 +1734,131 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       );
     }
 
+    final groups = groupEventsByMonth(list);
+
     return RefreshIndicator(
       color: const Color(0xFF9C2AA0),
       onRefresh: () => _fetchTabEvents(tabIndex, isRefresh: true),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(10, 14, 10, 24),
-        itemCount: list.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemCount: groups.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          return EventCard(
-            list[index],
-            () => _fetchTabEvents(tabIndex, isRefresh: true),
-            isanya,
-          );
+          final group = groups[index];
+          final isExpanded = !_collapsedMonthYears.contains(group.monthYear);
+          return _buildMonthGroup(group, isExpanded, tabIndex);
         },
       ),
+    );
+  }
+
+  Widget _buildMonthGroup(EventMonthGroup group, bool isExpanded, int tabIndex) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Expandable Month Header (DisplayMonthYear as title, event count, and chevron)
+        InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            setState(() {
+              if (isExpanded) {
+                _collapsedMonthYears.add(group.monthYear);
+              } else {
+                _collapsedMonthYears.remove(group.monthYear);
+              }
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFCE93D8).withValues(alpha: 0.5)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E5F5),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.calendar_month_rounded,
+                    size: 18,
+                    color: Color(0xFF9C2AA0),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    group.displayMonthYear,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF4A148C),
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E5F5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${group.events.length}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF9C2AA0),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AnimatedRotation(
+                  turns: isExpanded ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: Color(0xFF9C2AA0),
+                    size: 22,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Expandable event list inside this month
+        AnimatedCrossFade(
+          firstChild: const SizedBox(width: double.infinity, height: 0),
+          secondChild: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(
+              children: group.events.map((event) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: EventCard(
+                    event,
+                    () => _fetchTabEvents(tabIndex, isRefresh: true),
+                    isanya ?? 0,
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          crossFadeState: isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          duration: const Duration(milliseconds: 200),
+        ),
+      ],
     );
   }
 }

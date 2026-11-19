@@ -63,6 +63,12 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
   var _pracharakYearCtrl = TextEditingController();
   var _currentCenterCtrl = TextEditingController();
 
+  var _fulltimeYearCtrl = TextEditingController();
+  var _fulltimeCurrentCenterCtrl = TextEditingController();
+
+  var _vistarakYearCtrl = TextEditingController();
+  var _vistarakCurrentCenterCtrl = TextEditingController();
+
   // List<DropdownMenuItem> _weeklyOff = [
   //   new DropdownMenuItem(
   //     child: Text("Sunday"),
@@ -145,8 +151,8 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
     } else {
       if (!mounted) return;
       setState(() {
-        swOccupation =
-            new SwayamsevakOccupationBAL(swID, null, 1, null, null, "", null, "", null, "", null, "", null, "", null, "", "", "", "", "", "", "", "", "", "", "", "", null, false, "", "", null, "");
+        swOccupation = new SwayamsevakOccupationBAL(
+            swID, null, 1, null, null, "", null, "", null, "", null, "", null, "", null, "", "", "", "", "", "", "", "", "", "", "", "", null, false, "", "", null, "", null, "", null, "");
       });
     }
   }
@@ -179,6 +185,10 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
     _educationCtrl.dispose();
     _pracharakYearCtrl.dispose();
     _currentCenterCtrl.dispose();
+    _fulltimeYearCtrl.dispose();
+    _fulltimeCurrentCenterCtrl.dispose();
+    _vistarakYearCtrl.dispose();
+    _vistarakCurrentCenterCtrl.dispose();
   }
 
   populateDropdown() async {
@@ -232,35 +242,35 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
       var university = await Statics.getUniversity(_educationUniversityID, null, isForDistanceLearning);
       if (university.length > 0)
         setState(() {
-          _educationUniversityNameCntrl.text = university[0]["UniversityName"];
+          _educationUniversityNameCntrl.text = university[0]["UniversityName"] ?? "";
         });
     }
     if (_collegeID != null) {
       var college = await Statics.getCollege(_collegeID, null, null);
       if (college.length > 0)
         setState(() {
-          _collegeNameCntrl.text = college[0]["InstitutionName"];
+          _collegeNameCntrl.text = college[0]["InstitutionName"] ?? "";
         });
     } else {
       if (_categoryValue != null)
         _collegeNameCntrl.text = ((_categoryValue!.code == 'Jr College' || _categoryValue!.code == 'School Student')
-            ? swOccupation!.schoolJuniorCollegeName == null
+            ? swOccupation?.schoolJuniorCollegeName == null
                 ? ""
-                : swOccupation!.schoolJuniorCollegeName
+                : swOccupation?.schoolJuniorCollegeName
             : "")!;
     }
     if (_educationProgramID != null) {
       var program = await Statics.getGetEducationProgramsForApp(_educationProgramID, null, null);
       if (program.length > 0)
         setState(() {
-          _educationProgramName.text = program[0]["ProgramName"];
+          _educationProgramName.text = program[0]["ProgramName"] ?? "";
         });
     }
     if (_educationCourseID != null) {
       var course = await Statics.getEducationCoursesForApp(_educationCourseID, null, null);
       if (course.length > 0)
         setState(() {
-          _educationCourseName.text = course[0]["CourseName"];
+          _educationCourseName.text = course[0]["CourseName"] ?? "";
         });
     }
   }
@@ -280,65 +290,65 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
         swOccupation = data;
         if (swOccupation != null) {
           if (_category != null) {
-            if (swOccupation!.occupationCategoryID != null) {
-              var index = _category!.indexWhere((p) => p.staticID == swOccupation!.occupationCategoryID);
+            if (swOccupation?.occupationCategoryID != null) {
+              var index = _category!.indexWhere((p) => p.staticID == swOccupation?.occupationCategoryID);
               _categoryValue = _category![index];
             } else {
               _categoryValue = null;
             }
           }
-          _educationUniversityID = swOccupation!.educationUniversityID;
+          _educationUniversityID = swOccupation?.educationUniversityID;
 
           getOtherIDs(_educationUniversityID);
-          _collegeID = swOccupation!.educationInstitutionID;
-          _educationProgramID = swOccupation!.educationProgramID;
-          _educationCourseID = swOccupation!.educationCourseID;
+          _collegeID = swOccupation?.educationInstitutionID;
+          _educationProgramID = swOccupation?.educationProgramID;
+          _educationCourseID = swOccupation?.educationCourseID;
 
-          _educationOthrUniversityNameCntrl.text = swOccupation!.educationUniversityName ?? "";
-          _collegeOthrNameCntrl.text = swOccupation!.educationInstitutionName ?? "";
-          _educationOthrProgramName.text = swOccupation!.educationProgramName ?? "";
-          _educationOthrCourseName.text = swOccupation!.educationCourseName ?? "";
+          _educationOthrUniversityNameCntrl.text = swOccupation?.educationUniversityName ?? "";
+          _collegeOthrNameCntrl.text = swOccupation?.educationInstitutionName ?? "";
+          _educationOthrProgramName.text = swOccupation?.educationProgramName ?? "";
+          _educationOthrCourseName.text = swOccupation?.educationCourseName ?? "";
 
-          _deptAtRetirementCtrl.text = swOccupation!.departmentAtRetirement ?? "";
-          _designationCtrl.text = swOccupation!.designation ?? "";
-          _desgAtRetirementCtrl.text = swOccupation!.designationAtRetirement ?? "";
+          _deptAtRetirementCtrl.text = swOccupation?.departmentAtRetirement ?? "";
+          _designationCtrl.text = swOccupation?.designation ?? "";
+          _desgAtRetirementCtrl.text = swOccupation?.designationAtRetirement ?? "";
 
-          _dutyHoursFrmCtrl.text = swOccupation!.officeTimingFrom ?? "";
-          _dutyHoursToCtrl.text = swOccupation!.officeTimingTo ?? "";
+          _dutyHoursFrmCtrl.text = swOccupation?.officeTimingFrom ?? "";
+          _dutyHoursToCtrl.text = swOccupation?.officeTimingTo ?? "";
 
           final format = DateFormat("hh:mm a");
 
-          _fromTime = ((swOccupation!.officeTimingFrom != null && swOccupation!.officeTimingFrom != "") ? TimeOfDay.fromDateTime(format.parse(swOccupation!.officeTimingFrom!)) : null);
+          _fromTime = ((swOccupation?.officeTimingFrom != null && swOccupation?.officeTimingFrom != "") ? TimeOfDay.fromDateTime(format.parse(swOccupation!.officeTimingFrom!)) : null);
 
-          _dutyHoursFrmCtrl.text = swOccupation!.officeTimingFrom == null ? "" : swOccupation!.officeTimingFrom!;
+          _dutyHoursFrmCtrl.text = swOccupation?.officeTimingFrom == null ? "" : swOccupation?.officeTimingFrom ?? "";
 
-          _toTime = ((swOccupation!.officeTimingTo != null && swOccupation!.officeTimingTo != "") ? TimeOfDay.fromDateTime(format.parse(swOccupation!.officeTimingTo!)) : null);
+          _toTime = ((swOccupation?.officeTimingTo != null && swOccupation?.officeTimingTo != "") ? TimeOfDay.fromDateTime(format.parse(swOccupation!.officeTimingTo!)) : null);
 
-          _dutyHoursToCtrl.text = swOccupation!.officeTimingTo == null ? "" : swOccupation!.officeTimingTo!;
+          _dutyHoursToCtrl.text = swOccupation?.officeTimingTo == null ? "" : swOccupation?.officeTimingTo ?? "";
 
-          _govtDeptCtrl.text = swOccupation!.governmentDepartment ?? "";
-          _industrialVerticalCtrl.text = swOccupation!.industryVertical ?? "";
-          _officeLocationCtrl.text = swOccupation!.officeLocation ?? "";
-          _organizationAtRetirementCtrl.text = swOccupation!.organizationAtRetirement ?? "";
-          _organizationNameCtrl.text = swOccupation!.organizationName ?? "";
-          _schoolNameCntrl.text = swOccupation!.schoolJuniorCollegeName ?? "";
+          _govtDeptCtrl.text = swOccupation?.governmentDepartment ?? "";
+          _industrialVerticalCtrl.text = swOccupation?.industryVertical ?? "";
+          _officeLocationCtrl.text = swOccupation?.officeLocation ?? "";
+          _organizationAtRetirementCtrl.text = swOccupation?.organizationAtRetirement ?? "";
+          _organizationNameCtrl.text = swOccupation?.organizationName ?? "";
+          _schoolNameCntrl.text = swOccupation?.schoolJuniorCollegeName ?? "";
 
-          _progValue = swOccupation!.juniorCollegeProgramName;
+          _progValue = swOccupation?.juniorCollegeProgramName;
 
-          _educationCtrl.text = swOccupation!.education == null ? "" : swOccupation!.education!;
+          _educationCtrl.text = swOccupation?.education == null ? "" : swOccupation?.education ?? "";
 
-          _expectedCompletionYearCntrl.text = swOccupation!.expectedCompletionYear.toString();
+          _expectedCompletionYearCntrl.text = (swOccupation?.expectedCompletionYear ?? "").toString();
 
           if (_weeklyOffCycle != null) {
-            if (swOccupation!.weeklyOffCycle != null) {
-              var index = _weeklyOffCycle!.indexWhere((p) => p.staticID == swOccupation!.weeklyOffCycle);
+            if (swOccupation?.weeklyOffCycle != null) {
+              var index = _weeklyOffCycle!.indexWhere((p) => p.staticID == swOccupation?.weeklyOffCycle);
               _weeklyOffCycleValue = _weeklyOffCycle![index];
             } else {
               _weeklyOffCycleValue = null;
             }
           }
 
-          _weeklyOffValue = swOccupation!.weeklyOffDay == null ? null : swOccupation!.weeklyOffDay.toString();
+          _weeklyOffValue = swOccupation?.weeklyOffDay == null ? null : swOccupation?.weeklyOffDay;
           if (_weeklyOffValue != null) {
             var arr = _weeklyOffValue!.split(',');
             _isSun = arr.contains("0") ? true : false;
@@ -351,10 +361,16 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
           } else {
             _isSun = _isMon = _isTue = _isWed = _isThu = _isFri = _isSat = false;
           }
-          _isShiftDuty = (swOccupation!.isShiftDuty == null ? false : swOccupation!.isShiftDuty);
+          _isShiftDuty = swOccupation?.isShiftDuty ?? false;
 
           _pracharakYearCtrl.text = (swOccupation?.pracharakYear ?? "").toString();
           _currentCenterCtrl.text = swOccupation?.currentCenter ?? "";
+
+          _fulltimeYearCtrl.text = (swOccupation?.fulltimeYear ?? "").toString();
+          _fulltimeCurrentCenterCtrl.text = swOccupation?.fulltimeCurrentCenter ?? "";
+
+          _vistarakYearCtrl.text = (swOccupation?.vistarakYear ?? "").toString();
+          _vistarakCurrentCenterCtrl.text = swOccupation?.vistarakCurrentCenter ?? "";
         }
       });
     }
@@ -523,6 +539,10 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
             : null,
         "pracharakYear": int.tryParse(_pracharakYearCtrl.text),
         "currentCenter": _currentCenterCtrl.text,
+        "fulltimeYear": int.tryParse(_fulltimeYearCtrl.text),
+        "fulltimeCurrentCenter": _fulltimeCurrentCenterCtrl.text,
+        "vistarakYear": int.tryParse(_vistarakYearCtrl.text),
+        "vistarakCurrentCenter": _vistarakCurrentCenterCtrl.text,
       },
       "ModifiedBy": Statics.userDetails["userID"].toString()
     });
@@ -680,7 +700,7 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                           setState(() {
                             _categoryValue = value;
                             // populateProgram(value.code);
-                            repopulateFields();
+                            // repopulateFields();
                             populateStandard(value!.code);
                           });
                         },
@@ -1710,7 +1730,7 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                               swOccupation!.education = null;
                           },
                         ),
-                    if (_categoryValue != null)
+                    if (_categoryValue != null) ...[
                       if (_categoryValue!.code == 'Pracharak') ...[
                         TextFormField(
                           textInputAction: TextInputAction.next,
@@ -1739,6 +1759,63 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                           },
                         ),
                       ],
+                      if (_categoryValue!.code == 'fulltime') ...[
+                        TextFormField(
+                          textInputAction: TextInputAction.next,
+                          controller: _fulltimeYearCtrl,
+                          decoration: InputDecoration(labelText: Statics.getLabel('fulltimeYear')),
+                          keyboardType: TextInputType.numberWithOptions(),
+                          inputFormatters: [YearInputFormatter(), LengthLimitingTextInputFormatter(4), FilteringTextInputFormatter.digitsOnly],
+                          maxLength: 4,
+                          onSaved: (value) {
+                            if (value != null && value.isNotEmpty)
+                              swOccupation!.fulltimeYear = int.tryParse(value);
+                            else
+                              swOccupation!.fulltimeYear = null;
+                          },
+                        ),
+                        TextFormField(
+                          textInputAction: TextInputAction.next,
+                          controller: _fulltimeCurrentCenterCtrl,
+                          decoration: InputDecoration(labelText: Statics.getLabel('fulltimeCurrentCenter')),
+                          keyboardType: TextInputType.text,
+                          onSaved: (value) {
+                            if (value != null && value.isNotEmpty)
+                              swOccupation!.fulltimeCurrentCenter = value;
+                            else
+                              swOccupation!.fulltimeCurrentCenter = null;
+                          },
+                        ),
+                      ],
+                      if (_categoryValue!.code == 'Vistarak') ...[
+                        TextFormField(
+                          textInputAction: TextInputAction.next,
+                          controller: _vistarakYearCtrl,
+                          decoration: InputDecoration(labelText: Statics.getLabel('vistarakYear')),
+                          keyboardType: TextInputType.numberWithOptions(),
+                          inputFormatters: [YearInputFormatter(), LengthLimitingTextInputFormatter(4), FilteringTextInputFormatter.digitsOnly],
+                          maxLength: 4,
+                          onSaved: (value) {
+                            if (value != null && value.isNotEmpty)
+                              swOccupation!.vistarakYear = int.tryParse(value);
+                            else
+                              swOccupation!.vistarakYear = null;
+                          },
+                        ),
+                        TextFormField(
+                          textInputAction: TextInputAction.next,
+                          controller: _vistarakCurrentCenterCtrl,
+                          decoration: InputDecoration(labelText: Statics.getLabel('vistarakCurrentCenter')),
+                          keyboardType: TextInputType.text,
+                          onSaved: (value) {
+                            if (value != null && value.isNotEmpty)
+                              swOccupation!.vistarakCurrentCenter = value;
+                            else
+                              swOccupation!.vistarakCurrentCenter = null;
+                          },
+                        ),
+                      ]
+                    ],
                     SizedBox(height: 10),
                     if (_isLoading)
                       CircularProgressIndicator()

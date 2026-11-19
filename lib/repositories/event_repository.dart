@@ -24,7 +24,9 @@ class EventRepository {
     String? fromDate,
     String? toDate,
     int isfuture = 1,
-    int isanya = 0,
+    int? isanya,
+    int? geounitid,
+    int? eventtype,
   }) async {
     final body = {
       "EventID": eventID,
@@ -34,6 +36,8 @@ class EventRepository {
       "ToDateStr": toDate,
       "isfuture": isfuture,
       "isanya": isanya,
+      "geounitid": geounitid,
+      "eventtype": eventtype,
     };
 
     try {

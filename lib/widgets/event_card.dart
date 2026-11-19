@@ -15,7 +15,7 @@ import '../screens/event_vrutta.dart';
 
 /// RSVP answer for "तुम्ही येणार का?" — maps to eventItem.pStatus.
 /// Adjust the int mapping in [_EventCardState._rsvpStatusFromCode] if your API uses different codes.
-enum RsvpStatus { yes, no, half }
+enum RsvpStatus { yes, no, half, notSure }
 
 extension RsvpStatusVars on RsvpStatus {
   String get name {
@@ -26,6 +26,8 @@ extension RsvpStatusVars on RsvpStatus {
         return Statics.getLabel('ConfirmationNo', returnKey: true);
       case RsvpStatus.half:
         return Statics.getLabel('ConfirmationHalf', returnKey: true);
+      case RsvpStatus.notSure:
+        return Statics.getLabel('ConfirmationNotSure', returnKey: true);
     }
   }
 
@@ -37,13 +39,15 @@ extension RsvpStatusVars on RsvpStatus {
         return 0;
       case RsvpStatus.half:
         return 2;
+      case RsvpStatus.notSure:
+        return 3;
     }
   }
 }
 
 class EventCard extends StatefulWidget {
   final EventMaster eventItem;
-  final int isanya;
+  final int? isanya;
   final void Function() search;
 
   EventCard(this.eventItem, this.search, this.isanya);
@@ -125,7 +129,7 @@ class _EventCardState extends State<EventCard> {
         "AppUserID": Statics.userDetails["userID"],
         "Status": _selectedRsvp?.pkValues,
         "SwayamsevakID": Statics.userDetails["userID"],
-        "Remark": _reasonController.text.trim()
+        "Remark": _selectedRsvp == RsvpStatus.no ? _reasonController.text.trim() : ""
       };
 
       var swList = await Statics.changeEventStatusForSwayamsevakData(inputData);
@@ -616,6 +620,8 @@ class _EventCardState extends State<EventCard> {
         return RsvpStatus.no;
       case 2:
         return RsvpStatus.half;
+      case 3:
+        return RsvpStatus.notSure;
       default:
         return null;
     }
@@ -869,58 +875,67 @@ class _EventCardState extends State<EventCard> {
       (RsvpStatus.yes, 'ConfirmationYes'),
       (RsvpStatus.no, 'ConfirmationNo'),
       (RsvpStatus.half, 'ConfirmationHalf'),
+      (RsvpStatus.notSure, 'ConfirmationNotSure'),
     ];
 
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: options.map((opt) {
-          final isSelected = _selectedRsvp == opt.$1;
-          return GestureDetector(
-            onTap: () => _onRsvpOptionTapped(opt.$1),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: isSelected ? Colors.purple.shade700 : Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                Statics.getLabel(opt.$2, returnKey: true),
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : Colors.grey.shade700,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: options.map((opt) {
+            final isSelected = _selectedRsvp == opt.$1;
+            return GestureDetector(
+              onTap: () => _onRsvpOptionTapped(opt.$1),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.purple.shade700 : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  Statics.getLabel(opt.$2, returnKey: true),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected ? Colors.white : Colors.grey.shade700,
+                  ),
                 ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
 
   /// Confirmed one-line summary shown once a response is saved:
-  /// "✓ प्रतिसाद : होय / अर्ध" or "✗ कारण : <reason>" — plus "बदला" to
-  /// go back into edit mode (the होय/नाही/अर्ध picker).
+  /// "✓ प्रतिसाद : होय / अर्ध / निश्चित नाही" or "✗ कारण : <reason>" — plus "बदला" to
+  /// go back into edit mode (the होय/नाही/अर्ध/निश्चित नाही picker).
   Widget _buildRsvpConfirmed({bool allowChange = true}) {
     final bool isNo = _selectedRsvp == RsvpStatus.no;
     final bool isHalf = _selectedRsvp == RsvpStatus.half;
+    final bool isNotSure = _selectedRsvp == RsvpStatus.notSure;
     final IconData icon = isHalf
         ? Icons.timelapse_rounded
         : isNo
             ? Icons.cancel
-            : Icons.check_circle;
+            : isNotSure
+                ? Icons.help_center_rounded
+                : Icons.check_circle;
     final Color color = isHalf
         ? Colors.orange.shade700
         : isNo
             ? Colors.red.shade700
-            : Colors.green.shade700;
+            : isNotSure
+                ? const Color(0xFF00796B)
+                : Colors.green.shade700;
     final String label = isNo ? '${Statics.getLabel('ReasonLabel')}: ${_reasonController.text}' : '${Statics.getLabel('ResponseLabel')}: ${_selectedRsvp?.name ?? ''}';
 
     return Container(
@@ -959,7 +974,7 @@ class _EventCardState extends State<EventCard> {
   }
 
   // .rsvp-inline — either the confirmed summary + "बदला", or (in edit mode)
-  // "तुम्ही येणार का?" + होय/नाही/अर्ध + "कारण" reason field (reason only
+  // "तुम्ही येणार का?" + होय/नाही/अर्ध/निश्चित नाही + "कारण" reason field (reason only
   // for नाही). Shown when isOwner == false.
   Widget _buildRsvpSection() {
     final eventItem = widget.eventItem;
@@ -996,17 +1011,12 @@ class _EventCardState extends State<EventCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  Statics.getLabel('RsvpQuestion') ?? 'तुम्ही येणार का?',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
-                ),
-              ),
-              _buildRsvpControl(),
-            ],
+          Text(
+            Statics.getLabel('RsvpQuestion') ?? 'तुम्ही येणार का?',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
           ),
+          const SizedBox(height: 8),
+          _buildRsvpControl(),
           if (showReason) ...[
             SizedBox(height: 10),
             TextField(
@@ -1035,21 +1045,26 @@ class _EventCardState extends State<EventCard> {
   }
 
   /// Confirmed one-line summary shown once a response is saved:
-  /// "✓ प्रतिसाद : होय / अर्ध" or "✗ कारण : <reason>" — plus "बदला" to
-  /// go back into edit mode (the होय/नाही/अर्ध picker).
+  /// "✓ प्रतिसाद : होय / अर्ध / निश्चित नाही" or "✗ कारण : <reason>" — plus "बदला" to
+  /// go back into edit mode (the होय/नाही/अर्ध/निश्चित नाही picker).
   Widget _buildAttendConfirmed({bool allowChange = true}) {
     final bool isNo = _selectedRsvp == RsvpStatus.no;
     final bool isHalf = _selectedRsvp == RsvpStatus.half;
+    final bool isNotSure = _selectedRsvp == RsvpStatus.notSure;
     final IconData icon = isHalf
         ? Icons.timelapse_rounded
         : isNo
             ? Icons.cancel
-            : Icons.check_circle;
+            : isNotSure
+                ? Icons.help_center_rounded
+                : Icons.check_circle;
     final Color color = isHalf
         ? Colors.orange.shade700
         : isNo
             ? Colors.red.shade700
-            : Colors.green.shade700;
+            : isNotSure
+                ? const Color(0xFF00796B)
+                : Colors.green.shade700;
     final String label = isNo ? '${Statics.getLabel('ReasonLabel')}: ${_reasonController.text}' : '${Statics.getLabel('ResponseLabel')}: ${_selectedRsvp?.name ?? ''}';
 
     return Container(
@@ -1088,7 +1103,7 @@ class _EventCardState extends State<EventCard> {
   }
 
   // .rsvp-inline — either the confirmed summary + "बदला", or (in edit mode)
-  // "तुम्ही येणार का?" + होय/नाही/अर्ध + "कारण" reason field (reason only
+  // "तुम्ही येणार का?" + होय/नाही/अर्ध/निश्चित नाही + "कारण" reason field (reason only
   // for नाही). Shown when isOwner == false.
   Widget _buildAttendSection() {
     final eventItem = widget.eventItem;
@@ -1125,17 +1140,12 @@ class _EventCardState extends State<EventCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  Statics.getLabel('AttendQuestion') ?? 'तुम्ही येणार का?',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
-                ),
-              ),
-              _buildRsvpControl(),
-            ],
+          Text(
+            Statics.getLabel('AttendQuestion') ?? 'तुम्ही येणार का?',
+            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
           ),
+          const SizedBox(height: 8),
+          _buildRsvpControl(),
           if (showReason) ...[
             SizedBox(height: 10),
             TextField(

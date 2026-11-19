@@ -221,6 +221,8 @@ class SwayamsevakProvider {
       var body = json.decode(response.body);
       var data = body['SwayamsevakOccupation'];
 
+      log("SwayamsevakOccupationBAL >>>>> ${jsonEncode(body)}");
+
       return SwayamsevakOccupationBAL(
           data['SwayamsevakID'],
           data['SwayamsevakOccupationID'],
@@ -254,7 +256,11 @@ class SwayamsevakProvider {
           data["SchoolJuniorCollegeName"],
           data["JuniorCollegeProgramName"],
           data["pracharakYear"],
-          data["currentCenter"]);
+          data["currentCenter"],
+          data["fulltimeYear"],
+          data["fulltimeCurrentCenter"],
+          data["vistarakYear"],
+          data["vistarakCurrentCenter"]);
     } else if (tab == 'Daayitva') {
       var response = await http.post(Uri.parse(Statics.urlGetSwayamsevakDaayitvaForApp),
           headers: jHeaders,

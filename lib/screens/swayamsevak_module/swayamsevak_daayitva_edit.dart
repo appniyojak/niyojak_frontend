@@ -546,6 +546,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
           _othRemarksCtrl.text = swDaayitva!.otherSocialOrganizationRemark == null ? "" : swDaayitva!.otherSocialOrganizationRemark.toString();
 
           _isCurrent = swDaayitva!.isCurrent == true ? true : false;
+
+          _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
+          _selectedLevelId = swDaayitva?.levelID;
         });
         await populateAreaDetails();
       }

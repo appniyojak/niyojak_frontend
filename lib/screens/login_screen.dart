@@ -789,8 +789,8 @@ class _LogInCardState extends State<LogInCard> {
                     Icon(Icons.help, size: 20, color: Colors.orange.shade700),
                     InkWell(
                       child: Text(
-                        Statics.getLabel('contactUs'),
-                        style: TextStyle(fontSize: 15, color: Colors.orange.shade700),
+                        Statics.getLabel('contactUsLogin'),
+                        style: TextStyle(fontSize: 13.5, color: Colors.orange.shade700),
                       ),
                       onTap: () {
                         // Navigator.of(context).pushNamed(HelpScreen.routeName);

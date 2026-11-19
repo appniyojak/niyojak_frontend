@@ -53,6 +53,7 @@ class EventMaster {
   int? presentCnt;
   int? absentCnt;
   int? halfCnt;
+  int? notSureCnt;
   int? pStatus;
   int? aStatus;
   int? isfuture;
@@ -62,6 +63,8 @@ class EventMaster {
   int? enableattendence;
   int? viewonly;
   int? viewattend;
+  String? displayMonthYear;
+  String? monthYear;
 
   EventMaster(
       {this.description,
@@ -89,6 +92,7 @@ class EventMaster {
       this.presentCnt,
       this.absentCnt,
       this.halfCnt,
+      this.notSureCnt,
       this.pStatus,
       this.aStatus,
       this.isfuture,
@@ -97,7 +101,9 @@ class EventMaster {
       this.areason,
       this.enableattendence,
       this.viewonly,
-      this.viewattend});
+      this.viewattend,
+      this.displayMonthYear,
+      this.monthYear});
 
   EventMaster.fromJson(Map<String, dynamic> json) {
     description = json['Description'];
@@ -127,6 +133,10 @@ class EventMaster {
     halfCnt = json['halfCnt'] is int
         ? json['halfCnt']
         : int.tryParse('${json['halfCnt'] ?? json['halfpresentCnt'] ?? json['totalHalfpresentCnt']}');
+    final rawNotSureCnt = json['notSureCnt'] ?? json['notsureCnt'] ?? json['totalNotSureCnt'] ?? json['totalNotsureCnt'];
+    notSureCnt = rawNotSureCnt is int
+        ? rawNotSureCnt
+        : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
     pStatus = json['pStatus'];
     aStatus = json['aStatus'];
     isfuture = json['isfuture'];
@@ -136,6 +146,8 @@ class EventMaster {
     viewonly = json['ViewOnly'];
     viewattend = json['viewattend'];
     enableattendence = json['enableattendence'] is int ? json['enableattendence'] : int.tryParse('${json['enableattendence']}');
+    displayMonthYear = json['DisplayMonthYear'] ?? json['displayMonthYear'] ?? json['displaymonthyear'];
+    monthYear = json['MonthYear'] ?? json['monthYear'] ?? json['monthyear'];
   }
 
   Map<String, dynamic> toJson() {
@@ -165,6 +177,7 @@ class EventMaster {
     data['presentCnt'] = this.presentCnt;
     data['absentCnt'] = this.absentCnt;
     data['halfCnt'] = this.halfCnt;
+    data['notSureCnt'] = this.notSureCnt;
     data['pStatus'] = this.pStatus;
     data['aStatus'] = this.aStatus;
     data['isfuture'] = this.isfuture;
@@ -174,6 +187,8 @@ class EventMaster {
     data['ViewOnly'] = this.viewonly;
     data['viewattend'] = this.viewattend;
     data['enableattendence'] = this.enableattendence;
+    data['DisplayMonthYear'] = this.displayMonthYear;
+    data['MonthYear'] = this.monthYear;
     return data;
   }
 }

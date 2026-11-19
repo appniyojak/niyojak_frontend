@@ -4,18 +4,33 @@ import 'dart:convert';
 import '../helpers/static_data.dart' as Statics;
 
 class SoochiSharingCard extends StatefulWidget {
-  final sharingItem;
-  var onSaveDetails;
-  var onCheckCard;
-  var onUnCheckCard;
-  var viewType;
-  bool _isChecked;
+  final dynamic sharingItem;
+  final dynamic onSaveDetails;
+  final dynamic onCheckCard;
+  final dynamic onUnCheckCard;
+  final dynamic viewType;
+  final bool _isChecked;
   SoochiSharingCard(this.sharingItem, this.onSaveDetails, this.onCheckCard, this.onUnCheckCard, this.viewType, this._isChecked);
   @override
   _SoochiSharingCardState createState() => _SoochiSharingCardState();
 }
 
 class _SoochiSharingCardState extends State<SoochiSharingCard> {
+  late bool _checked;
+
+  @override
+  void initState() {
+    super.initState();
+    _checked = widget._isChecked;
+  }
+
+  @override
+  void didUpdateWidget(covariant SoochiSharingCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget._isChecked != widget._isChecked) {
+      _checked = widget._isChecked;
+    }
+  }
   void _deleteSharing(var context, var soochiID, var soochiSharingID) async {
     try {
       bool isConnected = await Statics.isInternetConnected();
@@ -70,15 +85,17 @@ class _SoochiSharingCardState extends State<SoochiSharingCard> {
         leading: Checkbox(
             checkColor: Colors.white,
             activeColor: Colors.purple,
-            value: widget._isChecked == null ? false : widget._isChecked,
+            value: _checked,
             onChanged: (value) {
+              final val = value ?? false;
               setState(() {
-                widget._isChecked = value!;
-                if (value == true)
-                  widget.onCheckCard(widget.sharingItem["Email"], widget.sharingItem["MobileNumber"]);
-                else
-                  widget.onUnCheckCard(widget.sharingItem["Email"], widget.sharingItem["MobileNumber"]);
+                _checked = val;
               });
+              if (val) {
+                widget.onCheckCard(widget.sharingItem);
+              } else {
+                widget.onUnCheckCard(widget.sharingItem);
+              }
             }),
         trailing: widget.viewType != "ViewSharing"
             ? Container(

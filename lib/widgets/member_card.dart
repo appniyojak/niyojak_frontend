@@ -7,13 +7,12 @@ import '../helpers/static_data.dart' as Statics;
 import '../screens/swayamsevak_module/edit_module/edit_swayamsevak_screen.dart';
 
 class SoochiMembersCard extends StatefulWidget {
-  final memberItem;
-  var onSaveDetails;
-  var onCheckCard;
-  var onUnCheckCard;
-  var viewType;
-
-  bool _isChecked;
+  final dynamic memberItem;
+  final dynamic onSaveDetails;
+  final dynamic onCheckCard;
+  final dynamic onUnCheckCard;
+  final dynamic viewType;
+  final bool _isChecked;
 
   SoochiMembersCard(this.memberItem, this.onSaveDetails, this.onCheckCard, this.onUnCheckCard, this.viewType, this._isChecked);
 
@@ -22,6 +21,21 @@ class SoochiMembersCard extends StatefulWidget {
 }
 
 class _SoochiMembersCardState extends State<SoochiMembersCard> {
+  late bool _checked;
+
+  @override
+  void initState() {
+    super.initState();
+    _checked = widget._isChecked;
+  }
+
+  @override
+  void didUpdateWidget(covariant SoochiMembersCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget._isChecked != widget._isChecked) {
+      _checked = widget._isChecked;
+    }
+  }
   void _deleteMember(var context, var soochiID, var soochiMemberID) async {
     try {
       bool isConnected = await Statics.isInternetConnected();
@@ -85,15 +99,17 @@ class _SoochiMembersCardState extends State<SoochiMembersCard> {
         leading: Checkbox(
             checkColor: Colors.white,
             activeColor: Colors.purple,
-            value: widget._isChecked,
+            value: _checked,
             onChanged: (value) {
+              final val = value ?? false;
               setState(() {
-                widget._isChecked = value!;
-                if (value == true)
-                  widget.onCheckCard(widget.memberItem["Email"], widget.memberItem["MobileNumber"]);
-                else
-                  widget.onUnCheckCard(widget.memberItem["Email"], widget.memberItem["MobileNumber"]);
+                _checked = val;
               });
+              if (val) {
+                widget.onCheckCard(widget.memberItem);
+              } else {
+                widget.onUnCheckCard(widget.memberItem);
+              }
             }),
         trailing: Column(
           spacing: 8,

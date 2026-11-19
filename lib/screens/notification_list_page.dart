@@ -66,6 +66,8 @@ class _NotificationListPageState extends State<NotificationListPage> {
                   itemCount: notifications.length,
                   itemBuilder: (context, index) {
                     final notification = notifications[index];
+                    final isEventMsg = notification.activity == "event_msg";
+
                     return GestureDetector(
                       onTap: () {
                         if (notification.activity == "ShakhaaVrutta") Navigator.of(context).pushNamed(ShaakhaMainTabScreen.routeName);
@@ -74,6 +76,8 @@ class _NotificationListPageState extends State<NotificationListPage> {
                       child: Card(
                         margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                         elevation: 3,
+                        shape: isEventMsg ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)) : null,
+                        color: isEventMsg ? Colors.orange.shade200 : null,
                         child: Padding(
                           padding: const EdgeInsets.all(12.0),
                           child: Column(
@@ -117,7 +121,7 @@ class _NotificationListPageState extends State<NotificationListPage> {
                                 children: [
                                   Text(
                                     notification.createdDate ?? '',
-                                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                                    style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                                   ),
                                 ],
                               ),
@@ -185,6 +189,8 @@ class _NotificationListPageState extends State<NotificationListPage> {
       //   print('Join request failed with status: ${joinResponse.statusCode}');
       // }
     } else if (notification.activity?.toLowerCase() == "event") {
+      Navigator.of(context).pushNamed(SearchEvent.routeName, arguments: (notification.refID ?? 0).toString());
+    } else if (notification.activity?.toLowerCase() == "event_msg") {
       Navigator.of(context).pushNamed(SearchEvent.routeName, arguments: (notification.refID ?? 0).toString());
     }
     // } catch (e) {

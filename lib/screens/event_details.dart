@@ -305,11 +305,11 @@ class _EventDetailsState extends State<EventDetails> {
       // Invalid!
       return;
     }
-    final geoUnitId = context.read<GeoHierarchyController>().deepestSelectedGeoUnitId;
-    if (geoUnitId == null || geoUnitId.isEmpty || geoUnitId == '0') {
-      Statics.showToast(Statics.getLabel('GeoUnitValidationMessage'));
-      return;
-    }
+    // final geoUnitId = context.read<GeoHierarchyController>().deepestSelectedGeoUnitId;
+    // if (geoUnitId == null || geoUnitId.isEmpty || geoUnitId == '0') {
+    //   Statics.showToast(Statics.getLabel('GeoUnitValidationMessage'));
+    //   return;
+    // }
     _formKey.currentState!.save();
     setState(() {
       _isLoading = true;

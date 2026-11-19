@@ -4743,7 +4743,7 @@ Future<List<dynamic>> getShaakhaaPatForApp(String shaakhaaID) async {
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
-  var response = await http.post(Uri.parse(urlGetShaakhaaPatForApp), headers: jHeaders, body: json.encode({"ShaakhaaID": shaakhaaID}));
+  var response = await http.post(Uri.parse(urlGetShaakhaaPatForApp), headers: jHeaders, body: json.encode({"ShaakhaaID": shaakhaaID, "AppUserID": userDetails["userID"]}));
   var responseBody = json.decode(response.body);
   log("{ ShaakhaaID: $shaakhaaID }");
   log("{ responseBody: $responseBody }");
@@ -4774,8 +4774,9 @@ Future<List<dynamic>> getSanghaPreritSanstha(String praantID, String? sanghaPrer
   return responseBody['SanghaPreritSansthaaList'];
 }
 
-Future<List<EventMaster>> getEventList({int? eventID, String? searchPattern, String? fromDate, String? toDate, int isfuture = 1, int isanya = 0}) =>
-    EventRepository.instance.getEventList(eventID: eventID, searchPattern: searchPattern, fromDate: fromDate, toDate: toDate, isfuture: isfuture, isanya: isanya);
+Future<List<EventMaster>> getEventList({int? eventID, String? searchPattern, String? fromDate, String? toDate, int isfuture = 1, int? isanya, int? geounitid, int? eventtype}) =>
+    EventRepository.instance
+        .getEventList(eventID: eventID, searchPattern: searchPattern, fromDate: fromDate, toDate: toDate, isfuture: isfuture, isanya: isanya, geounitid: geounitid, eventtype: eventtype);
 
 Future<EvenAttendanceRespModel?> getEventStatusForAllSwayamsevakData(Map<String, dynamic> inputJson) => EventRepository.instance.getEventStatusForAllSwayamsevakData(inputJson);
 

@@ -29,6 +29,39 @@ class _SoochiMembersState extends State<SoochiMembers> {
   List<MenuChoices> choices = [];
   List<String> strEmail = [];
   List<String> strMobile = [];
+  final Map<dynamic, dynamic> _selectedMembers = {};
+  List<dynamic>? _loadedMembers;
+
+  dynamic _getMemberId(dynamic member) {
+    if (member is Map) {
+      return member["SoochiMemberID"] ?? member["SwayamsevakID"] ?? member["MobileNumber"] ?? member["SwayamsevakFullName"];
+    }
+    return member;
+  }
+
+  void _syncEmailAndMobile() {
+    strEmail = _selectedMembers.values
+        .map((m) => m["Email"]?.toString().trim() ?? '')
+        .where((e) => e.isNotEmpty && e != 'null' && e != 'N/A')
+        .toSet()
+        .toList();
+    strMobile = _selectedMembers.values
+        .map((m) => m["MobileNumber"]?.toString().trim() ?? '')
+        .where((m) => m.isNotEmpty && m != 'null')
+        .toSet()
+        .toList();
+  }
+
+  void _syncSelectAll() {
+    if (_loadedMembers != null && _loadedMembers!.isNotEmpty) {
+      _isSelectAll = _loadedMembers!.every((m) {
+        final id = _getMemberId(m);
+        return id != null && _selectedMembers.containsKey(id);
+      });
+    } else {
+      _isSelectAll = false;
+    }
+  }
 
   TextEditingController _swController = TextEditingController();
   String? _swValue = "";
@@ -75,55 +108,87 @@ class _SoochiMembersState extends State<SoochiMembers> {
   void onSaveDetails() {
     setState(() {
       _memberList = _getMembersList();
-      //Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+      _selectedMembers.clear();
+      _syncEmailAndMobile();
+      _isSelectAll = false;
     });
   }
 
-  void onCheckCard(var emailID, var mobileNum) {
-    if (!strEmail.contains(emailID)) {
-      strEmail.add(emailID);
+  void onCheckCard(dynamic itemOrEmail, [dynamic mobileNum]) {
+    dynamic item;
+    if (itemOrEmail is Map) {
+      item = itemOrEmail;
+    } else if (_loadedMembers != null) {
+      item = _loadedMembers!.firstWhere(
+        (m) => m["Email"] == itemOrEmail || m["MobileNumber"] == mobileNum,
+        orElse: () => null,
+      );
     }
-    if (!strMobile.contains(mobileNum)) {
-      strMobile.add(mobileNum);
-    }
-  }
-
-  void onUnCheckCard(var emailID, var mobileNum) {
-    if (strEmail.contains(emailID)) {
-      strEmail.remove(emailID);
-    }
-    if (strMobile.contains(mobileNum)) {
-      strMobile.remove(mobileNum);
-    }
-  }
-
-  void onSelectAll(value) {
-    _memberList!.then((dataList) {
-      for (var data in dataList) {
-        if (value == true)
-          onCheckCard(data["Email"], data["MobileNumber"]);
-        else
-          onUnCheckCard(data["Email"], data["MobileNumber"]);
+    if (item != null) {
+      final id = _getMemberId(item);
+      if (id != null) {
+        _selectedMembers[id] = item;
       }
-    });
+    }
     setState(() {
-      _isSelectAll = value;
+      _syncEmailAndMobile();
+      _syncSelectAll();
+    });
+  }
+
+  void onUnCheckCard(dynamic itemOrEmail, [dynamic mobileNum]) {
+    dynamic item;
+    if (itemOrEmail is Map) {
+      item = itemOrEmail;
+    } else if (_loadedMembers != null) {
+      item = _loadedMembers!.firstWhere(
+        (m) => m["Email"] == itemOrEmail || m["MobileNumber"] == mobileNum,
+        orElse: () => null,
+      );
+    }
+    if (item != null) {
+      final id = _getMemberId(item);
+      if (id != null) {
+        _selectedMembers.remove(id);
+      }
+    }
+    setState(() {
+      _syncEmailAndMobile();
+      _syncSelectAll();
+    });
+  }
+
+  void onSelectAll(dynamic value) {
+    final bool select = value == true;
+    setState(() {
+      _isSelectAll = select;
+      _selectedMembers.clear();
+      if (select && _loadedMembers != null) {
+        for (var member in _loadedMembers!) {
+          final id = _getMemberId(member);
+          if (id != null) {
+            _selectedMembers[id] = member;
+          }
+        }
+      }
+      _syncEmailAndMobile();
     });
   }
 
   void onMenuSelected(MenuChoices choice) async {
+    _syncEmailAndMobile();
     if (choice.menuType == "SendMail") {
-      if (strEmail.length == 0) {
+      if (strEmail.isEmpty) {
         Statics.showToast("Please select atleast one Member");
         return;
       }
-      UrlLauncher.launch("mailto:" + strEmail.join(','));
+      UrlLauncher.launchUrl(Uri.parse("mailto:" + strEmail.join(',')));
     } else if (choice.menuType == "SendSMS") {
-      if (strMobile.length == 0) {
+      if (strMobile.isEmpty) {
         Statics.showToast("Please select atleast one Member");
         return;
       }
-      UrlLauncher.launch("sms:" + strMobile.join(','));
+      UrlLauncher.launchUrl(Uri.parse("sms:" + strMobile.join(',')));
     }
   }
 
@@ -133,67 +198,151 @@ class _SoochiMembersState extends State<SoochiMembers> {
     });
     bool isConnected = await Statics.isInternetConnected();
     if (isConnected) {
-      setState(() {
-        _isfetingData = false;
-      });
-      print("soochiIdsoochiId ==> $soochiId");
-      return Statics.getSoochiMembers(soochiId);
+      final list = await Statics.getSoochiMembers(soochiId);
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+          _loadedMembers = list;
+          _syncSelectAll();
+        });
+      }
+      return list;
     } else {
-      setState(() {
-        _isfetingData = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
       return [];
     }
   }
 
   void _getCsv() async {
+    List<dynamic> dataList;
+    if (_loadedMembers != null && _loadedMembers!.isNotEmpty) {
+      dataList = _loadedMembers!;
+    } else {
+      setState(() {
+        _isfetingData = true;
+      });
+      dataList = await _getMembersList();
+      setState(() {
+        _isfetingData = false;
+      });
+    }
+
+    if (dataList.isEmpty) {
+      Statics.showToast(Statics.getLabel('noDataFoundTryAnotherSearch'));
+      return;
+    }
+
+    // nothing selected -> everything; otherwise only the selected rows
+    final bool selectedOnly = _selectedMembers.isNotEmpty;
+    final List<dynamic> exportList = selectedOnly
+        ? dataList.where((d) => _selectedMembers.containsKey(_getMemberId(d))).toList()
+        : dataList;
+
+    final total = exportList.length;
+    if (total == 0) return;
+
+    // ── Summary + confirmation (similarly as in search_main_tab) ──
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(Statics.getLabel('ExportToExcel')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              Statics.getLabel(selectedOnly ? 'SelectedRecordsOnly' : 'AllRecords'),
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.table_chart_rounded, size: 18, color: Colors.grey.shade700),
+                const SizedBox(width: 8),
+                Text(
+                  '${Statics.getLabel('totalDisplayed')}: ',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '$total',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.green),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(Statics.getLabel('Cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.green.shade600),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Statics.getLabel('downloadBtn')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     setState(() {
       _isfetingData = true;
     });
-    List<dynamic> dataList = await _getMembersList();
-    List<List<dynamic>> rows = [];
-    List<dynamic> header = [];
-    header.add("Full Name");
-    header.add("Mobile Number");
-    header.add("E-mail");
-    header.add("Bhaag Name");
-    header.add("Shahar Name");
-    header.add("Nagar Name");
-    header.add("Mandal Name");
-    header.add("Graam Name");
-    header.add("Vasti Name");
-    header.add("Shaakhaa Name");
-    header.add("Daayitva GeoUnit Name");
-    header.add("Level Name");
-    header.add("Daayitva Name");
-    rows.add(header);
 
-    for (int i = 0; i < dataList.length; i++) {
-      var data = dataList[i];
+    try {
+      List<List<dynamic>> rows = [];
+      List<dynamic> header = [];
+      header.add("Full Name");
+      header.add("Mobile Number");
+      header.add("E-mail");
+      header.add("Bhaag Name");
+      header.add("Shahar Name");
+      header.add("Nagar Name");
+      header.add("Mandal Name");
+      header.add("Graam Name");
+      header.add("Vasti Name");
+      header.add("Shaakhaa Name");
+      header.add("Daayitva GeoUnit Name");
+      header.add("Level Name");
+      header.add("Daayitva Name");
+      rows.add(header);
 
-      List<dynamic> row = [];
-      row.add(data["SwayamsevakFullName"].toString());
-      row.add(data["MobileNumber"].toString());
-      row.add(data["Email"].toString());
-      row.add(data["BhaagName"].toString());
-      row.add(data["ShaharName"].toString());
-      row.add(data["NagarName"].toString());
-      row.add(data["MandalName"].toString());
-      row.add(data["GraamName"].toString());
-      row.add(data["VastiName"].toString());
-      row.add(data["ShaakhaaName"].toString());
-      row.add(data["DaayitvaGeoUnitName"].toString());
-      row.add(data["DaayitvaLevelName"].toString());
-      row.add(data["DaayitvaName"].toString());
-      rows.add(row);
+      for (int i = 0; i < exportList.length; i++) {
+        var data = exportList[i];
+
+        List<dynamic> row = [];
+        row.add((data["SwayamsevakFullName"] ?? "").toString());
+        row.add((data["MobileNumber"] ?? "").toString());
+        row.add((data["Email"] ?? "").toString());
+        row.add((data["BhaagName"] ?? "").toString());
+        row.add((data["ShaharName"] ?? "").toString());
+        row.add((data["NagarName"] ?? "").toString());
+        row.add((data["MandalName"] ?? "").toString());
+        row.add((data["GraamName"] ?? "").toString());
+        row.add((data["VastiName"] ?? "").toString());
+        row.add((data["ShaakhaaName"] ?? "").toString());
+        row.add((data["DaayitvaGeoUnitName"] ?? "").toString());
+        row.add((data["DaayitvaLevelName"] ?? "").toString());
+        row.add((data["DaayitvaName"] ?? "").toString());
+        rows.add(row);
+      }
+      if (rows.length > 1) {
+        await Statics.convertToCsv(rows, "SoochiMembersList" + "_" + DateFormat('ddmmyyyyHHmmss').format(DateTime.now()), context);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
     }
-    if (rows.length > 1) {
-      Statics.convertToCsv(rows, "SoochiMembersList" + "_" + DateFormat('ddmmyyyyHHmmss').format(DateTime.now()), context);
-    }
-    setState(() {
-      _isfetingData = false;
-    });
   }
 
   Future<List<dynamic>> populateSwayamSevak(String pattern) async {
@@ -567,18 +716,42 @@ class _SoochiMembersState extends State<SoochiMembers> {
                     value: _isSelectAll,
                     controlAffinity: ListTileControlAffinity.leading,
                     onChanged: (value) {
-                      setState(() {
-                        _isSelectAll = value!;
-                        onSelectAll(value);
-                      });
+                      onSelectAll(value);
                     },
                   ),
+                  if (_selectedMembers.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.check_circle_rounded, size: 16, color: Theme.of(context).primaryColor),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${_selectedMembers.length} ${Statics.getLabel("Selected")}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   FutureBuilder<List<dynamic>>(
                     future: _memberList,
                     builder: (ctx, dataSnapshot) {
-                      //print(dataSnapshot.connectionState.toString());
-                      //print(dataSnapshot.hasData.toString());
-                      //print(_isSearching.toString());
                       if (dataSnapshot.connectionState != ConnectionState.done) {
                         return Center(child: CircularProgressIndicator());
                       }
@@ -589,9 +762,24 @@ class _SoochiMembersState extends State<SoochiMembers> {
                           style: TextStyle(color: Colors.red),
                         ));
                       }
-                      return dataSnapshot.hasData && dataSnapshot.data!.length > 0
+                      final list = dataSnapshot.data ?? [];
+                      if (_loadedMembers == null || _loadedMembers != list) {
+                        _loadedMembers = list;
+                      }
+                      return list.isNotEmpty
                           ? Column(
-                              children: dataSnapshot.data!.map((members) => SoochiMembersCard(members, onSaveDetails, onCheckCard, onUnCheckCard, viewType, _isSelectAll)).toList(),
+                              children: list.map((members) {
+                                final id = _getMemberId(members);
+                                final isChecked = id != null && _selectedMembers.containsKey(id);
+                                return SoochiMembersCard(
+                                  members,
+                                  onSaveDetails,
+                                  onCheckCard,
+                                  onUnCheckCard,
+                                  viewType,
+                                  isChecked,
+                                );
+                              }).toList(),
                             )
                           : Center(child: Text(Statics.getLabel('noDataFoundTryAnotherSearch')));
                     },
@@ -600,7 +788,7 @@ class _SoochiMembersState extends State<SoochiMembers> {
               ),
             ),
           ),
-          inAsyncCall: _isfetingData!),
+          inAsyncCall: _isfetingData),
     );
   }
 }

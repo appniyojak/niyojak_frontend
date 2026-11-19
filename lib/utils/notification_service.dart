@@ -405,6 +405,7 @@ class PushNotificationService with WidgetsBindingObserver {
         break;
 
       case 'event':
+      case 'event_msg':
         navigator.pushNamed(SearchEvent.routeName, arguments: (data["action_id"] ?? 0).toString());
         debugPrint('[PushNotification] Route -> SearchEvent with data: $data');
         break;

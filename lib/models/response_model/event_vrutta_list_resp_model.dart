@@ -8,10 +8,12 @@ class EventVruttaNewRespModel {
   List<NamesModel>? apekshitAbsent;
   List<NamesModel>? apekshitHalfpresent;
   List<NamesModel>? apekshitPresent;
+  List<NamesModel>? apekshitNotSure;
   List<NamesModel>? apekshitnoResponse;
   List<NamesModel>? upasitAbsent;
   List<NamesModel>? upasitHalfpresent;
   List<NamesModel>? upasitPresent;
+  List<NamesModel>? upasitNotSure;
   List<NamesModel>? upasitnoResponse;
 
   EventVruttaNewRespModel(
@@ -20,12 +22,14 @@ class EventVruttaNewRespModel {
       this.apekshitAbsent,
       this.apekshitHalfpresent,
       this.apekshitPresent,
+      this.apekshitNotSure,
       this.apekshitcount,
       this.apekshitnoResponse,
       this.eventdetail,
       this.upasitAbsent,
       this.upasitHalfpresent,
       this.upasitPresent,
+      this.upasitNotSure,
       this.upasitcount,
       this.upasitnoResponse,
       this.vruttadetail});
@@ -50,6 +54,13 @@ class EventVruttaNewRespModel {
       json['apekshitPresent'].forEach((v) {
         apekshitPresent!.add(new NamesModel.fromJson(v));
       });
+    }
+    final rawApekshitNotSure = json['apekshitNotSure'] ?? json['apekshitnotintrested'] ?? json['apekshitNotsure'] ?? json['apekshitnotSure'] ?? json['apekshitnotsure'];
+    if (rawApekshitNotSure != null && rawApekshitNotSure is List) {
+      apekshitNotSure = <NamesModel>[];
+      for (final v in rawApekshitNotSure) {
+        apekshitNotSure!.add(new NamesModel.fromJson(v));
+      }
     }
     apekshitcount = json['apekshitcount'] != null ? new UpasthitApekshitcount.fromJson(json['apekshitcount']) : null;
     if (json['apekshitnoResponse'] != null) {
@@ -77,6 +88,13 @@ class EventVruttaNewRespModel {
         upasitPresent!.add(new NamesModel.fromJson(v));
       });
     }
+    final rawUpasitNotSure = json['upasitNotSure'] ?? json['upasitnotintrested'] ?? json['upasitNotsure'] ?? json['upasitnotSure'] ?? json['upasitnotsure'];
+    if (rawUpasitNotSure != null && rawUpasitNotSure is List) {
+      upasitNotSure = <NamesModel>[];
+      for (final v in rawUpasitNotSure) {
+        upasitNotSure!.add(new NamesModel.fromJson(v));
+      }
+    }
     upasitcount = json['upasitcount'] != null ? new UpasthitApekshitcount.fromJson(json['upasitcount']) : null;
     if (json['upasitnoResponse'] != null) {
       upasitnoResponse = <NamesModel>[];
@@ -100,6 +118,9 @@ class EventVruttaNewRespModel {
     if (this.apekshitPresent != null) {
       data['apekshitPresent'] = this.apekshitPresent!.map((v) => v.toJson()).toList();
     }
+    if (this.apekshitNotSure != null) {
+      data['apekshitnotintrested'] = this.apekshitNotSure!.map((v) => v.toJson()).toList();
+    }
     if (this.apekshitcount != null) {
       data['apekshitcount'] = this.apekshitcount!.toJson();
     }
@@ -117,6 +138,9 @@ class EventVruttaNewRespModel {
     }
     if (this.upasitPresent != null) {
       data['upasitPresent'] = this.upasitPresent!.map((v) => v.toJson()).toList();
+    }
+    if (this.upasitNotSure != null) {
+      data['upasitnotintrested'] = this.upasitNotSure!.map((v) => v.toJson()).toList();
     }
     if (this.upasitcount != null) {
       data['upasitcount'] = this.upasitcount!.toJson();
@@ -169,8 +193,9 @@ class UpasthitApekshitcount {
   int? totalExpected;
   int? totalHalfpresentCnt;
   int? totalPresentCnt;
+  int? totalNotSureCnt;
 
-  UpasthitApekshitcount({this.isUpasthit, this.noResponseCnt, this.totalAbsentCnt, this.totalExpected, this.totalHalfpresentCnt, this.totalPresentCnt});
+  UpasthitApekshitcount({this.isUpasthit, this.noResponseCnt, this.totalAbsentCnt, this.totalExpected, this.totalHalfpresentCnt, this.totalPresentCnt, this.totalNotSureCnt});
 
   UpasthitApekshitcount.fromJson(Map<String, dynamic> json) {
     isUpasthit = json['isUpasthit'];
@@ -179,6 +204,8 @@ class UpasthitApekshitcount {
     totalExpected = json['totalExpected'];
     totalHalfpresentCnt = json['totalHalfpresentCnt'];
     totalPresentCnt = json['totalPresentCnt'];
+    final rawNotSureCnt = json['totalnotintrestedCnt'] ?? json['totalNotsureCnt'] ?? json['notSureCnt'] ?? json['notsureCnt'];
+    totalNotSureCnt = rawNotSureCnt is int ? rawNotSureCnt : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
   }
 
   Map<String, dynamic> toJson() {
@@ -189,6 +216,7 @@ class UpasthitApekshitcount {
     data['totalExpected'] = this.totalExpected;
     data['totalHalfpresentCnt'] = this.totalHalfpresentCnt;
     data['totalPresentCnt'] = this.totalPresentCnt;
+    data['totalnotintrestedCnt'] = this.totalNotSureCnt;
     return data;
   }
 }

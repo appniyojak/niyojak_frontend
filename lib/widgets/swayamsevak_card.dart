@@ -1394,6 +1394,8 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
                           _buildInfoChips(),
                           SizedBox(height: 8),
                         ],
+                        _buildLocationInfoChips(),
+                        SizedBox(height: 8),
                         _buildContactInfo(),
                       ],
                     ),
@@ -1609,21 +1611,32 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
     );
   }
 
-  Widget _buildChip(String? text, IconData icon) {
+  Widget _buildLocationInfoChips() {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        if (widget.swItem["vastigram"] != null && widget.swItem["vastigram"].toString().isNotEmpty) _buildChip(widget.swItem["vastigram"], Icons.location_on, chipColor: Colors.orange),
+        if (widget.swItem["shaakha"] != null && widget.swItem["shaakha"].toString().isNotEmpty) _buildChip(widget.swItem["shaakha"], Icons.work, chipColor: Colors.orange),
+      ],
+    );
+  }
+
+  Widget _buildChip(String? text, IconData icon, {Color? chipColor}) {
     if (text == null) return SizedBox();
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.deepPurple.withOpacity(0.08),
+        color: (chipColor ?? Colors.deepPurple).withOpacity(0.08),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.deepPurple.withOpacity(0.2), width: 1),
+        border: Border.all(color: (chipColor ?? Colors.deepPurple).withOpacity(0.2), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: Colors.deepPurple),
+          Icon(icon, size: 14, color: (chipColor ?? Colors.deepPurple)),
           SizedBox(width: 4),
-          Flexible(child: Text(text ?? "--", style: TextStyle(fontSize: 11.5, color: Colors.deepPurple[700], fontWeight: FontWeight.w500))),
+          Flexible(child: Text(text ?? "--", style: TextStyle(fontSize: 11.5, color: chipColor ?? Colors.deepPurple[700], fontWeight: FontWeight.w500))),
         ],
       ),
     );
@@ -1957,6 +1970,7 @@ class SwayamsevakListContainer extends StatelessWidget {
   final Function(SwayamsevakSearchItemModel) onUnCheckCard;
   final bool Function(SwayamsevakSearchItemModel)? isSelected;
   final int selectedCount;
+  final int totalCount;
   final void Function() onClearSelection;
   final Function(String) search;
 
@@ -1969,6 +1983,7 @@ class SwayamsevakListContainer extends StatelessWidget {
     required this.onUnCheckCard,
     this.isSelected,
     this.selectedCount = 0,
+    this.totalCount = 0,
     required this.onClearSelection,
     required this.search,
   }) : super(key: key);
@@ -2034,6 +2049,14 @@ class SwayamsevakListContainer extends StatelessWidget {
                           Statics.getLabel('SelectAll'),
                           style: TextStyle(
                             fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        Text(
+                          " (${Statics.getLabel('Total')} - $totalCount)",
+                          style: TextStyle(
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
                           ),

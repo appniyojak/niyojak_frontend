@@ -918,7 +918,7 @@ class _HomeScreenState extends State<HomeScreen> {
         MenuChoices("ResfreshDashboard", Icons.refresh, Statics.getLabel('DashboardData')),
         MenuChoices("ChangeLanguage", Icons.settings, Statics.getLabel('ChangeLanguage')),
         MenuChoices("ChangePassword", Icons.track_changes, Statics.getLabel('ChangePassword')),
-        MenuChoices("ContactUs", Icons.support_agent_rounded, Statics.getLabel('contactUs')),
+        MenuChoices("ContactUs", Icons.support_agent_rounded, Statics.getLabel('contactUs2')),
         MenuChoices("LogOut", Icons.logout, Statics.getLabel('logOutLabel')),
       ];
     });

@@ -29,6 +29,39 @@ class _SoochiSharingState extends State<SoochiSharing> {
   List<MenuChoices> choices = [];
   List<String> strEmail = [];
   List<String> strMobile = [];
+  final Map<dynamic, dynamic> _selectedSharings = {};
+  List<dynamic>? _loadedSharings;
+
+  dynamic _getSharingId(dynamic sharing) {
+    if (sharing is Map) {
+      return sharing["SoochiSharingID"] ?? sharing["SwayamsevakID"] ?? sharing["MobileNumber"] ?? sharing["SwayamsevakFullName"];
+    }
+    return sharing;
+  }
+
+  void _syncEmailAndMobile() {
+    strEmail = _selectedSharings.values
+        .map((m) => m["Email"]?.toString().trim() ?? '')
+        .where((e) => e.isNotEmpty && e != 'null' && e != 'N/A')
+        .toSet()
+        .toList();
+    strMobile = _selectedSharings.values
+        .map((m) => m["MobileNumber"]?.toString().trim() ?? '')
+        .where((m) => m.isNotEmpty && m != 'null')
+        .toSet()
+        .toList();
+  }
+
+  void _syncSelectAll() {
+    if (_loadedSharings != null && _loadedSharings!.isNotEmpty) {
+      _isSelectAll = _loadedSharings!.every((m) {
+        final id = _getSharingId(m);
+        return id != null && _selectedSharings.containsKey(id);
+      });
+    } else {
+      _isSelectAll = false;
+    }
+  }
   TextEditingController _swController = TextEditingController();
   String? _swValue = "";
   TextEditingController _soochiController = TextEditingController();
@@ -75,7 +108,9 @@ class _SoochiSharingState extends State<SoochiSharing> {
   void onSaveDetails() {
     setState(() {
       _sharingList = _getSharingList();
-      //Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+      _selectedSharings.clear();
+      _syncEmailAndMobile();
+      _isSelectAll = false;
     });
   }
 
@@ -85,51 +120,81 @@ class _SoochiSharingState extends State<SoochiSharing> {
     });
   }
 
-  void onCheckCard(var emailID, var mobileNum) {
-    if (!strEmail.contains(emailID)) {
-      strEmail.add(emailID);
+  void onCheckCard(dynamic itemOrEmail, [dynamic mobileNum]) {
+    dynamic item;
+    if (itemOrEmail is Map) {
+      item = itemOrEmail;
+    } else if (_loadedSharings != null) {
+      item = _loadedSharings!.firstWhere(
+        (m) => m["Email"] == itemOrEmail || m["MobileNumber"] == mobileNum,
+        orElse: () => null,
+      );
     }
-    if (!strMobile.contains(mobileNum)) {
-      strMobile.add(mobileNum);
-    }
-  }
-
-  void onUnCheckCard(var emailID, var mobileNum) {
-    if (strEmail.contains(emailID)) {
-      strEmail.remove(emailID);
-    }
-    if (strMobile.contains(mobileNum)) {
-      strMobile.remove(mobileNum);
-    }
-  }
-
-  void onSelectAll(value) {
-    _sharingList!.then((dataList) {
-      for (var data in dataList) {
-        if (value == true)
-          onCheckCard(data["Email"], data["MobileNumber"]);
-        else
-          onUnCheckCard(data["Email"], data["MobileNumber"]);
+    if (item != null) {
+      final id = _getSharingId(item);
+      if (id != null) {
+        _selectedSharings[id] = item;
       }
-    });
+    }
     setState(() {
-      _isSelectAll = value;
+      _syncEmailAndMobile();
+      _syncSelectAll();
+    });
+  }
+
+  void onUnCheckCard(dynamic itemOrEmail, [dynamic mobileNum]) {
+    dynamic item;
+    if (itemOrEmail is Map) {
+      item = itemOrEmail;
+    } else if (_loadedSharings != null) {
+      item = _loadedSharings!.firstWhere(
+        (m) => m["Email"] == itemOrEmail || m["MobileNumber"] == mobileNum,
+        orElse: () => null,
+      );
+    }
+    if (item != null) {
+      final id = _getSharingId(item);
+      if (id != null) {
+        _selectedSharings.remove(id);
+      }
+    }
+    setState(() {
+      _syncEmailAndMobile();
+      _syncSelectAll();
+    });
+  }
+
+  void onSelectAll(dynamic value) {
+    final bool select = value == true;
+    setState(() {
+      _isSelectAll = select;
+      _selectedSharings.clear();
+      if (select && _loadedSharings != null) {
+        for (var sharing in _loadedSharings!) {
+          final id = _getSharingId(sharing);
+          if (id != null) {
+            _selectedSharings[id] = sharing;
+          }
+        }
+      }
+      _syncEmailAndMobile();
     });
   }
 
   void onMenuSelected(MenuChoices choice) async {
+    _syncEmailAndMobile();
     if (choice.menuType == "SendMail") {
-      if (strEmail.length == 0) {
+      if (strEmail.isEmpty) {
         Statics.showToast("Please select atleast one Member");
         return;
       }
-      UrlLauncher.launch("mailto:" + strEmail.join(','));
+      UrlLauncher.launchUrl(Uri.parse("mailto:" + strEmail.join(',')));
     } else if (choice.menuType == "SendSMS") {
-      if (strMobile.length == 0) {
+      if (strMobile.isEmpty) {
         Statics.showToast("Please select atleast one Member");
         return;
       }
-      UrlLauncher.launch("sms:" + strMobile.join(','));
+      UrlLauncher.launchUrl(Uri.parse("sms:" + strMobile.join(',')));
     }
   }
 
@@ -140,66 +205,151 @@ class _SoochiSharingState extends State<SoochiSharing> {
     });
     bool isConnected = await Statics.isInternetConnected();
     if (isConnected) {
-      setState(() {
-        _isfetingData = false;
-      });
-      return Statics.getSoochiSharing(soochiId);
+      final list = await Statics.getSoochiSharing(soochiId);
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+          _loadedSharings = list;
+          _syncSelectAll();
+        });
+      }
+      return list;
     } else {
-      setState(() {
-        _isfetingData = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
       return [];
     }
   }
 
   void _getCsv() async {
+    List<dynamic> dataList;
+    if (_loadedSharings != null && _loadedSharings!.isNotEmpty) {
+      dataList = _loadedSharings!;
+    } else {
+      setState(() {
+        _isfetingData = true;
+      });
+      dataList = await _getSharingList();
+      setState(() {
+        _isfetingData = false;
+      });
+    }
+
+    if (dataList.isEmpty) {
+      Statics.showToast(Statics.getLabel('noDataFoundTryAnotherSearch'));
+      return;
+    }
+
+    // nothing selected -> everything; otherwise only the selected rows
+    final bool selectedOnly = _selectedSharings.isNotEmpty;
+    final List<dynamic> exportList = selectedOnly
+        ? dataList.where((d) => _selectedSharings.containsKey(_getSharingId(d))).toList()
+        : dataList;
+
+    final total = exportList.length;
+    if (total == 0) return;
+
+    // ── Summary + confirmation (similarly as in search_main_tab) ──
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(Statics.getLabel('ExportToExcel')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              Statics.getLabel(selectedOnly ? 'SelectedRecordsOnly' : 'AllRecords'),
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.table_chart_rounded, size: 18, color: Colors.grey.shade700),
+                const SizedBox(width: 8),
+                Text(
+                  '${Statics.getLabel('totalDisplayed')}: ',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '$total',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.green),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(Statics.getLabel('Cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.green.shade600),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Statics.getLabel('downloadBtn')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     setState(() {
       _isfetingData = true;
     });
-    List<dynamic> dataList = await _getSharingList();
-    List<List<dynamic>> rows = [];
-    List<dynamic> header = [];
-    header.add("Full Name");
-    header.add("Mobile Number");
-    header.add("E-mail");
-    header.add("Bhaag Name");
-    header.add("Shahar Name");
-    header.add("Nagar Name");
-    header.add("Mandal Name");
-    header.add("Graam Name");
-    header.add("Vasti Name");
-    header.add("Shaakhaa Name");
-    header.add("Daayitva GeoUnit Name");
-    header.add("Level Name");
-    header.add("Daayitva Name");
-    rows.add(header);
 
-    for (int i = 0; i < dataList.length; i++) {
-      var data = dataList[i];
+    try {
+      List<List<dynamic>> rows = [];
+      List<dynamic> header = [];
+      header.add("Full Name");
+      header.add("Mobile Number");
+      header.add("E-mail");
+      header.add("Bhaag Name");
+      header.add("Shahar Name");
+      header.add("Nagar Name");
+      header.add("Mandal Name");
+      header.add("Graam Name");
+      header.add("Vasti Name");
+      header.add("Shaakhaa Name");
+      header.add("Daayitva GeoUnit Name");
+      header.add("Level Name");
+      header.add("Daayitva Name");
+      rows.add(header);
 
-      List<dynamic> row = [];
-      row.add(data["SwayamsevakFullName"].toString());
-      row.add(data["MobileNumber"].toString());
-      row.add(data["Email"].toString());
-      row.add(data["BhaagName"].toString());
-      row.add(data["ShaharName"].toString());
-      row.add(data["NagarName"].toString());
-      row.add(data["MandalName"].toString());
-      row.add(data["GraamName"].toString());
-      row.add(data["VastiName"].toString());
-      row.add(data["ShaakhaaName"].toString());
-      row.add(data["DaayitvaGeoUnitName"].toString());
-      row.add(data["DaayitvaLevelName"].toString());
-      row.add(data["DaayitvaName"].toString());
-      rows.add(row);
+      for (int i = 0; i < exportList.length; i++) {
+        var data = exportList[i];
+
+        List<dynamic> row = [];
+        row.add((data["SwayamsevakFullName"] ?? "").toString());
+        row.add((data["MobileNumber"] ?? "").toString());
+        row.add((data["Email"] ?? "").toString());
+        row.add((data["BhaagName"] ?? "").toString());
+        row.add((data["ShaharName"] ?? "").toString());
+        row.add((data["NagarName"] ?? "").toString());
+        row.add((data["MandalName"] ?? "").toString());
+        row.add((data["GraamName"] ?? "").toString());
+        row.add((data["VastiName"] ?? "").toString());
+        row.add((data["ShaakhaaName"] ?? "").toString());
+        row.add((data["DaayitvaGeoUnitName"] ?? "").toString());
+        row.add((data["DaayitvaLevelName"] ?? "").toString());
+        row.add((data["DaayitvaName"] ?? "").toString());
+        rows.add(row);
+      }
+      if (rows.length > 1) {
+        await Statics.convertToCsv(rows, "SoochiSharingList" + "_" + DateFormat('ddmmyyyyHHmmss').format(DateTime.now()), context);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
     }
-    if (rows.length > 1) {
-      Statics.convertToCsv(rows, "SoochiMembersList" + "_" + DateFormat('ddmmyyyyHHmmss').format(DateTime.now()), context);
-    }
-    setState(() {
-      _isfetingData = false;
-    });
   }
 
   Future<List<SwayamsevakNewData>> populateSwayamSevak(String pattern) async {
@@ -497,7 +647,7 @@ class _SoochiSharingState extends State<SoochiSharing> {
                             title: Text(Statics.getLabel('CanEdit'), style: TextStyle(fontSize: 15)),
                             checkColor: Colors.white,
                             activeColor: Colors.purple,
-                            value: _canEdit == null ? false : _canEdit,
+                            value: _canEdit,
                             controlAffinity: ListTileControlAffinity.leading,
                             onChanged: (value) {
                               setState(() {
@@ -538,18 +688,42 @@ class _SoochiSharingState extends State<SoochiSharing> {
                     value: _isSelectAll,
                     controlAffinity: ListTileControlAffinity.leading,
                     onChanged: (value) {
-                      setState(() {
-                        _isSelectAll = value!;
-                        onSelectAll(value);
-                      });
+                      onSelectAll(value);
                     },
                   ),
+                  if (_selectedSharings.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8.0),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).primaryColor.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.check_circle_rounded, size: 16, color: Theme.of(context).primaryColor),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${_selectedSharings.length} ${Statics.getLabel("Selected")}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   FutureBuilder<List<dynamic>>(
                     future: _sharingList,
                     builder: (ctx, dataSnapshot) {
-                      //print(dataSnapshot.connectionState.toString());
-                      //print(dataSnapshot.hasData.toString());
-                      //print(_isSearching.toString());
                       if (dataSnapshot.connectionState != ConnectionState.done) {
                         return Center(child: CircularProgressIndicator());
                       }
@@ -560,21 +734,33 @@ class _SoochiSharingState extends State<SoochiSharing> {
                           style: TextStyle(color: Colors.red),
                         ));
                       }
-                      return
-                          // dataSnapshot.hasData && dataSnapshot.data!.length > 0
-                          //   ?
-                          // Text("${dataSnapshot.data}");
-                          Column(
-                        children: dataSnapshot.data!.map((sharing) => SoochiSharingCard(sharing, onSaveDetails, onCheckCard, onUnCheckCard, viewType, _isSelectAll)).toList(),
-                      );
-                      // : Center(child: Text(Statics.getLabel('noDataFoundTryAnotherSearch')));
+                      final list = dataSnapshot.data ?? [];
+                      if (_loadedSharings == null || _loadedSharings != list) {
+                        _loadedSharings = list;
+                      }
+                      return list.isNotEmpty
+                          ? Column(
+                              children: list.map((sharing) {
+                                final id = _getSharingId(sharing);
+                                final isChecked = id != null && _selectedSharings.containsKey(id);
+                                return SoochiSharingCard(
+                                  sharing,
+                                  onSaveDetails,
+                                  onCheckCard,
+                                  onUnCheckCard,
+                                  viewType,
+                                  isChecked,
+                                );
+                              }).toList(),
+                            )
+                          : Center(child: Text(Statics.getLabel('noDataFoundTryAnotherSearch')));
                     },
                   ),
                 ]),
               ),
             ),
           ),
-          inAsyncCall: _isfetingData!),
+          inAsyncCall: _isfetingData),
     );
   }
 }
