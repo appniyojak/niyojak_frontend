@@ -199,9 +199,9 @@ class _EventMembersState extends State<EventMembers> {
                           Navigator.pop(dialogContext);
 
                           if (result.success) {
-                            Statics.showToast(result.message.isNotEmpty ? result.message : 'Notification sent successfully');
+                            Statics.showToast(Statics.getLabel("notificationSuccess"));
                           } else {
-                            Statics.showErrorDialog(context, result.message.isNotEmpty ? result.message : Statics.getLabel('unableToCompleteProcess'));
+                            Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
                           }
                         },
                   child: _isSending

@@ -58,6 +58,7 @@ class EventMaster {
   int? aStatus;
   int? isfuture;
   int? isSharing;
+  int? isanya;
   String? reason;
   String? areason;
   int? enableattendence;
@@ -97,6 +98,7 @@ class EventMaster {
       this.aStatus,
       this.isfuture,
       this.isSharing,
+      this.isanya,
       this.reason,
       this.areason,
       this.enableattendence,
@@ -130,17 +132,14 @@ class EventMaster {
     apekshitCnt = json['apekshitCnt'];
     presentCnt = json['presentCnt'];
     absentCnt = json['absentCnt'];
-    halfCnt = json['halfCnt'] is int
-        ? json['halfCnt']
-        : int.tryParse('${json['halfCnt'] ?? json['halfpresentCnt'] ?? json['totalHalfpresentCnt']}');
+    halfCnt = json['halfCnt'] is int ? json['halfCnt'] : int.tryParse('${json['halfCnt'] ?? json['halfpresentCnt'] ?? json['totalHalfpresentCnt']}');
     final rawNotSureCnt = json['notSureCnt'] ?? json['notsureCnt'] ?? json['totalNotSureCnt'] ?? json['totalNotsureCnt'];
-    notSureCnt = rawNotSureCnt is int
-        ? rawNotSureCnt
-        : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
+    notSureCnt = rawNotSureCnt is int ? rawNotSureCnt : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
     pStatus = json['pStatus'];
     aStatus = json['aStatus'];
     isfuture = json['isfuture'];
     isSharing = json['isSharing'];
+    isanya = json['isanya'];
     reason = json['reason'];
     areason = json['areason'];
     viewonly = json['ViewOnly'];
@@ -182,6 +181,7 @@ class EventMaster {
     data['aStatus'] = this.aStatus;
     data['isfuture'] = this.isfuture;
     data['isSharing'] = this.isSharing;
+    data['isanya'] = this.isanya;
     data['reason'] = this.reason;
     data['areason'] = this.areason;
     data['ViewOnly'] = this.viewonly;

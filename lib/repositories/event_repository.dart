@@ -7,6 +7,7 @@ import '../helpers/updated_proj_structure/api_endpoints.dart';
 import '../models/response_model/event_attendance_resp_model.dart';
 import '../models/response_model/event_master_list_resp_model.dart';
 import '../models/response_model/event_vrutta_list_resp_model.dart';
+import '../utils/globals.dart';
 
 /// Repository responsible for all Event / Karyakram API interactions.
 /// Completely decoupled from the monolithic static_data file.
@@ -243,6 +244,27 @@ class EventRepository {
     } catch (e, st) {
       log('[EventRepository] deleteEventVrutta error: $e', error: e, stackTrace: st);
       return '';
+    }
+  }
+
+  /// Checks status of an event for a Swayamsevak (returns isfuture flag)
+  Future<int?> checkEventStatus({
+    required int eventID,
+    required int swayamsevakID,
+  }) async {
+    final body = {
+      "EventID": eventID,
+      "SwayamsevakID": swayamsevakID,
+    };
+
+    try {
+      log('[EventRepository] checkEventStatus req: ${jsonEncode(body)}');
+      final data = await _client.post(EventEndpoints.checkEventStatusUrl, body);
+      log('[EventRepository] checkEventStatus resp: ${jsonEncode(data)}');
+      return intParser(data["isfuture"]);
+    } catch (e, st) {
+      log('[EventRepository] checkEventStatus error: $e', error: e, stackTrace: st);
+      return null;
     }
   }
 }

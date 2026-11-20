@@ -2294,6 +2294,7 @@ Map<String, String> resEnglish = {
 
   "notificationDialogTitle": "Turn on notifications",
   "notificationDialogSubtitle": "You won't receive important updates (like daily Vrutta reminders) unless notifications are enabled for this app.",
+  "notificationSuccess": "Notification sent successfully",
   "notNow": "Not Now",
   "openSettings": "Open Settings",
   'entriesAcrossGroups': '{totalEntries} entries across {groupCount} groups',
@@ -2528,7 +2529,7 @@ Map<String, String> resMarathi = {
   'February': 'फेब्रुवारी',
   'March': 'मार्च',
   'April': 'एप्रिल',
-  'Mayy': 'मे',
+  'May': 'मे',
   'June': 'जून',
   'July': 'जुलै',
   'August': 'ऑगस्ट',
@@ -4821,6 +4822,7 @@ Map<String, String> resMarathi = {
 
   "notificationDialogTitle": "सूचना (Notifications) सुरू करा",
   "notificationDialogSubtitle": "या एपसाठी सूचना (Notifications) सुरू केल्याशिवाय तुम्हाला महत्त्वाच्या सूचना (उदा. दैनिक वृत्त स्मरणपत्रे) मिळणार नाहीत.",
+  "notificationSuccess": "सूचना यशस्वीरीत्या पाठवली गेली.",
   "notNow": "आत्ता नाही",
   "openSettings": "सेटिंग्ज उघडा",
   'entriesAcrossGroups': '{groupCount} गटांमध्ये एकूण {totalEntries} नोंदी',
@@ -7346,6 +7348,7 @@ Map<String, String> resHindi = {
 
   "notificationDialogTitle": "सूचनाएँ चालू करें",
   "notificationDialogSubtitle": "जब तक इस ऐप के लिए सूचनाएँ (Notifications) चालू नहीं होंगी, तब तक आपको महत्वपूर्ण अपडेट (जैसे दैनिक वृत्त अनुस्मारक) प्राप्त नहीं होंगे।",
+  "notificationSuccess": "सूचना सफलतापूर्वक भेजी गई।",
   "notNow": "अभी नहीं",
   "openSettings": "सेटिंग्स खोलें",
   'entriesAcrossGroups': '{groupCount} समूहों में कुल {totalEntries} प्रविष्टियाँ',

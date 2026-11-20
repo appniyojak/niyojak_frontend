@@ -4839,6 +4839,8 @@ Future<EventVruttaNewRespModel?> getEventVruttaList(var eventID, [var eventVrutt
 
 Future<String> deleteEventVrutta(String inputJson) => EventRepository.instance.deleteEventVrutta(inputJson);
 
+Future<int?> checkEventStatus({required int eventID, required int swayamsevakID}) => EventRepository.instance.checkEventStatus(eventID: eventID, swayamsevakID: swayamsevakID);
+
 Future<dynamic> getAnnualBaithakEkatritVruttaForApp(String strInput) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
@@ -5709,8 +5711,8 @@ void showLoaderDialog(BuildContext context) {
     context: context,
     barrierDismissible: false, // disables tap outside
     builder: (BuildContext context) {
-      return WillPopScope(
-        onWillPop: () async => false, // disables back button
+      return PopScope(
+        canPop: false,
         child: Dialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),

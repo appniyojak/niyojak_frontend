@@ -157,6 +157,13 @@ String monthNameMarathi(int month) {
   return months[month - 1];
 }
 
+int? intParser(dynamic val) {
+  if (val == null) return null;
+  if (val is int) return val;
+  if (val is num) return val.toInt();
+  return int.tryParse(val.toString().trim());
+}
+
 class MyAppGlobals {
   static String checkTextNullEmpty(String? txt) {
     if (txt == null || txt.isEmpty) return "N/A";

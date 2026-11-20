@@ -1417,7 +1417,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     Color border;
     Color textCol;
     IconData icon;
-    String text = "${Statics.getLabel("Apekshit")}: {expected} • ${Statics.getLabel('Actually')} {actually}";
+    String text = "${Statics.getLabel("Apekshit")}: {expected} • ${Statics.getLabel('Actually')}: {actually}";
 
     if (person.isnew == 1) {
       bg = const Color(0xFFE8EEF5);

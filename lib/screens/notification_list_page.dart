@@ -188,10 +188,37 @@ class _NotificationListPageState extends State<NotificationListPage> {
       // } else {
       //   print('Join request failed with status: ${joinResponse.statusCode}');
       // }
-    } else if (notification.activity?.toLowerCase() == "event") {
-      Navigator.of(context).pushNamed(SearchEvent.routeName, arguments: (notification.refID ?? 0).toString());
-    } else if (notification.activity?.toLowerCase() == "event_msg") {
-      Navigator.of(context).pushNamed(SearchEvent.routeName, arguments: (notification.refID ?? 0).toString());
+    } else if (notification.activity?.toLowerCase() == "event" || notification.activity?.toLowerCase() == "event_msg") {
+      final eventId = int.tryParse(notification.refID ?? "0") ?? 0;
+      final swayamsevakId = int.tryParse(widget.userId) ?? int.tryParse(Statics.userDetails['userID']?.toString() ?? "0") ?? 0;
+
+      int? isfuture;
+      if (eventId > 0) {
+        Statics.showLoaderDialog(context);
+        try {
+          final resp = await Statics.checkEventStatus(
+            eventID: eventId,
+            swayamsevakID: swayamsevakId,
+          );
+          isfuture = resp;
+        } catch (e, st) {
+          log('[NotificationListPage] checkEventStatus error: $e', error: e, stackTrace: st);
+        } finally {
+          if (mounted) {
+            Navigator.of(context, rootNavigator: true).pop();
+          }
+        }
+      }
+
+      if (mounted) {
+        Navigator.of(context).pushNamed(
+          SearchEvent.routeName,
+          arguments: {
+            'eventID': eventId,
+            'isfuture': isfuture,
+          },
+        );
+      }
     }
     // } catch (e) {
     //   print('Error: $e');

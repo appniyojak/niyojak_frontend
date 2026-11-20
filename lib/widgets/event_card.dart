@@ -648,6 +648,7 @@ class _EventCardState extends State<EventCard> {
     final eventItem = widget.eventItem;
     final bool isOwner = eventItem.ownerSwayamsevakID.toString() == Statics.userDetails["userID"];
     final bool isSharing = eventItem.isSharing == 1;
+    final bool isanya = eventItem.isanya == 1;
 
     return Padding(
       padding: const EdgeInsets.only(top: 6, left: 5, right: 5),
@@ -727,7 +728,7 @@ class _EventCardState extends State<EventCard> {
                 ),
 
                 // .stats (owner) / .rsvp-inline (not owner)
-                if ((isOwner || !_isEventCompleted || (_selectedRsvp ?? _rsvpStatusFromCode(eventItem.pStatus)) != null) && widget.isanya == 0)
+                if ((isOwner || !_isEventCompleted || (_selectedRsvp ?? _rsvpStatusFromCode(eventItem.pStatus)) != null) && !isanya)
                   Padding(
                     padding: const EdgeInsets.only(right: 14),
                     child: (isOwner)
@@ -746,7 +747,7 @@ class _EventCardState extends State<EventCard> {
             left: 12,
             child: Row(
               spacing: 4,
-              children: [if (!isOwner && widget.isanya == 0) _buildMineBadge("Apekshit"), if (isSharing) _buildMineBadge("Sharing")],
+              children: [if (!isOwner && !isanya) _buildMineBadge("Apekshit"), if (isSharing) _buildMineBadge("Sharing")],
             ),
           ),
         ],

@@ -2641,15 +2641,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       setState(() {});
                     },
                   ),
-                  if (notificationListdata?.notificationcount != "null" && notificationListdata?.notificationcount != '0' && notificationListdata?.notificationcount != '')
+                  if (notificationListdata?.notificationcount != null)
                     Positioned(
-                      right: 4,
-                      top: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(8)),
-                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                        child: Text('${notificationListdata?.notificationcount}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                      right: 0,
+                      top: 0,
+                      child: IgnorePointer(
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(8)),
+                          // constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                          child: Text('${notificationListdata?.notificationcount ?? 0}',
+                              style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                        ),
                       ),
                     ),
                 ],

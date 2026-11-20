@@ -326,7 +326,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
   String? _eventTypeValue;
 
   // GeoUnit filter state
-  bool _applyGeoFilter = false;
+  // bool _applyGeoFilter = false;
   bool _isGeoExpanded = false;
 
   // Frontend Sorting state for Results tab (default: earliest date first)
@@ -364,12 +364,41 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
   }
 
   Future<void> initData() async {
-    final args = ModalRoute.of(context)?.settings.arguments as String?;
-    final specificId = (args != null && args != "0") ? (int.tryParse(args) ?? 0) : null;
+    final rawArgs = ModalRoute.of(context)?.settings.arguments;
+    int? specificId;
+    int? targetIsFuture;
+
+    if (rawArgs is Map) {
+      final idVal = rawArgs['eventID'] ?? rawArgs['eventId'] ?? rawArgs['EventID'];
+      specificId = intParser(idVal);
+      final futVal = rawArgs['isfuture'] ?? rawArgs['isFuture'] ?? rawArgs['IsFuture'];
+      targetIsFuture = intParser(futVal);
+    } else if (rawArgs is String) {
+      specificId = (rawArgs.isNotEmpty && rawArgs != "0") ? int.tryParse(rawArgs) : null;
+    } else if (rawArgs is int) {
+      specificId = rawArgs != 0 ? rawArgs : null;
+    }
+    log((specificId != null).toString());
+    log((targetIsFuture == null).toString());
+
+    // Fallback: If specificId is provided without targetIsFuture, check event status via API
+    if (specificId != null && targetIsFuture == null) {
+      log("inside the if block to hit api >>>>>>>>>>>>>");
+      try {
+        final swayamsevakId = int.tryParse(_currentUserId) ?? 0;
+        final statusResp = await Statics.checkEventStatus(
+          eventID: specificId,
+          swayamsevakID: swayamsevakId,
+        );
+        targetIsFuture = statusResp;
+      } catch (e) {
+        log('[SearchEvent] Error checking event status: $e');
+      }
+    }
 
     // Load EventType dropdown & GeoUnit hierarchy alongside the default event search
     _initFilterDropdowns();
-    await _performSearch(specificEventId: specificId);
+    await _performSearch(specificEventId: specificId, targetIsFuture: targetIsFuture);
   }
 
   Future<void> _initFilterDropdowns() async {
@@ -432,7 +461,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     }
   }
 
-  String? get _activeGeoUnitId => _applyGeoFilter ? _geoController.deepestSelectedGeoUnitId : null;
+  String? get _activeGeoUnitId => _geoController.deepestSelectedGeoUnitId;
 
   String get _currentUserId => Statics.userDetails['userID']?.toString() ?? '';
 
@@ -486,10 +515,12 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
   }
 
   /// Main search execution:
-  /// Ongoing (middle tab, isfuture = 2) always opens first if not empty;
+  /// If targetIsFuture is provided (e.g. from checkeventstatus or notification),
+  /// search directly for that status and select the corresponding tab.
+  /// Otherwise, Ongoing (middle tab, isfuture = 2) always opens first if not empty;
   /// else opens Upcoming (first tab, isfuture = 1);
   /// with Past (isfuture = 0) as last tab.
-  Future<void> _performSearch({int? specificEventId}) async {
+  Future<void> _performSearch({int? specificEventId, int? targetIsFuture}) async {
     setState(() {
       _isSearching = true;
       _upcomingList = null;
@@ -501,8 +532,44 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     final frmDate = _fromDate == null ? null : DateFormat('dd-MM-yyyy').format(_fromDate!);
     final toDate = _toDate == null ? null : DateFormat('dd-MM-yyyy').format(_toDate!);
     final search = _searchController.text.trim().isEmpty ? null : _searchController.text.trim();
-    final geoId = (_applyGeoFilter && _activeGeoUnitId != null && _activeGeoUnitId!.isNotEmpty) ? int.tryParse(_activeGeoUnitId!) : null;
+    final geoId = int.tryParse(_activeGeoUnitId ?? "0");
     final evtType = (_eventTypeValue != null && _eventTypeValue!.isNotEmpty) ? int.tryParse(_eventTypeValue!) : null;
+
+    if (targetIsFuture != null) {
+      final list = await Statics.getEventList(
+        eventID: specificEventId == 0 ? null : specificEventId,
+        searchPattern: search,
+        fromDate: frmDate,
+        toDate: toDate,
+        isfuture: targetIsFuture,
+        isanya: isanya,
+        geounitid: geoId,
+        eventtype: evtType,
+      );
+
+      int targetTabIndex;
+      if (targetIsFuture == 2) {
+        _ongoingList = list;
+        targetTabIndex = 1;
+      } else if (targetIsFuture == 0) {
+        _pastList = list;
+        targetTabIndex = 2;
+      } else {
+        _upcomingList = list;
+        targetTabIndex = 0;
+      }
+
+      if (mounted) {
+        setState(() {
+          _isSearching = false;
+          _tabController2.index = targetTabIndex;
+        });
+        if (_tabController.index != 1) {
+          _tabController.animateTo(1);
+        }
+      }
+      return;
+    }
 
     // Step 1: Check Ongoing / Current first (isfuture: 2)
     final ongoing = await Statics.getEventList(
@@ -511,7 +578,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       fromDate: frmDate,
       toDate: toDate,
       isfuture: 2,
-      isanya: isanya ?? 0,
+      isanya: isanya,
       geounitid: geoId,
       eventtype: evtType,
     );
@@ -537,7 +604,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
         fromDate: frmDate,
         toDate: toDate,
         isfuture: 1,
-        isanya: isanya ?? 0,
+        isanya: isanya,
         geounitid: geoId,
         eventtype: evtType,
       );
@@ -560,7 +627,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     final frmDate = _fromDate == null ? null : DateFormat('dd-MM-yyyy').format(_fromDate!);
     final toDate = _toDate == null ? null : DateFormat('dd-MM-yyyy').format(_toDate!);
     final search = _searchController.text.trim().isEmpty ? null : _searchController.text.trim();
-    final geoId = (_applyGeoFilter && _activeGeoUnitId != null && _activeGeoUnitId!.isNotEmpty) ? int.tryParse(_activeGeoUnitId!) : null;
+    final geoId = (_activeGeoUnitId != null && _activeGeoUnitId!.isNotEmpty) ? int.tryParse(_activeGeoUnitId!) : null;
     final evtType = (_eventTypeValue != null && _eventTypeValue!.isNotEmpty) ? int.tryParse(_eventTypeValue!) : null;
 
     final list = await Statics.getEventList(
@@ -569,7 +636,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       fromDate: frmDate,
       toDate: toDate,
       isfuture: isfutureCode,
-      isanya: isanya ?? 0,
+      isanya: isanya,
       geounitid: geoId,
       eventtype: evtType,
     );
@@ -760,7 +827,6 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       _fromDate = null;
       _toDate = null;
       _eventTypeValue = null;
-      _applyGeoFilter = false;
       _isGeoExpanded = false;
       isanya = null;
       _collapsedMonthYears.clear();
@@ -877,7 +943,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
 
         void onGeoChanged(dynamic _) {
           setState(() {
-            _applyGeoFilter = _geoController.deepestSelectedGeoUnitId != null && _geoController.deepestSelectedGeoUnitId!.isNotEmpty;
+            // _applyGeoFilter = _geoController.deepestSelectedGeoUnitId != null && _geoController.deepestSelectedGeoUnitId!.isNotEmpty;
           });
         }
 
@@ -886,8 +952,8 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
             color: const Color(0xFFFAF9FC),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _applyGeoFilter && hasGeoSelected ? const Color(0xFF9C2AA0) : Colors.grey.shade300,
-              width: _applyGeoFilter && hasGeoSelected ? 1.3 : 1.0,
+              color: hasGeoSelected ? const Color(0xFF9C2AA0) : Colors.grey.shade300,
+              width: hasGeoSelected ? 1.3 : 1.0,
             ),
           ),
           child: Column(
@@ -907,18 +973,6 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black87),
                         ),
                       ),
-                      if (hasGeoSelected)
-                        SizedBox(
-                          height: 28,
-                          child: Checkbox(
-                            value: _applyGeoFilter,
-                            activeColor: const Color(0xFF9C2AA0),
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            onChanged: (val) {
-                              setState(() => _applyGeoFilter = val ?? false);
-                            },
-                          ),
-                        ),
                       Icon(
                         _isGeoExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                         color: Colors.grey.shade700,
@@ -950,10 +1004,8 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                               ),
                               onPressed: () {
-                                setState(() {
-                                  _applyGeoFilter = false;
-                                });
                                 _geoController.loadHierarchyForUser();
+                                setState(() {});
                               },
                             ),
                           ),
@@ -1411,7 +1463,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                     elevation: 2,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
-                  onPressed: () => _performSearch(),
+                  onPressed: _performSearch,
                 ),
               ),
               Expanded(
@@ -1616,6 +1668,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
         Container(
           color: Colors.white,
           child: TabBar(
+            onTap: (index) => _fetchTabEvents(index),
             controller: _tabController2,
             indicatorColor: const Color(0xFF9C2AA0),
             indicatorWeight: 3,
