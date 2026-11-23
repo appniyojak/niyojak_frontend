@@ -129,11 +129,11 @@ class EventMaster {
     toDateStr = json['ToDateStr'];
     toTimeStr = json['ToTimeStr'];
     venue = json['Venue'];
-    apekshitCnt = json['apekshitCnt'];
-    presentCnt = json['presentCnt'];
-    absentCnt = json['absentCnt'];
-    halfCnt = json['halfCnt'] is int ? json['halfCnt'] : int.tryParse('${json['halfCnt'] ?? json['halfpresentCnt'] ?? json['totalHalfpresentCnt']}');
-    final rawNotSureCnt = json['notSureCnt'] ?? json['notsureCnt'] ?? json['totalNotSureCnt'] ?? json['totalNotsureCnt'];
+    apekshitCnt = json['apekshitCnt'] is int ? json['apekshitCnt'] : int.tryParse('${json['apekshitCnt'] ?? ''}');
+    presentCnt = json['presentCnt'] is int ? json['presentCnt'] : int.tryParse('${json['presentCnt'] ?? ''}');
+    absentCnt = json['absentCnt'] is int ? json['absentCnt'] : int.tryParse('${json['absentCnt'] ?? ''}');
+    halfCnt = json['halfCnt'] is int ? json['halfCnt'] : int.tryParse('${json['halfCnt'] ?? json['halfpresentCnt'] ?? json['totalHalfpresentCnt'] ?? json['HalfCnt']}');
+    final rawNotSureCnt = json['notSureCnt'] ?? json['notsureCnt'] ?? json['totalNotSureCnt'] ?? json['totalNotsureCnt'] ?? json['notSureCount'] ?? json['notsureCount'] ?? json['NotSureCnt'] ?? json['NotsureCnt'];
     notSureCnt = rawNotSureCnt is int ? rawNotSureCnt : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
     pStatus = json['pStatus'];
     aStatus = json['aStatus'];

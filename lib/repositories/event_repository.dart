@@ -247,6 +247,37 @@ class EventRepository {
     }
   }
 
+  /// Deletes a specific media file from event proceedings (Vrutta)
+  Future<({bool success, String message})> deleteEventVruttaMedia({
+    required int eventID,
+    required int mediaID,
+    int? modifiedBy,
+  }) async {
+    try {
+      final body = {
+        "EventID": eventID,
+        "MediaID": mediaID,
+        "ModifiedBy": modifiedBy ?? int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0") ?? 0,
+      };
+      final data = await _client.post(EventEndpoints.deleteEventVruttaMediaUrl, body);
+      final msg = ApiResponseHelper.extractMessage(data) ?? '';
+      final statusVal = data['Status'] ?? data['status'];
+      final isSuccess = ApiResponseHelper.isSuccess(data) ||
+          ApiResponseHelper.isSuccess(statusVal) ||
+          statusVal == '200' ||
+          statusVal == 200;
+      return (
+        success: isSuccess,
+        message: msg.isNotEmpty
+            ? msg
+            : (isSuccess ? 'Media deleted successfully' : 'Failed to delete media')
+      );
+    } catch (e, st) {
+      log('[EventRepository] deleteEventVruttaMedia error: $e', error: e, stackTrace: st);
+      return (success: false, message: e.toString());
+    }
+  }
+
   /// Checks status of an event for a Swayamsevak (returns isfuture flag)
   Future<int?> checkEventStatus({
     required int eventID,

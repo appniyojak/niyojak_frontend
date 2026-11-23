@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:excel/excel.dart' as ex;
 import 'package:flutter/foundation.dart';
-
 // + imports for Vastisarsajjanshakti and VastisarAnyaprabhavilokam if not already there
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -555,9 +554,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
     ).then((success) {
       if (success == true && mounted) {
         _showSnack(
-          Statics.getLabel('GeoChangedSuccessfully', returnKey: true) == '--'
-              ? 'Geo location changed successfully'
-              : Statics.getLabel('GeoChangedSuccessfully'),
+          Statics.getLabel('GeoChangedSuccessfully', returnKey: true) == '--' ? 'Geo location changed successfully' : Statics.getLabel('GeoChangedSuccessfully'),
         );
         setState(() {
           _selectedSajjan.clear();
@@ -578,17 +575,13 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
         if (_totalSelected > 0) ...[
           FloatingActionButton.extended(
             heroTag: 'fab_change_geo',
-            tooltip: Statics.getLabel('ChangeGeo', returnKey: true) == '--'
-                ? 'Change Geo'
-                : Statics.getLabel('ChangeGeo'),
+            tooltip: Statics.getLabel('ChangeGeo', returnKey: true) == '--' ? 'Change Geo' : Statics.getLabel('ChangeGeo'),
             onPressed: _onChangeGeoPressed,
             backgroundColor: Theme.of(context).primaryColor,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.edit_location_alt_rounded),
             label: Text(
-              Statics.getLabel('ChangeGeo', returnKey: true) == '--'
-                  ? 'Change Geo'
-                  : Statics.getLabel('ChangeGeo'),
+              Statics.getLabel('ChangeGeo', returnKey: true) == '--' ? 'Change Geo' : Statics.getLabel('ChangeGeo'),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),
@@ -985,9 +978,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               isDense: true,
-              hintText: Statics.getLabel('SearchByNameOrMobile', returnKey: true) == '--'
-                  ? 'नाव किंवा मोबाईल नंबर शोधा'
-                  : Statics.getLabel('SearchByNameOrMobile'),
+              hintText: Statics.getLabel('SearchByNameOrMobile', returnKey: true) == '--' ? 'नाव किंवा मोबाईल नंबर शोधा' : Statics.getLabel('SearchByNameOrMobile'),
               hintStyle: TextStyle(fontSize: 13.5, color: Colors.grey.shade500),
               prefixIcon: Icon(Icons.search_rounded, size: 20, color: Theme.of(context).primaryColor),
               suffixIcon: _searchController.text.isNotEmpty
@@ -1116,9 +1107,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                         onPressed: _onChangeGeoPressed,
                         icon: const Icon(Icons.edit_location_alt_rounded, size: 16),
                         label: Text(
-                          Statics.getLabel('ChangeGeo', returnKey: true) == '--'
-                              ? 'Change Geo'
-                              : Statics.getLabel('ChangeGeo'),
+                          Statics.getLabel('ChangeGeo', returnKey: true) == '--' ? 'Change Geo' : Statics.getLabel('ChangeGeo'),
                           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -1415,7 +1404,6 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
   }
 
   void showSajjanShaktiPopup(Vastisarsajjanshakti selectedData) {
-
     showDialog(
       context: context,
       builder: (ctx) {
@@ -1472,9 +1460,9 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                 _buildInfoRow("${Statics.getLabel('OrganizationName')}", selectedData.sanstheCheNaav),
                 _buildInfoRow("${Statics.getLabel('kontyaPadavar')}", selectedData.sansthechaKuthalaPadavar),
                 _buildInfoRow("${Statics.getLabel('samparkStithi')}", selectedData.selectedDropdownValueName1),
-                _buildInfoRow("${Statics.getLabel('special')}", selectedData.selectedDropdownValueName2),
+                _buildInfoRow("${Statics.getLabel('special')}", selectedData.selectedDropdownValueName3),
                 _buildInfoRow("${Statics.getLabel('otherSpecial')}", selectedData.otherVisheshName),
-                _buildInfoRow("${Statics.getLabel('prabhavKshetra')}", selectedData.selectedDropdownValueName3),
+                _buildInfoRow("${Statics.getLabel('prabhavKshetra')}", selectedData.selectedDropdownValueName2),
                 _buildInfoRow("${Statics.getLabel('samparkSootraNaav')}", selectedData.samparkasutranava),
                 _buildInfoRow("${Statics.getLabel('samparakSootraDoorbhash')}", selectedData.samparkasutraMobileNumber),
               ],
@@ -1613,7 +1601,6 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
   }
 }
 
-
 class _SelectedPersonSummary {
   final int? pkid;
   final String name;
@@ -1669,15 +1656,9 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
   }
 
   Future<void> _submitChangeGeo(String targetVastiGramId) async {
-    final sajjanPkids = widget.selectedItems
-        .where((e) => e.isSajjan && e.pkid != null)
-        .map((e) => e.pkid!)
-        .toList();
+    final sajjanPkids = widget.selectedItems.where((e) => e.isSajjan && e.pkid != null).map((e) => e.pkid!).toList();
 
-    final anyaPkids = widget.selectedItems
-        .where((e) => !e.isSajjan && e.pkid != null)
-        .map((e) => e.pkid!)
-        .toList();
+    final anyaPkids = widget.selectedItems.where((e) => !e.isSajjan && e.pkid != null).map((e) => e.pkid!).toList();
 
     if (sajjanPkids.isEmpty && anyaPkids.isEmpty) {
       Statics.showToast("No valid members selected");
@@ -1737,9 +1718,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    Statics.getLabel('ChangeGeoTitle', returnKey: true) == '--'
-                        ? 'Change Geo Location'
-                        : Statics.getLabel('ChangeGeoTitle'),
+                    Statics.getLabel('ChangeGeoTitle', returnKey: true) == '--' ? 'Change Geo Location' : Statics.getLabel('ChangeGeoTitle'),
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -1829,10 +1808,14 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                                       headingRowColor: WidgetStateProperty.all(primary.withOpacity(0.08)),
                                       columns: [
                                         const DataColumn(label: Text('#', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                                        DataColumn(label: Text(Statics.getLabel('Category', returnKey: true) == '--' ? 'Type' : Statics.getLabel('Category'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                                        DataColumn(
+                                            label: Text(Statics.getLabel('Category', returnKey: true) == '--' ? 'Type' : Statics.getLabel('Category'),
+                                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                                         DataColumn(label: Text(Statics.getLabel('Name', returnKey: true), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                                         DataColumn(label: Text(Statics.getLabel('doorBhash', returnKey: true), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                                        DataColumn(label: Text(Statics.getLabel('CurrentTrail', returnKey: true) == '--' ? 'Current Trail' : Statics.getLabel('CurrentTrail'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                                        DataColumn(
+                                            label: Text(Statics.getLabel('CurrentTrail', returnKey: true) == '--' ? 'Current Trail' : Statics.getLabel('CurrentTrail'),
+                                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                                       ],
                                       rows: [
                                         for (int i = 0; i < widget.selectedItems.length; i++)
@@ -1843,26 +1826,18 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                                                 Container(
                                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                                   decoration: BoxDecoration(
-                                                    color: widget.selectedItems[i].isSajjan
-                                                        ? Colors.blue.shade50
-                                                        : Colors.teal.shade50,
+                                                    color: widget.selectedItems[i].isSajjan ? Colors.blue.shade50 : Colors.teal.shade50,
                                                     borderRadius: BorderRadius.circular(6),
                                                     border: Border.all(
-                                                      color: widget.selectedItems[i].isSajjan
-                                                          ? Colors.blue.shade300
-                                                          : Colors.teal.shade300,
+                                                      color: widget.selectedItems[i].isSajjan ? Colors.blue.shade300 : Colors.teal.shade300,
                                                     ),
                                                   ),
                                                   child: Text(
-                                                    widget.selectedItems[i].isSajjan
-                                                        ? Statics.getLabel('sajjan', returnKey: true)
-                                                        : Statics.getLabel('anya', returnKey: true),
+                                                    widget.selectedItems[i].isSajjan ? Statics.getLabel('sajjan', returnKey: true) : Statics.getLabel('anya', returnKey: true),
                                                     style: TextStyle(
                                                       fontSize: 11,
                                                       fontWeight: FontWeight.w600,
-                                                      color: widget.selectedItems[i].isSajjan
-                                                          ? Colors.blue.shade800
-                                                          : Colors.teal.shade800,
+                                                      color: widget.selectedItems[i].isSajjan ? Colors.blue.shade800 : Colors.teal.shade800,
                                                     ),
                                                   ),
                                                 ),
@@ -1891,9 +1866,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                         Icon(Icons.add_location_alt_rounded, size: 18, color: primary),
                         const SizedBox(width: 6),
                         Text(
-                          Statics.getLabel('SelectNewGeo', returnKey: true) == '--'
-                              ? 'Select New Geo Location'
-                              : Statics.getLabel('SelectNewGeo'),
+                          Statics.getLabel('SelectNewGeo', returnKey: true) == '--' ? 'Select New Geo Location' : Statics.getLabel('SelectNewGeo'),
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: primary),
                         ),
                       ],
@@ -1912,11 +1885,8 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                           builder: (context, ctrl, _) {
                             final vastiId = ctrl.getSelectedValue(GeoLevel.Vasti);
                             final graamId = ctrl.getSelectedValue(GeoLevel.Graam);
-                            final bool isVastiOrGraamSelected = (vastiId != null && vastiId.trim().isNotEmpty) ||
-                                (graamId != null && graamId.trim().isNotEmpty);
-                            final selectedTargetName = (vastiId != null && vastiId.trim().isNotEmpty)
-                                ? ctrl.state.selectedNames[GeoLevel.Vasti]
-                                : ctrl.state.selectedNames[GeoLevel.Graam];
+                            final bool isVastiOrGraamSelected = (vastiId != null && vastiId.trim().isNotEmpty) || (graamId != null && graamId.trim().isNotEmpty);
+                            final selectedTargetName = (vastiId != null && vastiId.trim().isNotEmpty) ? ctrl.state.selectedNames[GeoLevel.Vasti] : ctrl.state.selectedNames[GeoLevel.Graam];
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2066,11 +2036,8 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                 builder: (context, ctrl, _) {
                   final vastiId = ctrl.getSelectedValue(GeoLevel.Vasti);
                   final graamId = ctrl.getSelectedValue(GeoLevel.Graam);
-                  final bool isVastiOrGraamSelected = (vastiId != null && vastiId.trim().isNotEmpty) ||
-                      (graamId != null && graamId.trim().isNotEmpty);
-                  final selectedTargetId = (vastiId != null && vastiId.trim().isNotEmpty)
-                      ? vastiId
-                      : (graamId ?? '');
+                  final bool isVastiOrGraamSelected = (vastiId != null && vastiId.trim().isNotEmpty) || (graamId != null && graamId.trim().isNotEmpty);
+                  final selectedTargetId = (vastiId != null && vastiId.trim().isNotEmpty) ? vastiId : (graamId ?? '');
 
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -2086,9 +2053,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
-                        onPressed: (isVastiOrGraamSelected && !_isSubmitting && !_isLoadingGeo)
-                            ? () => _submitChangeGeo(selectedTargetId)
-                            : null,
+                        onPressed: (isVastiOrGraamSelected && !_isSubmitting && !_isLoadingGeo) ? () => _submitChangeGeo(selectedTargetId) : null,
                         child: _isSubmitting
                             ? const SizedBox(
                                 width: 18,
@@ -2101,9 +2066,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                                   const Icon(Icons.check, size: 17),
                                   const SizedBox(width: 5),
                                   Text(
-                                    Statics.getLabel('Submit', returnKey: true) == '--'
-                                        ? 'Submit'
-                                        : Statics.getLabel('Submit'),
+                                    Statics.getLabel('Submit', returnKey: true) == '--' ? 'Submit' : Statics.getLabel('Submit'),
                                     style: const TextStyle(fontWeight: FontWeight.bold),
                                   ),
                                 ],

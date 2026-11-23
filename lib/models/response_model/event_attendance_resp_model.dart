@@ -152,6 +152,7 @@ class AttendanceSwayamsevak {
       case 0:
         return AttendanceStatus.absent.label;
       case 3:
+      case 4:
         return AttendanceStatus.notSure.label;
       default:
         return AttendanceStatus.noResponse.label;
@@ -162,6 +163,9 @@ class AttendanceSwayamsevak {
   /// returns null if expectedIsPresent is unknown/no response
   bool? get stuckToCommitment {
     if (expectedIsPresent == null) return null;
+    if (status == AttendanceStatus.notSure) {
+      return expectedIsPresent == 3 || expectedIsPresent == 4;
+    }
     return expectedIsPresent == status.pkValue;
   }
 

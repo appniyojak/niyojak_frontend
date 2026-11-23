@@ -5,11 +5,15 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_html/flutter_html.dart' as flutter_html;
+import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:flutter_quill_delta_from_html/parser/html_to_delta.dart';
 import 'package:http/http.dart' as http;
 import 'package:niyojak_prod/screens/event_attendance_screen.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:vsc_quill_delta_to_html/vsc_quill_delta_to_html.dart' as delta_html;
 
 import '../helpers/file_picker_helper.dart';
 import '../helpers/static_data.dart' as Statics;
@@ -36,19 +40,30 @@ class _EventVruttaState extends State<EventVrutta> {
 
   EventVruttaNewRespModel? _vruttaData;
 
-  // Editing state for Vruttadetail
+  // Editing state for Vruttadetail (Quill Rich Text Editor)
   bool _isEditingMahiti = false;
-  final TextEditingController _mahitiController = TextEditingController();
+  final quill.QuillController _mahitiQuillController = quill.QuillController.basic();
+  final ScrollController _quillScrollController = ScrollController();
+  late FocusNode _quillFocusNode;
   String _initialMahiti = "";
-  String _existingFilePath = "";
-  AppPickedFile? _newPickedFile;
-  bool _isExistingMediaRemoved = false;
+  List<MediaFiles> _mediaFiles = [];
 
   // Visual Theme matching ViewPustikaScreen (_buildResultsBook)
   static const Color _saffron = Color(0xFF8600D4);
   static const Color _saffron2 = Color(0xFFC320F0);
   static const Color _gold = Color(0xFF8620A8);
   static const Color _warmBg = Color(0xFFFCE5FF);
+
+  @override
+  void initState() {
+    super.initState();
+    _quillFocusNode = FocusNode();
+    _mahitiQuillController.addListener(_onQuillChanged);
+  }
+
+  void _onQuillChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void didChangeDependencies() {
@@ -64,8 +79,67 @@ class _EventVruttaState extends State<EventVrutta> {
 
   @override
   void dispose() {
-    _mahitiController.dispose();
+    _mahitiQuillController.removeListener(_onQuillChanged);
+    _mahitiQuillController.dispose();
+    _quillFocusNode.dispose();
+    _quillScrollController.dispose();
     super.dispose();
+  }
+
+  void _setQuillContentFromStoredValue(String? stored) {
+    if (stored == null || stored.trim().isEmpty) {
+      _mahitiQuillController.document = quill.Document();
+      return;
+    }
+    try {
+      final bodyOnly = _extractBodyContent(stored);
+      final delta = HtmlToDelta().convert(bodyOnly);
+      _mahitiQuillController.document = quill.Document.fromDelta(delta);
+    } catch (e) {
+      _mahitiQuillController.document = quill.Document()..insert(0, stored);
+    }
+    _mahitiQuillController.moveCursorToEnd();
+  }
+
+  String _extractBodyContent(String html) {
+    final match = RegExp(r'<body[^>]*>([\s\S]*)<\/body>', caseSensitive: false).firstMatch(html);
+    return match != null ? match.group(1)!.trim() : html;
+  }
+
+  String _htmlToPlainText(String? html) {
+    if (html == null || html.trim().isEmpty) return '';
+    try {
+      final bodyOnly = _extractBodyContent(html);
+      final delta = HtmlToDelta().convert(bodyOnly);
+      final doc = quill.Document.fromDelta(delta);
+      return doc.toPlainText().trim();
+    } catch (e) {
+      final bodyOnly = _extractBodyContent(html);
+      final stripped = bodyOnly
+          .replaceAll(RegExp(r'<[^>]*>'), ' ')
+          .replaceAll('&nbsp;', ' ')
+          .replaceAll('\u000a', ' ')
+          .replaceAll('&amp;', '&')
+          .replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>')
+          .replaceAll('&quot;', '"')
+          .replaceAll('&#39;', "'");
+      return stripped.replaceAll(RegExp(r'\s+'), ' ').trim();
+    }
+  }
+
+  String _wrapAsFullHtmlDocument(String bodyContent) {
+    return '''
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+    </head>
+    <body>
+      $bodyContent
+    </body>
+    </html>
+    ''';
   }
 
   bool get _canEdit => viewType == "EditVrutta" || viewType == null;
@@ -93,10 +167,8 @@ class _EventVruttaState extends State<EventVrutta> {
       setState(() {
         _vruttaData = data;
         _initialMahiti = data?.vruttadetail?.mahiti ?? "";
-        _mahitiController.text = _initialMahiti;
-        _existingFilePath = data?.vruttadetail?.filepath ?? "";
-        _newPickedFile = null;
-        _isExistingMediaRemoved = false;
+        _setQuillContentFromStoredValue(_initialMahiti);
+        _mediaFiles = data?.vruttadetail?.filepath ?? [];
         _isEditingMahiti = false;
         _isFetchingData = false;
       });
@@ -110,6 +182,27 @@ class _EventVruttaState extends State<EventVrutta> {
     }
   }
 
+  String _getCurrentMahitiHtml() {
+    final isQuillEmpty = _mahitiQuillController.document.toPlainText().trim().isEmpty;
+    if (isQuillEmpty) {
+      return _initialMahiti;
+    }
+    try {
+      final quillFragmentHtml = delta_html.QuillDeltaToHtmlConverter(
+        _mahitiQuillController.document.toDelta().toJson(),
+        delta_html.ConverterOptions(
+          converterOptions: delta_html.OpConverterOptions(
+            inlineStylesFlag: true,
+          ),
+        ),
+      ).convert();
+      return _wrapAsFullHtmlDocument(quillFragmentHtml);
+    } catch (e) {
+      log("Error converting delta to HTML: $e");
+      return _initialMahiti;
+    }
+  }
+
   Future<void> _pickMediaFile() async {
     try {
       final picked = await AppFilePicker.pickFile(
@@ -119,14 +212,280 @@ class _EventVruttaState extends State<EventVrutta> {
         maxNonImageSizeMb: 10.0,
       );
       if (picked != null) {
-        setState(() {
-          _newPickedFile = picked;
-          _isExistingMediaRemoved = false;
-        });
+        if (!mounted) return;
+        await _showUploadConfirmationDialog(picked);
       }
     } catch (e) {
       log("Error picking file: $e");
       Statics.showToast("Could not pick file");
+    }
+  }
+
+  Future<void> _showUploadConfirmationDialog(AppPickedFile picked) async {
+    final isImg = _isImage(picked.name.isNotEmpty ? picked.name : picked.extension);
+    final sizeKb = picked.sizeInBytes / 1024;
+    final sizeStr = sizeKb > 1024
+        ? "${(sizeKb / 1024).toStringAsFixed(2)} MB"
+        : "${sizeKb.toStringAsFixed(1)} KB";
+
+    bool isUploading = false;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  const Icon(Icons.cloud_upload_rounded, color: _saffron, size: 22),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      Statics.getLabel('UploadMedia'),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (isImg && picked.file.existsSync())
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                              picked.file,
+                              width: 60,
+                              height: 60,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        else
+                          Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                              color: _warmBg,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              _getFileIcon(picked.extension),
+                              size: 32,
+                              color: _saffron,
+                            ),
+                          ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                picked.name.isNotEmpty ? picked.name : _getFileTypeDisplayName(picked.extension),
+                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                "$sizeStr${picked.wasCompressed ? ' (Compressed)' : ''}",
+                                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    Statics.getLabel('UploadMediaConfirm'),
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                  ),
+                  if (isUploading) ...[
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: _saffron),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          Statics.getLabel('UploadingMedia', returnKey: true) == 'UploadingMedia'
+                              ? 'Uploading...'
+                              : Statics.getLabel('UploadingMedia'),
+                          style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isUploading ? null : () => Navigator.of(dialogCtx).pop(),
+                  child: Text(
+                    Statics.getLabel('Cancel', returnKey: true),
+                    style: TextStyle(color: Colors.grey.shade700),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _saffron,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: isUploading
+                      ? null
+                      : () async {
+                          bool isConnected = await Statics.isInternetConnected();
+                          if (!isConnected) {
+                            if (context.mounted) {
+                              Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+                            }
+                            return;
+                          }
+
+                          setDialogState(() => isUploading = true);
+
+                          try {
+                            final mahitiHtml = _getCurrentMahitiHtml();
+                            final body = {
+                              "EventID": int.parse(eventID.toString()),
+                              "ModifiedBy": int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0"),
+                              "mahiti": mahitiHtml,
+                              "base64": picked.base64DataUrl,
+                              "filepath": "",
+                            };
+
+                            final response = await Statics.saveEventVruttaForApp(json.encode(body));
+
+                            if (!mounted) return;
+
+                            final isSuccess = response.toLowerCase().contains("success") ||
+                                response == "200" ||
+                                response.toLowerCase().contains("saved");
+
+                            if (isSuccess) {
+                              Navigator.of(dialogCtx).pop();
+                              Statics.showToast(Statics.getLabel('MediaUploadedSuccess'));
+                              await _getVruttaList();
+                            } else {
+                              setDialogState(() => isUploading = false);
+                              Statics.showToast(response.isNotEmpty ? response : Statics.getLabel('unableToCompleteProcess'));
+                            }
+                          } catch (e, stack) {
+                            log("Upload media error: $e\n$stack");
+                            if (mounted) {
+                              setDialogState(() => isUploading = false);
+                              Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
+                            }
+                          }
+                        },
+                  child: Text(Statics.getLabel('Save', returnKey: true)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmAndDeleteMedia(MediaFiles media) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Row(
+            children: [
+              Icon(Icons.delete_outline_rounded, color: Colors.red.shade700, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  Statics.getLabel('Delete'),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            Statics.getLabel('DeleteMediaConfirm'),
+            style: TextStyle(fontSize: 13.5, color: Colors.grey.shade800),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(false),
+              child: Text(
+                Statics.getLabel('Cancel', returnKey: true),
+                style: TextStyle(color: Colors.grey.shade700),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () => Navigator.of(dialogCtx).pop(true),
+              child: Text(Statics.getLabel('Delete')),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true) return;
+
+    bool isConnected = await Statics.isInternetConnected();
+    if (!isConnected) {
+      if (mounted) {
+        Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+      }
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final result = await Statics.deleteEventVruttaMedia(
+        eventID: int.parse(eventID.toString()),
+        mediaID: media.pkid ?? 0,
+      );
+
+      if (!mounted) return;
+
+      if (result.success) {
+        Statics.showToast(Statics.getLabel('MediaDeletedSuccess'));
+        await _getVruttaList();
+      } else {
+        Statics.showToast(result.message.isNotEmpty ? result.message : Statics.getLabel('unableToCompleteProcess'));
+      }
+    } catch (e, stack) {
+      log("Delete media error: $e\n$stack");
+      if (mounted) {
+        Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -142,25 +501,14 @@ class _EventVruttaState extends State<EventVrutta> {
     setState(() => _isSaving = true);
 
     try {
-      String base64Data = "";
-      String filepathToSend = _existingFilePath;
-
-      if (_isExistingMediaRemoved && _newPickedFile == null) {
-        // Previously added media removed and no new file selected: send empty/null for both
-        filepathToSend = "";
-        base64Data = "";
-      } else if (_newPickedFile != null) {
-        // If file changed, empty filepath and send base64
-        filepathToSend = "";
-        base64Data = _newPickedFile!.base64DataUrl;
-      }
+      final mahitiHtml = _getCurrentMahitiHtml();
 
       final body = {
         "EventID": int.parse(eventID.toString()),
         "ModifiedBy": int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0"),
-        "mahiti": _mahitiController.text.trim(),
-        "base64": base64Data,
-        "filepath": filepathToSend,
+        "mahiti": mahitiHtml,
+        "base64": "",
+        "filepath": "",
       };
 
       final response = await Statics.saveEventVruttaForApp(json.encode(body));
@@ -171,6 +519,9 @@ class _EventVruttaState extends State<EventVrutta> {
 
       if (isSuccess) {
         Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+        setState(() {
+          _isEditingMahiti = false;
+        });
         await _getVruttaList();
       } else {
         Statics.showToast(response.isNotEmpty ? response : Statics.getLabel('unableToCompleteProcess'));
@@ -456,16 +807,6 @@ class _EventVruttaState extends State<EventVrutta> {
   Widget _buildEventDetailsSection(Eventdetail? details) {
     if (details == null) return const SizedBox.shrink();
 
-    final fromDateStr = details.fromDate ?? '';
-    final toDateStr = details.toDate ?? '';
-    final fromTime = details.fromTimeStr ?? '';
-    final toTime = details.toTimeStr ?? '';
-
-    String dateTimeStr = fromDateStr;
-    if (fromTime.isNotEmpty) dateTimeStr += ' $fromTime';
-    if (toDateStr.isNotEmpty && toDateStr != fromDateStr) dateTimeStr += ' - $toDateStr';
-    if (toTime.isNotEmpty) dateTimeStr += ' ($toTime)';
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -715,17 +1056,161 @@ class _EventVruttaState extends State<EventVrutta> {
     );
   }
 
+  IconData _getFileIcon(String pathOrExt) {
+    final lower = pathOrExt.toLowerCase();
+    if (_isImage(lower)) return Icons.image_rounded;
+    if (_isAudio(lower)) return Icons.audiotrack_rounded;
+    if (lower.endsWith('.mp4') || lower.endsWith('.mov') || lower.endsWith('.avi') || lower.endsWith('.mkv')) {
+      return Icons.videocam_rounded;
+    }
+    if (lower.endsWith('.pdf')) return Icons.picture_as_pdf_rounded;
+    return Icons.insert_drive_file_rounded;
+  }
+
+  Widget _buildMediaItemCard(MediaFiles media, int index) {
+    final filePath = media.filepathname ?? '';
+    final fileUrl = _resolveFileUrl(filePath);
+    final fileName = filePath.isNotEmpty ? filePath.split('/').last : 'Media ${index + 1}';
+    final hasAudio = _isAudio(filePath);
+    final hasImage = _isImage(filePath);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          if (hasAudio) ...[
+            Expanded(
+              child: DownloadPlayCell(
+                pkid: media.pkid ?? int.tryParse(eventID.toString()) ?? 0,
+                tablename: 'eventvrutta',
+                remoteRelativePath: filePath,
+                resolvedUrlForDiskCheck: fileUrl,
+                title: fileName,
+                showDeleteIcon: false,
+                hasDatabaseTable: false,
+              ),
+            ),
+          ] else if (hasImage) ...[
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _showGalleryDialog(fileUrl, fileName),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: CachedNetworkImage(
+                        imageUrl: fileUrl,
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) => const Icon(Icons.image, size: 36, color: Colors.grey),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fileName,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: _saffron,
+                              decoration: TextDecoration.underline,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            Statics.getLabel("tapToViewImage"),
+                            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.open_in_new, size: 16, color: _saffron),
+                  ],
+                ),
+              ),
+            ),
+          ] else ...[
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _openAnyaFile(
+                  media.pkid ?? int.tryParse(eventID.toString()) ?? 0,
+                  fileUrl,
+                  "EventVrutta_${eventID}_${media.pkid ?? index}",
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: _warmBg,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Icon(_getFileIcon(filePath), size: 22, color: _saffron),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fileName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: _saffron,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _getFileTypeDisplayName(filePath),
+                            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.open_in_new, size: 16, color: _saffron),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (_canEdit) ...[
+            const SizedBox(width: 4),
+            IconButton(
+              icon: Icon(Icons.delete_outline_rounded, color: Colors.red.shade600, size: 20),
+              onPressed: () => _confirmAndDeleteMedia(media),
+              tooltip: Statics.getLabel('Delete'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   // 3. Bottom Part: Vruttadetail with Mahiti & Media
   Widget _buildVruttaDetailSection(Vruttadetail? vrutta) {
-    final hasExistingFile = _existingFilePath.isNotEmpty && !_isExistingMediaRemoved;
-    final hasNewFile = _newPickedFile != null;
-    final existingUrl = _resolveFileUrl(_existingFilePath);
-    final hasAudio = hasExistingFile && _isAudio(_existingFilePath);
-    final hasImage = hasExistingFile && _isImage(_existingFilePath);
-
-    final bool isMahitiChanged = _mahitiController.text.trim() != _initialMahiti.trim();
-    final bool isMediaRemoved = _isExistingMediaRemoved && _existingFilePath.isNotEmpty;
-    final bool canSave = _canEdit && (isMahitiChanged || hasNewFile || isMediaRemoved || _isEditingMahiti);
+    final currentPlainText = _mahitiQuillController.document.toPlainText().trim();
+    final initialPlainText = _htmlToPlainText(_initialMahiti);
+    final bool isMahitiChanged = currentPlainText != initialPlainText;
+    final bool canSave = _canEdit && (isMahitiChanged || _isEditingMahiti);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -759,11 +1244,11 @@ class _EventVruttaState extends State<EventVrutta> {
                   if (!_isEditingMahiti)
                     Row(
                       children: [
-                        if (_mahitiController.text.trim().isNotEmpty)
+                        if (initialPlainText.isNotEmpty)
                           InkWell(
                             borderRadius: BorderRadius.circular(6),
                             onTap: () async {
-                              await Clipboard.setData(ClipboardData(text: _mahitiController.text.trim()));
+                              await Clipboard.setData(ClipboardData(text: initialPlainText));
                               if (context.mounted) {
                                 Statics.showToast('Text copied to clipboard');
                               }
@@ -816,7 +1301,7 @@ class _EventVruttaState extends State<EventVrutta> {
                       onTap: () {
                         setState(() {
                           _isEditingMahiti = false;
-                          _mahitiController.text = _initialMahiti;
+                          _setQuillContentFromStoredValue(_initialMahiti);
                         });
                       },
                       child: Padding(
@@ -831,31 +1316,78 @@ class _EventVruttaState extends State<EventVrutta> {
               ),
               const Divider(height: 12),
               if (_isEditingMahiti)
-                TextFormField(
-                  controller: _mahitiController,
-                  maxLines: 6,
-                  minLines: 3,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                    hintText: "${Statics.getLabel("VruttaDetailsValidationMessage")}...",
-                    fillColor: Colors.white,
-                    filled: true,
-                    isDense: true,
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9FAFC),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      quill.QuillSimpleToolbar(
+                        configurations: quill.QuillSimpleToolbarConfigurations(
+                          controller: _mahitiQuillController,
+                          showFontFamily: false,
+                          showFontSize: false,
+                          showSubscript: false,
+                          showSuperscript: false,
+                          showSearchButton: false,
+                          showClearFormat: false,
+                          showCodeBlock: false,
+                          showQuote: false,
+                          showColorButton: false,
+                          showBackgroundColorButton: false,
+                          showAlignmentButtons: true,
+                        ),
+                      ),
+                      const Divider(height: 1, thickness: 1),
+                      Container(
+                        height: 260,
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        child: Scrollbar(
+                          controller: _quillScrollController,
+                          interactive: true,
+                          thumbVisibility: true,
+                          child: quill.QuillEditor.basic(
+                            scrollController: _quillScrollController,
+                            focusNode: _quillFocusNode,
+                            configurations: quill.QuillEditorConfigurations(
+                              controller: _mahitiQuillController,
+                              placeholder: "${Statics.getLabel("VruttaDetailsValidationMessage")}...",
+                              padding: EdgeInsets.zero,
+                              expands: false,
+                              scrollable: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 )
               else
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    _mahitiController.text.trim().isEmpty ? Statics.getLabel("NoDataFound") : _mahitiController.text,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: _mahitiController.text.trim().isEmpty ? Colors.grey.shade600 : Colors.black87,
-                      fontStyle: _mahitiController.text.trim().isEmpty ? FontStyle.italic : FontStyle.normal,
-                    ),
-                  ),
+                  child: initialPlainText.isEmpty
+                      ? Text(
+                          Statics.getLabel("NoDataFound"),
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.4,
+                            color: Colors.grey.shade600,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        )
+                      : flutter_html.Html(
+                          data: _initialMahiti,
+                          style: {
+                            "body": flutter_html.Style(
+                              margin: flutter_html.Margins.zero,
+                              padding: flutter_html.HtmlPaddings.zero,
+                              fontSize: flutter_html.FontSize(14),
+                            ),
+                          },
+                        ),
                 ),
             ],
           ),
@@ -879,15 +1411,29 @@ class _EventVruttaState extends State<EventVrutta> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.attachment_rounded, size: 18, color: _saffron),
+                      const Icon(Icons.attachment_rounded, size: 18, color: _saffron),
                       const SizedBox(width: 6),
                       Text(
                         Statics.getLabel("eventMedia"),
                         style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.grey.shade800),
                       ),
+                      if (_mediaFiles.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
+                          decoration: BoxDecoration(
+                            color: _saffron.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            "${_mediaFiles.length}",
+                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: _saffron),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                  if (_canEdit)
+                  if (_canEdit && _mediaFiles.isEmpty)
                     InkWell(
                       borderRadius: BorderRadius.circular(6),
                       onTap: _pickMediaFile,
@@ -896,10 +1442,10 @@ class _EventVruttaState extends State<EventVrutta> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(hasNewFile || hasExistingFile ? Icons.edit_rounded : Icons.add_circle, size: 13, color: _saffron),
-                            const SizedBox(width: 3),
+                            const Icon(Icons.add_circle, size: 14, color: _saffron),
+                            const SizedBox(width: 4),
                             Text(
-                              Statics.getLabel(hasNewFile || hasExistingFile ? "change" : "AddButton", returnKey: true),
+                              Statics.getLabel("AddButton", returnKey: true),
                               style: const TextStyle(fontSize: 12.5, color: _saffron, fontWeight: FontWeight.w600),
                             ),
                           ],
@@ -910,184 +1456,55 @@ class _EventVruttaState extends State<EventVrutta> {
               ),
               const Divider(height: 12),
 
-              // Newly selected file
-              if (hasNewFile)
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.green.shade400),
+              if (_mediaFiles.isNotEmpty) ...[
+                ...List.generate(
+                  _mediaFiles.length,
+                  (index) => _buildMediaItemCard(_mediaFiles[index], index),
+                ),
+                if (_canEdit) ...[
+                  const SizedBox(height: 6),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _saffron,
+                      side: BorderSide(color: _saffron.withOpacity(0.5)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                    ),
+                    onPressed: _pickMediaFile,
+                    icon: const Icon(Icons.add_circle_outline_rounded, size: 16),
+                    label: Text(
+                      Statics.getLabel('AddMoreMedia'),
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.upload_file_rounded, color: Colors.green.shade700, size: 24),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _getFileTypeDisplayName(_newPickedFile!.extension),
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              "${(_newPickedFile!.sizeInBytes / 1024).toStringAsFixed(1)} KB${_newPickedFile!.wasCompressed ? ' (Compressed)' : ' (New file chosen)'}",
-                              style: TextStyle(fontSize: 11.5, color: Colors.green.shade800),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                        onPressed: () => setState(() => _newPickedFile = null),
-                        tooltip: "Remove",
-                      ),
-                    ],
-                  ),
-                )
-              // Existing Audio
-              else if (hasAudio)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: DownloadPlayCell(
-                          pkid: int.tryParse(eventID.toString()) ?? 0,
-                          tablename: 'eventvrutta',
-                          remoteRelativePath: _existingFilePath,
-                          resolvedUrlForDiskCheck: existingUrl,
-                          title: _vruttaData?.eventdetail?.eventName ?? 'Event Vrutta Audio',
-                          showDeleteIcon: true,
-                          hasDatabaseTable: false,
-                        ),
-                      ),
-                      if (_canEdit)
-                        IconButton(
-                          icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                          onPressed: () => setState(() => _isExistingMediaRemoved = true),
-                          tooltip: "Remove",
-                        ),
-                    ],
-                  ),
-                )
-              // Existing Image
-              else if (hasImage)
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => _showGalleryDialog(existingUrl, _existingFilePath.split('/').last),
-                          child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: CachedNetworkImage(
-                                  imageUrl: existingUrl,
-                                  width: 50,
-                                  height: 50,
-                                  fit: BoxFit.cover,
-                                  errorWidget: (_, __, ___) => const Icon(Icons.image, size: 36, color: Colors.grey),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _getFileTypeDisplayName(_existingFilePath),
-                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _saffron, decoration: TextDecoration.underline),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(Statics.getLabel("tapToViewImage"), style: const TextStyle(fontSize: 11.5, color: Colors.grey)),
-                                  ],
-                                ),
-                              ),
-                              const Icon(Icons.open_in_new, size: 16, color: _saffron),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (_canEdit)
-                        IconButton(
-                          icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                          onPressed: () => setState(() => _isExistingMediaRemoved = true),
-                          tooltip: "Remove",
-                        ),
-                    ],
-                  ),
-                )
-              // Existing File (PDF, docx, mp4, etc.)
-              else if (hasExistingFile)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => _openAnyaFile(int.tryParse(eventID.toString()) ?? 0, existingUrl, "EventVrutta_${eventID}"),
-                          child: Row(
-                            children: [
-                              Icon(
-                                _existingFilePath.toLowerCase().endsWith('.mp4') || _existingFilePath.toLowerCase().endsWith('.mov')
-                                    ? Icons.videocam_rounded
-                                    : (_existingFilePath.toLowerCase().endsWith('.pdf') ? Icons.picture_as_pdf_rounded : Icons.insert_drive_file_rounded),
-                                size: 22,
-                                color: _saffron,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _getFileTypeDisplayName(_existingFilePath),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: _saffron,
-                                    fontWeight: FontWeight.w600,
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                ),
-                              ),
-                              const Icon(Icons.open_in_new, size: 16, color: _saffron),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (_canEdit)
-                        IconButton(
-                          icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                          onPressed: () => setState(() => _isExistingMediaRemoved = true),
-                          tooltip: "Remove",
-                        ),
-                    ],
-                  ),
-                )
-              else
+                ],
+              ] else
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    Statics.getLabel("NoMediaAttached"),
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        Statics.getLabel("NoMediaAttached"),
+                        style: TextStyle(fontSize: 13, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                      ),
+                      if (_canEdit)
+                        ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _saffron,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          onPressed: _pickMediaFile,
+                          icon: const Icon(Icons.add, size: 14),
+                          label: Text(
+                            Statics.getLabel('AddMedia'),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
             ],

@@ -75,6 +75,8 @@ class EventEndpoints {
   static String get sendEventNotiUrl => '${Statics.baseUrlAPI}/sendeventnotitoswayamsevak';
 
   static String get checkEventStatusUrl => '${Statics.baseUrlAPI}/checkeventstatus';
+
+  static String get deleteEventVruttaMediaUrl => '${Statics.baseUrlAPI}/deleteeventvruttamedia';
 }
 
 /// Shaakhaa & Vrutta Module endpoints

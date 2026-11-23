@@ -204,7 +204,7 @@ class UpasthitApekshitcount {
     totalExpected = json['totalExpected'];
     totalHalfpresentCnt = json['totalHalfpresentCnt'];
     totalPresentCnt = json['totalPresentCnt'];
-    final rawNotSureCnt = json['totalnotintrestedCnt'] ?? json['totalNotsureCnt'] ?? json['notSureCnt'] ?? json['notsureCnt'];
+    final rawNotSureCnt = json['totalNotSureCnt'] ?? json['totalnotintrestedCnt'] ?? json['totalNotsureCnt'] ?? json['notSureCnt'] ?? json['notsureCnt'];
     totalNotSureCnt = rawNotSureCnt is int ? rawNotSureCnt : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
   }
 
@@ -298,21 +298,71 @@ class Eventdetail {
   }
 }
 
+class MediaFiles {
+  int? pkid;
+  String? filepathname;
+
+  MediaFiles({this.pkid, this.filepathname});
+
+  factory MediaFiles.fromJson(Map<String, dynamic> json) {
+    return MediaFiles(
+      pkid: json['pkid'] != null
+          ? int.tryParse(json['pkid'].toString())
+          : (json['pkID'] != null
+              ? int.tryParse(json['pkID'].toString())
+              : int.tryParse(json['id']?.toString() ?? '')),
+      filepathname: json['filepathname'] ??
+          json['filepath'] ??
+          json['filePathName'] ??
+          json['filePath'] ??
+          '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['pkid'] = pkid;
+    data['filepathname'] = filepathname;
+    return data;
+  }
+}
+
 class Vruttadetail {
-  String? filepath;
+  List<MediaFiles>? filepath;
   String? mahiti;
 
   Vruttadetail({this.filepath, this.mahiti});
 
+  /// Backward compatibility helper if any code needs the first filepath string
+  String? get singleFilePath =>
+      (filepath != null && filepath!.isNotEmpty) ? filepath!.first.filepathname : null;
+
   Vruttadetail.fromJson(Map<String, dynamic> json) {
-    filepath = json['filepath'];
     mahiti = json['mahiti'];
+
+    final rawMedia = json['filepath'] ?? json['MediaFiles'] ?? json['mediafiles'];
+    if (rawMedia is List) {
+      filepath = rawMedia.map((v) {
+        if (v is Map<String, dynamic>) {
+          return MediaFiles.fromJson(v);
+        } else if (v is String) {
+          return MediaFiles(pkid: 0, filepathname: v);
+        }
+        return MediaFiles.fromJson(Map<String, dynamic>.from(v));
+      }).toList();
+    } else if (rawMedia is String && rawMedia.trim().isNotEmpty) {
+      filepath = [MediaFiles(pkid: 0, filepathname: rawMedia)];
+    } else {
+      filepath = [];
+    }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['filepath'] = this.filepath;
-    data['mahiti'] = this.mahiti;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (filepath != null) {
+      data['filepath'] = filepath!.map((v) => v.toJson()).toList();
+    }
+    data['mahiti'] = mahiti;
     return data;
   }
 }

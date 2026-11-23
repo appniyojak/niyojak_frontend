@@ -221,6 +221,7 @@ const String urlChangeEventOwnerForApp = baseUrlAPI + '/ChangeEventOwnerForApp';
 const String urlGetEventVruttaListForApp = baseUrlAPI + '/GetEventVruttaListForApp';
 const String urlSaveEventVruttaForApp = baseUrlAPI + '/SaveEventVruttaForApp';
 const String urlDeleteEventVruttaForApp = baseUrlAPI + '/DeleteEventVruttaForApp';
+const String urlDeleteEventVruttaMedia = baseUrlAPI + '/deleteeventvruttamedia';
 const String urlSendEventNotiToSwayamsevak = baseUrlAPI + '/sendeventnotitoswayamsevak';
 const String urlGetShaakhaaVruttaListForApp = baseUrlAPI + '/GetShaakhaaVruttaListForApp';
 const String urlGetShaakhaaVruttabydate = baseUrlAPI + '/GetShaakhaaVruttabydate';
@@ -4838,6 +4839,17 @@ Future<String> saveEventVruttaForApp(String inputJson) => EventRepository.instan
 Future<EventVruttaNewRespModel?> getEventVruttaList(var eventID, [var eventVruttaID]) => EventRepository.instance.getEventVruttaList(eventID, eventVruttaID);
 
 Future<String> deleteEventVrutta(String inputJson) => EventRepository.instance.deleteEventVrutta(inputJson);
+
+Future<({bool success, String message})> deleteEventVruttaMedia({
+  required int eventID,
+  required int mediaID,
+  int? modifiedBy,
+}) =>
+    EventRepository.instance.deleteEventVruttaMedia(
+      eventID: eventID,
+      mediaID: mediaID,
+      modifiedBy: modifiedBy,
+    );
 
 Future<int?> checkEventStatus({required int eventID, required int swayamsevakID}) => EventRepository.instance.checkEventStatus(eventID: eventID, swayamsevakID: swayamsevakID);
 

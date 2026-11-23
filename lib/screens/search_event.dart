@@ -313,7 +313,7 @@ class SearchEvent extends StatefulWidget {
 class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin {
   late TabController _tabController;
   late TabController _tabController2;
-  late final GeoHierarchyController _geoController;
+  final _geoController = createGeoController();
 
   final _searchController = TextEditingController();
   DateTime? _fromDate;
@@ -357,7 +357,6 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     super.initState();
     _tabController = TabController(length: 2, vsync: this, initialIndex: 1);
     _tabController2 = TabController(length: 3, vsync: this);
-    _geoController = createGeoController();
     _tabController.addListener(_handleTabChange);
     _tabController2.addListener(_handleSubTabChange);
     WidgetsBinding.instance.addPostFrameCallback((_) => initData());
@@ -397,7 +396,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     }
 
     // Load EventType dropdown & GeoUnit hierarchy alongside the default event search
-    _initFilterDropdowns();
+    await _initFilterDropdowns();
     await _performSearch(specificEventId: specificId, targetIsFuture: targetIsFuture);
   }
 
@@ -461,7 +460,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     }
   }
 
-  String? get _activeGeoUnitId => _geoController.deepestSelectedGeoUnitId;
+  // String? get _activeGeoUnitId => _geoController.deepestSelectedGeoUnitId;
 
   String get _currentUserId => Statics.userDetails['userID']?.toString() ?? '';
 
@@ -532,7 +531,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     final frmDate = _fromDate == null ? null : DateFormat('dd-MM-yyyy').format(_fromDate!);
     final toDate = _toDate == null ? null : DateFormat('dd-MM-yyyy').format(_toDate!);
     final search = _searchController.text.trim().isEmpty ? null : _searchController.text.trim();
-    final geoId = int.tryParse(_activeGeoUnitId ?? "0");
+    final geoId = int.tryParse(_geoController.deepestSelectedGeoUnitId ?? "0");
     final evtType = (_eventTypeValue != null && _eventTypeValue!.isNotEmpty) ? int.tryParse(_eventTypeValue!) : null;
 
     if (targetIsFuture != null) {
@@ -627,7 +626,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     final frmDate = _fromDate == null ? null : DateFormat('dd-MM-yyyy').format(_fromDate!);
     final toDate = _toDate == null ? null : DateFormat('dd-MM-yyyy').format(_toDate!);
     final search = _searchController.text.trim().isEmpty ? null : _searchController.text.trim();
-    final geoId = (_activeGeoUnitId != null && _activeGeoUnitId!.isNotEmpty) ? int.tryParse(_activeGeoUnitId!) : null;
+    final geoId = (_geoController.deepestSelectedGeoUnitId != null && _geoController.deepestSelectedGeoUnitId!.isNotEmpty) ? int.tryParse(_geoController.deepestSelectedGeoUnitId ?? "0") : null;
     final evtType = (_eventTypeValue != null && _eventTypeValue!.isNotEmpty) ? int.tryParse(_eventTypeValue!) : null;
 
     final list = await Statics.getEventList(

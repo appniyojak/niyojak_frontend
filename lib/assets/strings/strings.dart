@@ -2491,6 +2491,13 @@ Map<String, String> resEnglish = {
   'tapToViewImage': "Tap to view full image",
   'NoMediaAttached': "No media attached",
   'AttendanceCounts': "Attendance Counts",
+  'AddMedia': "Add Media",
+  'AddMoreMedia': "Add More Media",
+  'UploadMedia': "Upload Media",
+  'UploadMediaConfirm': "Do you want to upload this file?",
+  'DeleteMediaConfirm': "Are you sure you want to delete this media?",
+  'MediaUploadedSuccess': "Media uploaded successfully",
+  'MediaDeletedSuccess': "Media deleted successfully",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "Change Geo",
@@ -5019,6 +5026,13 @@ Map<String, String> resMarathi = {
   'tapToViewImage': "पूर्ण प्रतिमा पाहण्यासाठी टॅप करा",
   'NoMediaAttached': "कोणतेही मीडिया संलग्न नाही",
   'AttendanceCounts': "उपस्थिती तपशील",
+  'AddMedia': "माध्यम जोडा",
+  'AddMoreMedia': "अधिक माध्यम जोडा",
+  'UploadMedia': "माध्यम अपलोड करा",
+  'UploadMediaConfirm': "तुम्हाला ही फाईल अपलोड करायची आहे का?",
+  'DeleteMediaConfirm': "तुम्हाला हे माध्यम नक्की हटवायचे आहे का?",
+  'MediaUploadedSuccess': "माध्यम यशस्वीरित्या अपलोड झाले",
+  'MediaDeletedSuccess': "माध्यम यशस्वीरित्या हटवले गेले",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदला",
@@ -7546,6 +7560,13 @@ Map<String, String> resHindi = {
   'tapToViewImage': "पूरी तस्वीर देखने के लिए टैप करें",
   'NoMediaAttached': "कोई मीडिया संलग्न नहीं है",
   'AttendanceCounts': "उपस्थिती तपशील",
+  'AddMedia': "मीडिया जोड़ें",
+  'AddMoreMedia': "और मीडिया जोड़ें",
+  'UploadMedia': "मीडिया अपलोड करें",
+  'UploadMediaConfirm': "क्या आप इस फ़ाइल को अपलोड करना चाहते हैं?",
+  'DeleteMediaConfirm': "क्या आप वाकई इस मीडिया को हटाना चाहते हैं?",
+  'MediaUploadedSuccess': "मीडिया सफलतापूर्वक अपलोड हुआ",
+  'MediaDeletedSuccess': "मीडिया सफलतापूर्वक हटा दिया गया",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदलें",

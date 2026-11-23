@@ -30,6 +30,7 @@ class SwayamsevakProvider {
           headers: jHeaders,
           body: json.encode({
             "SwayamsevakID": swayamsevakID,
+            "AppUserID": Statics.userDetails["userID"],
           }));
 
       var body = json.decode(response.body);
@@ -147,6 +148,7 @@ class SwayamsevakProvider {
           headers: jHeaders,
           body: json.encode({
             "SwayamsevakID": swayamsevakID,
+            "AppUserID": Statics.userDetails["userID"],
           }));
 
       var body = json.decode(response.body);
@@ -182,6 +184,7 @@ class SwayamsevakProvider {
           headers: jHeaders,
           body: json.encode({
             "SwayamsevakID": swayamsevakID,
+            "AppUserID": Statics.userDetails["userID"],
           }));
 
       var body = json.decode(response.body);
@@ -204,6 +207,7 @@ class SwayamsevakProvider {
           headers: jHeaders,
           body: json.encode({
             "SwayamsevakID": swayamsevakID,
+            "AppUserID": Statics.userDetails["userID"],
           }));
 
       var body = json.decode(response.body);
@@ -216,6 +220,7 @@ class SwayamsevakProvider {
           headers: jHeaders,
           body: json.encode({
             "SwayamsevakID": swayamsevakID,
+            "AppUserID": Statics.userDetails["userID"],
           }));
 
       var body = json.decode(response.body);
@@ -266,6 +271,7 @@ class SwayamsevakProvider {
           headers: jHeaders,
           body: json.encode({
             "SwayamsevakID": swayamsevakID,
+            "AppUserID": Statics.userDetails["userID"],
           }));
 
       var body = json.decode(response.body);

@@ -28,7 +28,7 @@ extension AttendanceStatusVars on AttendanceStatus {
       case AttendanceStatus.half:
         return 2;
       case AttendanceStatus.notSure:
-        return 3;
+        return 4;
       case AttendanceStatus.isnew:
         return 7;
       case AttendanceStatus.noResponse:
@@ -1833,7 +1833,6 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       AttendanceStatus.present,
       AttendanceStatus.half,
       AttendanceStatus.absent,
-      AttendanceStatus.notSure,
     ];
 
     return Wrap(

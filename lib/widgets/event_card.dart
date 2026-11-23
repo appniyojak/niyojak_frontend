@@ -40,7 +40,7 @@ extension RsvpStatusVars on RsvpStatus {
       case RsvpStatus.half:
         return 2;
       case RsvpStatus.notSure:
-        return 3;
+        return 4;
     }
   }
 }
@@ -621,6 +621,7 @@ class _EventCardState extends State<EventCard> {
       case 2:
         return RsvpStatus.half;
       case 3:
+      case 4:
         return RsvpStatus.notSure;
       default:
         return null;
@@ -838,7 +839,7 @@ class _EventCardState extends State<EventCard> {
     );
   }
 
-  // .stats — expected / present / absent pills, shown when isOwner == true.
+  // .stats — expected / present / half / not sure / absent pills, shown when isOwner == true.
   Widget _buildStatsRow() {
     final eventItem = widget.eventItem;
     return Container(
@@ -847,12 +848,14 @@ class _EventCardState extends State<EventCard> {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
       ),
-      child: Row(
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 6,
         children: [
           _buildStatPill('👥', '${eventItem.apekshitCnt ?? 0} ${Statics.getLabel("Apekshit")}', Colors.purple.shade700),
-          SizedBox(width: 14),
           _buildStatPill('✅', '${eventItem.presentCnt ?? 0} ${Statics.getLabel("Present")}', Colors.green.shade700),
-          SizedBox(width: 14),
+          _buildStatPill('⏳', '${eventItem.halfCnt ?? 0} ${Statics.getLabel("AttendanceHalf")}', const Color(0xFFB76E00)),
+          _buildStatPill('❓', '${eventItem.notSureCnt ?? 0} ${Statics.getLabel("AttendanceNotSureShort", returnKey: true)}', const Color(0xFF1565C0)),
           _buildStatPill('❌', '${eventItem.absentCnt ?? 0} ${Statics.getLabel("Absent")}', Colors.red.shade700),
         ],
       ),
