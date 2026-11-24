@@ -1139,7 +1139,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                         .map(
                           (bg) => DropdownMenuItem<String>(
                             value: bg.staticID.toString(),
-                            child: Text(bg.codeForDisplay ?? ''),
+                            child: Text(bg.localizedCodeForDisplay),
                           ),
                         )
                         .toList(),

@@ -3357,7 +3357,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkedMahaanagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) async {
@@ -3366,8 +3366,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                           _linkedMahaanagarValue = value;
                           _linkedVibhaagValue = null;
                           _selctedLevel = 'Mahanagar';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          // _linkedMahaanagarName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          // _linkedMahaanagarName = selectedItem.localizedGeoUnitName;
                           // _resetLinkedValues();
                         });
                         populatelinkedVibhaagDropdown(value!);
@@ -3382,7 +3382,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkedVibhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3390,8 +3390,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                         setState(() {
                           _linkedVibhaagValue = value;
                           _selctedLevel = 'Vibhaag';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          // _linkedVibhaagName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          // _linkedVibhaagName = selectedItem.localizedGeoUnitName;
                         });
                         populatelinkedBhaagDropdown(value!);
                       },
@@ -3404,7 +3404,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkedbhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3412,8 +3412,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                         setState(() {
                           _linkedbhaagValue = value;
                           _selctedLevel = 'Bhaag';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedbhaagName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedbhaagName = selectedItem.localizedGeoUnitName;
                           populatelinkedShaharDropdown(value!);
                           populatelinkedNagarDropdown(value, null);
                         });
@@ -3427,7 +3427,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkedshahar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3436,8 +3436,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                           _linkedshaharValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Shahar';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedshaharName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedshaharName = selectedItem.localizedGeoUnitName;
                           populatelinkedNagarDropdown(null, value);
                         });
                       },
@@ -3450,7 +3450,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkednagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3459,8 +3459,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                           _linkednagarValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Nagar';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkednagarName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkednagarName = selectedItem.localizedGeoUnitName;
                           populatelinkedMandalDropdown(value);
                           populatelinkedVastiDropdown(value);
                         });
@@ -3474,7 +3474,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkedmandal!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3483,8 +3483,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                           _linkedmandalValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Mandal';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedmandalName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedmandalName = selectedItem.localizedGeoUnitName;
                           populatelinkedGraamDropdown(value);
                         });
                       },
@@ -3497,7 +3497,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkedgraam!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3506,8 +3506,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                           _linkedgraamValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Graam';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedgraamName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedgraamName = selectedItem.localizedGeoUnitName;
                         });
                       },
                       isDisabled: false,
@@ -3519,7 +3519,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                       items: _linkedvasti!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3528,8 +3528,8 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                           _linkedvastiValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Vasti';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedvastiName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedvastiName = selectedItem.localizedGeoUnitName;
                         });
                       },
                       isDisabled: false,

@@ -553,7 +553,7 @@ class _EventDetailsState extends State<EventDetails> {
                           decoration: InputDecoration(labelText: Statics.getLabel('EventType')),
                           isExpanded: true,
                           value: _eventTypeValue == "" ? null : _eventTypeValue,
-                          items: _eventType!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                          items: _eventType!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                           onChanged: (value) {
                             setState(() {
                               _eventTypeValue = value;

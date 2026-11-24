@@ -260,18 +260,18 @@ class _NirikshanAnnualBaithakVruttaState extends State<NirikshanAnnualBaithakVru
                                       },
                                     ),
                                     items: (filter, loadProps) =>
-                                        _baithakTypes?.map((e) => e.codeForDisplay.toString()).where((name) => name.toLowerCase().contains(filter.toLowerCase() ?? "")).toList() ?? [],
+                                        _baithakTypes?.map((e) => e.localizedCodeForDisplay).where((name) => name.toLowerCase().contains(filter.toLowerCase())).toList() ?? [],
                                     decoratorProps: DropDownDecoratorProps(
                                       decoration: InputDecoration(
                                         labelText: Statics.getLabel('baithakType'),
                                       ),
                                     ),
-                                    selectedItem: _baithakTypeValue == "" ? null : _baithakTypes?.firstWhere((element) => element.staticID.toString() == _baithakTypeValue).codeForDisplay,
+                                    selectedItem: _baithakTypeValue == "" ? null : _baithakTypes?.firstWhere((element) => element.staticID.toString() == _baithakTypeValue).localizedCodeForDisplay,
                                     onChanged: (value) {
                                       print(value);
                                       setState(() {
-                                        selectedViewOnly = _baithakTypes?.firstWhere((element) => element.codeForDisplay == value).ViewOnly;
-                                        _baithakTypeValue = _baithakTypes?.firstWhere((element) => element.codeForDisplay == value).staticID.toString();
+                                        selectedViewOnly = _baithakTypes?.firstWhere((element) => element.localizedCodeForDisplay == value).ViewOnly;
+                                        _baithakTypeValue = _baithakTypes?.firstWhere((element) => element.localizedCodeForDisplay == value).staticID.toString();
                                       });
                                       print(selectedViewOnly);
                                     },
@@ -304,7 +304,7 @@ class _NirikshanAnnualBaithakVruttaState extends State<NirikshanAnnualBaithakVru
                                   final trail = ctrl.hierarchyNameTrail;
                                   _baithakType = _baithakTypeValue == null || _baithakTypeValue == "" ? null : int.parse(_baithakTypeValue!);
                                   if (_baithakTypeValue != '') {
-                                    _selectedNagarAndBaithak = (_baithakTypes?.firstWhere((element) => element.staticID == _baithakType).codeForDisplay ?? "--") +
+                                    _selectedNagarAndBaithak = (_baithakTypes?.firstWhere((element) => element.staticID == _baithakType).localizedCodeForDisplay ?? "--") +
                                         ' | ' +
                                         (trail.vibhaagName ?? "--") +
                                         ' | ' +

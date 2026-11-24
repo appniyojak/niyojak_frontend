@@ -717,7 +717,7 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
           items: _karyakram
               ?.map((k) => DropdownMenuItem<String>(
                     value: k.staticID.toString(),
-                    child: Text(k.codeForDisplay.toString(), style: const TextStyle(fontSize: 15)),
+                    child: Text(k.localizedCodeForDisplay, style: const TextStyle(fontSize: 15)),
                   ))
               .toList(),
           onChanged: (value) {
@@ -917,7 +917,7 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
                 '{Audio}',
                 _karyakram?.any((e) => e.staticID == 309) == true
                     ? Statics.getLabel('File')
-                    : (_karyakram?.firstWhere((e) => e.staticID.toString() == _karyakramValue.toString()).codeForDisplay.toString().split(" ").last ?? Statics.getLabel("Geet"))),
+                    : (_karyakram?.firstWhere((e) => e.staticID.toString() == _karyakramValue.toString()).localizedCodeForDisplay.split(" ").last ?? Statics.getLabel("Geet"))),
             style: TextStyle(fontSize: 13, color: Colors.grey.shade700, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
@@ -930,7 +930,7 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
                     '{Audio}',
                     _karyakram?.any((e) => e.staticID == 309) == true
                         ? Statics.getLabel('File')
-                        : (_karyakram?.firstWhere((e) => e.staticID.toString() == _karyakramValue.toString()).codeForDisplay.toString().split(" ").last ?? Statics.getLabel("Geet"))),
+                        : (_karyakram?.firstWhere((e) => e.staticID.toString() == _karyakramValue.toString()).localizedCodeForDisplay.split(" ").last ?? Statics.getLabel("Geet"))),
                 hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 14),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
@@ -1218,7 +1218,7 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
 
 // ── Vayogat multi-select dropdown (native, stays open on tap) ──
   Widget _vayogatMultiSelectDropdown(Color primaryColor) {
-    final selectedLabels = _vayogat!.where((v) => _selectedVayogat.contains(v.staticID.toString())).map((v) => v.codeForDisplay ?? '').join(', ');
+    final selectedLabels = _vayogat!.where((v) => _selectedVayogat.contains(v.staticID.toString())).map((v) => v.localizedCodeForDisplay).join(', ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1285,7 +1285,7 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
                         ),
                         Flexible(
                           child: Text(
-                            item.codeForDisplay ?? '',
+                            item.localizedCodeForDisplay,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),

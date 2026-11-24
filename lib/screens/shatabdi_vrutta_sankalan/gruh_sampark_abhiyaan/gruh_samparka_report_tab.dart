@@ -183,7 +183,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //     _linkedbhaagDisable = true;
       //     _linkedbhaagValue = widget.initialData!.parentBhaagID.toString();
       //     _selectedGeoUnitId = widget.initialData!.parentBhaagID.toString();
-      //     _linkedbhaagName = selectedItem.name ?? "";
+      //     _linkedbhaagName = selectedItem.localizedGeoUnitName;
       //   });
       // }
       // if (widget.initialData!.parentNagarID != null) {
@@ -197,7 +197,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //     _linkednagarDisable = true;
       //     _linkednagarValue = widget.initialData!.parentNagarID.toString();
       //     _selectedGeoUnitId = widget.initialData!.parentNagarID.toString();
-      //     _linkednagarName = selectedItem.name ?? "";
+      //     _linkednagarName = selectedItem.localizedGeoUnitName;
       //   });
       // }
       // setState(() {
@@ -209,7 +209,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //
       //     final selectedItem = _linkedmandal!.firstWhere((bg) => bg.geoUnitID.toString() == widget.initialData!.parentMandalID.toString());
       //
-      //     _linkedmandalName = selectedItem.name ?? "";
+      //     _linkedmandalName = selectedItem.localizedGeoUnitName;
       //     populatelinkedGraamDropdown(_linkedmandalValue);
       //   }
       //   if (widget.initialData!.levelName == "Vasti" && widget.initialData!.geoUnitID != null) {
@@ -220,7 +220,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //
       //     final selectedItem = _linkedvasti!.firstWhere((bg) => bg.geoUnitID.toString() == widget.initialData!.geoUnitID.toString());
       //
-      //     _linkedvastiName = selectedItem.name ?? "";
+      //     _linkedvastiName = selectedItem.localizedGeoUnitName;
       //   } else if (widget.initialData!.levelName == "Graam" && widget.initialData!.geoUnitID != null) {
       //     _isExpanded = true;
       //     _linkedgraamDisable = true;
@@ -229,7 +229,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //
       //     final selectedItem = _linkedgraam!.firstWhere((bg) => bg.geoUnitID.toString() == widget.initialData!.geoUnitID.toString());
       //
-      //     _linkedgraamName = selectedItem.name ?? "";
+      //     _linkedgraamName = selectedItem.localizedGeoUnitName;
       //   } else if (widget.initialData!.levelName == "Mandal" && widget.initialData!.geoUnitID != null) {
       //     _isExpanded = true;
       //     _linkedmandalDisable = true;
@@ -239,7 +239,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //
       //     final selectedItem = _linkedmandal!.firstWhere((bg) => bg.geoUnitID.toString() == widget.initialData!.geoUnitID.toString());
       //
-      //     _linkedmandalName = selectedItem.name ?? "";
+      //     _linkedmandalName = selectedItem.localizedGeoUnitName;
       //   } else if (widget.initialData!.levelName == "Nagar" && widget.initialData!.geoUnitID != null) {
       //     _isExpanded = true;
       //     _linkednagarDisable = true;
@@ -250,7 +250,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //
       //     final selectedItem = _linkednagar!.firstWhere((bg) => bg.geoUnitID.toString() == widget.initialData!.geoUnitID.toString());
       //
-      //     _linkednagarName = selectedItem.name ?? "";
+      //     _linkednagarName = selectedItem.localizedGeoUnitName;
       //   } else if (widget.initialData!.levelName == "Bhaag" && widget.initialData!.geoUnitID != null) {
       //     _isExpanded = true;
       //     _linkedbhaagDisable = true;
@@ -260,7 +260,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
       //
       //     final selectedItem = _linkedbhaag!.firstWhere((bg) => bg.geoUnitID.toString() == widget.initialData!.geoUnitID.toString());
       //
-      //     _linkedbhaagName = selectedItem.name ?? "";
+      //     _linkedbhaagName = selectedItem.localizedGeoUnitName;
       //   } else {
       //     _isExpanded = true;
       //     // _linkedgraamDisable = true;
@@ -2004,7 +2004,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkedMahaanagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) async {
@@ -2013,9 +2013,9 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                           _linkedMahaanagarValue = value;
                           _linkedVibhaagValue = null;
                           _selctedLevel = 'Mahanagar';
-                          _selctedLevelName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
                           _selectedGeoUnitId = value;
-                          // _linkedMahaanagarName = selectedItem.name ?? "";
+                          // _linkedMahaanagarName = selectedItem.localizedGeoUnitName;
                           // _resetLinkedValues();
                         });
                         populatelinkedVibhaagDropdown(value!);
@@ -2030,7 +2030,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkedVibhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -2038,9 +2038,9 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                         setState(() {
                           _linkedVibhaagValue = value;
                           _selctedLevel = 'Vibhaag';
-                          _selctedLevelName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
                           _selectedGeoUnitId = value;
-                          // _linkedVibhaagName = selectedItem.name ?? "";
+                          // _linkedVibhaagName = selectedItem.localizedGeoUnitName;
                         });
                         populatelinkedBhaagDropdown(value!);
                       },
@@ -2053,7 +2053,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkedbhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -2061,8 +2061,8 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                         setState(() {
                           _linkedbhaagValue = value;
                           _selctedLevel = 'Bhaag';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedbhaagName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedbhaagName = selectedItem.localizedGeoUnitName;
                           _selectedGeoUnitId = value;
                           populatelinkedShaharDropdown(value!);
                           populatelinkedNagarDropdown(value, null);
@@ -2077,7 +2077,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkedshahar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -2086,8 +2086,8 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                           _linkedshaharValue = value;
                           _selectedGeoUnitId = value;
                           _selctedLevel = 'Shahar';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedshaharName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedshaharName = selectedItem.localizedGeoUnitName;
                           populatelinkedNagarDropdown(null, value);
                         });
                       },
@@ -2100,7 +2100,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkednagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -2109,8 +2109,8 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                           _linkednagarValue = value;
                           _selectedGeoUnitId = value;
                           _selctedLevel = 'Nagar';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkednagarName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkednagarName = selectedItem.localizedGeoUnitName;
                           populatelinkedMandalDropdown(value);
                           populatelinkedVastiDropdown(value);
                         });
@@ -2124,7 +2124,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkedmandal!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -2133,8 +2133,8 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                           _linkedmandalValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Mandal';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedmandalName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedmandalName = selectedItem.localizedGeoUnitName;
                           populatelinkedGraamDropdown(value);
                         });
                       },
@@ -2147,7 +2147,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkedgraam!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -2156,8 +2156,8 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                           _linkedgraamValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Graam';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedgraamName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedgraamName = selectedItem.localizedGeoUnitName;
                         });
                       },
                       isDisabled: false,
@@ -2169,7 +2169,7 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                       items: _linkedvasti!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -2178,8 +2178,8 @@ class _GruhSamparkaReportTabState extends State<GruhSamparkaReportTab> with Auto
                           _linkedvastiValue = value;
                           _selectedGeoUnitId = value.toString();
                           _selctedLevel = 'Vasti';
-                          _selctedLevelName = selectedItem.name ?? "";
-                          _linkedvastiName = selectedItem.name ?? "";
+                          _selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedvastiName = selectedItem.localizedGeoUnitName;
                         });
                       },
                       isDisabled: false,

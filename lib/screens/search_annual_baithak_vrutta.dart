@@ -574,7 +574,7 @@ class _SearchAnnualBaithakVruttaState extends State<SearchAnnualBaithakVrutta> {
           _nagarVrutta = AnnualBaithakNagarVruttaBAL.fromMap(nagarVrutta);
 
           final trail = ctrl.hierarchyNameTrail;
-          _selectedNagarAndBaithak = _baithakTypes!.firstWhere((element) => element.staticID == _baithakType).codeForDisplay! +
+          _selectedNagarAndBaithak = _baithakTypes!.firstWhere((element) => element.staticID == _baithakType).localizedCodeForDisplay +
               ' | ' +
               (trail.vibhaagName ?? "--") +
               ' | ' +
@@ -889,7 +889,7 @@ class _SearchAnnualBaithakVruttaState extends State<SearchAnnualBaithakVrutta> {
                         //       );
                         //     },
                         //   ),
-                        //   items: _baithakTypes!.map((bg) => bg.codeForDisplay!).toList(),
+                        //   items: _baithakTypes!.map((bg) => bg.localizedCodeForDisplay).toList(),
                         //   dropdownDecoratorProps: DropDownDecoratorProps(
                         //     dropdownSearchDecoration: InputDecoration(
                         //       labelText: Statics.getLabel('selectbaithakTypeLabel'),
@@ -934,7 +934,7 @@ class _SearchAnnualBaithakVruttaState extends State<SearchAnnualBaithakVrutta> {
                               .where((bg) => bg.monthYear.toString().split(',').last == _baithakTypeYear)
                               .map((bg) => DropdownMenuItem(
                                     value: bg.staticID.toString(),
-                                    child: Text(bg.codeForDisplay!),
+                                    child: Text(bg.localizedCodeForDisplay),
                                   ))
                               .toList(),
                           onChanged: (value) {

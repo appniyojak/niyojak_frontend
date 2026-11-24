@@ -457,7 +457,7 @@ class _ShakhaPustika extends State<ShakhaPustika> with TickerProviderStateMixin 
   Widget _buildResults(List<OfflineShaakhaPustika> karyakramList) {
     final matches = _vayogat?.where((e) => e?.staticID.toString() == _vayogatValue);
 
-    final code = matches != null && matches.isNotEmpty ? matches.first?.codeForDisplay : null;
+    final code = matches != null && matches.isNotEmpty ? matches.first?.localizedCodeForDisplay : null;
 
     if (Statics.levelId != 7) {
       return ViewPustikaScreen(karyakramList: karyakramList, vayogatVal: code);
@@ -590,7 +590,7 @@ class _ShakhaPustika extends State<ShakhaPustika> with TickerProviderStateMixin 
               isDense: false,
               value: _vayogatValue == "" ? null : _vayogatValue,
               icon: Icon(Icons.keyboard_arrow_down_rounded, color: primaryColor),
-              items: _vayogat!.map((bg) => DropdownMenuItem(value: bg?.staticID.toString(), child: Text(bg?.codeForDisplay ?? "--"))).toList(),
+              items: _vayogat!.map((bg) => DropdownMenuItem(value: bg?.staticID.toString(), child: Text(bg?.localizedCodeForDisplay ?? "--"))).toList(),
               onChanged: (value) {
                 setState(() {
                   _vayogatValue = value;
@@ -920,7 +920,7 @@ class _ShakhaPustika extends State<ShakhaPustika> with TickerProviderStateMixin 
     final bool hasAudioFile = isAudioKaryakram && audioUrl.isNotEmpty;
     final matches = _vayogat?.where((e) => e?.staticID.toString() == _vayogatValue);
 
-    final code = matches != null && matches.isNotEmpty ? matches.first?.codeForDisplay : null;
+    final code = matches != null && matches.isNotEmpty ? matches.first?.localizedCodeForDisplay : null;
     Future<void> goToInfoScreen(String selectedAction) async {
       dynamic result; // NEW — capture what SangrahaShkhaPustikaScreen pops back
 
@@ -1044,7 +1044,7 @@ class _ShakhaPustika extends State<ShakhaPustika> with TickerProviderStateMixin 
 
 // ── Vayogat multi-select dropdown (native, stays open on tap) ──
   Widget _vayogatMultiSelectDropdown(Color primaryColor) {
-    final selectedLabels = _vayogat!.where((v) => _selectedVayogat.contains(v?.staticID.toString())).map((v) => v?.codeForDisplay ?? '').join(', ');
+    final selectedLabels = _vayogat!.where((v) => _selectedVayogat.contains(v?.staticID.toString())).map((v) => v?.localizedCodeForDisplay ?? '').join(', ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1111,7 +1111,7 @@ class _ShakhaPustika extends State<ShakhaPustika> with TickerProviderStateMixin 
                         ),
                         Flexible(
                           child: Text(
-                            item?.codeForDisplay ?? '',
+                            item?.localizedCodeForDisplay ?? '',
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),

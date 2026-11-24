@@ -172,7 +172,7 @@ class DaayitvaCard extends StatelessWidget {
             Wrap(
               spacing: 1,
               children: [
-                Text('${_daayitvaItem["DaayitvaForCode"].toString()}, '),
+                Text('${Statics.getLabel(_daayitvaItem["DaayitvaForCode"].toString(), returnKey: true)}, '),
               ],
             ),
           ],

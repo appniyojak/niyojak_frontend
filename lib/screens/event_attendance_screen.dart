@@ -641,7 +641,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                                       ),
                                     if (suggestion.levelName != null && suggestion.levelName!.isNotEmpty)
                                       Text(
-                                        "${suggestion.levelName} - ",
+                                        "${Statics.getLabel(suggestion.levelName ?? '', returnKey: true)} - ",
                                         style: const TextStyle(fontSize: 11.5),
                                       ),
                                     if (suggestion.daayitvaName != null && suggestion.daayitvaName!.isNotEmpty)

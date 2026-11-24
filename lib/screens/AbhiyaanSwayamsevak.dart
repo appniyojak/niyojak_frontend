@@ -844,7 +844,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedMahaanagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -864,7 +864,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedVibhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -882,7 +882,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedbhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -901,7 +901,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedshahar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -919,7 +919,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkednagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -939,7 +939,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedupnagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -958,7 +958,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedmandal!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -976,7 +976,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedgraam!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -993,7 +993,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       items: _linkedvasti!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {

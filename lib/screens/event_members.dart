@@ -534,7 +534,7 @@ class _EventMembersState extends State<EventMembers> {
                                       style: TextStyle(fontSize: 12),
                                     ),
                                     Text(
-                                      (suggestion.levelName ?? "--") + "-",
+                                      (Statics.getLabel(suggestion.levelName ?? "--", returnKey: true)) + "-",
                                       style: TextStyle(fontSize: 12),
                                     ),
                                     Text(

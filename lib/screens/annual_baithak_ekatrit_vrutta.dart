@@ -135,7 +135,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
         _selectedBaithak = '';
         _selectedNagarAndBaithak = '';
       } else {
-        _selectedBaithak = _baithakTypes!.firstWhere((element) => element.staticID == _baithakType).codeForDisplay;
+        _selectedBaithak = _baithakTypes!.firstWhere((element) => element.staticID == _baithakType).localizedCodeForDisplay;
         log("obj $obj");
         _ekatritVrutta = obj;
         _hasGraaminKshetra = (_ekatritVrutta['HasGraaminKshetra'].toString() == '1' ? true : false);
@@ -463,7 +463,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                         .where((bg) => bg.monthYear.toString().split(',').last == _baithakTypeYear)
                                         .map((bg) => DropdownMenuItem(
                                               value: bg.staticID.toString(),
-                                              child: Text(bg.codeForDisplay!),
+                                              child: Text(bg.localizedCodeForDisplay),
                                             ))
                                         .toList(),
                                     onChanged: (value) {
