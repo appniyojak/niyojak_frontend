@@ -89,7 +89,7 @@ class _SewaVastiDetailsState extends State<SewaVastiDetails> {
     _necessities = [];
     var svnArr = (sDetails == null || sDetails!.necessarySewaTypeIDs == null) ? [] : sDetails!.necessarySewaTypeIDs!.split(',');
     for (var data in svn) {
-      _necessities.add(new NecessitiesBAL(data.staticID, data.code, data.codeForDisplay, (svnArr.contains(data.staticID.toString()) ? true : false)));
+      _necessities.add(new NecessitiesBAL(data.staticID, data.code, data.localizedCodeForDisplay, (svnArr.contains(data.staticID.toString()) ? true : false)));
     }
   }
 

@@ -355,7 +355,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                           decoration: InputDecoration(labelText: Statics.getLabel('SelectDaayitvaFor')),
                                           isExpanded: true,
                                           value: _daayitvaForValue == null ? null : _daayitvaForValue,
-                                          items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                          items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                                           onChanged: (value) {
                                             setState(() {
                                               _daayitvaForValue = value;
@@ -378,7 +378,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                                   decoration: InputDecoration(labelText: Statics.getLabel('SelectAayaam')),
                                                   isExpanded: true,
                                                   value: _aayaamValue == "" ? null : _aayaamValue,
-                                                  items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.aayaamName!))).toList(),
+                                                  items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.localizedAayaamName))).toList(),
                                                   onChanged: (value) {
                                                     setState(() {
                                                       _aayaamValue = value;
@@ -401,7 +401,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                                   decoration: InputDecoration(labelText: Statics.getLabel('SelectGatividhi')),
                                                   isExpanded: true,
                                                   value: _gatividhiValue == "" ? null : _gatividhiValue,
-                                                  items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.gatividhiName!))).toList(),
+                                                  items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.localizedGatividhiName))).toList(),
                                                   onChanged: (value) {
                                                     setState(() {
                                                       _gatividhiValue = value;
@@ -424,11 +424,13 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                           items: _level!
                                               .map((bg) => DropdownMenuItem(
                                                   value: bg.levelID.toString(),
-                                                  child: Text(bg.levelName == "Bhaag"
-                                                      ? "Bhaag / Jilha"
-                                                      : bg.levelName == "Nagar"
-                                                          ? "Nagar / Taluka"
-                                                          : bg.levelName!)))
+                                                  child: Text(bg.levelID == 13
+                                                      ? Statics.getLabel("upnagarUpkhanda", returnKey: true)
+                                                      : bg.levelName == "Bhaag"
+                                                          ? "Bhaag / Jilha"
+                                                          : bg.levelName == "Nagar"
+                                                              ? "Nagar / Taluka"
+                                                              : (bg.localizedLevelName.isNotEmpty ? bg.localizedLevelName : bg.levelName!))))
                                               .toList(),
                                           onChanged: (value) {
                                             setState(() {
@@ -458,7 +460,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                                       ? _geoUnitsValue
                                                       : null
                                                   : null,
-                                          items: _geoUnits!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                          items: _geoUnits!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                           onChanged: (value) {
                                             setState(() {
                                               _geoUnitsValue = value;
@@ -508,7 +510,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                                 },
                                                 itemBuilder: (context, suggestion) {
                                                   return ListTile(
-                                                    title: Text(suggestion.daayitvaName!),
+                                                    title: Text(suggestion.localizedDaayitvaName),
                                                   );
                                                 },
                                                 // validator: (value) {
@@ -526,7 +528,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                                 //   return suggestionsBox;
                                                 // },
                                                 onSelected: (suggestion) {
-                                                  this._daayitvaController.text = suggestion.daayitvaName!;
+                                                  this._daayitvaController.text = suggestion.localizedDaayitvaName;
                                                   _daayitvaValue = suggestion.daayitvaID.toString();
                                                 },
                                                 // onSaved: (value) {

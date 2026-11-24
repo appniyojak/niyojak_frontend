@@ -440,7 +440,7 @@ class GeoHierarchyController extends ChangeNotifier {
     }
 
     try {
-      return items.firstWhere((e) => e.geoUnitID.toString() == selectedId).geoUnitName;
+      return items.firstWhere((e) => e.geoUnitID.toString() == selectedId).localizedGeoUnitName;
     } catch (_) {
       return null;
     }
@@ -712,7 +712,7 @@ class GeoHierarchyController extends ChangeNotifier {
     /// SAVE SELECTION
     final selectedItem = state.items[level]?.firstWhere((e) => e.geoUnitID.toString() == value);
 
-    setSelectedValue(level: level, id: value, name: selectedItem?.geoUnitName);
+    setSelectedValue(level: level, id: value, name: selectedItem?.localizedGeoUnitName);
 
     /// CLEAR BELOW LEVEL
     clearBelow(level);
@@ -958,7 +958,7 @@ class GeoHierarchyController extends ChangeNotifier {
       // orElse: () => GeoUnitMasterBAL(),
     );
 
-    return item?.geoUnitName ?? "--";
+    return item?.localizedGeoUnitName ?? "--";
   }
 
   String? get deepestSelectedLevelName => deepestSelectedLevel?.name;
@@ -1084,7 +1084,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Mahaanagar,
         id: trail.mahaanagarId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
     }
 
@@ -1102,7 +1102,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Vibhaag,
         id: trail.vibhaagId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
 
       ///LOADING NEXT DROPDOWN
@@ -1126,7 +1126,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Bhaag,
         id: trail.bhaagId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
 
       ///LOADING NEXT DROPDOWN
@@ -1144,7 +1144,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Nagar,
         id: trail.nagarId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
 
       ///LOADING NEXT DROPDOWN
@@ -1171,7 +1171,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.upnagarUpkhanda,
         id: trail.upnagarId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
 
       ///LOADING NEXT DROPDOWN
@@ -1194,7 +1194,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Mandal,
         id: trail.mandalId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
 
       ///LOADING NEXT DROPDOWN
@@ -1213,7 +1213,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Graam,
         id: trail.graamId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
 
       ///LOADING NEXT DROPDOWN
@@ -1232,7 +1232,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Vasti,
         id: trail.vastiId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
 
       ///LOADING NEXT DROPDOWN
@@ -1251,7 +1251,7 @@ class GeoHierarchyController extends ChangeNotifier {
       setSelectedValue(
         level: GeoLevel.Shaakhaa,
         id: trail.shakhaaId,
-        name: selectedItem?.geoUnitName,
+        name: selectedItem?.localizedGeoUnitName,
       );
     }
 
@@ -1317,7 +1317,7 @@ class GeoDropdownWidget extends StatelessWidget {
       items: items.map((e) {
         return DropdownMenuItem(
           value: e.geoUnitID.toString(),
-          child: Text(e.geoUnitName ?? '', style: itemTextStyle?.call(e)),
+          child: Text(e.localizedGeoUnitName, style: itemTextStyle?.call(e)),
         );
       }).toList(),
       onChanged: (value) async {

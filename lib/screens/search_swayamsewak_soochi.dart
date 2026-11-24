@@ -593,7 +593,7 @@ class _SearchSwayamsewakSoochiScreenState extends State<SearchSwayamsewakSoochiS
                           decoration: InputDecoration(labelText: Statics.getLabel('Status')),
                           isExpanded: true,
                           value: _statusValue,
-                          items: _status!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                          items: _status!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                           onChanged: (value) => setDialogState(() => _statusValue = value),
                           validator: (value) {
                             if (value == null) return (Statics.getLabel('StatusValidationMessage'));

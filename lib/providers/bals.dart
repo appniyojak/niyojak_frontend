@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../helpers/static_data.dart' as Statics;
 import '../models/value_converter.dart';
 
 class CommonRespModel {
@@ -461,8 +462,12 @@ class StaticMasterBAL {
   int? ViewOnly;
   String? showAnnualBaithakkey;
   String? monthYear;
+  String? codeForDisplayEnglish;
+  String? codeForDisplayHindi;
+  String? codeForDisplayMarathi;
 
-  StaticMasterBAL(this.staticID, this.praantID, this.entityType, this.code, this.codeForDisplay, this.displaySequence, this.ViewOnly, this.showAnnualBaithakkey, this.monthYear);
+  StaticMasterBAL(this.staticID, this.praantID, this.entityType, this.code, this.codeForDisplay, this.displaySequence, this.ViewOnly, this.showAnnualBaithakkey, this.monthYear,
+      [this.codeForDisplayEnglish, this.codeForDisplayHindi, this.codeForDisplayMarathi]);
 
   StaticMasterBAL.fromMap(Map<String, dynamic> map) {
     staticID = map["StaticID"];
@@ -474,6 +479,9 @@ class StaticMasterBAL {
     ViewOnly = map["ViewOnly"];
     showAnnualBaithakkey = map["showAnnualBaithak"];
     monthYear = map["myear"];
+    codeForDisplayEnglish = map["CodeForDisplayEnglish"];
+    codeForDisplayHindi = map["CodeForDisplayHindi"];
+    codeForDisplayMarathi = map["CodeForDisplayMarathi"];
   }
 
   Map<String, dynamic> toJson() {
@@ -487,7 +495,20 @@ class StaticMasterBAL {
     data['ViewOnly'] = this.ViewOnly;
     data['showAnnualBaithak'] = this.showAnnualBaithakkey;
     data['myear'] = this.monthYear;
+    data['CodeForDisplayEnglish'] = this.codeForDisplayEnglish;
+    data['CodeForDisplayHindi'] = this.codeForDisplayHindi;
+    data['CodeForDisplayMarathi'] = this.codeForDisplayMarathi;
     return data;
+  }
+
+  String get localizedCodeForDisplay {
+    final localized = Statics.getLocalizedValue(
+      english: codeForDisplayEnglish,
+      hindi: codeForDisplayHindi,
+      marathi: codeForDisplayMarathi,
+      fallback: codeForDisplay,
+    );
+    return localized.isNotEmpty ? localized : (codeForDisplay ?? '');
   }
 }
 
@@ -495,13 +516,40 @@ class AayaamMasterBAL {
   int? aayaamID;
   int? praantID;
   String? aayaamName;
+  String? aayaamNameEnglish;
+  String? aayaamNameHindi;
+  String? aayaamNameMarathi;
 
-  AayaamMasterBAL(this.aayaamID, this.praantID, this.aayaamName);
+  AayaamMasterBAL(this.aayaamID, this.praantID, this.aayaamName, [this.aayaamNameEnglish, this.aayaamNameHindi, this.aayaamNameMarathi]);
 
   AayaamMasterBAL.fromMap(Map<String, dynamic> map) {
     aayaamID = map["AayaamID"];
     praantID = map["PraantID"];
     aayaamName = map["AayaamName"];
+    aayaamNameEnglish = map["AayaamNameEnglish"];
+    aayaamNameHindi = map["AayaamNameHindi"];
+    aayaamNameMarathi = map["AayaamNameMarathi"];
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "AayaamID": aayaamID,
+      "PraantID": praantID,
+      "AayaamName": aayaamName,
+      "AayaamNameEnglish": aayaamNameEnglish,
+      "AayaamNameHindi": aayaamNameHindi,
+      "AayaamNameMarathi": aayaamNameMarathi,
+    };
+  }
+
+  String get localizedAayaamName {
+    final localized = Statics.getLocalizedValue(
+      english: aayaamNameEnglish,
+      hindi: aayaamNameHindi,
+      marathi: aayaamNameMarathi,
+      fallback: aayaamName,
+    );
+    return localized.isNotEmpty ? localized : (aayaamName ?? '');
   }
 }
 
@@ -509,13 +557,40 @@ class GatividhiMasterBAL {
   int? gatividhiID;
   int? praantID;
   String? gatividhiName;
+  String? gatividhiNameEnglish;
+  String? gatividhiNameHindi;
+  String? gatividhiNameMarathi;
 
-  GatividhiMasterBAL(this.gatividhiID, this.praantID, this.gatividhiName);
+  GatividhiMasterBAL(this.gatividhiID, this.praantID, this.gatividhiName, [this.gatividhiNameEnglish, this.gatividhiNameHindi, this.gatividhiNameMarathi]);
 
   GatividhiMasterBAL.fromMap(Map<String, dynamic> map) {
     gatividhiID = map["GatividhiID"];
     praantID = map["PraantID"];
     gatividhiName = map["GatividhiName"];
+    gatividhiNameEnglish = map["GatividhiNameEnglish"];
+    gatividhiNameHindi = map["GatividhiNameHindi"];
+    gatividhiNameMarathi = map["GatividhiNameMarathi"];
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "GatividhiID": gatividhiID,
+      "PraantID": praantID,
+      "GatividhiName": gatividhiName,
+      "GatividhiNameEnglish": gatividhiNameEnglish,
+      "GatividhiNameHindi": gatividhiNameHindi,
+      "GatividhiNameMarathi": gatividhiNameMarathi,
+    };
+  }
+
+  String get localizedGatividhiName {
+    final localized = Statics.getLocalizedValue(
+      english: gatividhiNameEnglish,
+      hindi: gatividhiNameHindi,
+      marathi: gatividhiNameMarathi,
+      fallback: gatividhiName,
+    );
+    return localized.isNotEmpty ? localized : (gatividhiName ?? '');
   }
 }
 
@@ -524,14 +599,20 @@ class StateMasterBAL {
   String? gSTStateCode;
   String? code;
   String? stateName;
+  String? stateNameEnglish;
+  String? stateNameHindi;
+  String? stateNameMarathi;
 
-  StateMasterBAL(this.stateID, this.gSTStateCode, this.code, this.stateName);
+  StateMasterBAL(this.stateID, this.gSTStateCode, this.code, this.stateName, [this.stateNameEnglish, this.stateNameHindi, this.stateNameMarathi]);
 
   StateMasterBAL.fromMap(Map<String, dynamic> map) {
     stateID = map["StateID"];
     gSTStateCode = map["GSTStateCode"];
     code = map["Code"];
     stateName = map["StateName"];
+    stateNameEnglish = map["StateNameEnglish"];
+    stateNameHindi = map["StateNameHindi"];
+    stateNameMarathi = map["StateNameMarathi"];
   }
 
   Map<String, dynamic> toJson() {
@@ -540,7 +621,20 @@ class StateMasterBAL {
     data['GSTStateCode'] = this.gSTStateCode;
     data['Code'] = this.code;
     data['StateName'] = this.stateName;
+    data['StateNameEnglish'] = this.stateNameEnglish;
+    data['StateNameHindi'] = this.stateNameHindi;
+    data['StateNameMarathi'] = this.stateNameMarathi;
     return data;
+  }
+
+  String get localizedStateName {
+    final localized = Statics.getLocalizedValue(
+      english: stateNameEnglish,
+      hindi: stateNameHindi,
+      marathi: stateNameMarathi,
+      fallback: stateName,
+    );
+    return localized.isNotEmpty ? localized : (stateName ?? '');
   }
 }
 
@@ -673,6 +767,16 @@ class GeoUnitMasterBAL {
     data['GeoUnitNameHindi'] = this.geoUnitNameHindi;
     return data;
   }
+
+  String get localizedGeoUnitName {
+    final localized = Statics.getLocalizedValue(
+      english: geoUnitNameEnglish,
+      hindi: geoUnitNameHindi,
+      marathi: geoUnitNameMarathi,
+      fallback: geoUnitName ?? name,
+    );
+    return localized.isNotEmpty ? localized : (geoUnitName ?? name ?? '');
+  }
 }
 
 class LevelMasterBAL {
@@ -682,8 +786,11 @@ class LevelMasterBAL {
 
   //String? levelNameForDisplay;
   int? hierarchy;
+  String? levelEnglish;
+  String? levelHindi;
+  String? levelMarathi;
 
-  LevelMasterBAL(this.levelID, this.praantID, this.levelName, this.hierarchy);
+  LevelMasterBAL(this.levelID, this.praantID, this.levelName, this.hierarchy, [this.levelEnglish, this.levelHindi, this.levelMarathi]);
 
   LevelMasterBAL.fromMap(Map<String, dynamic> map) {
     levelID = map["LevelID"];
@@ -691,6 +798,9 @@ class LevelMasterBAL {
     levelName = map["LevelName"];
     //levelNameForDisplay = map["LevelNameForDisplay"];
     hierarchy = map["Hierarchy"];
+    levelEnglish = map["LevelEnglish"];
+    levelHindi = map["LevelHindi"];
+    levelMarathi = map["LevelMarathi"];
   }
 
   Map<String, dynamic> toJson() {
@@ -700,7 +810,20 @@ class LevelMasterBAL {
       "LevelName": levelName,
       //"LevelNameForDisplay": levelNameForDisplay,
       "Hierarchy": hierarchy,
+      "LevelEnglish": levelEnglish,
+      "LevelHindi": levelHindi,
+      "LevelMarathi": levelMarathi,
     };
+  }
+
+  String get localizedLevelName {
+    final localized = Statics.getLocalizedValue(
+      english: levelEnglish,
+      hindi: levelHindi,
+      marathi: levelMarathi,
+      fallback: levelName,
+    );
+    return localized.isNotEmpty ? localized : (levelName ?? '');
   }
 }
 
@@ -710,8 +833,12 @@ class DaayitvaMasterBAL {
   int? daayitvaForID;
   String? daayitvaName;
   int? isPravaasiDaayitva;
+  String? daayitvaNameEnglish;
+  String? daayitvaNameHindi;
+  String? daayitvaNameMarathi;
 
-  DaayitvaMasterBAL(this.daayitvaID, this.praantID, this.daayitvaForID, this.daayitvaName, this.isPravaasiDaayitva);
+  DaayitvaMasterBAL(this.daayitvaID, this.praantID, this.daayitvaForID, this.daayitvaName, this.isPravaasiDaayitva,
+      [this.daayitvaNameEnglish, this.daayitvaNameHindi, this.daayitvaNameMarathi]);
 
   DaayitvaMasterBAL.fromMap(Map<String, dynamic> map) {
     daayitvaID = map["DaayitvaID"];
@@ -719,6 +846,9 @@ class DaayitvaMasterBAL {
     daayitvaForID = map["DaayitvaForID"];
     daayitvaName = map["DaayitvaName"];
     isPravaasiDaayitva = map["IsPravaasiDaayitva"];
+    daayitvaNameEnglish = map["DaayitvaNameEnglish"];
+    daayitvaNameHindi = map["DaayitvaNameHindi"];
+    daayitvaNameMarathi = map["DaayitvaNameMarathi"];
   }
 
   Map<String, dynamic> toJson() {
@@ -729,7 +859,20 @@ class DaayitvaMasterBAL {
     map["DaayitvaForID"] = this.daayitvaForID;
     map["DaayitvaName"] = this.daayitvaName;
     map["IsPravaasiDaayitva"] = this.isPravaasiDaayitva;
+    map["DaayitvaNameEnglish"] = this.daayitvaNameEnglish;
+    map["DaayitvaNameHindi"] = this.daayitvaNameHindi;
+    map["DaayitvaNameMarathi"] = this.daayitvaNameMarathi;
     return map;
+  }
+
+  String get localizedDaayitvaName {
+    final localized = Statics.getLocalizedValue(
+      english: daayitvaNameEnglish,
+      hindi: daayitvaNameHindi,
+      marathi: daayitvaNameMarathi,
+      fallback: daayitvaName,
+    );
+    return localized.isNotEmpty ? localized : (daayitvaName ?? '');
   }
 }
 

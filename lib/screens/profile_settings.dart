@@ -44,9 +44,18 @@ class _ProfileSettingsState extends State<ProfileSettings> {
   }
 
   void populateDetails() async {
-    var data = _prfrdLang![_prfrdLang!.indexWhere((p) => p.code == Statics.userDetails["languagePreference"] && p.entityType == "PreferredLanguage")];
+    final currentLang = Statics.userDetails["languagePreference"]?.toString() ?? "Marathi";
+    final idx = _prfrdLang?.indexWhere((p) => p.code?.toLowerCase() == currentLang.toLowerCase() && p.entityType == "PreferredLanguage") ?? -1;
     setState(() {
-      _prfrdLangvalue = data;
+      if (idx != -1) {
+        _prfrdLangvalue = _prfrdLang![idx];
+        _selprfrdLangvalue = _prfrdLangvalue?.staticID;
+        _selprfrdLangCode = _prfrdLangvalue?.code;
+      } else if (_prfrdLang != null && _prfrdLang!.isNotEmpty) {
+        _prfrdLangvalue = _prfrdLang!.first;
+        _selprfrdLangvalue = _prfrdLangvalue?.staticID;
+        _selprfrdLangCode = _prfrdLangvalue?.code;
+      }
     });
   }
 
@@ -60,12 +69,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
       _isLoading = true;
     });
     try {
-      bool isConnected = await Statics.isInternetConnected();
-      if (!isConnected) {
-        Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
-      } else {
-        await saveProfileDetails();
-      }
+      await saveProfileDetails();
     } on Exception catch (error) {
       Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
     } catch (error) {
@@ -78,14 +82,20 @@ class _ProfileSettingsState extends State<ProfileSettings> {
   }
 
   saveProfileDetails() async {
-    var data = await Statics.updateProfileData("PreferredLanguageID", _selprfrdLangvalue.toString(), _selprfrdLangCode!);
-    if (data == "Cannot Update Settings")
+    var data = await Statics.updateProfileData("PreferredLanguageID", _selprfrdLangvalue.toString(), _selprfrdLangCode ?? "");
+    if (data == "Cannot Update Settings") {
       Statics.showToast(data);
-    else {
+    } else {
+      if (_selprfrdLangCode != null && _selprfrdLangCode!.isNotEmpty) {
+        SharedPreferences pref = await SharedPreferences.getInstance();
+        await pref.setString("languagePreference", _selprfrdLangCode!);
+        Statics.userDetails['languagePreference'] = _selprfrdLangCode!;
+        Statics.userDetails['PreferredLanguageCode'] = _selprfrdLangCode!;
+        Statics.userDetails['PreferredLanguageID'] = _selprfrdLangvalue;
+      }
       setState(() {
         Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
         Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => ProfileSettings()));
-        //populateDetails();
       });
     }
   }
@@ -152,10 +162,12 @@ class _ProfileSettingsState extends State<ProfileSettings> {
                       decoration: InputDecoration(labelText: Statics.getLabel('SelectPreferredLanguage')),
                       isExpanded: true,
                       value: _prfrdLangvalue == null ? null : _prfrdLangvalue,
-                      items: _prfrdLang!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                      items: _prfrdLang!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                       onChanged: (value) {
                         setState(() {
                           _prfrdLangvalue = value;
+                          _selprfrdLangvalue = value?.staticID;
+                          _selprfrdLangCode = value?.code;
                         });
                       },
                       validator: (value) {
@@ -167,8 +179,9 @@ class _ProfileSettingsState extends State<ProfileSettings> {
                         if (value != null) {
                           _selprfrdLangvalue = value.staticID;
                           _selprfrdLangCode = value.code!;
-                        } else
+                        } else {
                           _selprfrdLangvalue = _selprfrdLangCode = null;
+                        }
                       },
                     ),
                   SizedBox(

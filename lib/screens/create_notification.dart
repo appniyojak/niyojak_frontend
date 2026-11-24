@@ -334,7 +334,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Mahaanagar')),
                                 isExpanded: true,
                                 value: _linkedMahaanagarValue == "" ? null : _linkedMahaanagarValue,
-                                items: _linkedMahaanagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkedMahaanagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   print(value);
                                   setState(() {
@@ -366,7 +366,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Vibhaag')),
                                 isExpanded: true,
                                 value: _linkedVibhaagValue == "" ? null : _linkedVibhaagValue,
-                                items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _linkedVibhaagValue = value;
@@ -397,7 +397,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Bhaag')),
                                 isExpanded: true,
                                 value: _linkedbhaagValue == "" ? null : _linkedbhaagValue,
-                                items: _linkedbhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkedbhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _linkedbhaagValue = value;
@@ -421,7 +421,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Shahar')),
                                 isExpanded: true,
                                 value: _linkedshaharValue == "" ? null : _linkedshaharValue,
-                                items: _linkedshahar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkedshahar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _linkedshaharValue = value;
@@ -444,7 +444,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Nagar')),
                                 isExpanded: true,
                                 value: _linkednagarValue == "" ? null : _linkednagarValue,
-                                items: _linkednagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkednagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _linkednagarValue = value;
@@ -468,7 +468,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Mandal')),
                                 isExpanded: true,
                                 value: _linkedmandalValue == "" ? null : _linkedmandalValue,
-                                items: _linkedmandal!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkedmandal!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _linkedmandalValue = value;
@@ -491,7 +491,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Graam')),
                                 isExpanded: true,
                                 value: _linkedgraamValue == "" ? null : _linkedgraamValue,
-                                items: _linkedgraam!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkedgraam!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _linkedgraamValue = value;
@@ -509,7 +509,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 decoration: InputDecoration(labelText: Statics.getLabel('Vasti')),
                                 isExpanded: true,
                                 value: _linkedvastiValue == "" ? null : _linkedvastiValue,
-                                items: _linkedvasti!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                items: _linkedvasti!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _linkedvastiValue = value;
@@ -614,7 +614,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                                 MultiSelectDialogField(
                                   items: [
                                     MultiSelectItem("all", "Select All"), // Custom "Select All" Option
-                                    ..._daayitvaFor!.where((e) => e.codeForDisplay != "${Statics.getLabel('OtherSocialOrganization')}").map((e) => MultiSelectItem(e, e.codeForDisplay!)).toList(),
+                                    ..._daayitvaFor!.where((e) => e.codeForDisplay != "${Statics.getLabel('OtherSocialOrganization')}").map((e) => MultiSelectItem(e, e.localizedCodeForDisplay)).toList(),
                                   ],
                                   title: Text("${Statics.getLabel('SelectDaayitvaFor')}"),
                                   selectedColor: Colors.purple,
@@ -689,7 +689,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                             dialogHeight: 400,
                             items: [
                               MultiSelectItem("all", "Select All"), // Custom "Select All" option
-                              ..._selectedDayitvaList.map((e) => MultiSelectItem(e, e.daayitvaName!)).toList(),
+                              ..._selectedDayitvaList.map((e) => MultiSelectItem(e, e.localizedDaayitvaName)).toList(),
                             ],
                             title: Text("${Statics.getLabel('SelectDaayitva')}"),
                             selectedColor: Colors.blue,

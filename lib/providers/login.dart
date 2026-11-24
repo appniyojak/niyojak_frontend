@@ -235,11 +235,13 @@ class LogIn {
           INSERT INTO AbhiyaanGeoUnitMaster (GeoUnitID , PraantID , GeoUnitName ,NameForDisplay ,LevelID , DisplaySequence , 
                               HasGraaminKshetra , ParentKshetraID , ParentPraantID , ParentMahaanagarID , 
                               ParentVibhaagID , ParentBhaagID , ParentNagarID , ParentShaharID , 
-                              ParentMandalID , ParentVastiID , ParentGraamID, isAbhiyaan)
+                              ParentMandalID , ParentVastiID , ParentGraamID, isAbhiyaan,
+                              GeoUnitNameEnglish, GeoUnitNameMarathi, GeoUnitNameHindi)
         Select GeoUnitID , PraantID , GeoUnitName ,NameForDisplay , LevelID , DisplaySequence , 
                     HasGraaminKshetra , ParentKshetraID , ParentPraantID , ParentMahaanagarID , 
                     ParentVibhaagID , ParentBhaagID , ParentNagarID , ParentShaharID , 
-                    ParentMandalID , ParentVastiID , ParentGraamID, 0
+                    ParentMandalID , ParentVastiID , ParentGraamID, 0,
+                    GeoUnitNameEnglish, GeoUnitNameMarathi, GeoUnitNameHindi
         from GeoUnitMaster
         ''');
         });
@@ -252,7 +254,7 @@ class LogIn {
 // 2. Bulk upsert into the table
         final result = await DatabaseHelper.bulkUpsert<Map<String, dynamic>>(
           tableName: 'StateMaster',
-          items: levelList,
+          items: dataList,
           toMap: (item) => item,
           keyColumns: ['StateID'],
           hasUniqueConstraint: true, // pkid is your PRIMARY KEY

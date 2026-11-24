@@ -581,7 +581,7 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
                               decoration: InputDecoration(labelText: Statics.getLabel('Gender')),
                               isExpanded: true,
                               value: _genderValue == null ? null : _genderValue,
-                              items: _genderList!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                              items: _genderList!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                               onChanged: (value) {
                                 setState(() {
                                   _genderValue = value;
@@ -817,7 +817,7 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
                               decoration: InputDecoration(labelText: Statics.getLabel('Bhaag')),
                               isExpanded: true,
                               value: _bhaagValue == "" ? null : _bhaagValue,
-                              items: _bhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                              items: _bhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                               validator: (value) {
                                 print("ahbc acbas cjb cjacjka >>>>>>>");
                                 if (value == null || value.isEmpty) return (Statics.getLabel('SelectBhaagValidationMessage'));
@@ -845,7 +845,7 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
                               decoration: InputDecoration(labelText: Statics.getLabel('Shahar')),
                               isExpanded: true,
                               value: _shaharValue == "" ? null : _shaharValue,
-                              items: _shahar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                              items: _shahar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                               onChanged: (value) {
                                 setState(() {
                                   _shaharValue = value;
@@ -868,7 +868,7 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
                               decoration: InputDecoration(labelText: Statics.getLabel('Nagar')),
                               isExpanded: true,
                               value: _nagarValue == "" ? null : _nagarValue,
-                              items: _nagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                              items: _nagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                               onChanged: (value) {
                                 setState(() {
                                   _nagarValue = value;
@@ -896,7 +896,7 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
                         decoration: InputDecoration(labelText: Statics.getLabel('Status')),
                         isExpanded: true,
                         value: _statusValue == "" ? null : _statusValue,
-                        items: _status!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                        items: _status!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return (Statics.getLabel('StatusValidationMessage'));

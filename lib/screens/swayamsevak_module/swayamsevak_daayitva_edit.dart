@@ -49,11 +49,11 @@ class SwayamSevakDaayitvaEdit extends StatefulWidget {
       case 9:
         return 9; // Mahaanagar
       case 10:
-        return 10; // Shahar
+        return 10; // Praant
       case 11:
-        return 11; // Praant
+        return 11; // Kshetra
       case 12:
-        return 12; // Kshetra / Akhil Bharatiya
+        return 12; // Akhil Bharatiya
       default:
         return levelId ?? 99;
     }
@@ -149,10 +149,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
         allowedLevels: _level,
       );
     }
-    final userLvl = _controller.ctrlUserLevelId ??
-        int.tryParse(Statics.userDetails["LevelID"]?.toString() ?? "") ??
-        (Statics.levelId > 0 ? Statics.levelId : null) ??
-        12;
+    final userLvl = _controller.ctrlUserLevelId ?? int.tryParse(Statics.userDetails["LevelID"]?.toString() ?? "") ?? (Statics.levelId > 0 ? Statics.levelId : null) ?? 12;
     return SwayamSevakDaayitvaEdit.getLevelRank(_levelValue) > SwayamSevakDaayitvaEdit.getLevelRank(userLvl);
   }
 
@@ -370,11 +367,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
           _levelValue = swDaayitva!.levelID == null ? null : swDaayitva!.levelID;
           if (_levelValue != null) populateGeoUnits(_levelValue!);
           _geoUnitsValue = swDaayitva!.daayitvaGeoUnitID == null ? null : swDaayitva!.daayitvaGeoUnitID.toString();
-          _daayitvaController.text = (swDaayitva!.daayitvaName == null || swDaayitva!.daayitvaName == ""
-              ? (data2 != null && data2.length > 0)
-                  ? data2[0].daayitvaName
-                  : ""
-              : swDaayitva!.daayitvaName)!;
+          _daayitvaController.text = data2.isNotEmpty
+              ? data2[0].localizedDaayitvaName
+              : (swDaayitva!.daayitvaName ?? "");
           _startYearCtrl.text = swDaayitva!.startYear == null ? "" : swDaayitva!.startYear.toString();
 
           _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
@@ -570,7 +565,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                   decoration: InputDecoration(labelText: Statics.getLabel('SelectDaayitvaFor')),
                                   isExpanded: true,
                                   value: _daayitvaForValue == null ? null : _daayitvaForValue,
-                                  items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                  items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                                   onChanged: (value) async {
                                     setState(() {
                                       _daayitvaForValue = value;
@@ -610,7 +605,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                         decoration: InputDecoration(labelText: Statics.getLabel('SelectAayaam')),
                                         isExpanded: true,
                                         value: _aayaamValue == "" ? null : _aayaamValue,
-                                        items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.aayaamName!))).toList(),
+                                        items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.localizedAayaamName))).toList(),
                                         onChanged: (value) {
                                           setState(() {
                                             _aayaamValue = value;
@@ -639,7 +634,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                         decoration: InputDecoration(labelText: Statics.getLabel('SelectGatividhi')),
                                         isExpanded: true,
                                         value: _gatividhiValue == "" ? null : _gatividhiValue,
-                                        items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.gatividhiName!))).toList(),
+                                        items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.localizedGatividhiName))).toList(),
                                         onChanged: (value) {
                                           setState(() {
                                             _gatividhiValue = value;
@@ -704,15 +699,13 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                                 (bg) => DropdownMenuItem(
                                                   value: bg.levelID,
                                                   child: Text(
-                                                    Statics.getLabel(
-                                                        bg.levelID == 13
-                                                            ? "upnagarUpkhanda"
-                                                            : bg.levelID == 6
-                                                                ? "Nagar/Taluka"
-                                                                : bg.levelName == "Akhil Bhaaratiya"
-                                                                    ? "AkhilBhaaratiya"
-                                                                    : bg.levelName!,
-                                                        returnKey: true),
+                                                    bg.levelID == 13
+                                                        ? Statics.getLabel("upnagarUpkhanda", returnKey: true)
+                                                        : bg.levelID == 6
+                                                            ? Statics.getLabel("Nagar/Taluka", returnKey: true)
+                                                            : bg.levelName == "Akhil Bhaaratiya"
+                                                                ? Statics.getLabel("AkhilBhaaratiya", returnKey: true)
+                                                                : (bg.localizedLevelName.isNotEmpty ? bg.localizedLevelName : bg.levelName!),
                                                   ),
                                                 ),
                                               )
@@ -818,12 +811,12 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                               },
                                               itemBuilder: (context, suggestion) {
                                                 return ListTile(
-                                                  title: Text(suggestion.daayitvaName!),
+                                                  title: Text(suggestion.localizedDaayitvaName),
                                                 );
                                               },
                                               onSelected: (suggestion) {
                                                 setState(() {
-                                                  _daayitvaController.text = suggestion.daayitvaName!;
+                                                  _daayitvaController.text = suggestion.localizedDaayitvaName;
                                                   _daayitvaValue = suggestion.daayitvaID.toString();
                                                   _selectedDaayitvaID = suggestion.daayitvaID.toString();
                                                   print("field SelectDaayitva name :--${suggestion.daayitvaName}");
@@ -885,7 +878,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //     //         },
                               //     //         itemBuilder: (context, suggestion) {
                               //     //           return ListTile(
-                              //     //             title: Text(suggestion.daayitvaName!),
+                              //     //             title: Text(suggestion.localizedDaayitvaName),
                               //     //           );
                               //     //         },
                               //     //         // validator: (value) {
@@ -902,7 +895,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //     //         //   return suggestionsBox;
                               //     //         // },
                               //     //         onSelected: (suggestion) {
-                              //     //           this._daayitvaController.text = suggestion.daayitvaName!;
+                              //     //           this._daayitvaController.text = suggestion.localizedDaayitvaName;
                               //     //           _daayitvaValue = suggestion.daayitvaID.toString();
                               //     //           print("field SelectDaayitva name :--${suggestion.daayitvaName}");
                               //     //           print("field SelectDaayitva ID :--${_daayitvaValue}");
@@ -959,12 +952,12 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //     //         },
                               //     //         itemBuilder: (context, suggestion) {
                               //     //           return ListTile(
-                              //     //             title: Text(suggestion.daayitvaName!),
+                              //     //             title: Text(suggestion.localizedDaayitvaName),
                               //     //           );
                               //     //         },
                               //     //         onSelected: (suggestion) {
                               //     //           setState(() {
-                              //     //             _daayitvaController.text = suggestion.daayitvaName!;
+                              //     //             _daayitvaController.text = suggestion.localizedDaayitvaName;
                               //     //             _daayitvaValue = suggestion.daayitvaID.toString();
                               //     //             print("field SelectDaayitva name :--${suggestion.daayitvaName}");
                               //     //             print("field SelectDaayitva ID :--${_daayitvaValue}");
@@ -1012,12 +1005,12 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //             },
                               //             itemBuilder: (context, suggestion) {
                               //               return ListTile(
-                              //                 title: Text(suggestion.daayitvaName!),
+                              //                 title: Text(suggestion.localizedDaayitvaName),
                               //               );
                               //             },
                               //             onSelected: (suggestion) {
                               //               setState(() {
-                              //                 _daayitvaController.text = suggestion.daayitvaName!;
+                              //                 _daayitvaController.text = suggestion.localizedDaayitvaName;
                               //                 _daayitvaValue = suggestion.daayitvaID.toString();
                               //                 _selectedDaayitvaID = suggestion.daayitvaID.toString();
                               //                 print("field SelectDaayitva name :--${suggestion.daayitvaName}");
@@ -1331,7 +1324,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               ? _geoUnitsValue
                               : null
                           : null,
-                  items: _geoUnits!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                  items: _geoUnits!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                   onChanged: (value) {
                     final selectedItem = _geoUnits!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                     setState(() {
@@ -1342,7 +1335,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
                       // _linkedVibhaagValue = value;
                       _selctedLevel = _lblValue;
-                      _selctedLevelName = selectedItem.name ?? "";
+                      _selctedLevelName = selectedItem.localizedGeoUnitName;
                     });
                   },
                   validator: (value) {

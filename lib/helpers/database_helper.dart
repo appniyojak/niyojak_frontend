@@ -175,13 +175,45 @@ class DatabaseHelper {
         await _ensureColumn(db, 'UserDataMaster', 'vayogatname', 'TEXT');
         await _ensureColumn(db, 'DropdownLevelMaster', 'shaakhaid', 'INT');
       }
+
+      if (oldVersion < 8) {
+        await _ensureColumn(db, 'LevelMaster', 'LevelEnglish', 'TEXT');
+        await _ensureColumn(db, 'LevelMaster', 'LevelHindi', 'TEXT');
+        await _ensureColumn(db, 'LevelMaster', 'LevelMarathi', 'TEXT');
+
+        await _ensureColumn(db, 'StaticMaster', 'CodeForDisplayEnglish', 'TEXT');
+        await _ensureColumn(db, 'StaticMaster', 'CodeForDisplayHindi', 'TEXT');
+        await _ensureColumn(db, 'StaticMaster', 'CodeForDisplayMarathi', 'TEXT');
+
+        await _ensureColumn(db, 'DaayitvaMaster', 'DaayitvaNameEnglish', 'TEXT');
+        await _ensureColumn(db, 'DaayitvaMaster', 'DaayitvaNameHindi', 'TEXT');
+        await _ensureColumn(db, 'DaayitvaMaster', 'DaayitvaNameMarathi', 'TEXT');
+
+        await _ensureColumn(db, 'StateMaster', 'StateNameEnglish', 'TEXT');
+        await _ensureColumn(db, 'StateMaster', 'StateNameHindi', 'TEXT');
+        await _ensureColumn(db, 'StateMaster', 'StateNameMarathi', 'TEXT');
+
+        await _ensureColumn(db, 'GatividhiMaster', 'GatividhiNameEnglish', 'TEXT');
+        await _ensureColumn(db, 'GatividhiMaster', 'GatividhiNameHindi', 'TEXT');
+        await _ensureColumn(db, 'GatividhiMaster', 'GatividhiNameMarathi', 'TEXT');
+
+        await _ensureColumn(db, 'AayaamMaster', 'AayaamNameEnglish', 'TEXT');
+        await _ensureColumn(db, 'AayaamMaster', 'AayaamNameHindi', 'TEXT');
+        await _ensureColumn(db, 'AayaamMaster', 'AayaamNameMarathi', 'TEXT');
+
+        await _ensureColumn(db, 'AbhiyaanGeoUnitMaster', 'GeoUnitNameEnglish', 'TEXT');
+        await _ensureColumn(db, 'AbhiyaanGeoUnitMaster', 'GeoUnitNameMarathi', 'TEXT');
+        await _ensureColumn(db, 'AbhiyaanGeoUnitMaster', 'GeoUnitNameHindi', 'TEXT');
+      }
     }, onCreate: (db, version) {
       print('initDatabase - database created; version:' + version.toString());
 
-      db.execute(' CREATE TABLE LevelMaster(LevelID INTEGER PRIMARY KEY, PraantID INT, LevelName VARCHAR(50), ' + ' Hierarchy INT)');
+      db.execute(' CREATE TABLE LevelMaster(LevelID INTEGER PRIMARY KEY, PraantID INT, LevelName VARCHAR(50), Hierarchy INT, ' +
+          ' LevelEnglish TEXT, LevelHindi TEXT, LevelMarathi TEXT)');
 
       db.execute(' CREATE TABLE StaticMaster(StaticID INTEGER PRIMARY KEY, PraantID INT, EntityType VARCHAR(100), Code VARCHAR(100), ' +
-          '   CodeForDisplay VARCHAR(100), DisplaySequence INT, ViewOnly INT, showAnnualBaithak VARCHAR(5), myear VARCHAR(10))');
+          '   CodeForDisplay VARCHAR(100), DisplaySequence INT, ViewOnly INT, showAnnualBaithak VARCHAR(5), myear VARCHAR(10), ' +
+          '   CodeForDisplayEnglish TEXT, CodeForDisplayHindi TEXT, CodeForDisplayMarathi TEXT)');
 
       db.execute(' CREATE TABLE GeoUnitMaster(GeoUnitID INTEGER PRIMARY KEY, PraantID INT, GeoUnitName VARCHAR(200),NameForDisplay VARCHAR(200),' +
           ' LevelID INT, DisplaySequence INT, ' +
@@ -191,10 +223,14 @@ class DatabaseHelper {
           '   canEdit INT, GeoUnitNameEnglish TEXT, GeoUnitNameMarathi TEXT, GeoUnitNameHindi TEXT)');
 
       db.execute(' CREATE TABLE SwayamsevakMaster(SwayamsevakID INT, FullName VARCHAR(50), MobileNumber VARCHAR(10), LinkedGeoUnitID INT, AppPassword VARCHAR(20), PreferredLanguageID INT)');
-      db.execute(' CREATE TABLE DaayitvaMaster(DaayitvaID INTEGER PRIMARY KEY, PraantID INT, DaayitvaName VARCHAR(50), DaayitvaForID INT, ' + '   IsPravaasiDaayitva BIT)');
-      db.execute(' CREATE TABLE StateMaster(StateID INTEGER PRIMARY KEY, GSTStateCode VARCHAR(5), Code VARCHAR(10), StateName VARCHAR(50))');
-      db.execute(' CREATE TABLE GatividhiMaster(GatividhiID INTEGER PRIMARY KEY, PraantID INT, GatividhiName VARCHAR(200))');
-      db.execute(' CREATE TABLE AayaamMaster(AayaamID INTEGER PRIMARY KEY, PraantID INT, AayaamName VARCHAR(200))');
+      db.execute(' CREATE TABLE DaayitvaMaster(DaayitvaID INTEGER PRIMARY KEY, PraantID INT, DaayitvaName VARCHAR(50), DaayitvaForID INT, ' +
+          '   IsPravaasiDaayitva BIT, DaayitvaNameEnglish TEXT, DaayitvaNameHindi TEXT, DaayitvaNameMarathi TEXT)');
+      db.execute(' CREATE TABLE StateMaster(StateID INTEGER PRIMARY KEY, GSTStateCode VARCHAR(5), Code VARCHAR(10), StateName VARCHAR(50), ' +
+          '   StateNameEnglish TEXT, StateNameHindi TEXT, StateNameMarathi TEXT)');
+      db.execute(' CREATE TABLE GatividhiMaster(GatividhiID INTEGER PRIMARY KEY, PraantID INT, GatividhiName VARCHAR(200), ' +
+          '   GatividhiNameEnglish TEXT, GatividhiNameHindi TEXT, GatividhiNameMarathi TEXT)');
+      db.execute(' CREATE TABLE AayaamMaster(AayaamID INTEGER PRIMARY KEY, PraantID INT, AayaamName VARCHAR(200), ' +
+          '   AayaamNameEnglish TEXT, AayaamNameHindi TEXT, AayaamNameMarathi TEXT)');
 
       db.execute(' CREATE TABLE UserDataMaster(SwayamsevakID INT, SwayamsevakDaayitvaID INT,PreferredLanguageID INT,' +
           ' PreferredLanguageCode VARCHAR(100),PraantID INT,MobileNumber VARCHAR(15),LinkedVastiName VARCHAR(100),' +
@@ -225,7 +261,8 @@ class DatabaseHelper {
           ' LevelID INT, DisplaySequence INT, ' +
           '   HasGraaminKshetra BOOL, ParentKshetraID INT, ParentPraantID INT, ParentMahaanagarID INT, ' +
           '   ParentVibhaagID INT, ParentBhaagID INT, ParentNagarID INT, ParentShaharID INT, ' +
-          '   ParentMandalID INT, ParentVastiID INT, ParentGraamID INT, isAbhiyaan BOOL)');
+          '   ParentMandalID INT, ParentVastiID INT, ParentGraamID INT, isAbhiyaan BOOL, ' +
+          '   GeoUnitNameEnglish TEXT, GeoUnitNameMarathi TEXT, GeoUnitNameHindi TEXT)');
 
       db.execute('CREATE TABLE DropdownLevelMaster(LevelID INT,GeoUnitID INT,ParentMahaanagarID INT,ParentVibhaagID INT,ParentBhaagID INT,' +
           'ParentNagarID INT,ParentUpaNagarID INT,ParentMandalID INT,ParentGraamID INT,ParentVastiID INT,isvasti INT,ismandal INT,shaakhaid INT)');

@@ -545,19 +545,19 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
 
     var jpArr = (swOtherInfo == null || swOtherInfo!.jagaranPatrikaTypes == null) ? [] : swOtherInfo!.jagaranPatrikaTypes!.split(',');
     for (var data in aoi) {
-      _areaOfInterest.add(new AreaOfInterestBAL(data.staticID, data.code, data.codeForDisplay, (aoiArr.contains(data.staticID.toString()) ? true : false)));
+      _areaOfInterest.add(new AreaOfInterestBAL(data.staticID, data.code, data.localizedCodeForDisplay, (aoiArr.contains(data.staticID.toString()) ? true : false)));
     }
 
     for (var data in aoe) {
-      _areaOfExpertise.add(new AreaOfExpertiseBAL(data.staticID, data.code, data.codeForDisplay, (aoeArr.contains(data.staticID.toString()) ? true : false)));
+      _areaOfExpertise.add(new AreaOfExpertiseBAL(data.staticID, data.code, data.localizedCodeForDisplay, (aoeArr.contains(data.staticID.toString()) ? true : false)));
     }
 
     for (var data in ssf) {
-      _swayamsevakShaakhaaFreq.add(new AreaOfInterestBAL(data.staticID, data.code, data.codeForDisplay, false));
+      _swayamsevakShaakhaaFreq.add(new AreaOfInterestBAL(data.staticID, data.code, data.localizedCodeForDisplay, false));
     }
 
     for (var data in jpt) {
-      _jagaranPatrikaTypes.add(new AreaOfInterestBAL(data.staticID, data.code, data.codeForDisplay, (jpArr.contains(data.staticID.toString()) ? true : false)));
+      _jagaranPatrikaTypes.add(new AreaOfInterestBAL(data.staticID, data.code, data.localizedCodeForDisplay, (jpArr.contains(data.staticID.toString()) ? true : false)));
     }
   }
 
@@ -861,7 +861,7 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
                         decoration: InputDecoration(labelText: Statics.getLabel('SelectState')),
                         isExpanded: true,
                         value: _curStateValue == "" ? null : _curStateValue,
-                        items: _curState?.map((bg) => DropdownMenuItem(value: bg.stateID.toString(), child: Text(bg.stateName!))).toList(),
+                        items: _curState?.map((bg) => DropdownMenuItem(value: bg.stateID.toString(), child: Text(bg.localizedStateName))).toList(),
                         onChanged: (value) {
                           setState(() {
                             _curStateValue = value!;
@@ -1061,7 +1061,7 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
                         decoration: InputDecoration(labelText: Statics.getLabel('SelectState')),
                         isExpanded: true,
                         value: _permanantStateValue == "" ? null : _permanantStateValue,
-                        items: _permanantState!.map((bg) => DropdownMenuItem(value: bg.stateID.toString(), child: Text(bg.stateName!))).toList(),
+                        items: _permanantState!.map((bg) => DropdownMenuItem(value: bg.stateID.toString(), child: Text(bg.localizedStateName))).toList(),
                         onChanged: (value) {
                           setState(() {
                             _permanantStateValue = value;
@@ -1818,7 +1818,7 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
                         decoration: InputDecoration(labelText: Statics.getLabel('SelectBloodGroup')),
                         isExpanded: true,
                         value: _bldGrpvalue == "" ? null : _bldGrpvalue,
-                        items: _bldGroupList!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                        items: _bldGroupList!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                         onChanged: (value) {
                           setState(() {
                             _bldGrpvalue = value!;
@@ -1839,7 +1839,7 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
                         decoration: InputDecoration(labelText: Statics.getLabel('SelectMotherTongue')),
                         isExpanded: true,
                         value: _mthrTngvalue == "" ? null : _mthrTngvalue,
-                        items: _motherTongue!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                        items: _motherTongue!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                         onChanged: (value) {
                           setState(() {
                             _mthrTngvalue = value!;
@@ -2025,7 +2025,7 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
                         decoration: InputDecoration(labelText: Statics.getLabel('ShaakhaaSanchaalan')),
                         isExpanded: true,
                         value: _shaakhaSanchalanvalue == "" ? null : _shaakhaSanchalanvalue,
-                        items: _shaakhaSanchalan!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                        items: _shaakhaSanchalan!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                         onChanged: (value) {
                           setState(() {
                             _shaakhaSanchalanvalue = value!;

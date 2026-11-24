@@ -777,7 +777,7 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                                   decoration: InputDecoration(labelText: Statics.getLabel('Status')),
                                   isExpanded: true,
                                   value: _statusValue == "" ? null : _statusValue,
-                                  items: _status!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                                  items: _status!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                                   onChanged: (value) {
                                     setState(() {
                                       _statusValue = value;

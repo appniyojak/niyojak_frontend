@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -378,7 +379,7 @@ const String urlUpdateAnyaPrabhavi = baseUrlAPI + '/updateAnyaprabhavilokambyid'
 const String urlChangeGeoForSajjanAnya = baseUrlAPI + '/changeGeoForSajjanAnya';
 //////////////////////////////////////////////////////////////////////////////////////////
 const String patchSuffix = '';
-const String dbVersion = '7';
+const String dbVersion = '8';
 const int shaakhaaFrequencyDaily = 34;
 const int shaakhaaFrequencyWeekly = 35;
 const int shaakhaaFrequencyMonthly = 36;
@@ -616,6 +617,29 @@ String getLabel(String key, {bool returnKey = false}) {
   }
 
   return returnKey ? key : '--';
+}
+
+String getLocalizedValue({
+  String? english,
+  String? hindi,
+  String? marathi,
+  String? fallback,
+  String? language,
+}) {
+  final lang = (language ?? userDetails['languagePreference']?.toString() ?? 'Marathi').trim().toLowerCase();
+  if (lang == 'english' || lang == 'en') {
+    if (english != null && english.trim().isNotEmpty) return english.trim();
+  } else if (lang == 'hindi' || lang == 'hi') {
+    if (hindi != null && hindi.trim().isNotEmpty) return hindi.trim();
+  } else if (lang == 'marathi' || lang == 'mr') {
+    if (marathi != null && marathi.trim().isNotEmpty) return marathi.trim();
+  }
+
+  // Fallback order: Marathi -> English -> Hindi -> fallback
+  if (marathi != null && marathi.trim().isNotEmpty) return marathi.trim();
+  if (english != null && english.trim().isNotEmpty) return english.trim();
+  if (hindi != null && hindi.trim().isNotEmpty) return hindi.trim();
+  return fallback?.trim() ?? '';
 }
 
 Size getDeviceSize(BuildContext context) {
@@ -1563,9 +1587,9 @@ Future<List<DaayitvaMasterBAL>> getDaayitvaLDB(String _daayitvaForValue, String 
   if (_daayitvaValue != "") {
     result = await DatabaseHelper.getData("Select * from DaayitvaMaster WHERE DaayitvaID = " + _daayitvaValue + ";");
   } else if (_daayitvaForValue == "") {
-    result = await DatabaseHelper.getData("Select * from DaayitvaMaster " + (pattern == "" ? "" : " WHERE DaayitvaName LIKE \'$pattern%\'") + ";");
+    result = await DatabaseHelper.getData("Select * from DaayitvaMaster " + (pattern == "" ? "" : " WHERE (DaayitvaName LIKE \'$pattern%\' OR DaayitvaNameEnglish LIKE \'$pattern%\' OR DaayitvaNameHindi LIKE \'$pattern%\' OR DaayitvaNameMarathi LIKE \'$pattern%\')") + ";");
   } else {
-    result = await DatabaseHelper.getData("Select * from DaayitvaMaster where DaayitvaForID = " + _daayitvaForValue + (pattern == "" ? "" : " AND DaayitvaName LIKE \'$pattern%\'") + ";");
+    result = await DatabaseHelper.getData("Select * from DaayitvaMaster where DaayitvaForID = " + _daayitvaForValue + (pattern == "" ? "" : " AND (DaayitvaName LIKE \'$pattern%\' OR DaayitvaNameEnglish LIKE \'$pattern%\' OR DaayitvaNameHindi LIKE \'$pattern%\' OR DaayitvaNameMarathi LIKE \'$pattern%\')") + ";");
   }
 
   result.forEach((element) {
@@ -2015,6 +2039,26 @@ Future<bool> checkForTableExists(String table) async {
 Future<String> updateProfileData(String strFieldName, String strFieldValue, String strFieldValueCode) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
+    if (strFieldName == "PreferredLanguageID") {
+      String strSql = "UPDATE UserDataMaster SET " +
+          strFieldName +
+          " = " +
+          strFieldValue +
+          (strFieldValueCode == "" ? "" : ", PreferredLanguageCode  = '" + strFieldValueCode + "' ") +
+          " WHERE SwayamsevakID = " +
+          userDetails["userID"] +
+          ";";
+      await DatabaseHelper.executeQuery(strSql);
+      await populateUserDetailsMap();
+      await populateUserAbhiyaanDetailsMap();
+      if (strFieldValueCode.isNotEmpty) {
+        SharedPreferences pref = await SharedPreferences.getInstance();
+        await pref.setString("languagePreference", strFieldValueCode);
+        userDetails['languagePreference'] = strFieldValueCode;
+        userDetails['PreferredLanguageCode'] = strFieldValueCode;
+      }
+      return "Data Saved sucessfully";
+    }
     return "";
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
@@ -2040,6 +2084,12 @@ Future<String> updateProfileData(String strFieldName, String strFieldValue, Stri
     await DatabaseHelper.executeQuery(strSql);
     await populateUserDetailsMap();
     await populateUserAbhiyaanDetailsMap();
+    if (strFieldValueCode.isNotEmpty) {
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      await pref.setString("languagePreference", strFieldValueCode);
+      userDetails['languagePreference'] = strFieldValueCode;
+      userDetails['PreferredLanguageCode'] = strFieldValueCode;
+    }
     message = "Data Saved sucessfully";
   }
   return message;
