@@ -787,7 +787,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
               items: _linkedMahaanagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) async {
@@ -796,9 +796,9 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
                   _linkedMahaanagarValue = value;
                   _linkedVibhaagValue = null;
                   _selctedLevel = Statics.getLabel('Mahaanagar');
-                  _selctedLevelName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitIdForCreat = value;
-                  // _linkedMahaanagarName = selectedItem.name ?? "";
+                  // _linkedMahaanagarName = selectedItem.localizedGeoUnitName;
                   // _resetLinkedValues();
                 });
                 populatelinkedVibhaagDropdown(value!);
@@ -817,7 +817,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
               items: _linkedVibhaag!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -825,9 +825,9 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
                 setState(() {
                   _linkedVibhaagValue = value;
                   _selctedLevel = Statics.getLabel('Vibhaag');
-                  _selctedLevelName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitIdForCreat = value;
-                  // _linkedVibhaagName = selectedItem.name ?? "";
+                  // _linkedVibhaagName = selectedItem.localizedGeoUnitName;
                 });
                 populatelinkedBhaagDropdown(value!);
               },
@@ -844,7 +844,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
               items: _linkedbhaag!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -852,8 +852,8 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
                 setState(() {
                   _linkedbhaagValue = value;
                   _selctedLevel = Statics.getLabel('Bhaag');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedbhaagName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedbhaagName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitIdForCreat = value;
                   populatelinkedShaharDropdown(value!);
                   populatelinkedNagarDropdown(value);
@@ -867,7 +867,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
               items: _linkednagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -876,8 +876,8 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
                   _linkednagarValue = value;
                   _selectedGeoUnitIdForCreat = value;
                   _selctedLevel = Statics.getLabel('Nagar');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkednagarName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkednagarName = selectedItem.localizedGeoUnitName;
                   populatelinkedUpnagarDropdown(value);
                   populatelinkedMandalDropdown('Nagar', value);
                   // populatelinkedVastiDropdown('Nagar', value);
@@ -892,7 +892,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
                 items: _linkedupnagar!
                     .map((bg) => DropdownMenuItem(
                           value: bg.geoUnitID.toString(),
-                          child: Text(bg.name!),
+                          child: Text(bg.localizedGeoUnitName),
                         ))
                     .toList(),
                 onChanged: (value) {
@@ -901,8 +901,8 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
                     _linkedupnagarValue = value;
                     _selectedGeoUnitIdForCreat = value;
                     _selctedLevel = Statics.getLabel('upnagarUpkhanda');
-                    _selctedLevelName = selectedItem.name ?? "";
-                    _linkedupnagarName = selectedItem.name ?? "";
+                    _selctedLevelName = selectedItem.localizedGeoUnitName;
+                    _linkedupnagarName = selectedItem.localizedGeoUnitName;
                     populatelinkedMandalDropdown('Upnagar', value);
                     // populatelinkedVastiDropdown('Upnagar', value);
                   });
@@ -915,7 +915,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
               items: _linkedmandal!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -924,8 +924,8 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
                   _linkedmandalValue = value;
                   _selectedGeoUnitIdForCreat = value.toString();
                   _selctedLevel = Statics.getLabel('Mandal');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedmandalName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedmandalName = selectedItem.localizedGeoUnitName;
                   // populatelinkedGraamDropdown(value);
                 });
               },
@@ -938,7 +938,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
           //     items: _linkedgraam!
           //         .map((bg) => DropdownMenuItem(
           //               value: bg.geoUnitID.toString(),
-          //               child: Text(bg.name!),
+          //               child: Text(bg.localizedGeoUnitName),
           //             ))
           //         .toList(),
           //     onChanged: (value) {
@@ -947,8 +947,8 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
           //         _linkedgraamValue = value;
           //         _selectedGeoUnitId = value.toString();
           //         _selctedLevel = 'Graam';
-          //         _selctedLevelName = selectedItem.name ?? "";
-          //         _linkedgraamName = selectedItem.name ?? "";
+          //         _selctedLevelName = selectedItem.localizedGeoUnitName;
+          //         _linkedgraamName = selectedItem.localizedGeoUnitName;
           //       });
           //     },
           //     isDisabled: false,
@@ -960,7 +960,7 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
           //     items: _linkedvasti!
           //         .map((bg) => DropdownMenuItem(
           //               value: bg.geoUnitID.toString(),
-          //               child: Text(bg.name!),
+          //               child: Text(bg.localizedGeoUnitName),
           //             ))
           //         .toList(),
           //     onChanged: (value) {
@@ -969,8 +969,8 @@ class _SadbhavCenterCreationScreenState extends State<SadbhavCenterCreationScree
           //         _linkedvastiValue = value;
           //         _selectedGeoUnitId = value.toString();
           //         _selctedLevel = 'Vasti';
-          //         _selctedLevelName = selectedItem.name ?? "";
-          //         _linkedvastiName = selectedItem.name ?? "";
+          //         _selctedLevelName = selectedItem.localizedGeoUnitName;
+          //         _linkedvastiName = selectedItem.localizedGeoUnitName;
           //       });
           //     },
           //     isDisabled: false,

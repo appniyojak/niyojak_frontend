@@ -198,7 +198,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
       selctedLevel = 'Mahaanagar';
       selctedLevelId = "9";
       final selectedItem = _linkedMahaanagar!.firstWhere((bg) => bg.geoUnitID.toString() == _selectedGeoUnitId);
-      selctedLevelName = selectedItem.name;
+      selctedLevelName = selectedItem.localizedGeoUnitName;
     }
 
     // Step 2: Vibhaag
@@ -209,7 +209,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
       selctedLevel = 'Vibhaag';
       selctedLevelId = "8";
       final selectedItem = _linkedVibhaag!.firstWhere((bg) => bg.geoUnitID.toString() == _selectedGeoUnitId);
-      selctedLevelName = selectedItem.name;
+      selctedLevelName = selectedItem.localizedGeoUnitName;
     }
 
     // Step 3: Bhaag
@@ -220,7 +220,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
       selctedLevel = 'Bhaag';
       selctedLevelId = "7";
       final selectedItem = _linkedBhaag!.firstWhere((bg) => bg.geoUnitID.toString() == _selectedGeoUnitId);
-      selctedLevelName = selectedItem.name;
+      selctedLevelName = selectedItem.localizedGeoUnitName;
     }
 
     // Step 4: Nagar
@@ -230,7 +230,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
       _selectedGeoUnitId = (dm.geoUnitID ?? selection.nagar).toString();
       selctedLevel = 'Nagar';
       final selectedItem = _linkedNagar!.firstWhere((bg) => bg.geoUnitID.toString() == _selectedGeoUnitId);
-      selctedLevelName = selectedItem.name;
+      selctedLevelName = selectedItem.localizedGeoUnitName;
       if (!fromManual) {
         selctedLevelId = utsavKontyaStaravar = "6";
       }
@@ -306,7 +306,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
         selctedLevelId = utsavKontyaStaravar = "4";
       }
       final selectedItem = _linkedmandal!.firstWhere((bg) => bg.geoUnitID.toString() == _selectedGeoUnitId);
-      selctedLevelName = selectedItem.name;
+      selctedLevelName = selectedItem.localizedGeoUnitName;
     }
     // // Step 7: Graam
     // await populatelinkedGraamDropdown(_linkedmandalValue);
@@ -325,7 +325,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
         selctedLevelId = utsavKontyaStaravar = "2";
       }
       final selectedItem = _linkedvasti!.firstWhere((bg) => bg.geoUnitID.toString() == _selectedGeoUnitId);
-      selctedLevelName = selectedItem.name;
+      selctedLevelName = selectedItem.localizedGeoUnitName;
     }
     // if (_linkedVibhaag != null && _linkedVibhaag!.isNotEmpty) _linkedVibhaagName = _linkedVibhaag!.firstWhere((bg) => bg.geoUnitID.toString() == _linkedbhaagValue).name;
     // if (_linkedbhaag != null && _linkedbhaag!.isNotEmpty) _linkedbhaagName = _linkedbhaag!.firstWhere((bg) => bg.geoUnitID.toString() == _linkedbhaagValue).name;
@@ -859,7 +859,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                     ),
                     isExpanded: true,
                     value: _linkedNagarValuePopup == "" ? _linkedNagarValue : _linkedNagarValuePopup,
-                    items: _linkedNagar?.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                    items: _linkedNagar?.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                     onChanged: (value) async {
                       set(() {
                         _linkedNagarValuePopup = value;
@@ -1259,7 +1259,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       ),
                       isExpanded: true,
                       value: _linkedNagarValuePopup == "" ? _linkedNagarValue : _linkedNagarValuePopup,
-                      items: _linkedNagar?.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedNagar?.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) async {
                         set(() {
                           _linkedNagarValuePopup = value;
@@ -3742,7 +3742,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedMahaanagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3752,7 +3752,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _linkedVibhaagValue = null;
                           selctedLevel = 'Mahaanagar';
                           selctedLevelId = '9';
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           _selectedGeoUnitId = value;
                           // _linkedMahaanagarName = selectedItem.name ?? "";
                           // _resetLinkedValues();
@@ -3769,7 +3769,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedVibhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3779,7 +3779,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _linkedVibhaagValue = value;
                           selctedLevel = 'Vibhaag';
                           selctedLevelId = '8';
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           _selectedGeoUnitId = value;
                           // _linkedVibhaagName = selectedItem.name ?? "";
                         });
@@ -3794,7 +3794,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedBhaag!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3803,8 +3803,8 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _linkedBhaagValue = value;
                           selctedLevel = 'Bhaag';
                           selctedLevelId = '7';
-                          selctedLevelName = selectedItem.name ?? "";
-                          _linkedBhaagName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedBhaagName = selectedItem.localizedGeoUnitName;
                           _selectedGeoUnitId = value;
                           //populatelinkedShaharDropdown(value!);
                           populatelinkedNagarDropdown(value, null);
@@ -3819,7 +3819,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedNagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: utsavKontyaStaravar == "13"
@@ -3828,7 +3828,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                               final selectedItem = _linkedNagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                               setState(() {
                                 _linkedupnaragValue = null;
-                                selctedLevelName = selectedItem.name ?? "";
+                                selctedLevelName = selectedItem.localizedGeoUnitName;
                                 selctedLevel = 'Nagar';
                                 selctedLevelId = '6';
                                 _selectedGeoUnitId = value;
@@ -3878,8 +3878,8 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                                 _selectedGeoUnitId = value;
                                 selctedLevel = 'Nagar';
                                 selctedLevelId = '6';
-                                selctedLevelName = selectedItem.name ?? "";
-                                _linkedNagarName = selectedItem.name ?? "";
+                                selctedLevelName = selectedItem.localizedGeoUnitName;
+                                _linkedNagarName = selectedItem.localizedGeoUnitName;
                               });
                               populatelinkedUpnagarDropdown(value);
                               populatelinkedMandalDropdown(false, value);
@@ -3952,7 +3952,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedupnagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3962,8 +3962,8 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _selectedGeoUnitId = value;
                           selctedLevel = 'upnagarUpkhanda';
                           selctedLevelId = '13';
-                          selctedLevelName = selectedItem.name ?? "";
-                          _linkedshaharName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedshaharName = selectedItem.localizedGeoUnitName;
                           populatelinkedMandalDropdown(true, value);
                           populatelinkedVastiDropdown(true, value);
 
@@ -3979,7 +3979,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedmandal!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -3989,8 +3989,8 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _selectedGeoUnitId = value.toString();
                           selctedLevel = 'Mandal';
                           selctedLevelId = '4';
-                          selctedLevelName = selectedItem.name ?? "";
-                          _linkedmandalName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedmandalName = selectedItem.localizedGeoUnitName;
                           populatelinkedGraamDropdown(value);
                         });
                       },
@@ -4004,7 +4004,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           : _linkedgraam!
                               .map((bg) => DropdownMenuItem(
                                     value: bg.geoUnitID.toString(),
-                                    child: Text(bg.name!),
+                                    child: Text(bg.localizedGeoUnitName),
                                   ))
                               .toList(),
                       onChanged: MyAppGlobals.isDropdownDisabled('Graam')
@@ -4017,8 +4017,8 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                                 _linkedgraamValue = value;
                                 _selectedGeoUnitId = value.toString();
                                 selctedLevel = 'Graam';
-                                selctedLevelName = selectedItem.name ?? "";
-                                _linkedgraamName = selectedItem.name ?? "";
+                                selctedLevelName = selectedItem.localizedGeoUnitName;
+                                _linkedgraamName = selectedItem.localizedGeoUnitName;
                               });
                             },
                       // isDisabled: MyAppGlobals.isDropdownDisabled('Graam'),
@@ -4031,7 +4031,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedvasti!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -4041,8 +4041,8 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _selectedGeoUnitId = value.toString();
                           selctedLevel = 'Vasti';
                           selctedLevelId = '2';
-                          selctedLevelName = selectedItem.name ?? "";
-                          _linkedvastiName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
+                          _linkedvastiName = selectedItem.localizedGeoUnitName;
                         });
                       },
                     ),
@@ -4122,7 +4122,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       items: _linkedMahaanagar!
                           .map((bg) => DropdownMenuItem(
                                 value: bg.geoUnitID.toString(),
-                                child: Text(bg.name!),
+                                child: Text(bg.localizedGeoUnitName),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -4135,7 +4135,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           populatelinkedVibhaagDropdown(value!);
                           mahanagarId = value;
                           selctedLevelId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Mahanagar';
                         });
                         print("Selected Id: $value");
@@ -4150,7 +4150,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: "${Statics.getLabel('vibhaag')}"),
                       isExpanded: true,
                       value: _linkedVibhaagValue == "" ? null : _linkedVibhaagValue,
-                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedVibhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         print(value);
@@ -4161,7 +4161,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _linkedBhaagValue = _linkedNagarValue = null;
                           _linkedBhaag = _linkedNagar = null;
                           selctedLevelId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Vibhaag';
                         });
                         print("Selected Id: $value");
@@ -4176,14 +4176,14 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Bhaag')),
                       isExpanded: true,
                       value: _linkedBhaagValue == "" ? null : _linkedBhaagValue,
-                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedBhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedBhaagValue = value;
                           populatelinkedNagarDropdown(value, null);
                           selctedLevelId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Bhaag';
                         });
                         print("Selected Id: $value");
@@ -4198,7 +4198,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: "${Statics.getLabel('NagarShahari')}"),
                       isExpanded: true,
                       value: _linkedNagarValue == "" ? null : _linkedNagarValue,
-                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedNagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
@@ -4206,7 +4206,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           populatelinkedVastiDropdown(value!);
                           selctedLevelId = value;
                           selctedLevelIdForVastiDropdown = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Nagar';
                         });
                         print("Selected Id: $value");
@@ -4222,13 +4222,13 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: "${Statics.getLabel('vastiLabel')}"),
                       isExpanded: true,
                       value: _linkedvastiValue == "" ? null : _linkedvastiValue,
-                      items: _linkedvasti!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedvasti!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedvasti!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedvastiValue = value;
                           selctedLevelId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Vasti';
                         });
                         setState(() {});
@@ -4311,7 +4311,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('vibhaag')),
                       isExpanded: true,
                       value: _linkedVibhaagValue == "" ? null : _linkedVibhaagValue,
-                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedVibhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         print(value);
@@ -4322,7 +4322,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _linkedBhaagValue = _linkedNagarValue = null;
                           _linkedBhaag = _linkedNagar = _linkedmandal = null;
                           selctedLevelId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'vibhag';
                           _linkedmandalValue = null;
                         });
@@ -4336,14 +4336,14 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: "${Statics.getLabel('Bhaag')}"),
                       isExpanded: true,
                       value: _linkedBhaagValue == "" ? null : _linkedBhaagValue,
-                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedBhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedBhaagValue = value;
                           populatelinkedNagarDropdownForMandal(value, null);
                           selctedLevelId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'bhag';
                           _linkedmandalValue = null;
                         });
@@ -4357,7 +4357,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: "${Statics.getLabel('taalukaa')}"),
                       isExpanded: true,
                       value: _linkedNagarValue == "" ? null : _linkedNagarValue,
-                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedNagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
@@ -4365,7 +4365,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           populatelinkedMandalDropdownForMandal(value!);
                           selctedLevelId = value;
                           selctedLevelIdForMandalDropdown = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'nagar';
                           _linkedmandalValue = null;
                         });
@@ -4379,13 +4379,13 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: "${Statics.getLabel('Mandal')}"),
                       isExpanded: true,
                       value: _linkedmandalValue == "" ? null : _linkedmandalValue,
-                      items: _linkedmandal!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedmandal!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedmandal!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedmandalValue = value;
                           selctedLevelId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Mandal';
                         });
                         setState(() {});
@@ -4464,7 +4464,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Mahaanagar')),
                       isExpanded: true,
                       value: _linkedMahaanagarValue == "" ? null : _linkedMahaanagarValue,
-                      items: _linkedMahaanagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedMahaanagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedMahaanagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         print(value);
@@ -4476,7 +4476,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _linkedNagarValue = null;
                           populatelinkedVibhaagDropdown(value!);
                           mahanagarId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Mahanagar';
                           selctedLevelId = value;
                         });
@@ -4490,7 +4490,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Vibhaag')),
                       isExpanded: true,
                       value: _linkedVibhaagValue == "" ? null : _linkedVibhaagValue,
-                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedVibhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         print(value);
@@ -4500,7 +4500,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           vibhagId = value;
                           _linkedBhaagValue = _linkedNagarValue = null;
                           _linkedBhaag = _linkedNagar = null;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Vibhaag';
                           selctedLevelId = value;
                         });
@@ -4514,14 +4514,14 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Bhaag')),
                       isExpanded: true,
                       value: _linkedBhaagValue == "" ? null : _linkedBhaagValue,
-                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedBhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedBhaagValue = value;
                           // populatelinkedShaharDropdown(value!);
                           populatelinkedNagarDropdown(value, null);
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Bhaag';
                           selctedLevelId = value;
                         });
@@ -4532,13 +4532,13 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Nagar')),
                       isExpanded: true,
                       value: _linkedNagarValue == "" ? null : _linkedNagarValue,
-                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) async {
                         selectedUpnagarList = [];
                         final selectedItem = _linkedNagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedupnaragValue = null;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Nagar';
                           selctedLevelId = value;
 
@@ -4735,7 +4735,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Mahaanagar')),
                       isExpanded: true,
                       value: _linkedMahaanagarValue == "" ? null : _linkedMahaanagarValue,
-                      items: _linkedMahaanagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedMahaanagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedMahaanagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         print(value);
@@ -4747,7 +4747,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           _linkedNagarValue = null;
                           populatelinkedVibhaagDropdown(value!);
                           mahanagarId = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Mahanagar';
                           selctedLevelId = value;
                         });
@@ -4761,7 +4761,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Vibhaag')),
                       isExpanded: true,
                       value: _linkedVibhaagValue == "" ? null : _linkedVibhaagValue,
-                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedVibhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedVibhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         print(value);
@@ -4771,7 +4771,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                           vibhagId = value;
                           _linkedBhaagValue = _linkedNagarValue = null;
                           _linkedBhaag = _linkedNagar = null;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Vibhaag';
                           selctedLevelId = value;
                         });
@@ -4783,14 +4783,14 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Bhaag')),
                       isExpanded: true,
                       value: _linkedBhaagValue == "" ? null : _linkedBhaagValue,
-                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedBhaag!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedBhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedBhaagValue = value;
                           // populatelinkedShaharDropdown(value!);
                           populatelinkedNagarDropdown(value, null);
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Bhaag';
                           selctedLevelId = value;
                         });
@@ -4801,11 +4801,11 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Nagar')),
                       isExpanded: true,
                       value: _linkedNagarValue == "" ? null : _linkedNagarValue,
-                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) async {
                         final selectedItem = _linkedNagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Nagar';
                           selctedLevelId = value;
 

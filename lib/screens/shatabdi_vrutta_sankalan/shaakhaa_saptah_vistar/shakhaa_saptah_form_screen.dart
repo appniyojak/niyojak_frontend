@@ -962,7 +962,7 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
                             items: _boudhikDaysList
                                 .map((bg) => DropdownMenuItem(
                                       value: bg?.staticID.toString(),
-                                      child: Text(bg?.codeForDisplay ?? "--"),
+                                      child: Text(bg?.localizedCodeForDisplay ?? "--"),
                                     ))
                                 .toList(),
                             onChanged: (value) {
@@ -970,12 +970,12 @@ class _ShakhaaSaptahFormScreenState extends State<ShakhaaSaptahFormScreen> {
                                 _selectedBoudhikDaysId = value;
                               });
                               print(_selectedBoudhikDaysId);
-                              print(_boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID);
-                              print(_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString());
+                              print(_boudhikDaysList.firstWhere((e) => e?.localizedCodeForDisplay == Statics.getLabel("anyaOption"))?.staticID);
+                              print(_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.localizedCodeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString());
                             },
                           ),
                           SizedBox(height: 10),
-                          if (_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString())
+                          if (_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.localizedCodeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString())
                             TextFormField(
                               controller: _anyaBoudhikDaysCtrl,
                               textInputAction: TextInputAction.next,

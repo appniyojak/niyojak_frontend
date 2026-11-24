@@ -857,7 +857,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
               items: _linkedMahaanagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) async {
@@ -866,7 +866,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
                   _linkedMahaanagarValue = value;
                   _linkedVibhaagValue = null;
                   _selctedLevel = Statics.getLabel('Mahaanagar');
-                  _selctedLevelName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitIdForCreat = value;
                   _selctedLevelList.add(selectedItem.geoUnitID);
                   // _linkedMahaanagarName = selectedItem.name ?? "";
@@ -889,7 +889,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
               items: _linkedVibhaag!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -897,7 +897,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
                 setState(() {
                   _linkedVibhaagValue = value;
                   _selctedLevel = Statics.getLabel('Vibhaag');
-                  _selctedLevelName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitIdForCreat = value;
                   _selctedLevelList.add(selectedItem.geoUnitID);
                   // _linkedVibhaagName = selectedItem.name ?? "";
@@ -918,7 +918,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
               items: _linkedbhaag!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -926,8 +926,8 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
                 setState(() {
                   _linkedbhaagValue = value;
                   _selctedLevel = Statics.getLabel('Bhaag');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedbhaagName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedbhaagName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitIdForCreat = value;
                   _selctedLevelList.add(selectedItem.geoUnitID);
                   populatelinkedShaharDropdown(value!);
@@ -947,7 +947,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
               items: _linkednagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -956,8 +956,8 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
                   _linkednagarValue = value;
                   _selectedGeoUnitIdForCreat = value;
                   _selctedLevel = Statics.getLabel('Nagar');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkednagarName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkednagarName = selectedItem.localizedGeoUnitName;
                   _selctedLevelList.add(selectedItem.geoUnitID);
                   populatelinkedUpnagarDropdown(value);
                   populatelinkedMandalDropdown('Nagar', value);
@@ -973,7 +973,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
               items: _linkedupnagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -982,8 +982,8 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
                   _linkedupnagarValue = value;
                   _selectedGeoUnitIdForCreat = value;
                   _selctedLevel = Statics.getLabel('upnagarUpkhanda');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedupnagarName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedupnagarName = selectedItem.localizedGeoUnitName;
                   _selctedLevelList.add(selectedItem.geoUnitID);
                   populatelinkedMandalDropdown('Upnagar', value);
                   // populatelinkedVastiDropdown('Upnagar', value);
@@ -998,7 +998,7 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
               items: _linkedmandal!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -1007,8 +1007,8 @@ class _AddNewKaryakramScreenState extends State<AddNewKaryakramScreen> {
                   _linkedmandalValue = value;
                   _selectedGeoUnitIdForCreat = value.toString();
                   _selctedLevel = Statics.getLabel('Mandal');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedmandalName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedmandalName = selectedItem.localizedGeoUnitName;
                   _selctedLevelList.add(selectedItem.geoUnitID);
                   // populatelinkedGraamDropdown(value);
                 });

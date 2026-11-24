@@ -640,7 +640,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
               items: _linkedMahaanagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) async {
@@ -649,9 +649,9 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
                   _linkedMahaanagarValue = value;
                   _linkedVibhaagValue = null;
                   _selctedLevel = Statics.getLabel('Mahaanagar');
-                  _selctedLevelName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitId = value;
-                  // _linkedMahaanagarName = selectedItem.name ?? "";
+                  // _linkedMahaanagarName = selectedItem.localizedGeoUnitName;
                   // _resetLinkedValues();
                 });
                 populatelinkedVibhaagDropdown(value!);
@@ -666,7 +666,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
               items: _linkedVibhaag!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -674,9 +674,9 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
                 setState(() {
                   _linkedVibhaagValue = value;
                   _selctedLevel = Statics.getLabel('Vibhaag');
-                  _selctedLevelName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitId = value;
-                  // _linkedVibhaagName = selectedItem.name ?? "";
+                  // _linkedVibhaagName = selectedItem.localizedGeoUnitName;
                 });
                 populatelinkedBhaagDropdown(value!);
               },
@@ -689,7 +689,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
               items: _linkedbhaag!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -697,8 +697,8 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
                 setState(() {
                   _linkedbhaagValue = value;
                   _selctedLevel = Statics.getLabel('Bhaag');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedbhaagName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedbhaagName = selectedItem.localizedGeoUnitName;
                   _selectedGeoUnitId = value;
                 });
                 populatelinkedShaharDropdown(value!);
@@ -713,7 +713,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
               items: _linkednagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -722,8 +722,8 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
                   _linkednagarValue = value;
                   _selectedGeoUnitId = value;
                   _selctedLevel = Statics.getLabel('Nagar');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkednagarName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkednagarName = selectedItem.localizedGeoUnitName;
                 });
                 populatelinkedUpnagarDropdown(value);
                 populatelinkedMandalDropdown('Nagar', value);
@@ -738,7 +738,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
               items: _linkedupnagar!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -747,8 +747,8 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
                   _linkedupnagarValue = value;
                   _selectedGeoUnitId = value;
                   _selctedLevel = Statics.getLabel('upnagarUpkhanda');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedupnagarName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedupnagarName = selectedItem.localizedGeoUnitName;
                   // populatelinkedVastiDropdown('Upnagar', value);
                 });
                 populatelinkedMandalDropdown('Upnagar', value);
@@ -762,7 +762,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
               items: _linkedmandal!
                   .map((bg) => DropdownMenuItem(
                         value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
+                        child: Text(bg.localizedGeoUnitName),
                       ))
                   .toList(),
               onChanged: (value) {
@@ -771,8 +771,8 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
                   _linkedmandalValue = value;
                   _selectedGeoUnitId = value.toString();
                   _selctedLevel = Statics.getLabel('Mandal');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedmandalName = selectedItem.name ?? "";
+                  _selctedLevelName = selectedItem.localizedGeoUnitName;
+                  _linkedmandalName = selectedItem.localizedGeoUnitName;
                   // populatelinkedGraamDropdown(value);
                 });
               },
@@ -785,7 +785,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
           //     items: _linkedgraam!
           //         .map((bg) => DropdownMenuItem(
           //               value: bg.geoUnitID.toString(),
-          //               child: Text(bg.name!),
+          //               child: Text(bg.localizedGeoUnitName),
           //             ))
           //         .toList(),
           //     onChanged: (value) {
@@ -794,8 +794,8 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
           //         _linkedgraamValue = value;
           //         _selectedGeoUnitId = value.toString();
           //         _selctedLevel = 'Graam';
-          //         _selctedLevelName = selectedItem.name ?? "";
-          //         _linkedgraamName = selectedItem.name ?? "";
+          //         _selctedLevelName = selectedItem.localizedGeoUnitName;
+          //         _linkedgraamName = selectedItem.localizedGeoUnitName;
           //       });
           //     },
           //     isDisabled: false,
@@ -807,7 +807,7 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
           //     items: _linkedvasti!
           //         .map((bg) => DropdownMenuItem(
           //               value: bg.geoUnitID.toString(),
-          //               child: Text(bg.name!),
+          //               child: Text(bg.localizedGeoUnitName),
           //             ))
           //         .toList(),
           //     onChanged: (value) {
@@ -816,8 +816,8 @@ class _AllSanvaadScreenState extends State<AllSanvaadScreen> {
           //         _linkedvastiValue = value;
           //         _selectedGeoUnitId = value.toString();
           //         _selctedLevel = 'Vasti';
-          //         _selctedLevelName = selectedItem.name ?? "";
-          //         _linkedvastiName = selectedItem.name ?? "";
+          //         _selctedLevelName = selectedItem.localizedGeoUnitName;
+          //         _linkedvastiName = selectedItem.localizedGeoUnitName;
           //       });
           //     },
           //     isDisabled: false,

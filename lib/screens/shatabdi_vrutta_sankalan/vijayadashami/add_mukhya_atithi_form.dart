@@ -80,7 +80,7 @@ class _AddMukhyaAtithiState extends State<AddMukhyaAtithi> {
           populatelinkedMandalDropdown(false, args["selectedLevelId"]);
           populatelinkedVastiDropdown(false, args["selectedLevelId"]);
           setState(() {
-            selctedLevelName = selectedItem?.name ?? "";
+            selctedLevelName = selectedItem?.localizedGeoUnitName ?? "";
             selctedLevel = 'Nagar';
             selctedLevelId = args["selectedLevelId"];
 
@@ -368,13 +368,13 @@ class _AddMukhyaAtithiState extends State<AddMukhyaAtithi> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Nagar')),
                       isExpanded: true,
                       value: _linkedNagarValue == "" ? null : _linkedNagarValue,
-                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedNagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedNagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         populatelinkedMandalDropdown(false, value!);
                         populatelinkedVastiDropdown(false, value);
                         setState(() {
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Nagar';
                           selctedLevelId = value;
 
@@ -391,13 +391,13 @@ class _AddMukhyaAtithiState extends State<AddMukhyaAtithi> {
                       decoration: InputDecoration(labelText: Statics.getLabel('upnagarUpkhanda')),
                       isExpanded: true,
                       value: _linkedupnagarValue == "" ? null : _linkedupnagarValue,
-                      items: _linkedupnagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedupnagar!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedupnagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         populatelinkedMandalDropdown(true, value!);
                         populatelinkedVastiDropdown(true, value);
                         setState(() {
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'upnagarUpkhanda';
                           selctedLevelId = value;
 
@@ -414,11 +414,11 @@ class _AddMukhyaAtithiState extends State<AddMukhyaAtithi> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Mandal')),
                       isExpanded: true,
                       value: _linkedmandalValue == "" ? null : _linkedmandalValue,
-                      items: _linkedmandal!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedmandal!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedmandal!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Mandal';
                           selctedLevelId = value;
 
@@ -436,12 +436,12 @@ class _AddMukhyaAtithiState extends State<AddMukhyaAtithi> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Graam')),
                       isExpanded: true,
                       value: _linkedgraamValue == "" ? null : _linkedgraamValue,
-                      items: _linkedgraam!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedgraam!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedgraam!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedgraamValue = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Graam';
                           selctedLevelId = value;
                           isVastiOrGraam = 0;
@@ -454,12 +454,12 @@ class _AddMukhyaAtithiState extends State<AddMukhyaAtithi> {
                       decoration: InputDecoration(labelText: Statics.getLabel('Vasti')),
                       isExpanded: true,
                       value: _linkedvastiValue == "" ? null : _linkedvastiValue,
-                      items: _linkedvasti!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                      items: _linkedvasti!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                       onChanged: (value) {
                         final selectedItem = _linkedvasti!.firstWhere((bg) => bg.geoUnitID.toString() == value);
                         setState(() {
                           _linkedvastiValue = value;
-                          selctedLevelName = selectedItem.name ?? "";
+                          selctedLevelName = selectedItem.localizedGeoUnitName;
                           selctedLevel = 'Vasti';
                           selctedLevelId = value;
                           isVastiOrGraam = 1;

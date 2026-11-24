@@ -422,7 +422,7 @@ class _AddNewShaakhaaVistaarScreenState extends State<AddNewShaakhaaVistaarScree
                         decoration: InputDecoration(labelText: Statics.getLabel('Vayogat')),
                         isExpanded: true,
                         value: _vayogatValue == "" ? null : _vayogatValue,
-                        items: _vayogat!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                        items: _vayogat!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                         onChanged: (value) {
                           setState(() {
                             _vayogatValue = value;

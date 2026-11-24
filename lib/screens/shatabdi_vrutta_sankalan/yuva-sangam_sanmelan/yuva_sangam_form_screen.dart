@@ -1946,7 +1946,7 @@ class _YuvaSangamFormScreenState extends State<YuvaSangamFormScreen> {
                       decoration: InputDecoration(labelText: "${Statics.getLabel('SelectDaayitvaFor')} *"),
                       isExpanded: true,
                       value: _daayitvaForValue,
-                      items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                      items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                       onChanged: (value) {
                         set(() {
                           _daayitvaForValue = value;
@@ -1972,7 +1972,7 @@ class _YuvaSangamFormScreenState extends State<YuvaSangamFormScreen> {
                             decoration: InputDecoration(labelText: "${Statics.getLabel('SelectAayaam')} *"),
                             isExpanded: true,
                             value: _aayaamValue,
-                            items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID, child: Text(bg.aayaamName!))).toList(),
+                            items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID, child: Text(bg.localizedAayaamName))).toList(),
                             onChanged: (value) {
                               set(() {
                                 _aayaamValue = int.parse(value.toString());
@@ -2002,7 +2002,7 @@ class _YuvaSangamFormScreenState extends State<YuvaSangamFormScreen> {
                             decoration: InputDecoration(labelText: "${Statics.getLabel('SelectGatividhi')} *"),
                             isExpanded: true,
                             value: _gatividhiValue,
-                            items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID, child: Text(bg.gatividhiName!))).toList(),
+                            items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID, child: Text(bg.localizedGatividhiName))).toList(),
                             onChanged: (value) {
                               set(() {
                                 _gatividhiValue = int.parse(value.toString());
@@ -2187,7 +2187,7 @@ class _YuvaSangamFormScreenState extends State<YuvaSangamFormScreen> {
             decoration: InputDecoration(labelText: Statics.getLabel('SelectDaayitvaFor')),
             isExpanded: true,
             value: _daayitvaForValue == null ? null : _daayitvaForValue,
-            items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+            items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
             onChanged: (value) {
               setState(() {
                 _daayitvaForValue = value;
@@ -2212,7 +2212,7 @@ class _YuvaSangamFormScreenState extends State<YuvaSangamFormScreen> {
                   decoration: InputDecoration(labelText: Statics.getLabel('SelectAayaam')),
                   isExpanded: true,
                   value: _aayaamValue == "" ? null : _aayaamValue,
-                  items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.aayaamName!))).toList(),
+                  items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.localizedAayaamName))).toList(),
                   onChanged: (value) {
                     setState(() {
                       _aayaamValue = int.parse(value.toString());
@@ -2241,7 +2241,7 @@ class _YuvaSangamFormScreenState extends State<YuvaSangamFormScreen> {
                   decoration: InputDecoration(labelText: Statics.getLabel('SelectGatividhi')),
                   isExpanded: true,
                   value: _gatividhiValue == "" ? null : _gatividhiValue,
-                  items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.gatividhiName!))).toList(),
+                  items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.localizedGatividhiName))).toList(),
                   onChanged: (value) {
                     setState(() {
                       _gatividhiValue = int.parse(value.toString());
