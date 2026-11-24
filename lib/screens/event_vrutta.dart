@@ -183,6 +183,9 @@ class _EventVruttaState extends State<EventVrutta> {
   }
 
   String _getCurrentMahitiHtml() {
+    if (!_isEditingMahiti && _initialMahiti.isNotEmpty) {
+      return _initialMahiti;
+    }
     final isQuillEmpty = _mahitiQuillController.document.toPlainText().trim().isEmpty;
     if (isQuillEmpty) {
       return _initialMahiti;
@@ -224,9 +227,7 @@ class _EventVruttaState extends State<EventVrutta> {
   Future<void> _showUploadConfirmationDialog(AppPickedFile picked) async {
     final isImg = _isImage(picked.name.isNotEmpty ? picked.name : picked.extension);
     final sizeKb = picked.sizeInBytes / 1024;
-    final sizeStr = sizeKb > 1024
-        ? "${(sizeKb / 1024).toStringAsFixed(2)} MB"
-        : "${sizeKb.toStringAsFixed(1)} KB";
+    final sizeStr = sizeKb > 1024 ? "${(sizeKb / 1024).toStringAsFixed(2)} MB" : "${sizeKb.toStringAsFixed(1)} KB";
 
     bool isUploading = false;
 
@@ -327,9 +328,7 @@ class _EventVruttaState extends State<EventVrutta> {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          Statics.getLabel('UploadingMedia', returnKey: true) == 'UploadingMedia'
-                              ? 'Uploading...'
-                              : Statics.getLabel('UploadingMedia'),
+                          Statics.getLabel('UploadingMedia', returnKey: true) == 'UploadingMedia' ? 'Uploading...' : Statics.getLabel('UploadingMedia'),
                           style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
                         ),
                       ],
@@ -378,9 +377,7 @@ class _EventVruttaState extends State<EventVrutta> {
 
                             if (!mounted) return;
 
-                            final isSuccess = response.toLowerCase().contains("success") ||
-                                response == "200" ||
-                                response.toLowerCase().contains("saved");
+                            final isSuccess = response.toLowerCase().contains("success") || response == "200" || response.toLowerCase().contains("saved");
 
                             if (isSuccess) {
                               Navigator.of(dialogCtx).pop();
@@ -472,6 +469,11 @@ class _EventVruttaState extends State<EventVrutta> {
       if (!mounted) return;
 
       if (result.success) {
+        setState(() {
+          _mediaFiles.removeWhere((item) =>
+              (item.pkid != null && media.pkid != null && item.pkid == media.pkid) ||
+              (item.filepathname != null && item.filepathname == media.filepathname));
+        });
         Statics.showToast(Statics.getLabel('MediaDeletedSuccess'));
         await _getVruttaList();
       } else {
@@ -921,7 +923,7 @@ class _EventVruttaState extends State<EventVrutta> {
         const SizedBox(height: 8),
         // Apekshit Expandable Card
         _buildExpandableAttendanceCard(
-          title: Statics.getLabel("expectedAttendees"),
+          title: Statics.getLabel("expectedAttendees2"),
           icon: Icons.playlist_add_check_circle_outlined,
           totalCount: apekshit?.totalExpected ?? 0,
           initiallyExpanded: false,
@@ -997,7 +999,7 @@ class _EventVruttaState extends State<EventVrutta> {
               ...?data.upasitPresent,
               ...?data.upasitHalfpresent,
               ...?data.upasitAbsent,
-              ...?data.upasitNotSure,
+              // ...?data.upasitNotSure,
               ...?data.upasitnoResponse,
             ];
             _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("allOnly")}", all);
@@ -1012,7 +1014,7 @@ class _EventVruttaState extends State<EventVrutta> {
                   ...?data.upasitPresent,
                   ...?data.upasitHalfpresent,
                   ...?data.upasitAbsent,
-                  ...?data.upasitNotSure,
+                  // ...?data.upasitNotSure,
                   ...?data.upasitnoResponse,
                 ];
                 _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", all);
@@ -1036,12 +1038,12 @@ class _EventVruttaState extends State<EventVrutta> {
               color: Colors.red.shade700,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${AttendanceStatus.absent.label}", data.upasitAbsent),
             ),
-            _buildCountRow(
+            /*_buildCountRow(
               label: AttendanceStatus.notSure.label,
               count: upasit?.totalNotSureCnt ?? data.upasitNotSure?.length ?? 0,
               color: AttendanceStatus.notSure.fgColor,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${AttendanceStatus.notSure.label}", data.upasitNotSure),
-            ),
+            ),*/
             _buildCountRow(
               label: AttendanceStatus.noResponse.label,
               count: upasit?.noResponseCnt ?? 0,
@@ -1455,7 +1457,6 @@ class _EventVruttaState extends State<EventVrutta> {
                 ],
               ),
               const Divider(height: 12),
-
               if (_mediaFiles.isNotEmpty) ...[
                 ...List.generate(
                   _mediaFiles.length,

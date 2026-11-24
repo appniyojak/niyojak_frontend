@@ -2467,6 +2467,7 @@ Map<String, String> resEnglish = {
   'totalDisplayed': "Total Displayed",
   'attdRegistration': "Attendance Registration",
   'expectedAttendees': "Expected Attendees",
+  'expectedAttendees2': "Expected Attendees",
   'completed': "Completed",
   'resetFilter': "Reset Filter",
   'expRes': "Expected Response",
@@ -2519,6 +2520,10 @@ Map<String, String> resEnglish = {
   'Image': "Image",
   'Video': "Video",
   'Document': "Document",
+
+  //--------------------- DAAYITVA LEVEL RESTRICTION KEYS ---------------------
+  'daayitvaRestrictedTitle': "Editing Restricted",
+  'daayitvaRestrictedMessage': "You cannot edit this daayitva because it belongs to a higher level than your assigned level.",
 };
 
 ///1,584
@@ -2617,8 +2622,8 @@ Map<String, String> resMarathi = {
   'AttendancePresentShort': 'पूर्ण',
   'AttendanceHalfShort': 'अर्ध',
   'AttendanceAbsentShort': 'गैर.',
-  'AttendancePresent': 'पूर्ण',
-  'AttendanceHalf': 'अर्ध',
+  'AttendancePresent': 'पूर्णवेळ',
+  'AttendanceHalf': 'अर्धवेळ',
   'AttendanceAbsent': 'गैरहजर',
   'AttendanceNoResponse': 'प्रतिसाद नाही',
   'SwayamsevakCountByAge': 'वयानुसार संख्या',
@@ -5002,6 +5007,7 @@ Map<String, String> resMarathi = {
   'totalDisplayed': "एकूण दाखवलेले",
   'attdRegistration': "उपस्थिती नोंदणी",
   'expectedAttendees': "अपेक्षित उपस्थिति",
+  'expectedAttendees2': "येणार आहे स्थिती",
   'completed': "पूर्ण झाले",
   'resetFilter': "फिल्टर रीसेट करा",
   'expRes': "अपेक्षित प्रतिसाद",
@@ -5054,6 +5060,10 @@ Map<String, String> resMarathi = {
   'Image': "प्रतिमा (Image)",
   'Video': "व्हिडिओ (Video)",
   'Document': "दस्तऐवज (Document)",
+
+  //--------------------- DAAYITVA LEVEL RESTRICTION KEYS ---------------------
+  'daayitvaRestrictedTitle': "बदल करण्यास प्रतिबंधित",
+  'daayitvaRestrictedMessage': "हे दायित्व आपल्या स्तरापेक्षा उच्च स्तरावरील असल्याने आपण यात बदल करू शकत नाही.",
 };
 
 ///1,583
@@ -5158,8 +5168,8 @@ Map<String, String> resHindi = {
   'AttendancePresentShort': 'पूर्ण',
   'AttendanceHalfShort': 'अर्ध',
   'AttendanceAbsentShort': 'गैर.',
-  'AttendancePresent': 'पूर्ण',
-  'AttendanceHalf': 'अर्ध',
+  'AttendancePresent': 'पूर्ण समय',
+  'AttendanceHalf': 'अर्ध समय',
   'AttendanceAbsent': 'गैरहजर',
   'AttendanceNoResponse': 'प्रतिसाद नाही',
   'SwayamsevakCountByAge': 'वयानुसार संख्या',
@@ -7535,6 +7545,7 @@ Map<String, String> resHindi = {
   'totalDisplayed': "कुल प्रदर्शित",
   'attdRegistration': "उपस्थिति पंजीकरण",
   'expectedAttendees': "अपेक्षित उपस्थिति",
+  'expectedAttendees2': "आने वालों की स्थिति",
   'completed': "पूर्ण हुआ",
   'resetFilter': "फिल्टर रीसेट करें",
   'expRes': "अपेक्षित प्रतिसाद",
@@ -7549,15 +7560,6 @@ Map<String, String> resHindi = {
   'Send': "भेजें",
   'MessageOnly': "सूचना",
   'MessageOnlyHint': "सूचना संदेश दर्ज करें (अधिकतम 200 अक्षर)",
-  'SelectedMembers': "चयनित सदस्य",
-  'enterMessageValidation': "कृपया संदेश दर्ज करें।",
-  'enterMessageValidation200': "संदेश 200 अक्षरों से अधिक नहीं होना चाहिए।",
-  'eventDate': "कार्यक्रम दिनांक",
-  'eventDetail': "वृत्त माहिती",
-  'eventMedia': "संलग्न मीडिया",
-  'refresh': "रिफ्रेश करें",
-  'seeAll': "सभी देखें",
-  'tapToViewImage': "पूरी तस्वीर देखने के लिए टैप करें",
   'NoMediaAttached': "कोई मीडिया संलग्न नहीं है",
   'AttendanceCounts': "उपस्थिती तपशील",
   'AddMedia': "मीडिया जोड़ें",
@@ -7588,4 +7590,8 @@ Map<String, String> resHindi = {
   'Image': "छवि (Image)",
   'Video': "वीडियो (Video)",
   'Document': "दस्तावेज़ (Document)",
+
+  //--------------------- DAAYITVA LEVEL RESTRICTION KEYS ---------------------
+  'daayitvaRestrictedTitle': "संपादन प्रतिबंधित",
+  'daayitvaRestrictedMessage': "यह दायित्व आपके स्तर से उच्च स्तर का होने के कारण आप इसमें बदलाव नहीं कर सकते।",
 };

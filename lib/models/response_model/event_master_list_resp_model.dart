@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 class EvenMasterRespModel {
   List<EventMaster>? listEventMaster;
   String? message;
@@ -147,6 +149,82 @@ class EventMaster {
     enableattendence = json['enableattendence'] is int ? json['enableattendence'] : int.tryParse('${json['enableattendence']}');
     displayMonthYear = json['DisplayMonthYear'] ?? json['displayMonthYear'] ?? json['displaymonthyear'];
     monthYear = json['MonthYear'] ?? json['monthYear'] ?? json['monthyear'];
+  }
+
+  static String formatEventDate(String? rawDate) {
+    if (rawDate == null || rawDate.trim().isEmpty) return '';
+    try {
+      final parsed = DateTime.parse(rawDate.trim());
+      return DateFormat('dd/MM/yyyy').format(parsed);
+    } catch (_) {
+      try {
+        final parts = rawDate.trim().split(RegExp(r'[-/]'));
+        if (parts.length == 3) {
+          if (parts[0].length == 4) {
+            final y = int.parse(parts[0]);
+            final m = int.parse(parts[1]);
+            final d = int.parse(parts[2].split('T')[0].split(' ')[0]);
+            return DateFormat('dd/MM/yyyy').format(DateTime(y, m, d));
+          } else if (parts[2].length == 4) {
+            final d = int.parse(parts[0]);
+            final m = int.parse(parts[1]);
+            final y = int.parse(parts[2].split('T')[0].split(' ')[0]);
+            return DateFormat('dd/MM/yyyy').format(DateTime(y, m, d));
+          }
+        }
+      } catch (_) {}
+      return rawDate.trim();
+    }
+  }
+
+  /// Formats event date and time for card display:
+  /// - When From and To date are the same: "start date, start time - end time"
+  /// - When From and To date are different: "start date, start time - end date , end time"
+  /// - Dates in dd/MM/yyyy with times preserved
+  String get formattedDateTime {
+    final startD = formatEventDate(fromDateStr ?? eventDateStr);
+    final endD = formatEventDate(toDateStr ?? eventDateStr ?? fromDateStr);
+    final startT = (fromTimeStr ?? '').trim();
+    final endT = (toTimeStr ?? '').trim();
+
+    final bool isSameDate = endD.isEmpty || startD == endD;
+
+    if (isSameDate) {
+      final StringBuffer timeBuf = StringBuffer();
+      if (startT.isNotEmpty && endT.isNotEmpty) {
+        timeBuf.write('$startT - $endT');
+      } else if (startT.isNotEmpty) {
+        timeBuf.write(startT);
+      } else if (endT.isNotEmpty) {
+        timeBuf.write(endT);
+      }
+
+      if (startD.isNotEmpty && timeBuf.isNotEmpty) {
+        return '$startD, $timeBuf';
+      } else if (startD.isNotEmpty) {
+        return startD;
+      } else {
+        return timeBuf.toString();
+      }
+    } else {
+      String startPart = startD;
+      if (startT.isNotEmpty) {
+        startPart = startD.isNotEmpty ? '$startD, $startT' : startT;
+      }
+
+      String endPart = endD;
+      if (endT.isNotEmpty) {
+        endPart = endD.isNotEmpty ? '$endD, $endT' : endT;
+      }
+
+      if (startPart.isNotEmpty && endPart.isNotEmpty) {
+        return '$startPart - $endPart';
+      } else if (startPart.isNotEmpty) {
+        return startPart;
+      } else {
+        return endPart;
+      }
+    }
   }
 
   Map<String, dynamic> toJson() {

@@ -2041,7 +2041,7 @@ class SwayamsevakListContainer extends StatelessWidget {
                 Expanded(
                   child: CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Row(
+                    title: Wrap(
                       children: [
                         // Icon(Icons.check_circle_outline, color: Colors.deepPurple, size: 20),
                         // SizedBox(width: 8),

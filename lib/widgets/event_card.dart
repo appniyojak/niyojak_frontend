@@ -712,7 +712,7 @@ class _EventCardState extends State<EventCard> {
                 SizedBox(height: 6),
                 // .datetime
                 Text(
-                  DateFormat('dd/MM/yyyy').format(DateTime.parse(eventItem.fromDateStr!)) + "  " + (eventItem.fromTimeStr ?? "") + " - " + (eventItem.toTimeStr ?? ""),
+                  eventItem.formattedDateTime,
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Colors.grey.shade700,

@@ -4840,16 +4840,8 @@ Future<EventVruttaNewRespModel?> getEventVruttaList(var eventID, [var eventVrutt
 
 Future<String> deleteEventVrutta(String inputJson) => EventRepository.instance.deleteEventVrutta(inputJson);
 
-Future<({bool success, String message})> deleteEventVruttaMedia({
-  required int eventID,
-  required int mediaID,
-  int? modifiedBy,
-}) =>
-    EventRepository.instance.deleteEventVruttaMedia(
-      eventID: eventID,
-      mediaID: mediaID,
-      modifiedBy: modifiedBy,
-    );
+Future<({bool success, String message})> deleteEventVruttaMedia({required int eventID, required int mediaID, int? modifiedBy}) =>
+    EventRepository.instance.deleteEventVruttaMedia(eventID: eventID, mediaID: mediaID, modifiedBy: modifiedBy);
 
 Future<int?> checkEventStatus({required int eventID, required int swayamsevakID}) => EventRepository.instance.checkEventStatus(eventID: eventID, swayamsevakID: swayamsevakID);
 

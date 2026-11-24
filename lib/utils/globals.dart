@@ -277,7 +277,7 @@ Widget buildDropdownField({
     child: DropdownButtonFormField<String>(
       decoration: decoration ?? InputDecoration(labelText: label),
       isExpanded: true,
-      value: (value == null || value.isEmpty) ? null : value,
+      value: (value == null || value.isEmpty || !items.any((item) => item.value == value)) ? null : value,
       items: items,
       onChanged: onChanged,
       validator: validator,

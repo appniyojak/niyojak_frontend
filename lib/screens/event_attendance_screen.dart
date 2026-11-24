@@ -503,6 +503,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         "SwayamsevakID": swId,
         "SoochiID": null,
         "ApekshitOrSharing": "Apekshit",
+        "IsUpasthit": 1,
         "ModifiedBy": Statics.userDetails["userID"],
       });
 

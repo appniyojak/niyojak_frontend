@@ -306,11 +306,15 @@ class MediaFiles {
 
   factory MediaFiles.fromJson(Map<String, dynamic> json) {
     return MediaFiles(
-      pkid: json['pkid'] != null
-          ? int.tryParse(json['pkid'].toString())
-          : (json['pkID'] != null
-              ? int.tryParse(json['pkID'].toString())
-              : int.tryParse(json['id']?.toString() ?? '')),
+      pkid: int.tryParse((json['pkid'] ??
+              json['pkID'] ??
+              json['MediaPkId'] ??
+              json['mediaPkId'] ??
+              json['MediaID'] ??
+              json['mediaID'] ??
+              json['id'])
+          ?.toString() ??
+          ''),
       filepathname: json['filepathname'] ??
           json['filepath'] ??
           json['filePathName'] ??
@@ -334,8 +338,7 @@ class Vruttadetail {
   Vruttadetail({this.filepath, this.mahiti});
 
   /// Backward compatibility helper if any code needs the first filepath string
-  String? get singleFilePath =>
-      (filepath != null && filepath!.isNotEmpty) ? filepath!.first.filepathname : null;
+  String? get singleFilePath => (filepath != null && filepath!.isNotEmpty) ? filepath!.first.filepathname : null;
 
   Vruttadetail.fromJson(Map<String, dynamic> json) {
     mahiti = json['mahiti'];

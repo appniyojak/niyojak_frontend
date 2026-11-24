@@ -26,6 +26,100 @@ class SwayamSevakDaayitvaEdit extends StatefulWidget {
 
   SwayamSevakDaayitvaEdit({Key? key, this.swId, this.onSaveSwDetails, this.viewType, this.daayitvaForID, this.daayitvaForCode, this.dataID}) : super(key: key);
 
+  /// Returns organizational hierarchy rank (1 = lowest, 12 = highest).
+  /// Level 13 (UpaNagar/Upkhanda) has rank 5, placed strictly between Mandal (4) and Nagar (6).
+  static int getLevelRank(int? levelId) {
+    switch (levelId) {
+      case 1:
+        return 1; // Shaakhaa
+      case 2:
+        return 2; // Vasti
+      case 3:
+        return 3; // Graam
+      case 4:
+        return 4; // Mandal
+      case 13:
+        return 5; // UpaNagar / Upkhanda (between Mandal 4 and Nagar 6)
+      case 6:
+        return 6; // Nagar / Taluka
+      case 7:
+        return 7; // Bhaag / Jilha
+      case 8:
+        return 8; // Vibhaag
+      case 9:
+        return 9; // Mahaanagar
+      case 10:
+        return 10; // Shahar
+      case 11:
+        return 11; // Praant
+      case 12:
+        return 12; // Kshetra / Akhil Bharatiya
+      default:
+        return levelId ?? 99;
+    }
+  }
+
+  /// Filters and sorts levels based on the user's level.
+  /// For Nagar user (level 6), loads only levels from 1 to 6 (including 13 between 4 and 6).
+  static List<LevelMasterBAL> filterLevelsList({
+    required List<LevelMasterBAL> levels,
+    required int userLevelId,
+    int? isuservasti,
+    int? isusermandal,
+  }) {
+    final userRank = getLevelRank(userLevelId);
+    List<LevelMasterBAL> filteredList = [];
+
+    // User at Nagar (6), UpaNagar (13), or higher levels (7+)
+    if (userLevelId >= 6 || userLevelId == 13) {
+      filteredList = levels.where((e) => getLevelRank(e.levelID) <= userRank).toList();
+    }
+    // Level 4 -> only 4, 3, 1
+    else if (userLevelId == 4) {
+      filteredList = levels.where((e) => e.levelID == 4 || e.levelID == 3 || e.levelID == 1).toList();
+    }
+    // Level 3 -> only 3, 1
+    else if (userLevelId == 3) {
+      filteredList = levels.where((e) => e.levelID == 3 || e.levelID == 1).toList();
+    }
+    // Level 2 -> only 2, 1
+    else if (userLevelId == 2) {
+      filteredList = levels.where((e) => e.levelID == 2 || e.levelID == 1).toList();
+    }
+    // Level 1 -> only 1
+    else if (userLevelId == 1) {
+      filteredList = levels.where((e) => e.levelID == 1).toList();
+    } else {
+      filteredList = levels.where((e) => getLevelRank(e.levelID) <= userRank).toList();
+    }
+
+    // If Vasti enabled and Mandal disabled -> remove LevelID 3 and 4
+    if (isuservasti == 1 && isusermandal == 0) {
+      filteredList.removeWhere((e) => e.levelID == 3 || e.levelID == 4);
+    }
+    // If Mandal enabled and Vasti disabled -> remove LevelID 2
+    else if (isusermandal == 1 && isuservasti == 0) {
+      filteredList.removeWhere((e) => e.levelID == 2);
+    }
+
+    // Sort in hierarchy rank order (1, 2, 3, 4, 13, 6, 7, 8, ...)
+    filteredList.sort((a, b) => getLevelRank(a.levelID).compareTo(getLevelRank(b.levelID)));
+
+    return filteredList;
+  }
+
+  /// Checks whether an entry's level is restricted for the current user.
+  /// If entryLevelId is not in the allowed levels (e.g. entry is Vibhaag 8, but user is Nagar 6),
+  /// the user is restricted from editing it.
+  static bool isLevelRestricted({
+    required int? entryLevelId,
+    required List<LevelMasterBAL>? allowedLevels,
+  }) {
+    if (entryLevelId == null) return false;
+    if (allowedLevels == null || allowedLevels.isEmpty) return false;
+    return !allowedLevels.any((e) => e.levelID == entryLevelId);
+  }
+
   @override
   _SwayamSevakDaayitvaEditState createState() => _SwayamSevakDaayitvaEditState();
 }
@@ -36,13 +130,45 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   bool _isFetchingData = false;
   bool _isCurrent = true;
 
+  final _controller = createGeoController();
+
   List<StaticMasterBAL>? _daayitvaFor;
   List<LevelMasterBAL>? _level;
+  List<LevelMasterBAL>? _allLevels;
   List<AayaamMasterBAL>? _aayam;
   List<GatividhiMasterBAL>? _gatividhi;
   String? _daayitvaValue = "";
   String _selectedDaayitvaID = "";
   String? _lblValue = "";
+
+  bool get _isLevelRestricted {
+    if (_levelValue == null) return false;
+    if (_level != null && _level!.isNotEmpty) {
+      return SwayamSevakDaayitvaEdit.isLevelRestricted(
+        entryLevelId: _levelValue,
+        allowedLevels: _level,
+      );
+    }
+    final userLvl = _controller.ctrlUserLevelId ??
+        int.tryParse(Statics.userDetails["LevelID"]?.toString() ?? "") ??
+        (Statics.levelId > 0 ? Statics.levelId : null) ??
+        12;
+    return SwayamSevakDaayitvaEdit.getLevelRank(_levelValue) > SwayamSevakDaayitvaEdit.getLevelRank(userLvl);
+  }
+
+  String _getRestrictedLevelDisplayName(int? levelId) {
+    if (levelId == null) return "";
+    final match = _allLevels?.firstWhere(
+      (e) => e.levelID == levelId,
+      orElse: () => LevelMasterBAL(levelId, null, "", null),
+    );
+    final name = match?.levelName ?? "";
+    if (levelId == 13) return Statics.getLabel("upnagarUpkhanda", returnKey: true);
+    if (levelId == 6) return Statics.getLabel("Nagar/Taluka", returnKey: true);
+    if (name == "Akhil Bhaaratiya") return Statics.getLabel("AkhilBhaaratiya", returnKey: true);
+    if (name.isNotEmpty) return Statics.getLabel(name, returnKey: true);
+    return "Level $levelId";
+  }
 
   List<GeoUnitMasterBAL>? _geoUnits;
   TextEditingController _typeAheadController = TextEditingController();
@@ -55,17 +181,6 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   String? _aayaamValue = "";
   String? _gatividhiValue = "";
   String? _geoUnitsValue = "";
-
-  // String? _linkedMahaanagarName = '';
-  // String? _linkedVibhaagName = '';
-  String? _linkedbhaagName = "";
-  String? _linkedshaharName = "";
-  String? _linkednagarName = "";
-  String? _linkedupnagarName = "";
-  String? _linkedmandalName = "";
-  String? _linkedgraamName = "";
-  String? _linkedvastiName = "";
-  String? _linkedshaakhaaName = "";
 
   var _startYearCtrl = TextEditingController();
   var _endYearCtrl = TextEditingController();
@@ -83,37 +198,6 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
   GeoHierarchyTrail? trail;
 
-  List<GeoUnitMasterBAL>? _linkedMahaanagar;
-  List<GeoUnitMasterBAL>? _linkedVibhaag;
-  List<GeoUnitMasterBAL>? _linkedbhaag;
-  List<GeoUnitMasterBAL>? _linkedshahar;
-  List<GeoUnitMasterBAL>? _linkednagar;
-  List<GeoUnitMasterBAL>? _linkedupnagar;
-  List<GeoUnitMasterBAL>? _linkedmandal;
-  List<GeoUnitMasterBAL>? _linkedgraam;
-  List<GeoUnitMasterBAL>? _linkedvasti;
-  List<GeoUnitMasterBAL>? _linkedshaakhaa;
-
-  bool? _linkedMahaanagarDisable = false;
-  bool? _linkedVibhaagDisable = false;
-  bool? _linkedbhaagDisable = false;
-  bool? _linkedshaharDisable = false;
-  bool? _linkednagarDisable = false;
-  bool? _linkedmandalDisable = false;
-  bool? _linkedgraamDisable = false;
-  bool? _linkedvastiDisable = false;
-
-  String? _linkedMahaanagarValue = '';
-  String? _linkedVibhaagValue = '';
-  String? _linkedbhaagValue = "";
-  String? _linkedshaharValue = "";
-  String? _linkednagarValue = "";
-  String? _linkedupnagarValue = "";
-  String? _linkedmandalValue = "";
-  String? _linkedgraamValue = "";
-  String? _linkedvastiValue = "";
-  String? _linkedshaakhaaValue = "";
-
   String? _selctedLevel = 'praant';
   String? _selctedLevelName = '';
   String _selctedLevelNames = '';
@@ -124,8 +208,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   @override
   void initState() {
     super.initState();
-    populateDropdown();
-    populateDropdownT();
+    initData();
     int dataID = int.parse(widget.dataID);
     print("dataID :::---- $dataID");
     if (dataID > 0) {
@@ -144,13 +227,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     isuservasti = dm.isvasti;
     isusermandal = dm.ismandal;
 
-    final controller = context.read<GeoHierarchyController>();
+    await _controller.initialize(dm);
 
-    populateDropdown();
+    await populateDropdown(userLevelId: dm.levelID);
 
-    await controller.initialize(dm);
-
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   @override
@@ -164,7 +245,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
   //////////////////////////////////////////////////////////////////////////////////////
 
-  populateDropdown() async {
+  populateDropdown({int? userLevelId}) async {
     var data = await Statics.getStaticLDB("DaayitvaFor");
     var data2 = await Statics.getLevelLDB();
     var data3 = await Statics.getAayamLDB();
@@ -175,244 +256,37 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     if (!mounted) return;
 
     data2.removeWhere((e) => e.levelID == 5);
+    _allLevels = List.from(data2);
 
-    // final _data2 = getFilteredLevels(data2);
+    final _data2 = getFilteredLevels(data2, userLevelId: userLevelId);
 
     setState(() {
       _daayitvaFor = data;
-      _level = data2;
+      _level = _data2;
       _aayam = data3;
       _gatividhi = data4;
       _sanghaPreritSanstha = data5;
     });
   }
 
-  List<LevelMasterBAL> getFilteredLevels(List<LevelMasterBAL> list2) {
-    final _userLevelId = context.read<GeoHierarchyController>().ctrlUserLevelId ?? 12;
+  List<LevelMasterBAL> getFilteredLevels(List<LevelMasterBAL> list2, {int? userLevelId}) {
+    final _userLevelId = userLevelId ?? _controller.ctrlUserLevelId ?? int.tryParse(Statics.userDetails["LevelID"]?.toString() ?? "") ?? (Statics.levelId > 0 ? Statics.levelId : null) ?? 12;
 
-    // Sort by hierarchy first
-    list2.sort((a, b) => (a.hierarchy ?? 0).compareTo(b.hierarchy ?? 0));
-
-    List<LevelMasterBAL> filteredList = [];
-
-    // User at very top levels
-    if (_userLevelId >= 6) {
-      final userHierarchy = list2.firstWhere((e) => e.levelID == _userLevelId).hierarchy ?? 0;
-
-      filteredList = list2.where((e) => (e.hierarchy ?? 0) <= userHierarchy).toList();
-    }
-
-    // Level 4 → only 4,3,1
-    else if (_userLevelId == 4) {
-      filteredList = list2.where((e) => e.levelID == 4 || e.levelID == 3 || e.levelID == 1).toList();
-    }
-
-    // Level 3 → only 3,1
-    else if (_userLevelId == 3) {
-      filteredList = list2.where((e) => e.levelID == 3 || e.levelID == 1).toList();
-    }
-
-    // Level 2 → only 2,1
-    else if (_userLevelId == 2) {
-      filteredList = list2.where((e) => e.levelID == 2 || e.levelID == 1).toList();
-    }
-
-    // Level 1 → only 1
-    else if (_userLevelId == 1) {
-      filteredList = list2.where((e) => e.levelID == 1).toList();
-    }
-
-    // If Vasti enabled and Mandal disabled
-    // remove LevelID 3 and 4
-    if (isuservasti == 1 && isusermandal == 0) {
-      filteredList.removeWhere((e) => e.levelID == 3 || e.levelID == 4);
-    }
-
-    // If Mandal enabled and Vasti disabled
-    // remove LevelID 2
-    else if (isusermandal == 1 && isuservasti == 0) {
-      filteredList.removeWhere((e) => e.levelID == 2);
-    }
-
-    return filteredList;
-  }
-
-  Future<void> populateDropdownT({bool isClear = false}) async {
-    setState(() {
-      _linkedMahaanagarValue = _linkedbhaagValue = _linkedshaharValue = _linkednagarValue = _linkedmandalValue = _linkedgraamValue = _linkedvastiValue = null;
-    });
-    await populatelinkedMahaanagarDropdown();
-    await populatelinkedVibhaagDropdown('');
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedMahaanagarDropdown() async {
-    _linkedVibhaagValue = _linkedbhaagValue = _linkednagarValue = _linkedmandalValue = _linkedgraamValue = _linkedvastiValue = null;
-    List<GeoUnitMasterBAL> data = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['MahaanagarLevelID'].toString(), '', '', '', isAbhiyaan: false);
-    setState(() {
-      _linkedMahaanagar = data;
-    });
-    return data;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedVibhaagDropdown(String mahaanagarIDStr) async {
-    _linkedupnagarValue = _linkedbhaagValue = _linkednagarValue = _linkedmandalValue = _linkedgraamValue = _linkedvastiValue = null;
-    _linkedbhaagName = _linkednagarName = _linkedmandalName = _linkedgraamName = _linkedvastiName = null;
-    _linkedupnagar = _linkedbhaag = _linkednagar = _linkedmandal = _linkedgraam = _linkedvasti = null;
-    log("populatelinkedVibhaagDropdown $mahaanagarIDStr");
-    var data;
-    if (_levelValue == 4 || _levelValue == 3) {
-      data = await Statics.getGeoUnitsByLevelAndParentForMandal(Statics.levels['VibhaagLevelID'].toString(), mahaanagarIDStr, (mahaanagarIDStr.isEmpty ? '' : 'Mahaanagar'), '');
-    } else if (_levelValue == 13) {
-      data = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['VibhaagLevelID'].toString(), mahaanagarIDStr, (mahaanagarIDStr.isEmpty ? '' : 'Mahaanagar'), '');
-    } else {
-      data = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['VibhaagLevelID'].toString(), mahaanagarIDStr, (mahaanagarIDStr.isEmpty ? '' : 'Mahaanagar'), '', isAbhiyaan: false);
-    }
-    setState(() {
-      _linkedVibhaag = data;
-    });
-    return data;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedBhaagDropdown(String vibhaagIDStr) async {
-    _linkedupnagarValue = _linkedbhaagValue = _linkednagarValue = _linkedmandalValue = _linkedgraamValue = _linkedvastiValue = null;
-    _linkedbhaagName = _linkednagarName = _linkedmandalName = _linkedgraamName = _linkedvastiName = null;
-    _linkedupnagar = _linkedbhaag = _linkednagar = _linkedmandal = _linkedgraam = _linkedvasti = [];
-    var data;
-    if (_levelValue == 4 || _levelValue == 3) {
-      data = await Statics.getGeoUnitsByLevelAndParentForMandal(Statics.levels['BhaagLevelID'].toString(), vibhaagIDStr, 'Vibhaag', '');
-    } else if (_levelValue == 13) {
-      data = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['BhaagLevelID'].toString(), vibhaagIDStr, 'Vibhaag', '');
-    } else {
-      data = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['BhaagLevelID'].toString(), vibhaagIDStr, 'Vibhaag', '', isAbhiyaan: false);
-    }
-    setState(() {
-      _linkedbhaag = data;
-    });
-    return data;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedShaharDropdown(String bhaagIDStr) async {
-    _linkedmandalValue = _linkedgraamValue = _linkedvastiValue = null;
-    _linkedmandalName = _linkedgraamName = _linkedvastiName = null;
-    var shDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['ShaharLevelID'].toString(), bhaagIDStr, 'Bhaag', '', isAbhiyaan: false);
-    setState(() {
-      _linkedshahar = (shDD.length > 0 ? shDD : null);
-    });
-    return shDD;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedNagarDropdown(String? bhaagIDStr, String? shaharIDStr) async {
-// print("populatelinkedNagarDropdown ${bhaagIDStr} == ${shaharIDStr}  ");
-    _linkedupnagarValue = _linkednagarValue = _linkedmandalValue = _linkedgraamValue = _linkedvastiValue = null;
-    _linkednagarName = _linkedmandalName = _linkedgraamName = _linkedvastiName = null;
-    _linkedupnagar = _linkednagar = _linkedmandal = _linkedgraam = _linkedvasti = null;
-    log("print LevelID > ${Statics.userDetails["LevelID"]}");
-    log("shaharIDStr shaharIDStr $shaharIDStr");
-    if (shaharIDStr != null) {
-      var ngDD;
-      if (_levelValue == 4 || _levelValue == 3) {
-        ngDD = await Statics.getGeoUnitsByLevelAndParentForMandal(Statics.levels['NagarLevelID'].toString(), shaharIDStr, 'Shahar', '');
-      } else if (_levelValue == 13) {
-        ngDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['NagarLevelID'].toString(), shaharIDStr, 'Shahar', '');
-      } else {
-        ngDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['NagarLevelID'].toString(), shaharIDStr, 'Shahar', '', isAbhiyaan: false);
-      }
-      setState(() {
-        _linkednagar = (ngDD.length > 0 ? ngDD : null);
-      });
-      return ngDD;
-    } else {
-      var ngDD;
-      if (_levelValue == 4 || _levelValue == 3) {
-        ngDD = await Statics.getGeoUnitsByLevelAndParentForMandal(Statics.levels['NagarLevelID'].toString(), bhaagIDStr!, 'Bhaag', '');
-      } else if (_levelValue == 13) {
-        ngDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['NagarLevelID'].toString(), bhaagIDStr!, 'Bhaag', '');
-      } else {
-        ngDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['NagarLevelID'].toString(), bhaagIDStr!, 'Bhaag', '', isAbhiyaan: false);
-      }
-      setState(() {
-        _linkednagar = (ngDD.length > 0 ? ngDD : null);
-      });
-      return ngDD;
-    }
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedUpnagarDropdown(String? nagarIDStr) async {
-    _linkedupnagarValue = _linkedmandalValue = _linkedgraamValue = null;
-    _linkedupnagarName = _linkedmandalName = _linkedgraamName = null;
-    _linkedupnagar = _linkedmandal = _linkedgraam = null;
-    var mnDD;
-    if (_levelValue == 4 || _levelValue == 3) {
-      mnDD = await Statics.getGeoUnitsByLevelAndParentForMandal(Statics.levels['UpaNagarLevelID'].toString(), nagarIDStr!, 'Nagar', '');
-    } else if (_levelValue == 13) {
-      mnDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['UpaNagarLevelID'].toString(), nagarIDStr!, 'Nagar', '');
-    } else {
-      mnDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['UpaNagarLevelID'].toString(), nagarIDStr!, 'Nagar', '');
-    }
-    setState(() {
-      _linkedupnagar = (mnDD.length > 0 ? mnDD : null);
-    });
-    return mnDD;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedMandalDropdown(String parentType, String? nagarIDStr) async {
-    _linkedmandalValue = _linkedgraamValue = null;
-    _linkedmandalName = _linkedgraamName = null;
-    _linkedmandal = _linkedgraam = null;
-    var mnDD;
-    if (_levelValue == 4 || _levelValue == 3) {
-      mnDD = await Statics.getGeoUnitsByLevelAndParentForMandal(Statics.levels['MandalLevelID'].toString(), nagarIDStr!, parentType, '');
-    } else {
-      mnDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['MandalLevelID'].toString(), nagarIDStr!, parentType, '');
-    }
-    setState(() {
-      _linkedmandal = (mnDD.length > 0 ? mnDD : null);
-    });
-    return mnDD;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedGraamDropdown(String? mandalIDStr) async {
-    _linkedgraamValue = null;
-    _linkedgraamName = null;
-    var gmDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['GraamLevelID'].toString(), mandalIDStr!, 'Mandal', '', isAbhiyaan: false);
-    setState(() {
-      _linkedgraam = (gmDD.length > 0 ? gmDD : null);
-    });
-    return gmDD;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedVastiDropdown(bool haveParentUp, String? nagarIDStr) async {
-    _linkedvastiValue = null;
-    _linkedvastiName = null;
-    var vsDD;
-    if (haveParentUp) {
-      log("i am in parents upnagar");
-      vsDD = await Statics.getGeoUnitsByLevelAndParentForUpnagar(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "upnagarUpkhanda", '');
-      // print("${mnDD}");
-    } else {
-      vsDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['VastiLevelID'].toString(), nagarIDStr!, "Nagar", '');
-    }
-    setState(() => _linkedvasti = vsDD.length > 0 ? vsDD : null);
-    return vsDD;
-  }
-
-  Future<List<GeoUnitMasterBAL>> populatelinkedShaakhaaDropdown(String? nagarIDStr, String strType) async {
-    _linkedshaakhaaValue = null;
-    _linkedshaakhaaName = null;
-    var vsDD = await Statics.getGeoUnitsByLevelAndParent(Statics.levels['ShaakhaaLevelID'].toString(), nagarIDStr!, strType, '', isAbhiyaan: false);
-    setState(() {
-      _linkedshaakhaa = (vsDD.length > 0 ? vsDD : null);
-    });
-    if (vsDD.isEmpty) {
-      Statics.showToast(Statics.getLabel("NoDataFound"));
-      return [];
-    }
-    return vsDD;
+    return SwayamSevakDaayitvaEdit.filterLevelsList(
+      levels: list2,
+      userLevelId: _userLevelId,
+      isuservasti: isuservasti,
+      isusermandal: isusermandal,
+    );
   }
 
   //////////////////////////////////////////////////////////////////////////////////////
 
   Future<void> _submit() async {
+    if (_isLevelRestricted) {
+      Statics.showToast(Statics.getLabel("daayitvaRestrictedMessage"));
+      return;
+    }
     if (!_formKey.currentState!.validate()) {
       // Invalid!
       if (!_isCurrent && _endYearCtrl.text.trim().isEmpty) {
@@ -473,36 +347,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
       if (data != null) {
         var data2 = await Statics.getDaayitvaLDB("", "", data.daayitvaID.toString());
-        final controller = context.read<GeoHierarchyController>();
 
-        trail = await controller.getTrailFromGeoUnitId((data.daayitvaGeoUnitID).toString());
+        trail = await _controller.getTrailFromGeoUnitId((data.daayitvaGeoUnitID).toString());
         setState(() {});
         if (trail != null) {
-          await controller.setHierarchyFromTrail(trail: trail!);
-
-          _linkedMahaanagarValue = trail!.mahaanagarId;
-          if (swDaayitva?.levelID == 13 || 9 > (swDaayitva?.levelID ?? 0)) await populatelinkedVibhaagDropdown(_linkedMahaanagarValue ?? "");
-          _linkedVibhaagValue = trail!.vibhaagId;
-          if (swDaayitva?.levelID == 13 || 8 > (swDaayitva?.levelID ?? 0)) await populatelinkedBhaagDropdown(_linkedVibhaagValue ?? "");
-          _linkedbhaagValue = trail!.bhaagId;
-          if (swDaayitva?.levelID == 13 || 7 > (swDaayitva?.levelID ?? 0)) await populatelinkedNagarDropdown(_linkedbhaagValue ?? "", null);
-          _linkednagarValue = trail!.nagarId;
-          if ((6 > (swDaayitva?.levelID ?? 0) || swDaayitva?.levelID == 13)) await populatelinkedUpnagarDropdown(_linkednagarValue ?? "");
-          _linkedupnagarValue = trail!.upnagarId;
-          if (5 > (swDaayitva?.levelID ?? 0))
-            await populatelinkedMandalDropdown((_linkedupnagarValue != null && _linkedupnagarValue!.isNotEmpty) ? "upnagarUpkhanda" : "Nagar",
-                (_linkedupnagarValue != null && _linkedupnagarValue!.isNotEmpty) ? _linkedupnagarValue! : (_linkednagarValue ?? ""));
-          _linkedmandalValue = trail!.mandalId;
-          if (4 > (swDaayitva?.levelID ?? 0)) await populatelinkedGraamDropdown(_linkedmandalValue ?? "");
-          _linkedgraamValue = trail!.graamId;
-          if (3 > (swDaayitva?.levelID ?? 0))
-            await populatelinkedVastiDropdown(
-                (_linkedupnagarValue != null && _linkedupnagarValue!.isNotEmpty), (_linkedupnagarValue != null && _linkedupnagarValue!.isNotEmpty) ? _linkedupnagarValue! : (_linkednagarValue ?? ""));
-          _linkedvastiValue = trail!.vastiId;
-          if (2 > (swDaayitva?.levelID ?? 0))
-            await populatelinkedShaakhaaDropdown(
-                _linkedgraamValue ?? _linkedvastiValue ?? "", (_linkedgraamValue != null && _linkedgraamValue!.isNotEmpty) ? (_linkedgraamValue ?? "") : (_linkedvastiValue ?? ""));
-          _linkedshaakhaaValue = trail!.shakhaaId;
+          await _controller.setHierarchyFromTrail(trail: trail!);
         }
 
         if (!mounted) return;
@@ -551,6 +400,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
           _selectedLevelId = swDaayitva?.levelID;
         });
         await populateAreaDetails();
+        if (_isLevelRestricted) {
+          Statics.showToast(Statics.getLabel('daayitvaRestrictedMessage'), toastLength: Toast.LENGTH_LONG);
+        }
       }
       setState(() {
         _isFetchingData = false;
@@ -569,7 +421,6 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
   saveSwDetails() async {
     var areaOfOperationIDs = '';
-    // final _controller = context.read<GeoHierarchyController>();
 
     for (var data in _areaOfOperations) {
       if (data.isSelected!) areaOfOperationIDs = areaOfOperationIDs + data.staticID.toString() + ",";
@@ -665,8 +516,49 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
               key: _formKey,
               child: Column(
                 children: [
+                  if (_isLevelRestricted)
+                    Container(
+                      width: double.infinity,
+                      margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      padding: EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.shade50,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.amber.shade700, width: 1.5),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.lock_outline, color: Colors.amber.shade900, size: 26),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  Statics.getLabel('daayitvaRestrictedTitle'),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.amber.shade900,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  Statics.getLabel('daayitvaRestrictedMessage'),
+                                  style: TextStyle(
+                                    color: Colors.brown.shade900,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   AbsorbPointer(
-                    absorbing: widget.viewType == "ViewMenu" ? true : false,
+                    absorbing: widget.viewType == "ViewMenu" || _isLevelRestricted ? true : false,
                     child: Container(
                       margin: EdgeInsets.all(20),
                       child: Column(
@@ -773,61 +665,90 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                   Column(
                                     children: [
                                       SizedBox(height: 10),
-                                      DropdownButtonFormField(
-                                        decoration: InputDecoration(labelText: Statics.getLabel('SelectLevel')),
-                                        isExpanded: true,
-                                        value: _levelValue,
-                                        items: _level!
-                                            .map(
-                                              (bg) => DropdownMenuItem(
-                                                value: bg.levelID,
-                                                child: Text(
-                                                  Statics.getLabel(
-                                                      bg.levelID == 13
-                                                          ? "upnagarUpkhanda"
-                                                          : bg.levelID == 6
-                                                              ? "Nagar/Taluka"
-                                                              : bg.levelName == "Akhil Bhaaratiya"
-                                                                  ? "AkhilBhaaratiya"
-                                                                  : bg.levelName!,
-                                                      returnKey: true),
+                                      if (_isLevelRestricted)
+                                        InputDecorator(
+                                          decoration: InputDecoration(
+                                            labelText: Statics.getLabel('SelectLevel'),
+                                            prefixIcon: Icon(Icons.lock, color: Colors.amber.shade800),
+                                            suffixIcon: Tooltip(
+                                              message: Statics.getLabel('daayitvaRestrictedMessage'),
+                                              child: Icon(Icons.info_outline, color: Colors.amber.shade800),
+                                            ),
+                                            filled: true,
+                                            fillColor: Colors.amber.shade50.withValues(alpha: 0.3),
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(4),
+                                              borderSide: BorderSide(color: Colors.amber.shade400),
+                                            ),
+                                            enabledBorder: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(4),
+                                              borderSide: BorderSide(color: Colors.amber.shade400),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            _getRestrictedLevelDisplayName(_levelValue),
+                                            style: TextStyle(
+                                              color: Colors.black87,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        )
+                                      else
+                                        DropdownButtonFormField(
+                                          decoration: InputDecoration(labelText: Statics.getLabel('SelectLevel')),
+                                          isExpanded: true,
+                                          value: (_level != null && _level!.any((bg) => bg.levelID == _levelValue)) ? _levelValue : null,
+                                          items: (_level ?? [])
+                                              .map(
+                                                (bg) => DropdownMenuItem(
+                                                  value: bg.levelID,
+                                                  child: Text(
+                                                    Statics.getLabel(
+                                                        bg.levelID == 13
+                                                            ? "upnagarUpkhanda"
+                                                            : bg.levelID == 6
+                                                                ? "Nagar/Taluka"
+                                                                : bg.levelName == "Akhil Bhaaratiya"
+                                                                    ? "AkhilBhaaratiya"
+                                                                    : bg.levelName!,
+                                                        returnKey: true),
+                                                  ),
                                                 ),
-                                              ),
-                                            )
-                                            .toList(),
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _selectedGeoUnitId = null;
-                                            _levelValue = value;
-                                            if (value != null && value > 8 && value < 12)
-                                              populateGeoUnits(value);
-                                            else
-                                              populateDropdownT();
-                                            /*context.read<GeoHierarchyController>().loadHierarchyForUser(
-                                                  fetchMode: value == 2
-                                                      ? GeoHierarchyFetchMode.vastiOnly
-                                                      : (value == 3 || value == 4)
-                                                          ? GeoHierarchyFetchMode.mandalOnly
-                                                          : value == 13
-                                                              ? GeoHierarchyFetchMode.upnagarOnly
-                                                              : GeoHierarchyFetchMode.all);*/
-                                            _lblValue = value == "1" ? "Shaakhaa/Saaptaahik/Maasik/Mandali" : "SelectLevelName";
-                                          });
-                                          print("_levelValue >>>>>>>> $_levelValue");
-                                        },
-                                        validator: (value) {
-                                          if (value == null) return (Statics.getLabel('LevelValidationMessage'));
-                                          return null;
-                                        },
-                                        onSaved: (value) {
-                                          if (value != null) {
-                                            swDaayitva!.levelID = value as int?;
-                                            print("field SelectLevel :--${value}");
-                                          } else {
-                                            swDaayitva!.levelID = null;
-                                          }
-                                        },
-                                      ),
+                                              )
+                                              .toList(),
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _selectedGeoUnitId = null;
+                                              _levelValue = value;
+                                              if (value != null && value > 8 && value < 12)
+                                                populateGeoUnits(value);
+                                              else
+                                                _controller.loadHierarchyForUser(
+                                                    fetchMode: value == 2
+                                                        ? GeoHierarchyFetchMode.vastiOnly
+                                                        : (value == 3 || value == 4)
+                                                            ? GeoHierarchyFetchMode.mandalOnly
+                                                            : value == 13
+                                                                ? GeoHierarchyFetchMode.upnagarOnly
+                                                                : GeoHierarchyFetchMode.all);
+                                              _lblValue = value == "1" ? "Shaakhaa/Saaptaahik/Maasik/Mandali" : "SelectLevelName";
+                                            });
+                                            print("_levelValue >>>>>>>> $_levelValue");
+                                          },
+                                          validator: (value) {
+                                            if (value == null) return (Statics.getLabel('LevelValidationMessage'));
+                                            return null;
+                                          },
+                                          onSaved: (value) {
+                                            if (value != null) {
+                                              swDaayitva!.levelID = value as int?;
+                                              print("field SelectLevel :--${value}");
+                                            } else {
+                                              swDaayitva!.levelID = null;
+                                            }
+                                          },
+                                        ),
                                       SizedBox(height: 10),
 
                                       ///
@@ -1340,6 +1261,30 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                             Text(Statics.getLabel('saveBasicInfo'))
                           else if (widget.viewType == "ViewMenu")
                             Text(Statics.getLabel('canNotMakeChanges'))
+                          else if (_isLevelRestricted)
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: Colors.amber.shade50,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.amber.shade400),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.lock_outline, color: Colors.amber.shade900, size: 20),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    Statics.getLabel('canNotMakeChanges'),
+                                    style: TextStyle(
+                                      color: Colors.amber.shade900,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
                           else
                             MaterialButton(
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -1368,275 +1313,118 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   }
 
   Widget _buildExpansionPanel() {
-    return Container(
-      margin: EdgeInsets.all(10),
-      child: Column(
-        children: [
-          if ((_levelValue ?? 0) > 8 && (_levelValue ?? 0) < 13 && _geoUnits != null)
-            DropdownButtonFormField(
-              decoration: InputDecoration(labelText: Statics.getLabel(_lblValue == "" ? 'SelectLevelName' : _lblValue!)),
-              isExpanded: true,
-              value: _geoUnitsValue == ""
-                  ? null
-                  : _geoUnits != null
-                      ? _geoUnits!.indexWhere((p) => p.geoUnitID.toString() == _geoUnitsValue) > -1
-                          ? _geoUnitsValue
-                          : null
-                      : null,
-              items: _geoUnits!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
-              onChanged: (value) {
-                final selectedItem = _geoUnits!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _geoUnitsValue = value;
-                  _selectedGeoUnitId = value;
+    return ChangeNotifierProvider.value(
+      value: _controller,
+      child: Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
+        return Container(
+          margin: EdgeInsets.all(10),
+          child: Column(
+            children: [
+              if ((_levelValue ?? 0) > 8 && (_levelValue ?? 0) < 13 && _geoUnits != null)
+                DropdownButtonFormField(
+                  decoration: InputDecoration(labelText: Statics.getLabel(_lblValue == "" ? 'SelectLevelName' : _lblValue!)),
+                  isExpanded: true,
+                  value: _geoUnitsValue == ""
+                      ? null
+                      : _geoUnits != null
+                          ? _geoUnits!.indexWhere((p) => p.geoUnitID.toString() == _geoUnitsValue) > -1
+                              ? _geoUnitsValue
+                              : null
+                          : null,
+                  items: _geoUnits!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                  onChanged: (value) {
+                    final selectedItem = _geoUnits!.firstWhere((bg) => bg.geoUnitID.toString() == value);
+                    setState(() {
+                      _geoUnitsValue = value;
+                      _selectedGeoUnitId = value;
 
-                  _selectedLevelId = _levelValue;
+                      _selectedLevelId = _levelValue;
 
-                  // _linkedVibhaagValue = value;
-                  _selctedLevel = _lblValue;
-                  _selctedLevelName = selectedItem.name ?? "";
-                });
-              },
-              validator: (value) {
-                if (value == null || value.isEmpty) return (Statics.getLabel('GeoUnitValidationMessage'));
-                return null;
-              },
-              onSaved: (value) {
-                if (value != null && value.isNotEmpty) {
-                  swDaayitva!.daayitvaGeoUnitID = int.parse(value);
-                  print("field SelectLevelName :--${value}");
-                } else
-                  swDaayitva!.daayitvaGeoUnitID = null;
-              },
-            ),
-          if (_levelValue != null && ((_levelValue ?? 0) < 9 || (_levelValue ?? 0) > 12) && _linkedVibhaag != null)
-            buildDropdownField(
-              label: Statics.getLabel('Vibhaag'),
-              value: _linkedVibhaagValue,
-              items: _linkedVibhaag!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkedVibhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkedVibhaagValue = value;
-                  _selctedLevel = 'Vibhaag';
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _selectedGeoUnitId = value;
+                      // _linkedVibhaagValue = value;
+                      _selctedLevel = _lblValue;
+                      _selctedLevelName = selectedItem.name ?? "";
+                    });
+                  },
+                  validator: (value) {
+                    if (value == null || value.isEmpty) return (Statics.getLabel('GeoUnitValidationMessage'));
+                    return null;
+                  },
+                  onSaved: (value) {
+                    if (value != null && value.isNotEmpty) {
+                      swDaayitva!.daayitvaGeoUnitID = int.parse(value);
+                      print("field SelectLevelName :--${value}");
+                    } else
+                      swDaayitva!.daayitvaGeoUnitID = null;
+                  },
+                ),
+              if (_levelValue != null && ((_levelValue ?? 0) < 9 || (_levelValue ?? 0) > 12) && ctrl.hasItems(GeoLevel.Vibhaag))
+                GeoDropdownWidget(
+                  level: GeoLevel.Vibhaag,
+                  title: 'Vibhaag',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
 
-                  _selectedLevelId = 8;
-                  // _linkedVibhaagName = selectedItem.name ?? "";
-                });
-                populatelinkedBhaagDropdown(value!);
-              },
-              isDisabled: false,
-            ),
-          if (_levelValue != null && ((_levelValue ?? 0) < 8 || (_levelValue ?? 0) > 12) && _linkedVibhaagValue != null && _linkedbhaag != null && _linkedbhaag!.isNotEmpty)
-            buildDropdownField(
-              label: Statics.getLabel('Bhaag'),
-              value: _linkedbhaagValue,
-              items: _linkedbhaag!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkedbhaag!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkedbhaagValue = value;
-                  _selctedLevel = 'Bhaag';
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedbhaagName = selectedItem.name ?? "";
-                  _selectedGeoUnitId = value;
+              if (_levelValue != null && ((_levelValue ?? 0) < 8 || (_levelValue ?? 0) > 12) && ctrl.hasItems(GeoLevel.Bhaag))
+                GeoDropdownWidget(
+                  level: GeoLevel.Bhaag,
+                  title: 'Bhaag',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
 
-                  _selectedLevelId = 7;
-                  populatelinkedShaharDropdown(value!);
-                  populatelinkedNagarDropdown(value, null);
-                });
-              },
-              isDisabled: false,
-            ),
-          // if (_levelValue != null && (_levelValue ?? 0) < 7 && _linkedshahar != null && _linkedshahar!.isNotEmpty)
-          //   _buildDropdownField(
-          //     label: Statics.getLabel('Shahar'),
-          //     value: _linkedshaharValue,
-          //     items: _linkedshahar!
-          //         .map((bg) => DropdownMenuItem(
-          //               value: bg.geoUnitID.toString(),
-          //               child: Text(bg.name!),
-          //             ))
-          //         .toList(),
-          //     onChanged: (value) {
-          //       final selectedItem = _linkedshahar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-          //       setState(() {
-          //         _linkedshaharValue = value;
-          //         _selectedGeoUnitId = value;
-          //         _selctedLevel = 'Shahar';
-          //         _selctedLevelName = selectedItem.name ?? "";
-          //         _linkedshaharName = selectedItem.name ?? "";
-          //         populatelinkedNagarDropdown(null, value);
-          //       });
-          //     },
-          //     isDisabled: false,
-          //   ),
-          if (_levelValue != null && ((_levelValue ?? 0) < 7 || (_levelValue ?? 0) > 12) && _linkedbhaagValue != null && _linkednagar != null && _linkednagar!.isNotEmpty)
-            buildDropdownField(
-              label: Statics.getLabel('Nagar'),
-              value: _linkednagarValue,
-              items: _linkednagar!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkednagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkednagarValue = value;
-                  _selectedGeoUnitId = value;
-                  _selctedLevel = 'Nagar';
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkednagarName = selectedItem.name ?? "";
+              if (_levelValue != null && ((_levelValue ?? 0) < 7 || (_levelValue ?? 0) > 12) && ctrl.hasItems(GeoLevel.Nagar))
+                GeoDropdownWidget(
+                  level: GeoLevel.Nagar,
+                  title: 'Nagar',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
 
-                  _selectedLevelId = 6;
-                  populatelinkedUpnagarDropdown(value);
-                  populatelinkedMandalDropdown('Nagar', value);
-                  populatelinkedVastiDropdown(false, value);
-                });
-              },
-              isDisabled: false,
-            ),
+              /// CONDITIONAL
+              if (_levelValue != null && ((_levelValue ?? 0) < 6 || _levelValue == 13) && ctrl.hasItems(GeoLevel.upnagarUpkhanda))
+                GeoDropdownWidget(
+                  level: GeoLevel.upnagarUpkhanda,
+                  title: 'upnagarUpkhanda',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
 
-          if (_levelValue != null && (_levelValue == 13 || (_levelValue ?? 0) <= 4) && (_linkedupnagar != null && _linkedupnagar!.isNotEmpty))
-            buildDropdownField(
-              label: Statics.getLabel('upnagarUpkhanda'),
-              value: _linkedupnagarValue,
-              items: _linkedupnagar!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkedupnagar!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkedupnagarValue = value;
-                  _selectedLevelId = 13;
-                  _selectedGeoUnitId = value;
-                  _selctedLevel = Statics.getLabel('upnagarUpkhanda');
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedupnagarName = selectedItem.name ?? "";
-                  populatelinkedMandalDropdown('upnagarUpkhanda', value);
-                  populatelinkedVastiDropdown(true, value);
-                });
-              },
-              isDisabled: false,
-            ),
-          if (_levelValue != null && (_levelValue ?? 0) < 5 && _linkednagarValue != null && _linkedmandal != null && _linkedmandal!.isNotEmpty)
-            buildDropdownField(
-              label: Statics.getLabel('Mandal'),
-              value: _linkedmandalValue,
-              items: _linkedmandal!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkedmandal!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkedmandalValue = value;
-                  _selectedGeoUnitId = value.toString();
-                  _selctedLevel = 'Mandal';
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedmandalName = selectedItem.name ?? "";
+              if (_levelValue != null && (_levelValue ?? 0) < 5 && ctrl.hasItems(GeoLevel.Mandal))
+                GeoDropdownWidget(
+                  level: GeoLevel.Mandal,
+                  title: 'Mandal',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
 
-                  _selectedLevelId = 4;
-                  populatelinkedGraamDropdown(value);
-                });
-              },
-              isDisabled: false,
-            ),
-          if (_levelValue != null && (_levelValue ?? 0) < 4 && _linkedmandalValue != null && _linkedgraam != null && _linkedgraam!.isNotEmpty)
-            buildDropdownField(
-              label: Statics.getLabel('Graam'),
-              value: _linkedgraamValue,
-              items: _linkedgraam!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkedgraam!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkedgraamValue = value;
-                  _selectedGeoUnitId = value.toString();
-                  _selctedLevel = 'Graam';
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedgraamName = selectedItem.name ?? "";
+              if (_levelValue != null && (_levelValue ?? 0) < 4 && ctrl.hasItems(GeoLevel.Graam))
+                GeoDropdownWidget(
+                  level: GeoLevel.Graam,
+                  title: 'Graam',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
 
-                  _selectedLevelId = 3;
-                });
-                populatelinkedShaakhaaDropdown(value!, "Graam");
-              },
-              isDisabled: false,
-            ),
-          if (_levelValue != null && (_levelValue ?? 0) < 3 && _linkednagarValue != null && _linkedvasti != null && _linkedvasti!.isNotEmpty)
-            buildDropdownField(
-              label: Statics.getLabel('Vasti'),
-              value: _linkedvastiValue,
-              items: _linkedvasti!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkedvasti!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkedvastiValue = value;
-                  _selectedGeoUnitId = value.toString();
-                  _selctedLevel = 'Vasti';
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedvastiName = selectedItem.name ?? "";
+              if (_levelValue != null && (_levelValue ?? 0) < 3 && ctrl.hasItems(GeoLevel.Vasti))
+                GeoDropdownWidget(
+                  level: GeoLevel.Vasti,
+                  title: 'Vasti',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
 
-                  _selectedLevelId = 2;
-                });
-                populatelinkedShaakhaaDropdown(value!, "Vasti");
-              },
-              isDisabled: false,
-            ),
-          if (_levelValue != null && (_levelValue ?? 0) < 2 && _linkedshaakhaa != null && _linkedshaakhaa!.isNotEmpty)
-            buildDropdownField(
-              label: Statics.getLabel('Shaakhaa'),
-              value: _linkedshaakhaaValue,
-              items: _linkedshaakhaa!
-                  .map((bg) => DropdownMenuItem(
-                        value: bg.geoUnitID.toString(),
-                        child: Text(bg.name!),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                final selectedItem = _linkedshaakhaa!.firstWhere((bg) => bg.geoUnitID.toString() == value);
-                setState(() {
-                  _linkedshaakhaaValue = value;
-                  _selectedGeoUnitId = value.toString();
-                  _selctedLevel = 'Shaakhaa';
-                  _selctedLevelName = selectedItem.name ?? "";
-                  _linkedshaakhaaName = selectedItem.name ?? "";
-
-                  _selectedLevelId = 1;
-                });
-              },
-              isDisabled: false,
-            ),
-        ],
-      ),
+              if (_levelValue != null && (_levelValue ?? 0) < 2 && ctrl.hasItems(GeoLevel.Shaakhaa))
+                GeoDropdownWidget(
+                  level: GeoLevel.Shaakhaa,
+                  title: 'Shaakhaa',
+                  controller: ctrl,
+                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
@@ -1648,7 +1436,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                 level: GeoLevel.Vibhaag,
                 title: 'Vibhaag',
                 controller: ctrl,
-                onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = v),
+                onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
               ),
 
             if (_levelValue != null && ((_levelValue ?? 0) < 8 || (_levelValue ?? 0) > 12) && ctrl.hasItems(GeoLevel.Bhaag))
@@ -1656,7 +1444,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                 level: GeoLevel.Bhaag,
                 title: 'Bhaag',
                 controller: ctrl,
-                onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = v),
+                onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
               ),
 
             if (_levelValue != null && ((_levelValue ?? 0) < 7 || (_levelValue ?? 0) > 12) && ctrl.hasItems(GeoLevel.Nagar))

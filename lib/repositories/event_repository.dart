@@ -256,7 +256,10 @@ class EventRepository {
     try {
       final body = {
         "EventID": eventID,
+        "MediaPkId": mediaID,
+        "pkid": mediaID,
         "MediaID": mediaID,
+        "AppUserID": modifiedBy ?? int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0") ?? 0,
         "ModifiedBy": modifiedBy ?? int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0") ?? 0,
       };
       final data = await _client.post(EventEndpoints.deleteEventVruttaMediaUrl, body);
@@ -265,7 +268,10 @@ class EventRepository {
       final isSuccess = ApiResponseHelper.isSuccess(data) ||
           ApiResponseHelper.isSuccess(statusVal) ||
           statusVal == '200' ||
-          statusVal == 200;
+          statusVal == 200 ||
+          statusVal == 'Success' ||
+          statusVal == 'success' ||
+          statusVal == true;
       return (
         success: isSuccess,
         message: msg.isNotEmpty

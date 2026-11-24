@@ -1616,10 +1616,10 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   List<AreaOfExpertiseBAL> _areaOfExpertiseForSearch = [];
 
   List<DropdownMenuItem<String>> _sortingOn = [
-    new DropdownMenuItem(child: Text(Statics.getLabel("Name")), value: "Name"),
-    new DropdownMenuItem(child: Text(Statics.getLabel("LinkedGeoUnit")), value: "Niwas Vasti/Graam"),
-    new DropdownMenuItem(child: Text(Statics.getLabel("Daayitva")), value: "Daayitva"),
-    new DropdownMenuItem(child: Text(Statics.getLabel("SanghaShikshan")), value: "Sangha Shikshan"),
+    new DropdownMenuItem(child: Text(Statics.getLabel("Name")), value: "name"),
+    new DropdownMenuItem(child: Text(Statics.getLabel("LinkedGeoUnit")), value: "niwasgeo"),
+    new DropdownMenuItem(child: Text(Statics.getLabel("Daayitva")), value: "daayitva"),
+    new DropdownMenuItem(child: Text(Statics.getLabel("SanghaShikshan")), value: "sanghashikshan"),
   ];
 
   Map<String, String> _sanghashikshanItems = {
@@ -1631,7 +1631,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
     'तृतीय वर्ष / कार्यकर्ता विकास वर्ग द्वितीय': 'Trutiya',
   };
 
-  String _sortingOnValue = "Name";
+  String _sortingOnValue = "name";
 
   @override
   void dispose() {
@@ -2036,7 +2036,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       "IsPravaasi": _pravaasi,
       "SanghaPreritSansthaaID": _preritSansthaValue == "" ? null : _preritSansthaValue,
       "SocialOrganizationName": _othOrgNameCtrl.text.isEmpty ? null : _othOrgNameCtrl.text,
-      "SortOrder": _sortingOnValue == "Name" ? "FullName" : "SwayamsevakID",
+      "SortOrder": _sortingOnValue,
 //
       "HasBeenVistaarak": _wasVistaarak,
       "HasBeenPrachaarak": _wasPrachaarak,
