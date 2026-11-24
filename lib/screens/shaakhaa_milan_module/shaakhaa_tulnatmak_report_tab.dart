@@ -683,7 +683,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
                         // Use staticID-based equality so the sentinel
                         // and DB items are both matched correctly.
                         itemKey: (v) => v.staticID?.toString() ?? '',
-                        itemLabel: (v) => v.codeForDisplay ?? '--',
+                        itemLabel: (v) => v.localizedCodeForDisplay,
                         onChanged: (v) {
                           if (v != null) {
                             response = null;
@@ -857,7 +857,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
                           ),
                         if (controller.deepestSelectedLevelId != 1)
                           Text(
-                            _selectedVayogat.codeForDisplay ?? "",
+                            _selectedVayogat.localizedCodeForDisplay,
                             style: const TextStyle(
                               fontSize: 11,
                               color: Color(0xFF3B82F6),

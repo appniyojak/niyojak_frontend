@@ -1605,7 +1605,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       runSpacing: 6,
       children: [
         _buildChip(widget.swItem["DaayitvaGeoUnitName"], Icons.location_on),
-        _buildChip(widget.swItem["LevelName"], Icons.layers),
+        _buildChip(widget.swItem["LevelName"] != null ? Statics.getLabel(widget.swItem["LevelName"], returnKey: true) : null, Icons.layers),
         _buildChip(daayitvaName ?? "--", Icons.work),
       ],
     );

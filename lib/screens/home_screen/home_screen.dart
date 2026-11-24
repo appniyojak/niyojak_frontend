@@ -962,7 +962,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _getGeoUnitID() {
     setState(() {
       geoUnitID = Statics.userDetails["DaayitvaGeoUnitID"];
-      geoUnitName = '${Statics.userDetails["DaayitvaGeoUnitName"]}-${Statics.userDetails["LevelName"]}';
+      geoUnitName = '${Statics.userDetails["DaayitvaGeoUnitName"]}-${Statics.getLabel(Statics.userDetails["LevelName"] ?? "", returnKey: true)}';
     });
   }
 

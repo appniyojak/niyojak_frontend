@@ -979,7 +979,7 @@ class _ShaakhaaReportTabScreenState extends State<ShaakhaaReportTabScreen> {
                                         // Use staticID-based equality so the sentinel
                                         // and DB items are both matched correctly.
                                         itemKey: (v) => v.staticID?.toString() ?? '',
-                                        itemLabel: (v) => v.codeForDisplay ?? '--',
+                                        itemLabel: (v) => v.localizedCodeForDisplay,
                                         onChanged: (v) {
                                           if (v != null) {
                                             _isCleared = true;

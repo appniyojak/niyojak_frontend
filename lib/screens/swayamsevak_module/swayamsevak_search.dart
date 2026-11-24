@@ -362,7 +362,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       for (var item in aoi) {
         _areasOfInterest.add(AreaItem(
           id: item.staticID ?? 0,
-          name: item.codeForDisplay ?? '',
+          name: item.localizedCodeForDisplay,
           isSelected: false,
         ));
       }
@@ -371,7 +371,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       for (var item in aoe) {
         _areasOfExpertise.add(AreaItem(
           id: item.staticID ?? 0,
-          name: item.codeForDisplay ?? '',
+          name: item.localizedCodeForDisplay,
           isSelected: false,
         ));
       }
@@ -948,7 +948,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
               items: _bloodGroups!.map((bg) {
                 return DropdownMenuItem(
                   value: bg.staticID.toString(),
-                  child: Text(bg.codeForDisplay!),
+                  child: Text(bg.localizedCodeForDisplay),
                 );
               }).toList(),
               onChanged: (value) {
@@ -968,7 +968,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
               items: _motherTongues!.map((mt) {
                 return DropdownMenuItem(
                   value: mt.staticID.toString(),
-                  child: Text(mt.codeForDisplay!),
+                  child: Text(mt.localizedCodeForDisplay),
                 );
               }).toList(),
               onChanged: (value) {
@@ -988,7 +988,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
               items: _shaakhaSanchalans!.map((ss) {
                 return DropdownMenuItem(
                   value: ss.staticID.toString(),
-                  child: Text(ss.codeForDisplay!),
+                  child: Text(ss.localizedCodeForDisplay),
                 );
               }).toList(),
               onChanged: (value) {
@@ -1802,11 +1802,11 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
     var aoe = await Statics.getStaticLDB("AreaOfExpertise");
     setState(() {
       for (var data in aoi) {
-        _areaOfInterestForSearch.add(new AreaOfInterestBAL(data.staticID, data.code, data.codeForDisplay, false));
+        _areaOfInterestForSearch.add(new AreaOfInterestBAL(data.staticID, data.code, data.localizedCodeForDisplay, false));
       }
 
       for (var data in aoe) {
-        _areaOfExpertiseForSearch.add(new AreaOfExpertiseBAL(data.staticID, data.code, data.codeForDisplay, false));
+        _areaOfExpertiseForSearch.add(new AreaOfExpertiseBAL(data.staticID, data.code, data.localizedCodeForDisplay, false));
       }
       _category = data;
       _daayitvaFor = data4;
@@ -3013,7 +3013,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                             decoration: InputDecoration(labelText: Statics.getLabel('SelectBloodGroup')),
                             isExpanded: true,
                             value: _bldGrpvalue == "" ? null : _bldGrpvalue,
-                            items: _bloodGroup!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                            items: _bloodGroup!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                             onChanged: (value) {
                               setState(() {
                                 _bldGrpvalue = value!;
@@ -3028,7 +3028,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                             decoration: InputDecoration(labelText: Statics.getLabel('SelectMotherTongue')),
                             isExpanded: true,
                             value: _mthrTngvalue == "" ? null : _mthrTngvalue,
-                            items: _motherTongue!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                            items: _motherTongue!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                             onChanged: (value) {
                               setState(() {
                                 _mthrTngvalue = value!;
@@ -3057,7 +3057,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                             decoration: InputDecoration(labelText: Statics.getLabel('ShaakhaaSanchaalan')),
                             isExpanded: true,
                             value: _shaakhaSanchalanvalue == "" ? null : _shaakhaSanchalanvalue,
-                            items: _shaakhaSanchalan!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                            items: _shaakhaSanchalan!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                             onChanged: (value) {
                               setState(() {
                                 _shaakhaSanchalanvalue = value;
@@ -4328,7 +4328,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                             decoration: InputDecoration(labelText: Statics.getLabel('SelectDaayitvaFor')),
                             isExpanded: true,
                             value: _daayitvaForValue == null || _daayitvaFor == null || _daayitvaFor!.length == 0 ? null : _daayitvaForValue,
-                            items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                            items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                             onChanged: (value) {
                               setState(() {
                                 _daayitvaForValue = value;
@@ -4357,7 +4357,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                                   decoration: InputDecoration(labelText: Statics.getLabel('SelectGatividhi')),
                                   isExpanded: true,
                                   value: _gatividhiValue,
-                                  items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID, child: Text(bg.gatividhiName!))).toList(),
+                                  items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID, child: Text(bg.localizedGatividhiName))).toList(),
                                   onChanged: (value) {
                                     setState(() {
                                       _gatividhiValue = value;
@@ -4465,14 +4465,14 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                                         },
                                         itemBuilder: (context, suggestion) {
                                           return ListTile(
-                                            title: Text(suggestion.daayitvaName!),
+                                            title: Text(suggestion.localizedDaayitvaName),
                                           );
                                         },
                                         // transitionBuilder: (context, suggestionsBox, controller) {
                                         //   return suggestionsBox;
                                         // },
                                         onSelected: (suggestion) {
-                                          this._daayitvaController.text = suggestion.daayitvaName!;
+                                          this._daayitvaController.text = suggestion.localizedDaayitvaName;
                                           _daayitvaValue = suggestion.daayitvaID.toString();
                                         },
                                       ),
@@ -4587,7 +4587,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                             decoration: InputDecoration(labelText: Statics.getLabel('SelectCategory')),
                             isExpanded: true,
                             value: _categoryValue,
-                            items: _category!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                            items: _category!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                             onChanged: (value) {
                               print(value!.code);
                               setState(() {
@@ -4792,7 +4792,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                                                 ? _standard![_standard!.indexWhere((p) => p.staticID == _standardValue!.staticID)]
                                                 : null
                                             : null,
-                                    items: _standard!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                    items: _standard!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                                     onChanged: (value) {
                                       setState(() {
                                         _standardValue = value;

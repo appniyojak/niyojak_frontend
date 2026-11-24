@@ -961,7 +961,7 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
                               items: _boudhikDaysList!
                                   .map((bg) => DropdownMenuItem(
                                         value: bg?.staticID.toString(),
-                                        child: Text(bg?.codeForDisplay ?? "--"),
+                                        child: Text(bg?.localizedCodeForDisplay ?? "--"),
                                       ))
                                   .toList(),
                               onChanged: (value) {

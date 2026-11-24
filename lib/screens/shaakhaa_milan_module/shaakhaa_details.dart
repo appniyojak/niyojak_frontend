@@ -592,7 +592,7 @@ class ShaakhaaDetailState extends State<ShaakhaaDetails> {
                           decoration: InputDecoration(labelText: Statics.getLabel('Vayogat')),
                           isExpanded: true,
                           value: _vayogatValue == "" ? null : _vayogatValue,
-                          items: _vayogat!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
+                          items: _vayogat!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
                           onChanged: (value) {
                             setState(() {
                               _vayogatValue = value;
@@ -865,7 +865,7 @@ class ShaakhaaDetailState extends State<ShaakhaaDetails> {
                               : _frequency == null
                                   ? null
                                   : _frequency![_frequency!.indexWhere((p) => p.staticID.toString() == _frequencyValue.toString())],
-                          items: _frequency != null ? _frequency!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList() : [],
+                          items: _frequency != null ? _frequency!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList() : [],
                           onChanged: (value) {
                             setState(() {
                               _frequencyValue = value!.staticID.toString();

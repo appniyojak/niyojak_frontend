@@ -695,7 +695,7 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                           if (value == null) return (Statics.getLabel('CategoryValidationMessage'));
                           return null;
                         },
-                        items: _category!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                        items: _category!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                         onChanged: (value) {
                           setState(() {
                             _categoryValue = value;
@@ -999,7 +999,7 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                   if (value == null) return (Statics.getLabel('StandardValidationMessage'));
                                   return null;
                                 },
-                                items: _standard!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                items: _standard!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                                 onChanged: (value) {
                                   setState(() {
                                     _standardValue = value;
@@ -1415,7 +1415,7 @@ class SwayamsevakOcuupationState extends State<SwayamsevakOcuupation> {
                                 if (value == null) return (Statics.getLabel('WeeklyOffCycleValidationMessage'));
                                 return null;
                               },
-                              items: _weeklyOffCycle!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                              items: _weeklyOffCycle!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                               onChanged: (value) {
                                 setState(() {
                                   _weeklyOffCycleValue = value;

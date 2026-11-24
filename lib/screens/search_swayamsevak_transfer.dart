@@ -232,7 +232,7 @@
 //                             isExpanded: true,
 //                             value: _linkedSourceBhaagValue == "" ? null : _linkedSourceBhaagValue,
 //                             items:
-//                                 _linkedSourceBhaagList.map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+//                                 _linkedSourceBhaagList.map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
 //                             onChanged: (value) {
 //                               setState(() {
 //                                 _linkedSourceBhaagValue = value!;
@@ -247,7 +247,7 @@
 //                             isExpanded: true,
 //                             value: _linkedDestinationBhaagValue == "" ? null : _linkedDestinationBhaagValue,
 //                             items: _linkedDestinationBhaagList!
-//                                 .map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.name!)))
+//                                 .map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName)))
 //                                 .toList(),
 //                             onChanged: (value) {
 //                               setState(() {
@@ -617,7 +617,7 @@ class _SearchSwayamsevakTransferState extends State<SearchSwayamsevakTransfer> {
                             decoration: InputDecoration(labelText: Statics.getLabel('sourceBhaagLabel')),
                             isExpanded: true,
                             value: _linkedSourceBhaagValue == "" ? null : _linkedSourceBhaagValue,
-                            items: _linkedSourceBhaagList.map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                            items: _linkedSourceBhaagList.map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                             onChanged: (value) {
                               setState(() {
                                 _linkedSourceBhaagValue = value!;
@@ -631,7 +631,7 @@ class _SearchSwayamsevakTransferState extends State<SearchSwayamsevakTransfer> {
                             decoration: InputDecoration(labelText: Statics.getLabel('destinationBhaagLabel')),
                             isExpanded: true,
                             value: _linkedDestinationBhaagValue == "" ? null : _linkedDestinationBhaagValue,
-                            items: _linkedDestinationBhaagList.map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                            items: _linkedDestinationBhaagList.map((bg) => DropdownMenuItem(value: bg!.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                             onChanged: (value) {
                               setState(() {
                                 _linkedDestinationBhaagValue = value!;

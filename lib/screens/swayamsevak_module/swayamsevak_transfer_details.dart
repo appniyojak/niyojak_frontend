@@ -334,7 +334,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                                     decoration: InputDecoration(labelText: Statics.getLabel('Bhaag')),
                                     isExpanded: true,
                                     value: _bhaagValue == "" ? null : _bhaagValue,
-                                    items: _bhaagList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                    items: _bhaagList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                     onSaved: (value) {
                                       if (value != null && value.isNotEmpty) {
                                         _swayamsevakTransfer!.destinationBhaagID = int.parse(value);
@@ -365,7 +365,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                                     decoration: InputDecoration(labelText: Statics.getLabel('Shahar')),
                                     isExpanded: true,
                                     value: _shaharValue == "" ? null : _shaharValue,
-                                    items: _shaharList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                    items: _shaharList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                     onChanged: (value) {
                                       setState(() {
                                         _shaharValue = value;
@@ -388,7 +388,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                                     decoration: InputDecoration(labelText: Statics.getLabel('Nagar')),
                                     isExpanded: true,
                                     value: _nagarValue == "" ? null : _nagarValue,
-                                    items: _nagarList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                    items: _nagarList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                     onChanged: (value) {
                                       setState(() {
                                         _nagarValue = value;
@@ -413,7 +413,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                                     decoration: InputDecoration(labelText: Statics.getLabel('upnagarUpkhanda')),
                                     isExpanded: true,
                                     value: _upnagarValue == "" ? null : _upnagarValue,
-                                    items: _upnagarList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                    items: _upnagarList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                     onChanged: (value) {
                                       setState(() {
                                         _upnagarValue = value;
@@ -437,7 +437,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                                     decoration: InputDecoration(labelText: Statics.getLabel('Mandal')),
                                     isExpanded: true,
                                     value: _mandalValue == "" ? null : _mandalValue,
-                                    items: _mandalList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                    items: _mandalList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                     onChanged: (value) {
                                       setState(() {
                                         _mandalValue = value;
@@ -466,7 +466,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                                                 ? _vastiValue
                                                 : null
                                             : null,
-                                    items: _vastiList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                    items: _vastiList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                     // validator: (value) {
                                     //   if ((value == null || value.isEmpty) && (_graamValue == null || _graamValue!.isEmpty)) {
                                     //     return Statics.getLabel('VastiValidationMessage');
@@ -497,7 +497,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                                     decoration: InputDecoration(labelText: Statics.getLabel('SelectGraam')),
                                     isExpanded: true,
                                     value: _graamValue == "" ? null : _graamValue,
-                                    items: _graamList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.name!))).toList(),
+                                    items: _graamList!.map((bg) => DropdownMenuItem(value: bg.geoUnitID.toString(), child: Text(bg.localizedGeoUnitName))).toList(),
                                     // validator: (value) {
                                     //   if ((value == null || value.isEmpty) && (_graamValue == null || _graamValue!.isEmpty)) {
                                     //     return Statics.getLabel('SelectGraamValidationMessage');
