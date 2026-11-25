@@ -1902,6 +1902,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                     event,
                     () => _fetchTabEvents(tabIndex, isRefresh: true),
                     isanya ?? 0,
+                    tabIndex,
                   ),
                 );
               }).toList(),

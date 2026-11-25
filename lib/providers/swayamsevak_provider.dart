@@ -317,18 +317,22 @@ class SwayamsevakProvider {
   Future<SwayamsevakDaayitvaBAL> getSwayamSevakDaayitva(String swayamSevakID, String daayitvaForID, String daayitvaForCode, String dataID) async {
     Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
-    var response = await http.post(Uri.parse(Statics.urlGetSwayamsevakDaayitvaDetailForApp),
-        headers: jHeaders,
-        body: json.encode({
-          "AppUserID": Statics.userDetails["userID"],
-          "SwayamsevakID": swayamSevakID,
-          "DaayitvaForID": daayitvaForID,
-          "DaayitvaForCode": daayitvaForCode,
-          "SwayamsevakDaayitvaID": daayitvaForCode != "SanghaPreritSansthaa" && daayitvaForCode != "OtherSocialOrganization" ? dataID : null,
-          "SwayamsevakOtherDaayitvaID": daayitvaForCode == "SanghaPreritSansthaa" || daayitvaForCode == "OtherSocialOrganization" ? dataID : null,
-        }));
+    final _body = {
+      "AppUserID": Statics.userDetails["userID"],
+      "SwayamsevakID": swayamSevakID,
+      "DaayitvaForID": daayitvaForID,
+      "DaayitvaForCode": daayitvaForCode,
+      "SwayamsevakDaayitvaID": daayitvaForCode != "SanghaPreritSansthaa" && daayitvaForCode != "OtherSocialOrganization" ? dataID : null,
+      "SwayamsevakOtherDaayitvaID": daayitvaForCode == "SanghaPreritSansthaa" || daayitvaForCode == "OtherSocialOrganization" ? dataID : null,
+    };
+
+    log(Statics.urlGetSwayamsevakDaayitvaDetailForApp);
+    log("req >>>>>>>>>>>>>>>  ${json.encode(_body)}");
+
+    var response = await http.post(Uri.parse(Statics.urlGetSwayamsevakDaayitvaDetailForApp), headers: jHeaders, body: json.encode(_body));
 
     var body = json.decode(response.body);
+    log("resp >>>>>>>>>>>>>>> ${json.encode(body)}");
     if (daayitvaForCode == "SanghaPreritSansthaa" || daayitvaForCode == "OtherSocialOrganization") {
       var data = body["SwayamsevakOtherDaayitva"];
       return SwayamsevakDaayitvaBAL(

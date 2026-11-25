@@ -163,20 +163,14 @@ class DaayitvaCard extends StatelessWidget {
           ),
         ),
         subtitle: Container(
-            child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 5,
-            ),
-            Wrap(
-              spacing: 1,
-              children: [
-                Text('${_daayitvaItem["DaayitvaForCode"].toString()}, '),
-              ],
-            ),
-          ],
-        )),
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              '${_daayitvaItem["DaayitvaForCodeDisplay"].toString()}',
+              style: TextStyle(
+                fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+                color: isCurrent ? Colors.green.shade900 : Colors.black87,
+              ),
+            )),
       ),
     );
   }
