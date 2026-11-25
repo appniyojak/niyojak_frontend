@@ -205,7 +205,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   @override
   void initState() {
     super.initState();
-    initData();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) => _firstData());
+  }
+
+  _firstData() async {
+    await initData();
     int dataID = int.parse(widget.dataID);
     print("dataID :::---- $dataID");
     if (dataID > 0) {
@@ -225,6 +229,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     isusermandal = dm.ismandal;
 
     await _controller.initialize(dm);
+
+    _selectedGeoUnitId = _controller.deepestSelectedGeoUnitId;
+    _selectedLevelId = _controller.deepestSelectedLevelId;
 
     await populateDropdown(userLevelId: dm.levelID);
 
@@ -727,6 +734,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                                                 : GeoHierarchyFetchMode.all);
                                               _lblValue = value == "1" ? "Shaakhaa/Saaptaahik/Maasik/Mandali" : "SelectLevelName";
                                             });
+
+                                            _selectedGeoUnitId = _controller.deepestSelectedGeoUnitId;
                                             print("_levelValue >>>>>>>> $_levelValue");
                                           },
                                           validator: (value) {
