@@ -345,9 +345,13 @@ class SwayamsevakProvider {
           data["SwayamsevakOtherDaayitvaID"],
           "",
           null,
+          //data["LevelID"],
           null,
+          //data["DaayitvaGeoUnitID"],
           null,
+          //data["GatividhiID"],
           null,
+          //data["AayaamID"],
           data["StartYear"],
           data["EndYear"],
           data["SanghaPreritSansthaaID"],
@@ -381,28 +385,8 @@ class SwayamsevakProvider {
       //     data["IsCurrent"],
       //     "");
       var data = body["SwayamsevakDaayitva"] ?? {};
-      return SwayamsevakDaayitvaBAL(
-          data["SwayamsevakID"] ?? 0,
-          data["PraantID"] ?? 0,
-          null,
-          data["Daayitvashreeni"] ?? 0,
-          data["DaayitvaVayogat"] ?? 0,
-          data["DaayitvaID"] ?? 0,
-          data["DaayitvaName"] ?? "",
-          data["LevelID"] ?? 0,
-          data["DaayitvaGeoUnitID"] ?? 0,
-          data["GatividhiID"] ?? 0,
-          data["AayaamID"] ?? 0,
-          data["StartYear"] ?? 0,
-          data["EndYear"] ?? 0,
-          null,
-          "",
-          "",
-          "",
-          "",
-          "",
-          data["IsCurrent"] ?? false,
-          "");
+      return SwayamsevakDaayitvaBAL(data["SwayamsevakID"] ?? 0, data["PraantID"] ?? 0, null, data["Daayitvashreeni"], data["DaayitvaVayogat"], data["DaayitvaID"], data["DaayitvaName"] ?? "",
+          data["LevelID"], data["DaayitvaGeoUnitID"], data["GatividhiID"], data["AayaamID"], data["StartYear"], data["EndYear"] ?? 0, null, "", "", "", "", "", data["IsCurrent"] ?? false, "");
     }
   }
 

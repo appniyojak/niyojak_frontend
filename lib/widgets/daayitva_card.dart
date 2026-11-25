@@ -162,14 +162,18 @@ class DaayitvaCard extends StatelessWidget {
             },
           ),
         ),
+        subtitleTextStyle: TextStyle(
+          fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+          color: isCurrent ? Colors.green.shade900 : Colors.black87,
+        ),
         subtitle: Container(
             padding: EdgeInsets.only(top: 8),
             child: Text(
               '${_daayitvaItem["DaayitvaForCodeDisplay"].toString()}',
-              style: TextStyle(
-                fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                color: isCurrent ? Colors.green.shade900 : Colors.black87,
-              ),
+              // style: TextStyle(
+              //   fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+              //   color: isCurrent ? Colors.green.shade900 : Colors.black87,
+              // ),
             )),
       ),
     );

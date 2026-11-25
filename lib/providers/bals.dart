@@ -523,6 +523,14 @@ class GatividhiMasterBAL {
     praantID = map["PraantID"];
     gatividhiName = map["GatividhiName"];
   }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['GatividhiID'] = this.gatividhiID;
+    data['PraantID'] = this.praantID;
+    data['GatividhiName'] = this.gatividhiName;
+    return data;
+  }
 }
 
 class StateMasterBAL {

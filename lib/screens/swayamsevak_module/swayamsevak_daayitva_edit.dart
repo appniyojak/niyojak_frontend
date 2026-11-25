@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -266,6 +267,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     if (!mounted) return;
 
     data2.removeWhere((e) => e.levelID == 5);
+    data4.forEach((e) => log(jsonEncode(e.toJson())));
     _allLevels = List.from(data2);
 
     final _data2 = getFilteredLevels(data2, userLevelId: userLevelId);
@@ -351,7 +353,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     if (!isConnected) {
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
     } else {
-      print("$swayamsevakID :--- swayamsevakID, $daayitvaForID :- daayitvaForID , $daayitvaForCode :-- daayitvaForCode, $dataID :-- dataID");
+      log("$swayamsevakID :--- swayamsevakID, $daayitvaForID :- daayitvaForID , $daayitvaForCode :-- daayitvaForCode, $dataID :-- dataID");
       var data = await SwayamsevakProvider().getSwayamSevakDaayitva(swayamsevakID, daayitvaForID, daayitvaForCode, dataID);
       var data1 = await Statics.getStaticLDB("DaayitvaFor");
       // await populateDropdown();
@@ -392,7 +394,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
           _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
 
-          _preritSansthaValue = swDaayitva!.sanghaPreritSansthaaID.toString();
+          _preritSansthaValue = swDaayitva?.sanghaPreritSansthaaID?.toString();
 
           _gatividhiValue = swDaayitva!.gatividhiID == null ? null : swDaayitva!.gatividhiID.toString();
           _aayaamValue = swDaayitva!.aayaamID == null ? null : swDaayitva!.aayaamID.toString();
@@ -412,8 +414,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
           _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
           _selectedLevelId = swDaayitva?.levelID;
 
-          _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhere((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
-          _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhere((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
+          _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
+          _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
         });
         await populateAreaDetails();
         if (_isLevelRestricted) {
@@ -590,6 +592,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                   value: _daayitvaForValue == null ? null : _daayitvaForValue,
                                   items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
                                   onChanged: (value) async {
+                                    log("Selected _daayitvaFor value >>>>> ${value?.toJson()}");
                                     setState(() {
                                       _daayitvaForValue = value;
 
@@ -597,6 +600,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                       _daayitvaController.clear();
                                       _daayitvaValue = "";
                                       _selectedDaayitvaID = "";
+                                      _selectedDaayitvashreeni = null;
+                                      _selectedDaayitvaVayogat = null;
                                     });
                                     await populateDaayitva(
                                       value == null || value!.code == "SanghaPreritSansthaa" || value!.code == "OtherSocialOrganization" ? "" : value!.staticID.toString(),
@@ -661,6 +666,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                         onChanged: (value) {
                                           setState(() {
                                             _gatividhiValue = value;
+                                            _selectedDaayitvashreeni = null;
+                                            _selectedDaayitvaVayogat = null;
                                           });
                                         },
                                         validator: (value) {
@@ -866,6 +873,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                         ],
                                       ),
                                       if ((_selectedLevelId ?? 0) > 3) ...[
+                                        SizedBox(height: 12),
                                         DropdownButtonFormField<StaticMasterBAL>(
                                           decoration: InputDecoration(labelText: Statics.getLabel('Daayitvashreeni')),
                                           isExpanded: true,
@@ -885,6 +893,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             print("field SelectDaayitvashreeni :--${value.staticID}");
                                           },
                                         ),
+                                        SizedBox(height: 12),
                                         DropdownButtonFormField<StaticMasterBAL>(
                                           decoration: InputDecoration(labelText: Statics.getLabel('DaayitvaVayogat')),
                                           isExpanded: true,
@@ -904,6 +913,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             print("field SelectDaayitvaVayogat :--${value.staticID}");
                                           },
                                         ),
+                                        SizedBox(height: 12),
                                       ]
                                     ],
                                   ),

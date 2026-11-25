@@ -854,7 +854,7 @@ class _EventCardState extends State<EventCard> {
         spacing: 12,
         runSpacing: 6,
         children: [
-          _buildStatPill('👥', '${eventItem.apekshitCnt ?? 0} ${eventFuture ? Statics.getLabel("Apekshit2") : Statics.getLabel("Apekshit")}', Colors.purple.shade700),
+          _buildStatPill('👥', '${eventItem.apekshitCnt ?? 0} ${Statics.getLabel("Apekshit2")}', Colors.purple.shade700),
           if (!eventFuture) _buildStatPill('✅', '${eventItem.uppresentCnt ?? 0} ${Statics.getLabel("Present")}', Colors.green.shade700),
           _buildStatPill(
               '❌', '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${eventFuture ? Statics.getLabel("Absent2") : Statics.getLabel("Absent")}', Colors.red.shade700),
