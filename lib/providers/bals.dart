@@ -387,6 +387,8 @@ class SwayamsevakDaayitvaBAL {
   int? swayamsevakID;
   int? praantID;
   int? daayitvaFor;
+  int? daayitvashreeni;
+  int? daayitvaVayogat;
   int? daayitvaID;
   String? daayitvaName;
   int? levelID;
@@ -409,6 +411,8 @@ class SwayamsevakDaayitvaBAL {
       this.swayamsevakID,
       this.praantID,
       this.daayitvaFor,
+      this.daayitvashreeni,
+      this.daayitvaVayogat,
       this.daayitvaID,
       this.daayitvaName,
       this.levelID,
@@ -431,6 +435,8 @@ class SwayamsevakDaayitvaBAL {
       'swayamsevakID': swayamsevakID,
       'praantID': praantID,
       'daayitvaFor': daayitvaFor,
+      'Daayitvashreeni': daayitvashreeni,
+      'DaayitvaVayogat': daayitvaVayogat,
       'daayitvaID': daayitvaID,
       'daayitvaName': daayitvaName,
       'levelID': levelID,

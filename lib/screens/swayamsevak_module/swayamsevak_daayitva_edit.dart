@@ -133,6 +133,10 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   final _controller = createGeoController();
 
   List<StaticMasterBAL>? _daayitvaFor;
+  List<StaticMasterBAL>? _daayitvashreeni;
+  List<StaticMasterBAL>? _daayitvaVayogat;
+  StaticMasterBAL? _selectedDaayitvashreeni;
+  StaticMasterBAL? _selectedDaayitvaVayogat;
   List<LevelMasterBAL>? _level;
   List<LevelMasterBAL>? _allLevels;
   List<AayaamMasterBAL>? _aayam;
@@ -217,7 +221,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     } else {
       if (!mounted) return;
       setState(() {
-        swDaayitva = new SwayamsevakDaayitvaBAL(int.parse(widget.swId), 1, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
+        swDaayitva = new SwayamsevakDaayitvaBAL(int.parse(widget.swId), 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
       });
       populateAreaDetails();
     }
@@ -251,6 +255,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
   populateDropdown({int? userLevelId}) async {
     var data = await Statics.getStaticLDB("DaayitvaFor");
+    var datanew1 = await Statics.getStaticLDB("Daayitvashreeni");
+    var datanew2 = await Statics.getStaticLDB("DaayitvaVayogat");
     var data2 = await Statics.getLevelLDB();
     var data3 = await Statics.getAayamLDB();
     var data4 = await Statics.getGatividhiLDB();
@@ -270,6 +276,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
       _aayam = data3;
       _gatividhi = data4;
       _sanghaPreritSanstha = data5;
+      _daayitvashreeni = datanew1;
+      _daayitvaVayogat = datanew2;
     });
   }
 
@@ -287,6 +295,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   //////////////////////////////////////////////////////////////////////////////////////
 
   Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     if (_isLevelRestricted) {
       Statics.showToast(Statics.getLabel("daayitvaRestrictedMessage"));
       return;
@@ -402,6 +411,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
           _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
           _selectedLevelId = swDaayitva?.levelID;
+
+          _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhere((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
+          _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhere((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
         });
         await populateAreaDetails();
         if (_isLevelRestricted) {
@@ -459,7 +471,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
               : null,
       "IsCurrent": _isCurrent,
       "AreaOfOperationIDs": areaOfOperationIDs,
-      "ModifiedBy": Statics.userDetails["userID"].toString()
+      "ModifiedBy": Statics.userDetails["userID"].toString(),
+      "Daayitvashreeni": _selectedDaayitvashreeni?.staticID,
+      "DaayitvaVayogat": _selectedDaayitvaVayogat?.staticID,
     });
     print(inputData);
 // print("swDaayitva?.levelID :--- ${swDaayitva?.levelID}");
@@ -851,6 +865,46 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                           ),
                                         ],
                                       ),
+                                      if ((_selectedLevelId ?? 0) > 3) ...[
+                                        DropdownButtonFormField<StaticMasterBAL>(
+                                          decoration: InputDecoration(labelText: Statics.getLabel('Daayitvashreeni')),
+                                          isExpanded: true,
+                                          value: _selectedDaayitvashreeni,
+                                          items: _daayitvashreeni!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                          onChanged: (value) async {
+                                            setState(() {
+                                              _selectedDaayitvashreeni = value;
+                                            });
+                                          },
+                                          validator: (value) {
+                                            if (value == null) return (Statics.getLabel('DaayitvashreeniValidationMessage'));
+                                            return null;
+                                          },
+                                          onSaved: (value) {
+                                            swDaayitva!.daayitvashreeni = value!.staticID;
+                                            print("field SelectDaayitvashreeni :--${value.staticID}");
+                                          },
+                                        ),
+                                        DropdownButtonFormField<StaticMasterBAL>(
+                                          decoration: InputDecoration(labelText: Statics.getLabel('DaayitvaVayogat')),
+                                          isExpanded: true,
+                                          value: _selectedDaayitvaVayogat,
+                                          items: _daayitvaVayogat!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                          onChanged: (value) async {
+                                            setState(() {
+                                              _selectedDaayitvaVayogat = value;
+                                            });
+                                          },
+                                          validator: (value) {
+                                            if (value == null) return (Statics.getLabel('DaayitvaVayogatValidationMessage'));
+                                            return null;
+                                          },
+                                          onSaved: (value) {
+                                            swDaayitva!.daayitvaVayogat = value!.staticID;
+                                            print("field SelectDaayitvaVayogat :--${value.staticID}");
+                                          },
+                                        ),
+                                      ]
                                     ],
                                   ),
                               // if (_daayitvaForValue != null)

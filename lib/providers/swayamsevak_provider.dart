@@ -291,16 +291,17 @@ class SwayamsevakProvider {
       //     data['DaayitvaStartYear'],
       //     data['DaayitvaEndYear']);
     } else if (tab == 'DaayitvaPage' || tab == 'DaayitvaList') {
-      var response = await http.post(Uri.parse(Statics.urlGetSwayamsevakDaayitvaPageData),
-          headers: jHeaders,
-          body: json.encode({
-            "AppUserID": Statics.userDetails["userID"],
-            "SwayamsevakID": swayamsevakID,
-          }));
-      print("Statics.userDetails[" 'userID' "] -=-=-=->  ${Statics.userDetails["userID"]}");
-      print("swayamsevakID-=-=-=->  $swayamsevakID");
+      final _reqBody = {
+        "AppUserID": Statics.userDetails["userID"],
+        "SwayamsevakID": swayamsevakID,
+      };
+
+      var response = await http.post(Uri.parse(Statics.urlGetSwayamsevakDaayitvaPageData), headers: jHeaders, body: json.encode(_reqBody));
+      print("url -=-=-=->  ${Statics.urlGetSwayamsevakDaayitvaPageData}");
+      print("_reqBody -=-=-=->  ${json.encode(_reqBody)}");
 
       var body = json.decode(response.body);
+      print("body-=-=-=->  ${jsonEncode(body)}");
       var data = body['PageData'];
       log("data-=-=-=->  $data");
       if (tab == 'DaayitvaPage') {
@@ -339,6 +340,8 @@ class SwayamsevakProvider {
           data["swayamsevakID"],
           1,
           null,
+          data["Daayitvashreeni"],
+          data["DaayitvaVayogat"],
           data["SwayamsevakOtherDaayitvaID"],
           "",
           null,
@@ -378,8 +381,28 @@ class SwayamsevakProvider {
       //     data["IsCurrent"],
       //     "");
       var data = body["SwayamsevakDaayitva"] ?? {};
-      return SwayamsevakDaayitvaBAL(data["SwayamsevakID"] ?? 0, data["PraantID"] ?? 0, null, data["DaayitvaID"] ?? 0, data["DaayitvaName"] ?? "", data["LevelID"] ?? 0, data["DaayitvaGeoUnitID"] ?? 0,
-          data["GatividhiID"] ?? 0, data["AayaamID"] ?? 0, data["StartYear"] ?? 0, data["EndYear"] ?? 0, null, "", "", "", "", "", data["IsCurrent"] ?? false, "");
+      return SwayamsevakDaayitvaBAL(
+          data["SwayamsevakID"] ?? 0,
+          data["PraantID"] ?? 0,
+          null,
+          data["Daayitvashreeni"] ?? 0,
+          data["DaayitvaVayogat"] ?? 0,
+          data["DaayitvaID"] ?? 0,
+          data["DaayitvaName"] ?? "",
+          data["LevelID"] ?? 0,
+          data["DaayitvaGeoUnitID"] ?? 0,
+          data["GatividhiID"] ?? 0,
+          data["AayaamID"] ?? 0,
+          data["StartYear"] ?? 0,
+          data["EndYear"] ?? 0,
+          null,
+          "",
+          "",
+          "",
+          "",
+          "",
+          data["IsCurrent"] ?? false,
+          "");
     }
   }
 
@@ -661,6 +684,7 @@ class SwayamsevakProvider {
     var response = await http.post(Uri.parse(Statics.urlSaveSwayamsevakDaayitvaForApp), headers: jHeaders, body: inputJson);
 
     var body = json.decode(response.body);
+    log("body >>>>>>>>>>>>>>>>>>>>> ${jsonEncode(body)}");
     //var message = body["Message"];
     String retValue = '';
 
