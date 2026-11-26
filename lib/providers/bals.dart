@@ -599,13 +599,13 @@ class GatividhiMasterBAL {
     return localized.isNotEmpty ? localized : (gatividhiName ?? '');
   }
 
-  Map<String, dynamic> toJson() {
+/*Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['GatividhiID'] = this.gatividhiID;
     data['PraantID'] = this.praantID;
     data['GatividhiName'] = this.gatividhiName;
     return data;
-  }
+  }*/
 }
 
 class StateMasterBAL {
@@ -851,8 +851,7 @@ class DaayitvaMasterBAL {
   String? daayitvaNameHindi;
   String? daayitvaNameMarathi;
 
-  DaayitvaMasterBAL(this.daayitvaID, this.praantID, this.daayitvaForID, this.daayitvaName, this.isPravaasiDaayitva,
-      [this.daayitvaNameEnglish, this.daayitvaNameHindi, this.daayitvaNameMarathi]);
+  DaayitvaMasterBAL(this.daayitvaID, this.praantID, this.daayitvaForID, this.daayitvaName, this.isPravaasiDaayitva, [this.daayitvaNameEnglish, this.daayitvaNameHindi, this.daayitvaNameMarathi]);
 
   DaayitvaMasterBAL.fromMap(Map<String, dynamic> map) {
     daayitvaID = map["DaayitvaID"];

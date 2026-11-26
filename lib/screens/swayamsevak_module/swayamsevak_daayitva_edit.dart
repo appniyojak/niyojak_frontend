@@ -267,7 +267,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     if (!mounted) return;
 
     data2.removeWhere((e) => e.levelID == 5);
-    data4.forEach((e) => log(jsonEncode(e.toJson())));
+    // data4.forEach((e) => log(jsonEncode(e.toJson())));
     _allLevels = List.from(data2);
 
     final _data2 = getFilteredLevels(data2, userLevelId: userLevelId);
@@ -385,9 +385,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
           _levelValue = swDaayitva!.levelID == null ? null : swDaayitva!.levelID;
           if (_levelValue != null) populateGeoUnits(_levelValue!);
           _geoUnitsValue = swDaayitva!.daayitvaGeoUnitID == null ? null : swDaayitva!.daayitvaGeoUnitID.toString();
-          _daayitvaController.text = data2.isNotEmpty
-              ? data2[0].localizedDaayitvaName
-              : (swDaayitva!.daayitvaName ?? "");
+          _daayitvaController.text = data2.isNotEmpty ? data2[0].localizedDaayitvaName : (swDaayitva!.daayitvaName ?? "");
           _startYearCtrl.text = swDaayitva!.startYear == null ? "" : swDaayitva!.startYear.toString();
 
           _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
