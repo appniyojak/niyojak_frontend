@@ -8261,8 +8261,9 @@ class ScreenArgumentsNew {
   final String? email;
   final String? mobile;
   final int? tabNo;
+  final dynamic val;
 
-  ScreenArgumentsNew(this.itemID, this.viewType, {this.name, this.email, this.mobile, this.tabNo});
+  ScreenArgumentsNew(this.itemID, this.viewType, {this.name, this.email, this.mobile, this.tabNo, this.val});
 }
 
 class ScreenArgumentsForSoochi {

@@ -746,6 +746,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             setState(() {
                                               _selectedGeoUnitId = null;
                                               _levelValue = value;
+                                              _selectedLevelId = value;
                                               if (value != null && value > 8 && value < 12)
                                                 populateGeoUnits(value);
                                               else
@@ -872,7 +873,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                           ),
                                         ],
                                       ),
-                                      if ((_selectedLevelId ?? 0) > 3) ...[
+                                      if (_daayitvaForValue!.code == "Sangha" && (_levelValue ?? 0) > 3) ...[
                                         SizedBox(height: 12),
                                         DropdownButtonFormField<StaticMasterBAL>(
                                           decoration: InputDecoration(labelText: Statics.getLabel('Daayitvashreeni')),

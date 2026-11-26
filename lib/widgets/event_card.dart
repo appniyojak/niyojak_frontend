@@ -769,7 +769,8 @@ class _EventCardState extends State<EventCard> {
       padding: EdgeInsets.zero,
       onSelected: (value) {
         if (value == "EditMenu" || value == "ViewMenu") {
-          Navigator.of(context).pushNamed(EditEvent.routeName, arguments: Statics.ScreenArguments(eventItem.eventID!, value)).then((result) {
+          debugPrint("Printing the _isSharing >>>>>>>>>> $_isSharing");
+          Navigator.of(context).pushNamed(EditEvent.routeName, arguments: Statics.ScreenArgumentsNew(eventItem.eventID!, value, val: _isSharing)).then((result) {
             if (result == true) {
               widget.search();
             }
@@ -810,7 +811,7 @@ class _EventCardState extends State<EventCard> {
           Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
           Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, ((_isOwner || _isSharing) && !_viewonly) ? 'AddSharingList' : 'ViewSharingList'),
           if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('DuplicateEvent'), Icons.sticky_note_2, 'DuplicateEvent'),
-          if ((_isOwner || _isSharing) && !_viewonly) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
+          if ((_isOwner) && !_viewonly) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
           if (_isOwner) Statics.MenuItem(Statics.getLabel('DeleteMenu'), Icons.delete_forever_rounded, 'DeleteMenu'),
         ].map((Statics.MenuItem menuItem) {
           return PopupMenuItem(

@@ -2507,6 +2507,9 @@ Map<String, String> resEnglish = {
   'DeleteMediaConfirm': "Are you sure you want to delete this media?",
   'MediaUploadedSuccess': "Media uploaded successfully",
   'MediaDeletedSuccess': "Media deleted successfully",
+  'TargetGeoUnitUpdateNote': "This event's Sthar differs from your Sthar. Please confirm if you want to update the Sthar.",
+  'TargetGeoUnitUnlockedNote': "Sthar is unlocked and updated to your Sthar.",
+  'KeepOriginal': "Keep Original",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "Change Geo",
@@ -5055,6 +5058,9 @@ Map<String, String> resMarathi = {
   'DeleteMediaConfirm': "तुम्हाला हे मीडिया नक्की हटवायचे आहे का?",
   'MediaUploadedSuccess': "मीडिया यशस्वीरित्या अपलोड झाले",
   'MediaDeletedSuccess': "मीडिया यशस्वीरित्या हटवले गेले",
+  'TargetGeoUnitUpdateNote': "या कार्यक्रमाचे स्तर तुमच्या स्तरापेक्षा वेगळे आहे. कृपया तुम्हाला ते अपडेट करायचे आहे का याची खात्री करा.",
+  'TargetGeoUnitUnlockedNote': "स्तर अनलॉक केले आहे आणि तुमच्या स्तरानुसार अपडेट केले आहे.",
+  'KeepOriginal': "मूळ ठेवा",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदला",
@@ -7593,6 +7599,9 @@ Map<String, String> resHindi = {
   'DeleteMediaConfirm': "क्या आप वाकई इस मीडिया को हटाना चाहते हैं?",
   'MediaUploadedSuccess': "मीडिया सफलतापूर्वक अपलोड हुआ",
   'MediaDeletedSuccess': "मीडिया सफलतापूर्वक हटा दिया गया",
+  'TargetGeoUnitUpdateNote': "इस कार्यक्रम का स्तर आपके स्तर से अलग है। कृपया पुष्टि करें कि क्या आप कार्यक्रम का स्तर बदलना चाहते हैं।",
+  'TargetGeoUnitUnlockedNote': "स्तर बदल अनलॉक हो गया है और आपके स्तर के अनुसार अपडेट किया गया है।",
+  'KeepOriginal': "मूल रखें",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदलें",

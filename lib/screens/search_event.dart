@@ -658,6 +658,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     } else {
       if (!isRefresh && _pastList != null) return;
       if (_isLoadingPast) return;
+      _sortOption = EventSortOption.dateDesc;
       setState(() => _isLoadingPast = true);
     }
 

@@ -16,8 +16,9 @@ class EventDetails extends StatefulWidget {
   int? eventId;
   var onSaveDetails;
   var viewType;
+  bool? isSharing;
 
-  EventDetails({Key? key, this.eventId, this.onSaveDetails, this.viewType}) : super(key: key);
+  EventDetails({Key? key, this.eventId, this.onSaveDetails, this.viewType, this.isSharing}) : super(key: key);
 
   @override
   _EventDetailsState createState() => _EventDetailsState();
@@ -27,6 +28,13 @@ class _EventDetailsState extends State<EventDetails> {
   final GlobalKey<FormState> _formKey = GlobalKey();
   var _isLoading = false;
   bool _isfetingData = false;
+
+  final _controller = createGeoController();
+  late final Future<void> _initFuture;
+  String? _controllerGeoUnitId;
+  int? _apiGeoUnitId;
+  bool _isGeoUnitMismatch = false;
+  bool _isTargetGeoLocked = false;
 
   EventMasterBAL? event;
 
@@ -54,10 +62,10 @@ class _EventDetailsState extends State<EventDetails> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) => initData());
+    _initFuture = initData();
     int? eventID = widget.eventId;
-    if (eventID! > 0) {
-      getEventDetails(widget.eventId);
+    if (eventID != null && eventID > 0) {
+      getEventDetails(eventID);
     } else {
       if (!mounted) return;
       setState(() {
@@ -72,12 +80,11 @@ class _EventDetailsState extends State<EventDetails> {
   Future<void> initData() async {
     final dm = await MyAppGlobals.getLevelLDB();
 
-    final controller = context.read<GeoHierarchyController>();
-
-    await controller.initialize(dm);
+    await _controller.initialize(dm);
+    _controllerGeoUnitId = _controller.deepestSelectedGeoUnitId;
 
     populateDropdown();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   void populateDropdown() async {
@@ -103,8 +110,6 @@ class _EventDetailsState extends State<EventDetails> {
   }
 
   void getEventDetails(int? theId) async {
-    final controller = context.read<GeoHierarchyController>();
-
     setState(() {
       _isfetingData = true;
     });
@@ -113,6 +118,13 @@ class _EventDetailsState extends State<EventDetails> {
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
     } else {
       var dataList = await Statics.getEventList(eventID: theId, fromDate: null, toDate: null, searchPattern: null);
+      if (!mounted) return;
+      if (dataList.isEmpty) {
+        setState(() {
+          _isfetingData = false;
+        });
+        return;
+      }
       var data = EventMasterBAL(
           dataList[0].eventID,
           dataList[0].praantID,
@@ -130,14 +142,28 @@ class _EventDetailsState extends State<EventDetails> {
           dataList[0].preparationDetail,
           dataList[0].venue);
 
-      if (!mounted) return;
       event = data;
 
-      if (data.geoUnitID != null && data.geoUnitID != 0) {
-        final _trail = await controller.getTrailFromGeoUnitId(data.geoUnitID!.toString());
+      await _initFuture;
+      if (!mounted) return;
 
-        if (_trail != null) await controller.setHierarchyFromTrail(trail: _trail, setMahanagar: false);
+      _apiGeoUnitId = data.geoUnitID;
+      final String? apiGeoIdStr = (data.geoUnitID != null && data.geoUnitID != 0) ? data.geoUnitID.toString() : null;
+      final bool isGeoMismatch = (widget.isSharing == true) && widget.viewType != "ViewMenu" && apiGeoIdStr != _controllerGeoUnitId;
+
+      if (data.geoUnitID != null && data.geoUnitID != 0) {
+        final _trail = await _controller.getTrailFromGeoUnitId(data.geoUnitID!.toString());
+
+        if (_trail != null) await _controller.setHierarchyFromTrail(trail: _trail, setMahanagar: false);
       }
+
+      if (!mounted) return;
+      _isGeoUnitMismatch = isGeoMismatch;
+      _isTargetGeoLocked = isGeoMismatch;
+      debugPrint("Printing the _isSharing >>>>>>>>>> $_isGeoUnitMismatch $_isTargetGeoLocked");
+      debugPrint("Printing the _isSharing >>>>>>>>>> ${widget.isSharing}");
+      debugPrint("Printing the _isSharing >>>>>>>>>> ${widget.viewType != "ViewMenu"}");
+      debugPrint("Printing the _isSharing >>>>>>>>>> ${apiGeoIdStr != _controllerGeoUnitId}");
 
       if (event != null) {
         setState(() {
@@ -354,7 +380,7 @@ class _EventDetailsState extends State<EventDetails> {
       "EventName": event!.eventName,
       "OwnerSwayamsevakID": _ownerID,
       "EventTypeID": event!.eventTypeID,
-      "GeoUnitID": context.read<GeoHierarchyController>().deepestSelectedGeoUnitId,
+      "GeoUnitID": _isTargetGeoLocked ? _apiGeoUnitId?.toString() : _controller.deepestSelectedGeoUnitId,
       "FromDateStr": (_fromDate != null ? DateFormat('dd-MM-yyyy').format(_fromDate!) : null),
       "ToDateStr": (_toDate != null ? DateFormat('dd-MM-yyyy').format(_toDate!) : null),
       "FromTimeStr": (_fromTime != null
@@ -598,6 +624,7 @@ class _EventDetailsState extends State<EventDetails> {
                         height: 20,
                       ),
                       Legend(legendString: 'TargetGeoUnit', fontsize: 18),
+                      if (_isGeoUnitMismatch) _buildTargetGeoUnitConfirmBanner(),
                       dropdownSection(),
 
                       ///
@@ -641,90 +668,208 @@ class _EventDetailsState extends State<EventDetails> {
     );
   }
 
-  Widget dropdownSection() {
-    return Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
-      return Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              SizedBox(
-                height: 20,
-                width: 80,
-                child: MaterialButton(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    color: Theme.of(context).primaryColor,
-                    textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
-                    onPressed: () {
-                      setState(() {});
-                      ctrl.loadHierarchyForUser();
-                    },
-                    child: Text(
-                      Statics.getLabel('clear'),
-                      style: TextStyle(fontSize: 12),
-                    )),
-              ),
-            ],
-          ),
-
-          // if (ctrl.hasItems(GeoLevel.vibhaag))
-          GeoDropdownWidget(
-            level: GeoLevel.Vibhaag,
-            title: 'Vibhaag',
-            controller: ctrl,
-          ),
-
-          if (ctrl.hasItems(GeoLevel.Bhaag))
-            GeoDropdownWidget(
-              level: GeoLevel.Bhaag,
-              title: 'Bhaag',
-              controller: ctrl,
-            ),
-
-          if (ctrl.hasItems(GeoLevel.Nagar))
-            GeoDropdownWidget(
-              level: GeoLevel.Nagar,
-              title: 'Nagar',
-              controller: ctrl,
-            ),
-
-          /// CONDITIONAL
-          if (ctrl.hasItems(GeoLevel.upnagarUpkhanda))
-            GeoDropdownWidget(
-              level: GeoLevel.upnagarUpkhanda,
-              title: 'upnagarUpkhanda',
-              controller: ctrl,
-            ),
-
-          if (ctrl.hasItems(GeoLevel.Mandal))
-            GeoDropdownWidget(
-              level: GeoLevel.Mandal,
-              title: 'Mandal',
-              controller: ctrl,
-            ),
-
-          if (ctrl.hasItems(GeoLevel.Graam))
-            GeoDropdownWidget(
-              level: GeoLevel.Graam,
-              title: 'Graam',
-              controller: ctrl,
-            ),
-
-          if (ctrl.hasItems(GeoLevel.Vasti))
-            GeoDropdownWidget(
-              level: GeoLevel.Vasti,
-              title: 'Vasti',
-              controller: ctrl,
-            ),
-
-          if (ctrl.hasItems(GeoLevel.Shaakhaa))
-            GeoDropdownWidget(
-              level: GeoLevel.Shaakhaa,
-              title: 'Shaakhaa',
-              controller: ctrl,
-            ),
-        ],
-      );
+  Future<void> _onConfirmUpdateTargetGeoUnit() async {
+    setState(() {
+      _isTargetGeoLocked = false;
+      _isfetingData = true;
     });
+    try {
+      await _controller.loadHierarchyForUser();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _onRevertTargetGeoUnit() async {
+    setState(() {
+      _isTargetGeoLocked = true;
+      _isfetingData = true;
+    });
+    try {
+      if (_apiGeoUnitId != null && _apiGeoUnitId != 0) {
+        final trail = await _controller.getTrailFromGeoUnitId(_apiGeoUnitId!.toString());
+        if (trail != null) {
+          await _controller.setHierarchyFromTrail(trail: trail, setMahanagar: false);
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
+    }
+  }
+
+  Widget _buildTargetGeoUnitConfirmBanner() {
+    if (_isTargetGeoLocked) {
+      return Container(
+        margin: const EdgeInsets.only(top: 8, bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.orange.shade50,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.orange.shade300),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lock_outline, color: Colors.orange.shade800, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    Statics.getLabel('TargetGeoUnitUpdateNote'),
+                    style: TextStyle(fontSize: 13, color: Colors.orange.shade900, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  minimumSize: const Size(0, 32),
+                ),
+                onPressed: _onConfirmUpdateTargetGeoUnit,
+                child: Text(Statics.getLabel('ConfirmationYes')),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8, bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.green.shade50,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.green.shade300),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.lock_open_outlined, color: Colors.green.shade800, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              Statics.getLabel('TargetGeoUnitUnlockedNote'),
+              style: TextStyle(fontSize: 13, color: Colors.green.shade900, fontWeight: FontWeight.w500),
+            ),
+          ),
+          TextButton(
+            onPressed: _onRevertTargetGeoUnit,
+            child: Text(Statics.getLabel('KeepOriginal')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget dropdownSection() {
+    return AbsorbPointer(
+      absorbing: _isTargetGeoLocked,
+      child: Opacity(
+        opacity: _isTargetGeoLocked ? 0.6 : 1.0,
+        child: ChangeNotifierProvider.value(
+          value: _controller,
+          child: Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
+            return Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SizedBox(
+                      height: 20,
+                      width: 80,
+                      child: MaterialButton(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          color: Theme.of(context).primaryColor,
+                          textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
+                          onPressed: () {
+                            setState(() {});
+                            ctrl.loadHierarchyForUser();
+                          },
+                          child: Text(
+                            Statics.getLabel('clear'),
+                            style: TextStyle(fontSize: 12),
+                          )),
+                    ),
+                  ],
+                ),
+
+                // if (ctrl.hasItems(GeoLevel.vibhaag))
+                GeoDropdownWidget(
+                  level: GeoLevel.Vibhaag,
+                  title: 'Vibhaag',
+                  controller: ctrl,
+                ),
+
+                if (ctrl.hasItems(GeoLevel.Bhaag))
+                  GeoDropdownWidget(
+                    level: GeoLevel.Bhaag,
+                    title: 'Bhaag',
+                    controller: ctrl,
+                  ),
+
+                if (ctrl.hasItems(GeoLevel.Nagar))
+                  GeoDropdownWidget(
+                    level: GeoLevel.Nagar,
+                    title: 'Nagar',
+                    controller: ctrl,
+                  ),
+
+                /// CONDITIONAL
+                if (ctrl.hasItems(GeoLevel.upnagarUpkhanda))
+                  GeoDropdownWidget(
+                    level: GeoLevel.upnagarUpkhanda,
+                    title: 'upnagarUpkhanda',
+                    controller: ctrl,
+                  ),
+
+                if (ctrl.hasItems(GeoLevel.Mandal))
+                  GeoDropdownWidget(
+                    level: GeoLevel.Mandal,
+                    title: 'Mandal',
+                    controller: ctrl,
+                  ),
+
+                if (ctrl.hasItems(GeoLevel.Graam))
+                  GeoDropdownWidget(
+                    level: GeoLevel.Graam,
+                    title: 'Graam',
+                    controller: ctrl,
+                  ),
+
+                if (ctrl.hasItems(GeoLevel.Vasti))
+                  GeoDropdownWidget(
+                    level: GeoLevel.Vasti,
+                    title: 'Vasti',
+                    controller: ctrl,
+                  ),
+
+                if (ctrl.hasItems(GeoLevel.Shaakhaa))
+                  GeoDropdownWidget(
+                    level: GeoLevel.Shaakhaa,
+                    title: 'Shaakhaa',
+                    controller: ctrl,
+                  ),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
   }
 }
