@@ -328,7 +328,7 @@ class _EventVruttaState extends State<EventVrutta> {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          Statics.getLabel('UploadingMedia', returnKey: true) == 'UploadingMedia' ? 'Uploading...' : Statics.getLabel('UploadingMedia'),
+                          Statics.getLabel('UploadingMedia', returnKey: true),
                           style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
                         ),
                       ],
@@ -395,7 +395,7 @@ class _EventVruttaState extends State<EventVrutta> {
                             }
                           }
                         },
-                  child: Text(Statics.getLabel('Save', returnKey: true)),
+                  child: Text(Statics.getLabel('Submit', returnKey: true)),
                 ),
               ],
             );
@@ -470,9 +470,7 @@ class _EventVruttaState extends State<EventVrutta> {
 
       if (result.success) {
         setState(() {
-          _mediaFiles.removeWhere((item) =>
-              (item.pkid != null && media.pkid != null && item.pkid == media.pkid) ||
-              (item.filepathname != null && item.filepathname == media.filepathname));
+          _mediaFiles.removeWhere((item) => (item.pkid != null && media.pkid != null && item.pkid == media.pkid) || (item.filepathname != null && item.filepathname == media.filepathname));
         });
         Statics.showToast(Statics.getLabel('MediaDeletedSuccess'));
         await _getVruttaList();
@@ -767,13 +765,13 @@ class _EventVruttaState extends State<EventVrutta> {
     required VoidCallback onEyeTap,
   }) {
     return Row(
+      spacing: 8,
       children: [
         Container(
           width: 9,
           height: 9,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 8),
         Expanded(
           child: Text(
             Statics.getLabel(label, returnKey: true),
@@ -792,7 +790,6 @@ class _EventVruttaState extends State<EventVrutta> {
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: color),
           ),
         ),
-        const SizedBox(width: 4),
         IconButton(
           icon: Icon(Icons.visibility_rounded, size: 18, color: _saffron),
           tooltip: 'View Members',
@@ -860,43 +857,44 @@ class _EventVruttaState extends State<EventVrutta> {
           iconColor: _saffron,
           collapsedIconColor: _saffron,
           title: Row(
+            spacing: 8,
             children: [
               Icon(icon, size: 18, color: _saffron),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   title,
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.grey.shade800),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: _warmBg,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: _gold.withOpacity(0.35), width: 1),
-                ),
-                child: Text(
-                  totalCount.toString(),
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _saffron),
-                ),
-              ),
-              const SizedBox(width: 6),
-              InkWell(
-                onTap: onViewAll,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              if (1 == 0) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: _warmBg,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: _gold.withOpacity(0.35), width: 1),
+                  ),
                   child: Text(
-                    Statics.getLabel("seeAll"),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: _saffron,
-                      decoration: TextDecoration.underline,
+                    totalCount.toString(),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: _saffron),
+                  ),
+                ),
+                InkWell(
+                  onTap: onViewAll,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    child: Text(
+                      Statics.getLabel("seeAll"),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: _saffron,
+                        decoration: TextDecoration.underline,
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ]
             ],
           ),
           children: [
@@ -1000,13 +998,13 @@ class _EventVruttaState extends State<EventVrutta> {
               ...?data.upasitHalfpresent,
               ...?data.upasitAbsent,
               // ...?data.upasitNotSure,
-              ...?data.upasitnoResponse,
+              // ...?data.upasitnoResponse,
             ];
             _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("allOnly")}", all);
           },
           children: [
             _buildCountRow(
-              label: "sadbhavReportTable8",
+              label: "Total", //"sadbhavReportTable8",
               count: upasit?.totalExpected ?? 0,
               color: _gold,
               onEyeTap: () {
@@ -1015,7 +1013,7 @@ class _EventVruttaState extends State<EventVrutta> {
                   ...?data.upasitHalfpresent,
                   ...?data.upasitAbsent,
                   // ...?data.upasitNotSure,
-                  ...?data.upasitnoResponse,
+                  // ...?data.upasitnoResponse,
                 ];
                 _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", all);
               },
@@ -1043,13 +1041,13 @@ class _EventVruttaState extends State<EventVrutta> {
               count: upasit?.totalNotSureCnt ?? data.upasitNotSure?.length ?? 0,
               color: AttendanceStatus.notSure.fgColor,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${AttendanceStatus.notSure.label}", data.upasitNotSure),
-            ),*/
+            ),
             _buildCountRow(
               label: AttendanceStatus.noResponse.label,
               count: upasit?.noResponseCnt ?? 0,
               color: Colors.grey.shade700,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${AttendanceStatus.noResponse.label}", data.upasitnoResponse),
-            ),
+            ),*/
           ],
         ),
 

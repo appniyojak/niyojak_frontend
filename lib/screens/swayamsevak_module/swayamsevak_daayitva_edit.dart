@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -133,6 +134,10 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   final _controller = createGeoController();
 
   List<StaticMasterBAL>? _daayitvaFor;
+  List<StaticMasterBAL>? _daayitvashreeni;
+  List<StaticMasterBAL>? _daayitvaVayogat;
+  StaticMasterBAL? _selectedDaayitvashreeni;
+  StaticMasterBAL? _selectedDaayitvaVayogat;
   List<LevelMasterBAL>? _level;
   List<LevelMasterBAL>? _allLevels;
   List<AayaamMasterBAL>? _aayam;
@@ -217,7 +222,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     } else {
       if (!mounted) return;
       setState(() {
-        swDaayitva = new SwayamsevakDaayitvaBAL(int.parse(widget.swId), 1, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
+        swDaayitva = new SwayamsevakDaayitvaBAL(int.parse(widget.swId), 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
       });
       populateAreaDetails();
     }
@@ -251,6 +256,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
   populateDropdown({int? userLevelId}) async {
     var data = await Statics.getStaticLDB("DaayitvaFor");
+    var datanew1 = await Statics.getStaticLDB("Daayitvashreeni");
+    var datanew2 = await Statics.getStaticLDB("DaayitvaVayogat");
     var data2 = await Statics.getLevelLDB();
     var data3 = await Statics.getAayamLDB();
     var data4 = await Statics.getGatividhiLDB();
@@ -260,6 +267,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     if (!mounted) return;
 
     data2.removeWhere((e) => e.levelID == 5);
+    data4.forEach((e) => log(jsonEncode(e.toJson())));
     _allLevels = List.from(data2);
 
     final _data2 = getFilteredLevels(data2, userLevelId: userLevelId);
@@ -270,6 +278,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
       _aayam = data3;
       _gatividhi = data4;
       _sanghaPreritSanstha = data5;
+      _daayitvashreeni = datanew1;
+      _daayitvaVayogat = datanew2;
     });
   }
 
@@ -287,6 +297,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   //////////////////////////////////////////////////////////////////////////////////////
 
   Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     if (_isLevelRestricted) {
       Statics.showToast(Statics.getLabel("daayitvaRestrictedMessage"));
       return;
@@ -342,10 +353,10 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     if (!isConnected) {
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
     } else {
-      print("$swayamsevakID :--- swayamsevakID, $daayitvaForID :- daayitvaForID , $daayitvaForCode :-- daayitvaForCode, $dataID :-- dataID");
+      log("$swayamsevakID :--- swayamsevakID, $daayitvaForID :- daayitvaForID , $daayitvaForCode :-- daayitvaForCode, $dataID :-- dataID");
       var data = await SwayamsevakProvider().getSwayamSevakDaayitva(swayamsevakID, daayitvaForID, daayitvaForCode, dataID);
       var data1 = await Statics.getStaticLDB("DaayitvaFor");
-      await populateDropdown();
+      // await populateDropdown();
 
       log(jsonEncode(data.toJson()));
 
@@ -381,7 +392,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
           _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
 
-          _preritSansthaValue = swDaayitva!.sanghaPreritSansthaaID.toString();
+          _preritSansthaValue = swDaayitva?.sanghaPreritSansthaaID?.toString();
 
           _gatividhiValue = swDaayitva!.gatividhiID == null ? null : swDaayitva!.gatividhiID.toString();
           _aayaamValue = swDaayitva!.aayaamID == null ? null : swDaayitva!.aayaamID.toString();
@@ -400,6 +411,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
           _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
           _selectedLevelId = swDaayitva?.levelID;
+
+          _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
+          _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
         });
         await populateAreaDetails();
         if (_isLevelRestricted) {
@@ -457,7 +471,9 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
               : null,
       "IsCurrent": _isCurrent,
       "AreaOfOperationIDs": areaOfOperationIDs,
-      "ModifiedBy": Statics.userDetails["userID"].toString()
+      "ModifiedBy": Statics.userDetails["userID"].toString(),
+      "Daayitvashreeni": _selectedDaayitvashreeni?.staticID,
+      "DaayitvaVayogat": _selectedDaayitvaVayogat?.staticID,
     });
     print(inputData);
 // print("swDaayitva?.levelID :--- ${swDaayitva?.levelID}");
@@ -574,6 +590,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                   value: _daayitvaForValue == null ? null : _daayitvaForValue,
                                   items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
                                   onChanged: (value) async {
+                                    log("Selected _daayitvaFor value >>>>> ${value?.toJson()}");
                                     setState(() {
                                       _daayitvaForValue = value;
 
@@ -581,6 +598,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                       _daayitvaController.clear();
                                       _daayitvaValue = "";
                                       _selectedDaayitvaID = "";
+                                      _selectedDaayitvashreeni = null;
+                                      _selectedDaayitvaVayogat = null;
                                     });
                                     await populateDaayitva(
                                       value == null || value!.code == "SanghaPreritSansthaa" || value!.code == "OtherSocialOrganization" ? "" : value!.staticID.toString(),
@@ -645,6 +664,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                         onChanged: (value) {
                                           setState(() {
                                             _gatividhiValue = value;
+                                            _selectedDaayitvashreeni = null;
+                                            _selectedDaayitvaVayogat = null;
                                           });
                                         },
                                         validator: (value) {
@@ -721,6 +742,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             setState(() {
                                               _selectedGeoUnitId = null;
                                               _levelValue = value;
+                                              _selectedLevelId = value;
                                               if (value != null && value > 8 && value < 12)
                                                 populateGeoUnits(value);
                                               else
@@ -847,6 +869,49 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                           ),
                                         ],
                                       ),
+                                      if (_daayitvaForValue!.code == "Sangha" && (_levelValue ?? 0) > 3) ...[
+                                        SizedBox(height: 12),
+                                        DropdownButtonFormField<StaticMasterBAL>(
+                                          decoration: InputDecoration(labelText: Statics.getLabel('Daayitvashreeni')),
+                                          isExpanded: true,
+                                          value: _selectedDaayitvashreeni,
+                                          items: _daayitvashreeni!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                          onChanged: (value) async {
+                                            setState(() {
+                                              _selectedDaayitvashreeni = value;
+                                            });
+                                          },
+                                          validator: (value) {
+                                            if (value == null) return (Statics.getLabel('DaayitvashreeniValidationMessage'));
+                                            return null;
+                                          },
+                                          onSaved: (value) {
+                                            swDaayitva!.daayitvashreeni = value!.staticID;
+                                            print("field SelectDaayitvashreeni :--${value.staticID}");
+                                          },
+                                        ),
+                                        SizedBox(height: 12),
+                                        DropdownButtonFormField<StaticMasterBAL>(
+                                          decoration: InputDecoration(labelText: Statics.getLabel('DaayitvaVayogat')),
+                                          isExpanded: true,
+                                          value: _selectedDaayitvaVayogat,
+                                          items: _daayitvaVayogat!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
+                                          onChanged: (value) async {
+                                            setState(() {
+                                              _selectedDaayitvaVayogat = value;
+                                            });
+                                          },
+                                          validator: (value) {
+                                            if (value == null) return (Statics.getLabel('DaayitvaVayogatValidationMessage'));
+                                            return null;
+                                          },
+                                          onSaved: (value) {
+                                            swDaayitva!.daayitvaVayogat = value!.staticID;
+                                            print("field SelectDaayitvaVayogat :--${value.staticID}");
+                                          },
+                                        ),
+                                        SizedBox(height: 12),
+                                      ]
                                     ],
                                   ),
                               // if (_daayitvaForValue != null)
@@ -1364,7 +1429,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.Vibhaag,
                   title: 'Vibhaag',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 8;
+                  }),
                 ),
 
               if (_levelValue != null && ((_levelValue ?? 0) < 8 || (_levelValue ?? 0) > 12) && ctrl.hasItems(GeoLevel.Bhaag))
@@ -1372,7 +1441,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.Bhaag,
                   title: 'Bhaag',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 7;
+                  }),
                 ),
 
               if (_levelValue != null && ((_levelValue ?? 0) < 7 || (_levelValue ?? 0) > 12) && ctrl.hasItems(GeoLevel.Nagar))
@@ -1380,7 +1453,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.Nagar,
                   title: 'Nagar',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 6;
+                  }),
                 ),
 
               /// CONDITIONAL
@@ -1389,7 +1466,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.upnagarUpkhanda,
                   title: 'upnagarUpkhanda',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 13;
+                  }),
                 ),
 
               if (_levelValue != null && (_levelValue ?? 0) < 5 && ctrl.hasItems(GeoLevel.Mandal))
@@ -1397,7 +1478,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.Mandal,
                   title: 'Mandal',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 4;
+                  }),
                 ),
 
               if (_levelValue != null && (_levelValue ?? 0) < 4 && ctrl.hasItems(GeoLevel.Graam))
@@ -1405,7 +1490,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.Graam,
                   title: 'Graam',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 3;
+                  }),
                 ),
 
               if (_levelValue != null && (_levelValue ?? 0) < 3 && ctrl.hasItems(GeoLevel.Vasti))
@@ -1413,7 +1502,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.Vasti,
                   title: 'Vasti',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 2;
+                  }),
                 ),
 
               if (_levelValue != null && (_levelValue ?? 0) < 2 && ctrl.hasItems(GeoLevel.Shaakhaa))
@@ -1421,7 +1514,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                   level: GeoLevel.Shaakhaa,
                   title: 'Shaakhaa',
                   controller: ctrl,
-                  onChanged: (v) => setState(() => swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString())),
+                  onChanged: (v) => setState(() {
+                    swDaayitva?.daayitvaGeoUnitID = int.tryParse(v.toString());
+                    _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID.toString() ?? '';
+                    _selectedLevelId = 1;
+                  }),
                 ),
             ],
           ),

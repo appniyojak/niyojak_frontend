@@ -1,15 +1,14 @@
 import 'dart:convert';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
-import '../../widgets/legend.dart';
 
+import '../../helpers/static_data.dart' as Statics;
 import '../../providers/bals.dart';
 import '../../providers/swayamsevak_provider.dart';
-import '../../helpers/static_data.dart' as Statics;
+import '../../widgets/legend.dart';
 
 class SwayamsevakDaayitva extends StatefulWidget {
   var swId;
@@ -65,7 +64,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
     } else {
       if (!mounted) return;
       setState(() {
-        swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
+        swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
       });
     }
   }
@@ -204,7 +203,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
       _daayitvaController.text = _startYearCtrl.text = "";
       _isExpanded = _isRelieved = false;
       int swID = int.parse(widget.swId);
-      swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
+      swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
     });
   }
 
