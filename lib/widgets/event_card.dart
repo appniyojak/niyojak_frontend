@@ -40,7 +40,7 @@ extension RsvpStatusVars on RsvpStatus {
       case RsvpStatus.half:
         return 2;
       case RsvpStatus.notSure:
-        return 4;
+        return 3;
     }
   }
 }

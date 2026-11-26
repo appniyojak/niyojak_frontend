@@ -994,9 +994,11 @@ class _EventVruttaState extends State<EventVrutta> {
           initiallyExpanded: false,
           onViewAll: () {
             final all = [
+              ...?data.upasitExpected,
               ...?data.upasitPresent,
               ...?data.upasitHalfpresent,
               ...?data.upasitAbsent,
+              ...?data.upasitNew,
               // ...?data.upasitNotSure,
               // ...?data.upasitnoResponse,
             ];
@@ -1009,14 +1011,22 @@ class _EventVruttaState extends State<EventVrutta> {
               color: _gold,
               onEyeTap: () {
                 final all = [
-                  ...?data.upasitPresent,
-                  ...?data.upasitHalfpresent,
-                  ...?data.upasitAbsent,
+                  ...?data.upasitNew,
+                  ...?data.upasitExpected,
+                  // ...?data.upasitPresent,
+                  // ...?data.upasitHalfpresent,
+                  // ...?data.upasitAbsent,
                   // ...?data.upasitNotSure,
                   // ...?data.upasitnoResponse,
                 ];
                 _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", all);
               },
+            ),
+            _buildCountRow(
+              label: AttendanceStatus.expected.label,
+              count: upasit?.totalExpected ?? 0,
+              color: Colors.grey.shade700,
+              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.expected.label}", data.upasitExpected),
             ),
             _buildCountRow(
               label: AttendanceStatus.present.label,
