@@ -858,11 +858,13 @@ class _EventCardState extends State<EventCard> {
         runSpacing: 6,
         children: [
           _buildStatPill('👥', '${eventItem.apekshitCnt ?? 0} ${Statics.getLabel("Apekshit")}', Colors.purple.shade700),
-          _buildStatPill('✅', '${eventFuture ? (eventItem.presentCnt ?? 0) : (eventItem.uppresentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Apekshit2" : "Present")}', Colors.green.shade700),
-          _buildStatPill('❌', '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Absent2" : "Absent")}', Colors.red.shade700),
+          _buildStatPill(
+              '✅', '${eventFuture ? (eventItem.presentCnt ?? 0) : (eventItem.uppresentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Apekshit2" : "AttendancePresent")}', Colors.green.shade700),
           _buildStatPill('⏳', '${eventFuture ? (eventItem.halfCnt ?? 0) : (eventItem.uphalftimeCnt ?? 0)} ${Statics.getLabel("AttendanceHalf")}', const Color(0xFFB76E00)),
+          _buildStatPill('❌', '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Absent2" : "AttendanceAbsent")}', Colors.red.shade700),
           if (eventFuture) _buildStatPill('❓', '${eventItem.notSureCnt ?? 0} ${Statics.getLabel("AttendanceNotSureShort", returnKey: true)}', const Color(0xFF1565C0)),
-          if (!eventFuture) _buildStatPill('⭐', '${eventItem.upisneewCnt ?? 0} ${Statics.getLabel("NewLabel2", returnKey: true)}', const Color(0xFF1565C0)),
+          if (eventFuture) _buildStatPill('❗', '${eventItem.noResponseCnt ?? 0} ${Statics.getLabel("AttendanceNoResponse", returnKey: true)}', const Color(0xFF5E6265)),
+          // if (!eventFuture) _buildStatPill('⭐', '${eventItem.upisneewCnt ?? 0} ${Statics.getLabel("NewLabel2", returnKey: true)}', const Color(0xFF1565C0)),
         ],
       ),
     );
