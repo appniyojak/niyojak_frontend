@@ -733,11 +733,13 @@ class _EventCardState extends State<EventCard> {
                 if ((isOwner || !_isEventCompleted || (_selectedRsvp ?? _rsvpStatusFromCode(eventItem.pStatus)) != null) && !isanya)
                   Padding(
                     padding: const EdgeInsets.only(right: 14),
-                    child: (isOwner)
-                        ? _buildStatsRow()
-                        : eventItem.enableattendence == 1
-                            ? _buildAttendSection()
-                            : _buildRsvpSection(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        eventItem.enableattendence == 1 ? _buildAttendSection() : _buildRsvpSection(),
+                        if (isOwner) _buildStatsRow(),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -844,7 +846,7 @@ class _EventCardState extends State<EventCard> {
   // .stats — expected / present / half / not sure / absent pills, shown when isOwner == true.
   Widget _buildStatsRow() {
     final eventItem = widget.eventItem;
-    final eventFuture = eventItem.enableattendence == 0;
+    final eventFuture = widget.tabIndex == 0;
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.only(top: 10),
@@ -855,10 +857,9 @@ class _EventCardState extends State<EventCard> {
         spacing: 12,
         runSpacing: 6,
         children: [
-          _buildStatPill('👥', '${eventItem.apekshitCnt ?? 0} ${Statics.getLabel("Apekshit2")}', Colors.purple.shade700),
-          if (!eventFuture) _buildStatPill('✅', '${eventItem.uppresentCnt ?? 0} ${Statics.getLabel("Present")}', Colors.green.shade700),
-          _buildStatPill(
-              '❌', '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${eventFuture ? Statics.getLabel("Absent2") : Statics.getLabel("Absent")}', Colors.red.shade700),
+          _buildStatPill('👥', '${eventItem.apekshitCnt ?? 0} ${Statics.getLabel("Apekshit")}', Colors.purple.shade700),
+          _buildStatPill('✅', '${eventFuture ? (eventItem.presentCnt ?? 0) : (eventItem.uppresentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Apekshit2" : "Present")}', Colors.green.shade700),
+          _buildStatPill('❌', '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Absent2" : "Absent")}', Colors.red.shade700),
           _buildStatPill('⏳', '${eventFuture ? (eventItem.halfCnt ?? 0) : (eventItem.uphalftimeCnt ?? 0)} ${Statics.getLabel("AttendanceHalf")}', const Color(0xFFB76E00)),
           if (eventFuture) _buildStatPill('❓', '${eventItem.notSureCnt ?? 0} ${Statics.getLabel("AttendanceNotSureShort", returnKey: true)}', const Color(0xFF1565C0)),
           if (!eventFuture) _buildStatPill('⭐', '${eventItem.upisneewCnt ?? 0} ${Statics.getLabel("NewLabel2", returnKey: true)}', const Color(0xFF1565C0)),
@@ -1020,12 +1021,17 @@ class _EventCardState extends State<EventCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            Statics.getLabel('RsvpQuestion') ?? 'तुम्ही येणार का?',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  Statics.getLabel('RsvpQuestion') ?? 'तुम्ही येणार का?',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
+                ),
+              ),
+              _buildRsvpControl(),
+            ],
           ),
-          const SizedBox(height: 8),
-          _buildRsvpControl(),
           if (showReason) ...[
             SizedBox(height: 10),
             TextField(
@@ -1149,12 +1155,17 @@ class _EventCardState extends State<EventCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            Statics.getLabel('AttendQuestion') ?? 'तुम्ही येणार का?',
-            style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  Statics.getLabel('AttendQuestion') ?? 'तुम्ही येणार का?',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
+                ),
+              ),
+              _buildRsvpControl(),
+            ],
           ),
-          const SizedBox(height: 8),
-          _buildRsvpControl(),
           if (showReason) ...[
             SizedBox(height: 10),
             TextField(

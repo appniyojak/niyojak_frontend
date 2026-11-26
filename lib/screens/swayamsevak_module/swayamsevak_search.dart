@@ -2981,7 +2981,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                         // Legend(
                         //     legendString: 'searchSwayamsevakScreenBanner',
                         //     fontsize: 20),
-                        DropdownButtonFormField(
+                        /*DropdownButtonFormField(
                           decoration: InputDecoration(labelText: Statics.getLabel('SortingOn')),
                           isExpanded: true,
                           value: _sortingOnValue == "" ? null : _sortingOnValue,
@@ -2991,7 +2991,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                               _sortingOnValue = value!;
                             });
                           },
-                        ),
+                        ),*/
                         SizedBox(
                           height: 30,
                         ),
