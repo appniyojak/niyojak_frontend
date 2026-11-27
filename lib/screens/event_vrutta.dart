@@ -1006,27 +1006,16 @@ class _EventVruttaState extends State<EventVrutta> {
           },
           children: [
             _buildCountRow(
-              label: "Total", //"sadbhavReportTable8",
-              count: upasit?.totalExpected ?? 0,
-              color: _gold,
-              onEyeTap: () {
-                final all = [
-                  ...?data.upasitNew,
-                  ...?data.upasitExpected,
-                  // ...?data.upasitPresent,
-                  // ...?data.upasitHalfpresent,
-                  // ...?data.upasitAbsent,
-                  // ...?data.upasitNotSure,
-                  // ...?data.upasitnoResponse,
-                ];
-                _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", all);
-              },
-            ),
-            _buildCountRow(
-              label: AttendanceStatus.expected.label,
+              label: "sadbhavReportTable7", //AttendanceStatus.expected.label,
               count: upasit?.totalExpected ?? 0,
               color: Colors.grey.shade700,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.expected.label}", data.upasitExpected),
+            ),
+            _buildCountRow(
+              label: "Total",
+              count: upasit?.totalUpasthitCnt ?? 0,
+              color: _gold,
+              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", data.totalUpasthitname),
             ),
             _buildCountRow(
               label: AttendanceStatus.present.label,
@@ -1045,6 +1034,12 @@ class _EventVruttaState extends State<EventVrutta> {
               count: upasit?.totalAbsentCnt ?? 0,
               color: Colors.red.shade700,
               onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${AttendanceStatus.absent.label}", data.upasitAbsent),
+            ),
+            _buildCountRow(
+              label: "NewLabel2",
+              count: upasit?.totalNewJoinedCnt ?? 0,
+              color: Colors.blue.shade700,
+              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("NewLabel2")}", data.upasitNew),
             ),
             /*_buildCountRow(
               label: AttendanceStatus.notSure.label,

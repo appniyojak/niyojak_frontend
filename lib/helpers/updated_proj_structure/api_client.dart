@@ -160,7 +160,7 @@ class ApiClient {
       _dio.interceptors.add(LogInterceptor(
         requestHeader: false,
         requestBody: true,
-        responseBody: true,
+        responseBody: false,
         responseHeader: false,
       ));
     }

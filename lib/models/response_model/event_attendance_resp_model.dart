@@ -152,7 +152,6 @@ class AttendanceSwayamsevak {
       case 0:
         return AttendanceStatus.absent.label;
       case 3:
-      case 4:
         return AttendanceStatus.notSure.label;
       default:
         return AttendanceStatus.noResponse.label;

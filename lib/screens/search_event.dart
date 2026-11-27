@@ -29,8 +29,7 @@ enum EventSortOption {
   othersFirst,
 }
 
-DateTime? parseEventStartDate(EventMaster e) {
-  final candidates = [e.fromDateStr, e.eventDateStr, e.fromDate, e.eventDate];
+DateTime? _parseDateCandidates(List<String?> candidates) {
   for (final raw in candidates) {
     if (raw == null || raw.trim().isEmpty) continue;
     final s = raw.trim();
@@ -45,20 +44,69 @@ DateTime? parseEventStartDate(EventMaster e) {
   return null;
 }
 
+DateTime? parseEventStartDate(EventMaster e) => _parseDateCandidates([e.fromDateStr, e.eventDateStr, e.fromDate, e.eventDate]);
+
+DateTime? parseEventEndDate(EventMaster e) => _parseDateCandidates([e.toDateStr, e.toDate, e.eventDateStr, e.fromDateStr, e.eventDate, e.fromDate]);
+
+TimeOfDay? _parseEventTime(String? rawTime) {
+  if (rawTime == null || rawTime.trim().isEmpty) return null;
+  final match = RegExp(
+    r'^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$',
+    caseSensitive: false,
+  ).firstMatch(rawTime.trim());
+  if (match == null) return null;
+
+  var hour = int.tryParse(match.group(1)!);
+  final minute = int.tryParse(match.group(2)!);
+  final meridiem = match.group(3)?.toUpperCase();
+  if (hour == null || minute == null || minute < 0 || minute > 59) return null;
+
+  if (meridiem != null) {
+    if (hour < 1 || hour > 12) return null;
+    if (meridiem == 'AM') {
+      if (hour == 12) hour = 0;
+    } else {
+      if (hour != 12) hour += 12;
+    }
+  } else if (hour < 0 || hour > 23) {
+    return null;
+  }
+
+  return TimeOfDay(hour: hour, minute: minute);
+}
+
+DateTime? parseEventDateTime(EventMaster e, {bool useEndDateTime = false}) {
+  final date = useEndDateTime ? parseEventEndDate(e) : parseEventStartDate(e);
+  if (date == null) return null;
+  final time = _parseEventTime(useEndDateTime ? e.toTimeStr : e.fromTimeStr);
+  if (time == null) return date;
+  return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+}
+
+int _compareSecondary(EventMaster a, EventMaster b) {
+  final nameCmp = (a.eventName ?? '').trim().toLowerCase().compareTo((b.eventName ?? '').trim().toLowerCase());
+  if (nameCmp != 0) return nameCmp;
+  return (a.eventID ?? 0).compareTo(b.eventID ?? 0);
+}
+
 List<EventMaster> sortEvents({
   required List<EventMaster> source,
   required String currentUserId,
   EventSortOption sortOption = EventSortOption.dateAsc,
+  int tabIndex = 0,
 }) {
   final list = List<EventMaster>.from(source);
+  final useEndDateTime = tabIndex == 2;
 
   int compareDates(EventMaster a, EventMaster b, {bool descending = false}) {
-    final da = parseEventStartDate(a);
-    final db = parseEventStartDate(b);
-    if (da == null && db == null) return 0;
+    final da = parseEventDateTime(a, useEndDateTime: useEndDateTime);
+    final db = parseEventDateTime(b, useEndDateTime: useEndDateTime);
+    if (da == null && db == null) return _compareSecondary(a, b);
     if (da == null) return 1;
     if (db == null) return -1;
-    return descending ? db.compareTo(da) : da.compareTo(db);
+    final cmp = descending ? db.compareTo(da) : da.compareTo(db);
+    if (cmp != 0) return cmp;
+    return _compareSecondary(a, b);
   }
 
   list.sort((a, b) {
@@ -96,7 +144,7 @@ class EventMonthGroup {
   });
 }
 
-List<EventMonthGroup> groupEventsByMonth(List<EventMaster> events) {
+List<EventMonthGroup> groupEventsByMonth(List<EventMaster> events, {bool useEndDate = false}) {
   final Map<String, EventMonthGroup> groups = {};
 
   for (final event in events) {
@@ -105,7 +153,7 @@ List<EventMonthGroup> groupEventsByMonth(List<EventMaster> events) {
 
     // Fallback if API hasn't set DisplayMonthYear / MonthYear on some records
     if (my.isEmpty || dmy.isEmpty) {
-      final date = parseEventStartDate(event);
+      final date = useEndDate ? parseEventEndDate(event) : parseEventStartDate(event);
       if (date != null) {
         if (my.isEmpty) {
           my = '${date.year}-${date.month.toString().padLeft(2, '0')}';
@@ -464,12 +512,13 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
 
   String get _currentUserId => Statics.userDetails['userID']?.toString() ?? '';
 
-  List<EventMaster>? _getSortedList(List<EventMaster>? raw) {
+  List<EventMaster>? _getSortedList(List<EventMaster>? raw, {int tabIndex = 0}) {
     if (raw == null) return null;
     return sortEvents(
       source: raw,
       currentUserId: _currentUserId,
       sortOption: _sortOption,
+      tabIndex: tabIndex,
     );
   }
 
@@ -722,9 +771,9 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       if (mounted) Navigator.of(context, rootNavigator: true).pop();
     }
 
-    final upcoming = _getSortedList(_upcomingList) ?? [];
-    final ongoing = _getSortedList(_ongoingList) ?? [];
-    final past = _getSortedList(_pastList) ?? [];
+    final upcoming = _getSortedList(_upcomingList, tabIndex: 0) ?? [];
+    final ongoing = _getSortedList(_ongoingList, tabIndex: 1) ?? [];
+    final past = _getSortedList(_pastList, tabIndex: 2) ?? [];
     final total = upcoming.length + ongoing.length + past.length;
 
     if (total == 0) {
@@ -1658,9 +1707,9 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
   }
 
   Widget _buildResultsTab() {
-    final upcoming = _getSortedList(_upcomingList);
-    final ongoing = _getSortedList(_ongoingList);
-    final past = _getSortedList(_pastList);
+    final upcoming = _getSortedList(_upcomingList, tabIndex: 0);
+    final ongoing = _getSortedList(_ongoingList, tabIndex: 1);
+    final past = _getSortedList(_pastList, tabIndex: 2);
 
     return Column(
       children: <Widget>[
@@ -1787,7 +1836,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       );
     }
 
-    final groups = groupEventsByMonth(list);
+    final groups = groupEventsByMonth(list, useEndDate: tabIndex == 2);
 
     return RefreshIndicator(
       color: const Color(0xFF9C2AA0),

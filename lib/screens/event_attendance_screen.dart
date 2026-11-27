@@ -796,10 +796,10 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
               ),
               Expanded(
                 child: _buildStatCard(
-                  status: AttendanceStatus.present,
-                  count: _totalPresent,
-                  label: AttendanceStatus.present.label,
-                  icon: AttendanceStatus.present.icon,
+                  status: AttendanceStatus.isnew,
+                  count: _totalisnewCnt,
+                  label: AttendanceStatus.isnew.label,
+                  icon: AttendanceStatus.isnew.icon,
                 ),
               ),
             ],
@@ -808,6 +808,14 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
           Row(
             spacing: 10,
             children: [
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.present,
+                  count: _totalPresent,
+                  label: AttendanceStatus.present.label,
+                  icon: AttendanceStatus.present.icon,
+                ),
+              ),
               Expanded(
                 child: _buildStatCard(
                   status: AttendanceStatus.half,
@@ -816,14 +824,6 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   icon: AttendanceStatus.half.icon,
                 ),
               ),
-              Expanded(
-                child: _buildStatCard(
-                  status: AttendanceStatus.absent,
-                  count: _totalAbsent,
-                  label: AttendanceStatus.absent.label,
-                  icon: AttendanceStatus.absent.icon,
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -832,18 +832,18 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
             children: [
               Expanded(
                 child: _buildStatCard(
-                  status: AttendanceStatus.noResponse,
-                  count: _totalNoResponse,
-                  label: AttendanceStatus.noResponse.label,
-                  icon: Icons.help_outline_rounded,
+                  status: AttendanceStatus.absent,
+                  count: _totalAbsent,
+                  label: AttendanceStatus.absent.label,
+                  icon: AttendanceStatus.absent.icon,
                 ),
               ),
               Expanded(
                 child: _buildStatCard(
-                  status: AttendanceStatus.isnew,
-                  count: _totalisnewCnt,
-                  label: AttendanceStatus.isnew.label,
-                  icon: AttendanceStatus.isnew.icon,
+                  status: AttendanceStatus.noResponse,
+                  count: _totalNoResponse,
+                  label: AttendanceStatus.noResponse.label,
+                  icon: Icons.help_outline_rounded,
                 ),
               ),
             ],
@@ -1089,7 +1089,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     final bool isSelected = _activeFilter == status;
     return InkWell(
       onTap: () {
-        if(status==AttendanceStatus.expected)return;
+        if (status == AttendanceStatus.expected) return;
         setState(() {
           if (_activeFilter == status) {
             _activeFilter = null;
@@ -1195,7 +1195,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: options.where((e) => e!= AttendanceStatus.expected).map((opt) {
+        children: options.where((e) => e != AttendanceStatus.expected && e != AttendanceStatus.notSure).map((opt) {
           final isSelected = _activeFilter == opt;
           final label = opt.label;
           final count = switch (opt) {

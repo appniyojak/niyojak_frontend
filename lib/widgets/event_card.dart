@@ -622,7 +622,6 @@ class _EventCardState extends State<EventCard> {
       case 2:
         return RsvpStatus.half;
       case 3:
-      case 4:
         return RsvpStatus.notSure;
       default:
         return null;
@@ -864,14 +863,14 @@ class _EventCardState extends State<EventCard> {
           _buildStatPill('❌', '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Absent2" : "AttendanceAbsent")}', Colors.red.shade700),
           if (eventFuture) _buildStatPill('❓', '${eventItem.notSureCnt ?? 0} ${Statics.getLabel("AttendanceNotSureShort", returnKey: true)}', const Color(0xFF1565C0)),
           if (eventFuture) _buildStatPill('❗', '${eventItem.noResponseCnt ?? 0} ${Statics.getLabel("AttendanceNoResponse", returnKey: true)}', const Color(0xFF5E6265)),
-          // if (!eventFuture) _buildStatPill('⭐', '${eventItem.upisneewCnt ?? 0} ${Statics.getLabel("NewLabel2", returnKey: true)}', const Color(0xFF1565C0)),
+          if (!eventFuture) _buildStatPill('⭐', '${eventItem.upisneewCnt ?? 0} ${Statics.getLabel("NewLabel2", returnKey: true)}', const Color(0xFF1565C0)),
         ],
       ),
     );
   }
 
   /// Segmented control OR a small spinner while a request is in flight.
-  Widget _buildRsvpControl() {
+  Widget _buildRsvpControl(bool rsvp) {
     if (_isUpdatingRsvp) {
       return SizedBox(
         width: 20,
@@ -879,16 +878,16 @@ class _EventCardState extends State<EventCard> {
         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.purple.shade700),
       );
     }
-    return _buildMiniSegmented();
+    return _buildMiniSegmented(rsvp);
   }
 
-  Widget _buildMiniSegmented() {
-    const options = [
+  Widget _buildMiniSegmented(bool rsvp) {
+    var options = [
       (RsvpStatus.yes, 'ConfirmationYes'),
       (RsvpStatus.no, 'ConfirmationNo'),
       (RsvpStatus.half, 'ConfirmationHalf'),
-      (RsvpStatus.notSure, 'ConfirmationNotSure'),
     ];
+    if (rsvp) options.add((RsvpStatus.notSure, 'ConfirmationNotSure'));
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -1031,7 +1030,7 @@ class _EventCardState extends State<EventCard> {
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
                 ),
               ),
-              _buildRsvpControl(),
+              _buildRsvpControl(true),
             ],
           ),
           if (showReason) ...[
@@ -1165,7 +1164,7 @@ class _EventCardState extends State<EventCard> {
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
                 ),
               ),
-              _buildRsvpControl(),
+              _buildRsvpControl(false),
             ],
           ),
           if (showReason) ...[

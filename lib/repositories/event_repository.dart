@@ -44,6 +44,7 @@ class EventRepository {
     try {
       log('[EventRepository] getEventList req: ${jsonEncode(body)}');
       final data = await _client.post(EventEndpoints.getEventListUrl, body);
+      log('[EventRepository] getEventList resp: ${jsonEncode(data)}');
       final model = EvenMasterRespModel.fromJson(data);
       return model.listEventMaster ?? [];
     } catch (e, st) {
@@ -57,6 +58,7 @@ class EventRepository {
     try {
       log('[EventRepository] getEventStatusForAll req: ${jsonEncode(inputJson)}');
       final data = await _client.post(EventEndpoints.getEventStatusForAllUrl, inputJson);
+      log('[EventRepository] getEventStatusForAll response: ${jsonEncode(data)}');
       return EvenAttendanceRespModel.fromJson(data);
     } catch (e, st) {
       log('[EventRepository] getEventStatusForAll error: $e', error: e, stackTrace: st);
@@ -216,6 +218,7 @@ class EventRepository {
         "AppUserID": Statics.userDetails["userID"],
       };
       final data = await _client.post(EventEndpoints.getEventVruttaListUrl, body);
+      log('[EventRepository] getEventVruttaList data: ${jsonEncode(data)}');
       return EventVruttaNewRespModel.fromJson(data);
     } catch (e, st) {
       log('[EventRepository] getEventVruttaList error: $e', error: e, stackTrace: st);
@@ -272,12 +275,7 @@ class EventRepository {
           statusVal == 'Success' ||
           statusVal == 'success' ||
           statusVal == true;
-      return (
-        success: isSuccess,
-        message: msg.isNotEmpty
-            ? msg
-            : (isSuccess ? 'Media deleted successfully' : 'Failed to delete media')
-      );
+      return (success: isSuccess, message: msg.isNotEmpty ? msg : (isSuccess ? 'Media deleted successfully' : 'Failed to delete media'));
     } catch (e, st) {
       log('[EventRepository] deleteEventVruttaMedia error: $e', error: e, stackTrace: st);
       return (success: false, message: e.toString());
