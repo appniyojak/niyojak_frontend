@@ -56,6 +56,7 @@ class EventMaster {
   int? absentCnt;
   int? halfCnt;
   int? notSureCnt;
+  int? noResponseCnt;
   int? uppresentCnt;
   int? upabscentCnt;
   int? uphalftimeCnt;
@@ -100,6 +101,7 @@ class EventMaster {
       this.absentCnt,
       this.halfCnt,
       this.notSureCnt,
+      this.noResponseCnt,
       this.uppresentCnt,
       this.upabscentCnt,
       this.uphalftimeCnt,
@@ -146,6 +148,7 @@ class EventMaster {
     final rawNotSureCnt =
         json['notSureCnt'] ?? json['notsureCnt'] ?? json['totalNotSureCnt'] ?? json['totalNotsureCnt'] ?? json['notSureCount'] ?? json['notsureCount'] ?? json['NotSureCnt'] ?? json['NotsureCnt'];
     notSureCnt = rawNotSureCnt is int ? rawNotSureCnt : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
+    noResponseCnt = json["noResponseCnt"] is int ? json["noResponseCnt"] : (json["noResponseCnt"] != null ? int.tryParse('${json["noResponseCnt"]}') : null);
     uppresentCnt = json["uppresentCnt"] is int ? json["uppresentCnt"] : (json["uppresentCnt"] != null ? int.tryParse('${json["uppresentCnt"]}') : null);
     upabscentCnt = json["upabscentCnt"] is int ? json["upabscentCnt"] : (json["upabscentCnt"] != null ? int.tryParse('${json["upabscentCnt"]}') : null);
     uphalftimeCnt = json["uphalftimeCnt"] is int ? json["uphalftimeCnt"] : (json["uphalftimeCnt"] != null ? int.tryParse('${json["uphalftimeCnt"]}') : null);
@@ -268,6 +271,7 @@ class EventMaster {
     data['absentCnt'] = this.absentCnt;
     data['halfCnt'] = this.halfCnt;
     data['notSureCnt'] = this.notSureCnt;
+    data['noResponseCnt'] = this.noResponseCnt;
     data['uppresentCnt'] = this.uppresentCnt;
     data['upabscentCnt'] = this.upabscentCnt;
     data['uphalftimeCnt'] = this.uphalftimeCnt;

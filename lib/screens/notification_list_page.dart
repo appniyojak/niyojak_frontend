@@ -112,8 +112,8 @@ class _NotificationListPageState extends State<NotificationListPage> {
                                   fontSize: 14,
                                   color: Colors.black54,
                                 ),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 2,
+                                // overflow: TextOverflow.ellipsis,
+                                // maxLines: 2,
                               ),
                               SizedBox(height: 8),
                               Row(

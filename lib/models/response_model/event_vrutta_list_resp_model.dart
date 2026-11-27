@@ -11,7 +11,10 @@ class EventVruttaNewRespModel {
   List<NamesModel>? apekshitNotSure;
   List<NamesModel>? apekshitnoResponse;
   List<NamesModel>? upasitAbsent;
+  List<NamesModel>? upasitNew;
   List<NamesModel>? upasitHalfpresent;
+  List<NamesModel>? upasitExpected;
+  List<NamesModel>? totalUpasthitname;
   List<NamesModel>? upasitPresent;
   List<NamesModel>? upasitNotSure;
   List<NamesModel>? upasitnoResponse;
@@ -27,7 +30,10 @@ class EventVruttaNewRespModel {
       this.apekshitnoResponse,
       this.eventdetail,
       this.upasitAbsent,
+      this.upasitNew,
       this.upasitHalfpresent,
+      this.upasitExpected,
+      this.totalUpasthitname,
       this.upasitPresent,
       this.upasitNotSure,
       this.upasitcount,
@@ -76,6 +82,12 @@ class EventVruttaNewRespModel {
         upasitAbsent!.add(new NamesModel.fromJson(v));
       });
     }
+    if (json['upasitNew'] != null) {
+      upasitNew = <NamesModel>[];
+      json['upasitNew'].forEach((v) {
+        upasitNew!.add(new NamesModel.fromJson(v));
+      });
+    }
     if (json['upasitHalfpresent'] != null) {
       upasitHalfpresent = <NamesModel>[];
       json['upasitHalfpresent'].forEach((v) {
@@ -86,6 +98,18 @@ class EventVruttaNewRespModel {
       upasitPresent = <NamesModel>[];
       json['upasitPresent'].forEach((v) {
         upasitPresent!.add(new NamesModel.fromJson(v));
+      });
+    }
+    if (json['upasitExpected'] != null) {
+      upasitExpected = <NamesModel>[];
+      json['upasitExpected'].forEach((v) {
+        upasitExpected!.add(new NamesModel.fromJson(v));
+      });
+    }
+    if (json['totalUpasthitname'] != null) {
+      totalUpasthitname = <NamesModel>[];
+      json['totalUpasthitname'].forEach((v) {
+        totalUpasthitname!.add(new NamesModel.fromJson(v));
       });
     }
     final rawUpasitNotSure = json['upasitNotSure'] ?? json['upasitnotintrested'] ?? json['upasitNotsure'] ?? json['upasitnotSure'] ?? json['upasitnotsure'];
@@ -133,11 +157,20 @@ class EventVruttaNewRespModel {
     if (this.upasitAbsent != null) {
       data['upasitAbsent'] = this.upasitAbsent!.map((v) => v.toJson()).toList();
     }
+    if (this.upasitNew != null) {
+      data['upasitNew'] = this.upasitNew!.map((v) => v.toJson()).toList();
+    }
     if (this.upasitHalfpresent != null) {
       data['upasitHalfpresent'] = this.upasitHalfpresent!.map((v) => v.toJson()).toList();
     }
     if (this.upasitPresent != null) {
       data['upasitPresent'] = this.upasitPresent!.map((v) => v.toJson()).toList();
+    }
+    if (this.upasitExpected != null) {
+      data['upasitExpected'] = this.upasitExpected!.map((v) => v.toJson()).toList();
+    }
+    if (this.totalUpasthitname != null) {
+      data['totalUpasthitname'] = this.totalUpasthitname!.map((v) => v.toJson()).toList();
     }
     if (this.upasitNotSure != null) {
       data['upasitnotintrested'] = this.upasitNotSure!.map((v) => v.toJson()).toList();
@@ -191,19 +224,32 @@ class UpasthitApekshitcount {
   int? noResponseCnt;
   int? totalAbsentCnt;
   int? totalExpected;
+  int? totalUpasthitCnt;
   int? totalHalfpresentCnt;
   int? totalPresentCnt;
   int? totalNotSureCnt;
+  int? totalNewJoinedCnt;
 
-  UpasthitApekshitcount({this.isUpasthit, this.noResponseCnt, this.totalAbsentCnt, this.totalExpected, this.totalHalfpresentCnt, this.totalPresentCnt, this.totalNotSureCnt});
+  UpasthitApekshitcount(
+      {this.isUpasthit,
+      this.noResponseCnt,
+      this.totalAbsentCnt,
+      this.totalExpected,
+      this.totalUpasthitCnt,
+      this.totalHalfpresentCnt,
+      this.totalPresentCnt,
+      this.totalNotSureCnt,
+      this.totalNewJoinedCnt});
 
   UpasthitApekshitcount.fromJson(Map<String, dynamic> json) {
     isUpasthit = json['isUpasthit'];
     noResponseCnt = json['noResponseCnt'];
     totalAbsentCnt = json['totalAbsentCnt'];
     totalExpected = json['totalExpected'];
+    totalUpasthitCnt = json['totalUpasthitCnt'];
     totalHalfpresentCnt = json['totalHalfpresentCnt'];
     totalPresentCnt = json['totalPresentCnt'];
+    totalNewJoinedCnt = json['totalNewJoinedCnt'];
     final rawNotSureCnt = json['totalNotSureCnt'] ?? json['totalnotintrestedCnt'] ?? json['totalNotsureCnt'] ?? json['notSureCnt'] ?? json['notsureCnt'];
     totalNotSureCnt = rawNotSureCnt is int ? rawNotSureCnt : (rawNotSureCnt != null ? int.tryParse('$rawNotSureCnt') : null);
   }
@@ -214,9 +260,11 @@ class UpasthitApekshitcount {
     data['noResponseCnt'] = this.noResponseCnt;
     data['totalAbsentCnt'] = this.totalAbsentCnt;
     data['totalExpected'] = this.totalExpected;
+    data['totalUpasthitCnt'] = this.totalUpasthitCnt;
     data['totalHalfpresentCnt'] = this.totalHalfpresentCnt;
     data['totalPresentCnt'] = this.totalPresentCnt;
     data['totalnotintrestedCnt'] = this.totalNotSureCnt;
+    data['totalNewJoinedCnt'] = this.totalNewJoinedCnt;
     return data;
   }
 }
@@ -306,20 +354,8 @@ class MediaFiles {
 
   factory MediaFiles.fromJson(Map<String, dynamic> json) {
     return MediaFiles(
-      pkid: int.tryParse((json['pkid'] ??
-              json['pkID'] ??
-              json['MediaPkId'] ??
-              json['mediaPkId'] ??
-              json['MediaID'] ??
-              json['mediaID'] ??
-              json['id'])
-          ?.toString() ??
-          ''),
-      filepathname: json['filepathname'] ??
-          json['filepath'] ??
-          json['filePathName'] ??
-          json['filePath'] ??
-          '',
+      pkid: int.tryParse((json['pkid'] ?? json['pkID'] ?? json['MediaPkId'] ?? json['mediaPkId'] ?? json['MediaID'] ?? json['mediaID'] ?? json['id'])?.toString() ?? ''),
+      filepathname: json['filepathname'] ?? json['filepath'] ?? json['filePathName'] ?? json['filePath'] ?? '',
     );
   }
 

@@ -10,7 +10,7 @@ import '../models/response_model/event_attendance_resp_model.dart';
 import '../models/response_model/new_search_swayamsevak_model.dart';
 
 /// Attendance status for a single swayamsevak on this event.
-enum AttendanceStatus { total, present, half, absent, notSure, noResponse, isnew }
+enum AttendanceStatus { total, expected, present, half, absent, notSure, noResponse, isnew }
 
 extension AttendanceStatusVars on AttendanceStatus {
   /// Maps to the same Status codes used by updateSwayamsevakEventStatus
@@ -21,6 +21,8 @@ extension AttendanceStatusVars on AttendanceStatus {
     switch (this) {
       case AttendanceStatus.total:
         return 10;
+      case AttendanceStatus.expected:
+        return 11;
       case AttendanceStatus.present:
         return 1;
       case AttendanceStatus.absent:
@@ -28,7 +30,7 @@ extension AttendanceStatusVars on AttendanceStatus {
       case AttendanceStatus.half:
         return 2;
       case AttendanceStatus.notSure:
-        return 4;
+        return 3;
       case AttendanceStatus.isnew:
         return 7;
       case AttendanceStatus.noResponse:
@@ -40,6 +42,8 @@ extension AttendanceStatusVars on AttendanceStatus {
     switch (this) {
       case AttendanceStatus.total:
         return Statics.getLabel('Total');
+      case AttendanceStatus.expected:
+        return Statics.getLabel('Apekshit');
       case AttendanceStatus.present:
         return Statics.getLabel('AttendancePresent');
       case AttendanceStatus.half:
@@ -60,6 +64,8 @@ extension AttendanceStatusVars on AttendanceStatus {
     switch (this) {
       case AttendanceStatus.total:
         return Statics.getLabel('Total');
+      case AttendanceStatus.expected:
+        return Statics.getLabel('Apekshit');
       case AttendanceStatus.present:
         return Statics.getLabel('AttendancePresentShort');
       case AttendanceStatus.half:
@@ -79,6 +85,8 @@ extension AttendanceStatusVars on AttendanceStatus {
     switch (this) {
       case AttendanceStatus.total:
         return const Color(0xFF651E8E);
+      case AttendanceStatus.expected:
+        return const Color(0xFF798E1E);
       case AttendanceStatus.present:
         return const Color(0xFF1E8E3E);
       case AttendanceStatus.half:
@@ -98,6 +106,8 @@ extension AttendanceStatusVars on AttendanceStatus {
     switch (this) {
       case AttendanceStatus.total:
         return const Color(0xFFEEE8F5);
+      case AttendanceStatus.expected:
+        return const Color(0xFFF2F5E8);
       case AttendanceStatus.present:
         return const Color(0xFFF5F5F5);
       case AttendanceStatus.half:
@@ -117,6 +127,8 @@ extension AttendanceStatusVars on AttendanceStatus {
     switch (this) {
       case AttendanceStatus.total:
         return const Color(0xFFEDCDFF);
+      case AttendanceStatus.expected:
+        return const Color(0xFFEEFFCD);
       case AttendanceStatus.present:
         return const Color(0xFFA5D6A7);
       case AttendanceStatus.half:
@@ -136,6 +148,8 @@ extension AttendanceStatusVars on AttendanceStatus {
     switch (this) {
       case AttendanceStatus.total:
         return Icons.group;
+      case AttendanceStatus.expected:
+        return Icons.event_available;
       case AttendanceStatus.present:
         return Icons.check_circle_rounded;
       case AttendanceStatus.half:
@@ -774,6 +788,28 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
               ),
               Expanded(
                 child: _buildStatCard(
+                  status: AttendanceStatus.expected,
+                  count: _totalExpected,
+                  label: AttendanceStatus.expected.label,
+                  icon: AttendanceStatus.expected.icon,
+                ),
+              ),
+              Expanded(
+                child: _buildStatCard(
+                  status: AttendanceStatus.isnew,
+                  count: _totalisnewCnt,
+                  label: AttendanceStatus.isnew.label,
+                  icon: AttendanceStatus.isnew.icon,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            spacing: 10,
+            children: [
+              Expanded(
+                child: _buildStatCard(
                   status: AttendanceStatus.present,
                   count: _totalPresent,
                   label: AttendanceStatus.present.label,
@@ -804,32 +840,10 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
               ),
               Expanded(
                 child: _buildStatCard(
-                  status: AttendanceStatus.notSure,
-                  count: _totalNotSure,
-                  label: AttendanceStatus.notSure.label,
-                  icon: AttendanceStatus.notSure.icon,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: _buildStatCard(
                   status: AttendanceStatus.noResponse,
                   count: _totalNoResponse,
                   label: AttendanceStatus.noResponse.label,
                   icon: Icons.help_outline_rounded,
-                ),
-              ),
-              Expanded(
-                child: _buildStatCard(
-                  status: AttendanceStatus.isnew,
-                  count: _totalisnewCnt,
-                  label: AttendanceStatus.isnew.label,
-                  icon: AttendanceStatus.isnew.icon,
                 ),
               ),
             ],
@@ -1075,6 +1089,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     final bool isSelected = _activeFilter == status;
     return InkWell(
       onTap: () {
+        if (status == AttendanceStatus.expected) return;
         setState(() {
           if (_activeFilter == status) {
             _activeFilter = null;
@@ -1180,11 +1195,12 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
-        children: options.map((opt) {
+        children: options.where((e) => e != AttendanceStatus.expected && e != AttendanceStatus.notSure).map((opt) {
           final isSelected = _activeFilter == opt;
           final label = opt.label;
           final count = switch (opt) {
             AttendanceStatus.total => _totalCnt,
+            AttendanceStatus.expected => _totalExpected,
             AttendanceStatus.present => _totalPresent,
             AttendanceStatus.half => _totalHalf,
             AttendanceStatus.absent => _totalAbsent,

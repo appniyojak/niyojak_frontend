@@ -397,11 +397,12 @@ class SwayamsevakProvider {
     var response = await http.post(Uri.parse(Statics.urlGetSwayamsevaksForAppGrid), headers: jHeaders, body: inputJson);
     var body = json.decode(response.body);
 
+    log('DATA >>>>>>>>>>>>>> ${jsonEncode(body)}');
     if (body['SwayamsevakList'] == null) {
       print('No data found');
       return [];
     } else {
-      log('getSwayamsevaks() Swayamsevaks - ' + body['SwayamsevakList'].toString());
+      // log('getSwayamsevaks() Swayamsevaks - ' + body['SwayamsevakList'].toString());
       final list = (body['SwayamsevakList'] as List);
       return list.map((e) => SwayamsevakSearchItemModel.fromJson(e as Map<String, dynamic>)).toList();
     }
