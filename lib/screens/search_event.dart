@@ -584,7 +584,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     final evtType = (_eventTypeValue != null && _eventTypeValue!.isNotEmpty) ? int.tryParse(_eventTypeValue!) : null;
 
     if (targetIsFuture != null) {
-      final list = await Statics.getEventList(
+      final _data = await Statics.getEventList(
         eventID: specificEventId == 0 ? null : specificEventId,
         searchPattern: search,
         fromDate: frmDate,
@@ -596,14 +596,15 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       );
 
       int targetTabIndex;
+      final _list = _data.listEventMaster;
       if (targetIsFuture == 2) {
-        _ongoingList = list;
+        _ongoingList = _list;
         targetTabIndex = 1;
       } else if (targetIsFuture == 0) {
-        _pastList = list;
+        _pastList = _list;
         targetTabIndex = 2;
       } else {
-        _upcomingList = list;
+        _upcomingList = _list;
         targetTabIndex = 0;
       }
 
@@ -620,7 +621,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
     }
 
     // Step 1: Check Ongoing / Current first (isfuture: 2)
-    final ongoing = await Statics.getEventList(
+    final _data = await Statics.getEventList(
       eventID: specificEventId == 0 ? null : specificEventId,
       searchPattern: search,
       fromDate: frmDate,
@@ -631,9 +632,11 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       eventtype: evtType,
     );
 
+    final ongoing = _data.listEventMaster;
+
     _ongoingList = ongoing;
 
-    if (ongoing.isNotEmpty) {
+    if (ongoing != null && ongoing.isNotEmpty) {
       // Ongoing has events! Open Ongoing tab (middle tab, index 1)
       if (mounted) {
         setState(() {
@@ -659,7 +662,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
 
       if (mounted) {
         setState(() {
-          _upcomingList = upcoming;
+          _upcomingList = upcoming.listEventMaster;
           _isSearching = false;
           _tabController2.index = 0;
         });
@@ -688,7 +691,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
       geounitid: geoId,
       eventtype: evtType,
     );
-    return list;
+    return list.listEventMaster ?? [];
   }
 
   /// Lazy loader / refresher for individual sub-tabs:
@@ -1717,7 +1720,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
         Container(
           color: Colors.white,
           child: TabBar(
-            onTap: (index) => _fetchTabEvents(index),
+            onTap: (index) => _fetchTabEvents(index, isRefresh: true),
             controller: _tabController2,
             indicatorColor: const Color(0xFF9C2AA0),
             indicatorWeight: 3,

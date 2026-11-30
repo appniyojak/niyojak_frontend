@@ -2,12 +2,19 @@ import 'package:intl/intl.dart';
 
 class EvenMasterRespModel {
   List<EventMaster>? listEventMaster;
+  List<Datafiles>? eventFiles;
   String? message;
   String? status;
 
-  EvenMasterRespModel({this.listEventMaster, this.message, this.status});
+  EvenMasterRespModel({this.listEventMaster, this.eventFiles, this.message, this.status});
 
   EvenMasterRespModel.fromJson(Map<String, dynamic> json) {
+    if (json['EventFiles'] != null) {
+      eventFiles = <Datafiles>[];
+      json['EventFiles'].forEach((v) {
+        eventFiles!.add(new Datafiles.fromJson(v));
+      });
+    }
     if (json['ListEventMaster'] != null) {
       listEventMaster = <EventMaster>[];
       json['ListEventMaster'].forEach((v) {
@@ -20,6 +27,9 @@ class EvenMasterRespModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
+    if (this.eventFiles != null) {
+      data['EventFiles'] = this.eventFiles!.map((v) => v.toJson()).toList();
+    }
     if (this.listEventMaster != null) {
       data['ListEventMaster'] = this.listEventMaster!.map((v) => v.toJson()).toList();
     }
@@ -74,50 +84,51 @@ class EventMaster {
   String? displayMonthYear;
   String? monthYear;
 
-  EventMaster(
-      {this.description,
-      this.eventDate,
-      this.eventDateStr,
-      this.eventID,
-      this.eventName,
-      this.eventTypeCode,
-      this.eventTypeID,
-      this.fromDate,
-      this.fromDateStr,
-      this.fromTimeStr,
-      this.geoUnitID,
-      this.geoUnitName,
-      this.ownerSwayamsevakID,
-      this.ownerSwayamsevakMobileNumber,
-      this.ownerSwayamsevakName,
-      this.praantID,
-      this.preparationDetail,
-      this.toDate,
-      this.toDateStr,
-      this.toTimeStr,
-      this.venue,
-      this.apekshitCnt,
-      this.presentCnt,
-      this.absentCnt,
-      this.halfCnt,
-      this.notSureCnt,
-      this.noResponseCnt,
-      this.uppresentCnt,
-      this.upabscentCnt,
-      this.uphalftimeCnt,
-      this.upisneewCnt,
-      this.pStatus,
-      this.aStatus,
-      this.isfuture,
-      this.isSharing,
-      this.isanya,
-      this.reason,
-      this.areason,
-      this.enableattendence,
-      this.viewonly,
-      this.viewattend,
-      this.displayMonthYear,
-      this.monthYear});
+  EventMaster({
+    this.description,
+    this.eventDate,
+    this.eventDateStr,
+    this.eventID,
+    this.eventName,
+    this.eventTypeCode,
+    this.eventTypeID,
+    this.fromDate,
+    this.fromDateStr,
+    this.fromTimeStr,
+    this.geoUnitID,
+    this.geoUnitName,
+    this.ownerSwayamsevakID,
+    this.ownerSwayamsevakMobileNumber,
+    this.ownerSwayamsevakName,
+    this.praantID,
+    this.preparationDetail,
+    this.toDate,
+    this.toDateStr,
+    this.toTimeStr,
+    this.venue,
+    this.apekshitCnt,
+    this.presentCnt,
+    this.absentCnt,
+    this.halfCnt,
+    this.notSureCnt,
+    this.noResponseCnt,
+    this.uppresentCnt,
+    this.upabscentCnt,
+    this.uphalftimeCnt,
+    this.upisneewCnt,
+    this.pStatus,
+    this.aStatus,
+    this.isfuture,
+    this.isSharing,
+    this.isanya,
+    this.reason,
+    this.areason,
+    this.enableattendence,
+    this.viewonly,
+    this.viewattend,
+    this.displayMonthYear,
+    this.monthYear,
+  });
 
   EventMaster.fromJson(Map<String, dynamic> json) {
     description = json['Description'];
@@ -165,6 +176,10 @@ class EventMaster {
     enableattendence = json['enableattendence'] is int ? json['enableattendence'] : int.tryParse('${json['enableattendence']}');
     displayMonthYear = json['DisplayMonthYear'] ?? json['displayMonthYear'] ?? json['displaymonthyear'];
     monthYear = json['MonthYear'] ?? json['monthYear'] ?? json['monthyear'];
+    /*final rawEventFiles = json['EventFiles'] ?? json['eventFiles'] ?? json['eventfiles'];
+    if (rawEventFiles is List) {
+      eventFiles = rawEventFiles.whereType<Map>().map((v) => Datafiles.fromJson(Map<String, dynamic>.from(v))).toList();
+    }*/
   }
 
   static String formatEventDate(String? rawDate) {
@@ -288,6 +303,33 @@ class EventMaster {
     data['enableattendence'] = this.enableattendence;
     data['DisplayMonthYear'] = this.displayMonthYear;
     data['MonthYear'] = this.monthYear;
+    /*if (this.eventFiles != null) {
+      data['EventFiles'] = this.eventFiles!.map((v) => v.toJson()).toList();
+    }*/
+    return data;
+  }
+}
+
+class Datafiles {
+  String? filepath;
+  int? eventid;
+  int? pkid;
+
+  Datafiles({this.filepath, this.eventid, this.pkid});
+
+  Datafiles.fromJson(Map<String, dynamic> json) {
+    filepath = (json['filepath'] ?? json['filepathname'] ?? json['FilePath'] ?? json['filePath'])?.toString();
+    final rawEventId = json['Eventid'] ?? json['EventID'] ?? json['eventid'] ?? json['eventID'];
+    eventid = rawEventId is int ? rawEventId : int.tryParse('${rawEventId ?? ''}');
+    final rawPkid = json['Pkid'] ?? json['pkid'] ?? json['PkId'] ?? json['MediaPkId'] ?? json['mediaPkId'];
+    pkid = rawPkid is int ? rawPkid : int.tryParse('${rawPkid ?? ''}');
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['filepath'] = filepath;
+    data['Eventid'] = eventid;
+    data['Pkid'] = pkid;
     return data;
   }
 }

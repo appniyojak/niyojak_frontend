@@ -3977,10 +3977,10 @@ Future<List<dynamic>> getJoinRSSList(String strInputBody) async {
   return responseBody['ListJoinRSS'];
 }
 
-Future<String> saveJoinRSSForApp(String inputJson) async {
+Future<int?> saveJoinRSSForApp(String inputJson) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
-    return "";
+    return null;
   }
   Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
@@ -3988,7 +3988,10 @@ Future<String> saveJoinRSSForApp(String inputJson) async {
 
   var responseBody = json.decode(response.body);
 
-  return responseBody['OutputJoinRSSID'].toString();
+  log(urlSaveJoinRSSForApp);
+  log("Printing the data >>>>>>>>> ${jsonEncode(responseBody)}");
+
+  return int.tryParse((responseBody['OutputJoinRSSID'] ?? "").toString());
 }
 
 Future<void> saveVijayaDashamiUtsavData(BuildContext context, Map<String, dynamic> inputJson, bool showLoader) async {
@@ -4775,7 +4778,7 @@ Future<List<dynamic>> getSanghaPreritSanstha(String praantID, String? sanghaPrer
   return responseBody['SanghaPreritSansthaaList'];
 }
 
-Future<List<EventMaster>> getEventList({int? eventID, String? searchPattern, String? fromDate, String? toDate, int isfuture = 1, int? isanya, int? geounitid, int? eventtype}) =>
+Future<EvenMasterRespModel> getEventList({int? eventID, String? searchPattern, String? fromDate, String? toDate, int isfuture = 1, int? isanya, int? geounitid, int? eventtype}) =>
     EventRepository.instance
         .getEventList(eventID: eventID, searchPattern: searchPattern, fromDate: fromDate, toDate: toDate, isfuture: isfuture, isanya: isanya, geounitid: geounitid, eventtype: eventtype);
 
@@ -4842,6 +4845,30 @@ Future<String> deleteEventVrutta(String inputJson) => EventRepository.instance.d
 
 Future<({bool success, String message})> deleteEventVruttaMedia({required int eventID, required int mediaID, int? modifiedBy}) =>
     EventRepository.instance.deleteEventVruttaMedia(eventID: eventID, mediaID: mediaID, modifiedBy: modifiedBy);
+
+Future<({bool success, String message})> saveEventFiles({
+  required int eventID,
+  int? modifiedBy,
+  String mahiti = '',
+  required String base64,
+  String filepath = '',
+}) =>
+    EventRepository.instance.saveEventFiles(
+      eventID: eventID,
+      modifiedBy: modifiedBy,
+      mahiti: mahiti,
+      base64: base64,
+      filepath: filepath,
+    );
+
+Future<({bool success, String message})> deleteEventMedia({
+  int? eventID,
+  int? mediaPkId,
+}) =>
+    EventRepository.instance.deleteEventMedia(
+      eventID: eventID,
+      mediaPkId: mediaPkId,
+    );
 
 Future<int?> checkEventStatus({required int eventID, required int swayamsevakID}) => EventRepository.instance.checkEventStatus(eventID: eventID, swayamsevakID: swayamsevakID);
 

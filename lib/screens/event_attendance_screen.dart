@@ -69,7 +69,7 @@ extension AttendanceStatusVars on AttendanceStatus {
       case AttendanceStatus.present:
         return Statics.getLabel('AttendancePresentShort');
       case AttendanceStatus.half:
-        return Statics.getLabel('AttendanceHalfShort');
+        return Statics.getLabel('AttendanceHalf');
       case AttendanceStatus.absent:
         return Statics.getLabel('AttendanceAbsentShort');
       case AttendanceStatus.notSure:

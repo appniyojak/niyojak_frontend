@@ -1,16 +1,25 @@
 import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/file_picker_helper.dart';
 import '../helpers/static_data.dart' as Statics;
+import '../models/response_model/event_master_list_resp_model.dart';
 import '../providers/bals.dart';
 import '../utils/globals.dart';
 import '../utils/stable_geounit_class.dart';
 import '../widgets/legend.dart';
+import 'shakha_pustika/download_play_cell_widget.dart';
 
 class EventDetails extends StatefulWidget {
   int? eventId;
@@ -35,6 +44,8 @@ class _EventDetailsState extends State<EventDetails> {
   int? _apiGeoUnitId;
   bool _isGeoUnitMismatch = false;
   bool _isTargetGeoLocked = false;
+  List<Datafiles> _eventFiles = [];
+  bool _isDownloadingFile = false;
 
   EventMasterBAL? event;
 
@@ -119,30 +130,18 @@ class _EventDetailsState extends State<EventDetails> {
     } else {
       var dataList = await Statics.getEventList(eventID: theId, fromDate: null, toDate: null, searchPattern: null);
       if (!mounted) return;
-      if (dataList.isEmpty) {
+      final _list = dataList.listEventMaster;
+      if (_list == null || _list.isEmpty) {
         setState(() {
           _isfetingData = false;
         });
         return;
       }
-      var data = EventMasterBAL(
-          dataList[0].eventID,
-          dataList[0].praantID,
-          dataList[0].eventTypeID,
-          dataList[0].eventName,
-          dataList[0].description,
-          dataList[0].fromDateStr,
-          dataList[0].toDateStr,
-          dataList[0].fromTimeStr,
-          dataList[0].toTimeStr,
-          dataList[0].geoUnitID,
-          dataList[0].ownerSwayamsevakID,
-          dataList[0].ownerSwayamsevakName,
-          dataList[0].ownerSwayamsevakMobileNumber,
-          dataList[0].preparationDetail,
-          dataList[0].venue);
+      var data = EventMasterBAL(_list[0].eventID, _list[0].praantID, _list[0].eventTypeID, _list[0].eventName, _list[0].description, _list[0].fromDateStr, _list[0].toDateStr, _list[0].fromTimeStr,
+          _list[0].toTimeStr, _list[0].geoUnitID, _list[0].ownerSwayamsevakID, _list[0].ownerSwayamsevakName, _list[0].ownerSwayamsevakMobileNumber, _list[0].preparationDetail, _list[0].venue);
 
       event = data;
+      _eventFiles = List<Datafiles>.from(dataList.eventFiles ?? []);
 
       await _initFuture;
       if (!mounted) return;
@@ -353,6 +352,7 @@ class _EventDetailsState extends State<EventDetails> {
       Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
     }
 
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
     });
@@ -404,8 +404,13 @@ class _EventDetailsState extends State<EventDetails> {
       setState(() {
         widget.eventId = int.tryParse(data.toString()) ?? widget.eventId;
         widget.onSaveDetails(widget.eventId);
+        _isLoading = false;
         Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
       });
+      if (!mounted) return;
+      if (widget.eventId != null && widget.eventId! > 0) {
+        await _showEventFilesDialog();
+      }
       if (mounted) {
         Navigator.of(context).pop(true);
       }
@@ -445,6 +450,8 @@ class _EventDetailsState extends State<EventDetails> {
                       TextFormField(
                         textInputAction: TextInputAction.next,
                         controller: _descriptionCtrl,
+                        minLines: 1,
+                        maxLines: null,
                         decoration: InputDecoration(labelText: Statics.getLabel('Description')),
                         keyboardType: TextInputType.text,
                         onSaved: (value) {
@@ -602,6 +609,8 @@ class _EventDetailsState extends State<EventDetails> {
                       TextFormField(
                         textInputAction: TextInputAction.next,
                         controller: _venueCtrl,
+                        minLines: 1,
+                        maxLines: null,
                         decoration: InputDecoration(labelText: Statics.getLabel('Venue')),
                         keyboardType: TextInputType.text,
                         onSaved: (value) {
@@ -614,12 +623,18 @@ class _EventDetailsState extends State<EventDetails> {
                       TextFormField(
                         textInputAction: TextInputAction.next,
                         controller: _prepDescriptionCtrl,
+                        minLines: 1,
+                        maxLines: null,
                         decoration: InputDecoration(labelText: Statics.getLabel('PreparationDetail')),
                         keyboardType: TextInputType.text,
                         onSaved: (value) {
                           event!.preparationDetail = value == "" ? null : value;
                         },
                       ),
+                      SizedBox(
+                        height: 14,
+                      ),
+                      _buildFormMediaSection(),
                       SizedBox(
                         height: 20,
                       ),
@@ -665,6 +680,830 @@ class _EventDetailsState extends State<EventDetails> {
             ),
           ),
           inAsyncCall: _isfetingData),
+    );
+  }
+
+  Future<void> _refreshEventFiles() async {
+    if (widget.eventId == null || widget.eventId! <= 0) return;
+    final dataList = await Statics.getEventList(eventID: widget.eventId);
+    if (!mounted) return;
+    final _list = dataList.listEventMaster;
+    if (_list != null && _list.isNotEmpty) {
+      setState(() {
+        _eventFiles = List<Datafiles>.from(dataList.eventFiles ?? []);
+      });
+    }
+  }
+
+  String _resolveFileUrl(String path) {
+    if (path.isEmpty) return '';
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    final base = Statics.baseUrl.endsWith('/') ? Statics.baseUrl : '${Statics.baseUrl}/';
+    final rel = path.startsWith('/') ? path.substring(1) : path;
+    return '$base$rel';
+  }
+
+  bool _isAudio(String path) {
+    const audioExt = ['.mp3', '.wav', '.m4a', '.aac', '.ogg'];
+    final lower = path.toLowerCase();
+    return audioExt.any((ext) => lower.endsWith(ext));
+  }
+
+  bool _isImage(String path) {
+    const imageExt = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
+    final lower = path.toLowerCase();
+    return imageExt.any((ext) => lower.endsWith(ext));
+  }
+
+  IconData _getFileIcon(String pathOrExt) {
+    final lower = pathOrExt.toLowerCase();
+    if (_isImage(lower) || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].contains(lower)) return Icons.image_rounded;
+    if (_isAudio(lower) || ['mp3', 'wav', 'm4a', 'aac', 'ogg'].contains(lower)) return Icons.audiotrack_rounded;
+    if (lower.endsWith('.mp4') || lower.endsWith('.mov') || lower.endsWith('.avi') || lower.endsWith('.mkv') || ['mp4', 'mov', 'avi', 'mkv'].contains(lower)) {
+      return Icons.videocam_rounded;
+    }
+    if (lower.endsWith('.pdf') || lower == 'pdf') return Icons.picture_as_pdf_rounded;
+    return Icons.insert_drive_file_rounded;
+  }
+
+  String _getFileTypeDisplayName(String pathOrExt) {
+    final lower = pathOrExt.toLowerCase();
+    if (_isAudio(lower) || ['mp3', 'wav', 'm4a', 'aac', 'ogg'].contains(lower)) {
+      return Statics.getLabel('AudioFile', returnKey: true);
+    } else if (_isImage(lower) || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].contains(lower)) {
+      return Statics.getLabel('Image', returnKey: true);
+    } else if (lower.endsWith('.mp4') || lower.endsWith('.mov') || lower.endsWith('.avi') || lower.endsWith('.mkv') || ['mp4', 'mov', 'avi', 'mkv'].contains(lower)) {
+      return Statics.getLabel('Video', returnKey: true);
+    } else if (lower.endsWith('.pdf') || lower == 'pdf') {
+      return "PDF ${Statics.getLabel('Document', returnKey: true)}";
+    } else if (lower.endsWith('.doc') || lower.endsWith('.docx') || lower.endsWith('.xls') || lower.endsWith('.xlsx') || ['doc', 'docx', 'xls', 'xlsx'].contains(lower)) {
+      return Statics.getLabel('Document', returnKey: true);
+    }
+    return Statics.getLabel('File', returnKey: true);
+  }
+
+  Future<void> _openAnyaFile(String url, String filenameSave) async {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null) {
+      Statics.showToast(Statics.getLabel('ProblemMassage'));
+      return;
+    }
+
+    final filename = "${filenameSave}_${url.split("/").last}";
+
+    if (_isImage(uri.path)) {
+      _showGalleryDialog(url, filename);
+      return;
+    }
+
+    setState(() => _isDownloadingFile = true);
+    try {
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode == 200) {
+        final Directory dir = await getApplicationDocumentsDirectory();
+        final String savePath = "${dir.path}/$filename";
+        await File(savePath).writeAsBytes(response.bodyBytes);
+        await OpenFilex.open(savePath);
+      } else {
+        Statics.showToast(Statics.getLabel('DownloadFailed'));
+      }
+    } catch (e) {
+      log("Error downloading file: $e");
+      Statics.showToast(Statics.getLabel('DownloadFailed'));
+    } finally {
+      if (mounted) {
+        setState(() => _isDownloadingFile = false);
+      }
+    }
+  }
+
+  void _showGalleryDialog(String baseUrl, String filename) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          child: StatefulBuilder(builder: (context, set) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        Statics.getLabel("DoDownload"),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _isDownloadingFile
+                          ? null
+                          : () async {
+                              set(() => _isDownloadingFile = true);
+                              await MyAppGlobals.downloadFile(baseUrl, filename);
+                              set(() => _isDownloadingFile = false);
+                            },
+                      icon: _isDownloadingFile ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download, color: Colors.purple),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: CachedNetworkImage(
+                    imageUrl: baseUrl,
+                    errorWidget: (_, __, ___) => SizedBox(
+                      width: double.infinity,
+                      height: 150,
+                      child: Center(child: Text(Statics.getLabel("errorOccurred"))),
+                    ),
+                    progressIndicatorBuilder: (_, __, ___) => const SizedBox(
+                      width: double.infinity,
+                      height: 150,
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _showUploadConfirmationDialog(AppPickedFile picked) async {
+    final isImg = _isImage(picked.name.isNotEmpty ? picked.name : picked.extension);
+    final sizeKb = picked.sizeInBytes / 1024;
+    final sizeStr = sizeKb > 1024 ? "${(sizeKb / 1024).toStringAsFixed(2)} MB" : "${sizeKb.toStringAsFixed(1)} KB";
+
+    bool isUploading = false;
+    bool uploaded = false;
+    final primary = Theme.of(context).primaryColor;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  Icon(Icons.cloud_upload_rounded, color: primary, size: 22),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      Statics.getLabel('UploadMedia'),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9FAFC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (isImg && picked.file.existsSync())
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                              picked.file,
+                              width: 60,
+                              height: 60,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        else
+                          Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                              color: primary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              _getFileIcon(picked.extension),
+                              size: 32,
+                              color: primary,
+                            ),
+                          ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                picked.name.isNotEmpty ? picked.name : _getFileTypeDisplayName(picked.extension),
+                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                "$sizeStr${picked.wasCompressed ? ' (Compressed)' : ''}",
+                                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    Statics.getLabel('UploadMediaConfirm'),
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                  ),
+                  if (isUploading) ...[
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: primary),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          Statics.getLabel('UploadingMedia', returnKey: true),
+                          style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isUploading ? null : () => Navigator.of(dialogCtx).pop(),
+                  child: Text(
+                    Statics.getLabel('Cancel', returnKey: true),
+                    style: TextStyle(color: Colors.grey.shade700),
+                  ),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: isUploading
+                      ? null
+                      : () async {
+                          bool isConnected = await Statics.isInternetConnected();
+                          if (!isConnected) {
+                            if (context.mounted) {
+                              Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+                            }
+                            return;
+                          }
+
+                          setDialogState(() => isUploading = true);
+
+                          try {
+                            final result = await Statics.saveEventFiles(
+                              eventID: int.parse(widget.eventId.toString()),
+                              modifiedBy: int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0"),
+                              mahiti: "",
+                              base64: picked.base64DataUrl,
+                              filepath: "",
+                            );
+
+                            if (!mounted) return;
+
+                            if (result.success) {
+                              uploaded = true;
+                              Navigator.of(dialogCtx).pop();
+                              Statics.showToast(Statics.getLabel('MediaUploadedSuccess'));
+                              await _refreshEventFiles();
+                            } else {
+                              setDialogState(() => isUploading = false);
+                              Statics.showToast(result.message.isNotEmpty ? result.message : Statics.getLabel('unableToCompleteProcess'));
+                            }
+                          } catch (e, stack) {
+                            log("Upload event file error: $e\n$stack");
+                            if (mounted) {
+                              setDialogState(() => isUploading = false);
+                              Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
+                            }
+                          }
+                        },
+                  child: Text(Statics.getLabel('Submit', returnKey: true)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    return uploaded;
+  }
+
+  Future<void> _pickAndUploadEventFile(BuildContext parentDialogCtx, void Function(void Function()) setParentDialogState) async {
+    try {
+      final picked = await AppFilePicker.pickFile(
+        context: parentDialogCtx,
+        mode: FilePickMode.any,
+        maxImageSizeMb: 5.0,
+        maxNonImageSizeMb: 10.0,
+      );
+      if (picked != null && mounted) {
+        final uploaded = await _showUploadConfirmationDialog(picked);
+        if (uploaded && mounted) {
+          setParentDialogState(() {});
+        }
+      }
+    } catch (e) {
+      log("Error picking event file: $e");
+      Statics.showToast("Could not pick file");
+    }
+  }
+
+  Future<void> _confirmAndDeleteEventFile(Datafiles file, void Function(void Function()) setParentDialogState) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Row(
+            children: [
+              Icon(Icons.delete_outline_rounded, color: Colors.red.shade700, size: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  Statics.getLabel('Delete'),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            Statics.getLabel('DeleteMediaConfirm'),
+            style: TextStyle(fontSize: 13.5, color: Colors.grey.shade800),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(false),
+              child: Text(
+                Statics.getLabel('Cancel', returnKey: true),
+                style: TextStyle(color: Colors.grey.shade700),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () => Navigator.of(dialogCtx).pop(true),
+              child: Text(Statics.getLabel('Delete')),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true) return;
+
+    bool isConnected = await Statics.isInternetConnected();
+    if (!isConnected) {
+      if (mounted) {
+        Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+      }
+      return;
+    }
+
+    try {
+      final result = await Statics.deleteEventMedia(
+        eventID: widget.eventId,
+        mediaPkId: file.pkid,
+      );
+
+      if (!mounted) return;
+
+      if (result.success) {
+        _eventFiles.removeWhere((item) => (item.pkid != null && file.pkid != null && item.pkid == file.pkid) || (item.filepath != null && item.filepath == file.filepath));
+        setParentDialogState(() {});
+        Statics.showToast(Statics.getLabel('MediaDeletedSuccess'));
+        await _refreshEventFiles();
+        if (mounted) setParentDialogState(() {});
+      } else {
+        Statics.showToast(result.message.isNotEmpty ? result.message : Statics.getLabel('unableToCompleteProcess'));
+      }
+    } catch (e, stack) {
+      log("Delete event file error: $e\n$stack");
+      if (mounted) {
+        Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
+      }
+    }
+  }
+
+  Widget _buildFormMediaSection() {
+    final bool isExistingEvent = widget.eventId != null && widget.eventId! > 0;
+    final bool canEdit = widget.viewType != "ViewMenu";
+    final primary = Theme.of(context).primaryColor;
+
+    if (!isExistingEvent) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: primary.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: primary.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                Statics.getLabel('MediaOptionalAddLaterNote'),
+                style: TextStyle(fontSize: 12.5, color: Colors.grey.shade800, fontWeight: FontWeight.w500),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.attachment_rounded, size: 18, color: primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  Statics.getLabel('eventMedia'),
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.grey.shade800),
+                ),
+              ),
+              if (_eventFiles.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${_eventFiles.length}',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: primary),
+                  ),
+                ),
+            ],
+          ),
+          const Divider(height: 14),
+          if (_eventFiles.isNotEmpty)
+            ...List.generate(
+              _eventFiles.length,
+              (index) => _buildEventFileCard(
+                _eventFiles[index],
+                index,
+                setState,
+                _isLoading,
+                canDelete: canEdit,
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(
+                Statics.getLabel('NoMediaAttached'),
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+              ),
+            ),
+          if (canEdit) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: primary,
+                side: BorderSide(color: primary.withValues(alpha: 0.6)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              ),
+              onPressed: _isLoading ? null : () => _pickAndUploadEventFile(context, setState),
+              icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+              label: Text(
+                _eventFiles.isEmpty ? Statics.getLabel('AddMedia') : Statics.getLabel('AddMoreMedia'),
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEventFileCard(
+    Datafiles file,
+    int index,
+    void Function(void Function()) setParentState,
+    bool isBusy, {
+    bool canDelete = true,
+  }) {
+    final filePath = file.filepath ?? '';
+    final fileUrl = _resolveFileUrl(filePath);
+    final fileName = filePath.isNotEmpty ? filePath.split('/').last : 'Media ${index + 1}';
+    final hasAudio = _isAudio(filePath);
+    final hasImage = _isImage(filePath);
+    final primary = Theme.of(context).primaryColor;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Row(
+        children: [
+          if (hasAudio) ...[
+            Expanded(
+              child: DownloadPlayCell(
+                pkid: file.pkid ?? widget.eventId ?? 0,
+                tablename: 'eventfiles',
+                remoteRelativePath: filePath,
+                resolvedUrlForDiskCheck: fileUrl,
+                title: fileName,
+                showDeleteIcon: false,
+                hasDatabaseTable: false,
+              ),
+            ),
+          ] else if (hasImage) ...[
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _showGalleryDialog(fileUrl, fileName),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: CachedNetworkImage(
+                        imageUrl: fileUrl,
+                        width: 44,
+                        height: 44,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) => const Icon(Icons.image, size: 32, color: Colors.grey),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fileName,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: primary,
+                              decoration: TextDecoration.underline,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            Statics.getLabel("tapToViewImage"),
+                            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.open_in_new, size: 16, color: primary),
+                  ],
+                ),
+              ),
+            ),
+          ] else ...[
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _openAnyaFile(
+                  fileUrl,
+                  "EventFile_${widget.eventId}_${file.pkid ?? index}",
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Icon(_getFileIcon(filePath), size: 20, color: primary),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fileName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: primary,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _getFileTypeDisplayName(filePath),
+                            style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.open_in_new, size: 16, color: primary),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (canDelete) ...[
+            const SizedBox(width: 4),
+            IconButton(
+              icon: Icon(Icons.delete_outline_rounded, color: Colors.red.shade600, size: 20),
+              onPressed: isBusy ? null : () => _confirmAndDeleteEventFile(file, setParentState),
+              tooltip: Statics.getLabel('Delete'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showEventFilesDialog() async {
+    final primary = Theme.of(context).primaryColor;
+    bool isBusy = false;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  Icon(Icons.attachment_rounded, color: primary, size: 22),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      Statics.getLabel('eventMedia'),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  if (_eventFiles.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${_eventFiles.length}',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: primary),
+                      ),
+                    ),
+                ],
+              ),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      Statics.getLabel('AttachEventFilesPrompt'),
+                      style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      Statics.getLabel('MediaOptionalAddLaterNote'),
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_eventFiles.isNotEmpty)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 260),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: List.generate(
+                              _eventFiles.length,
+                              (index) => _buildEventFileCard(_eventFiles[index], index, setDialogState, isBusy),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.grey.shade200),
+                        ),
+                        child: Text(
+                          Statics.getLabel('NoMediaAttached'),
+                          style: TextStyle(fontSize: 13, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: primary,
+                        side: BorderSide(color: primary.withValues(alpha: 0.6)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      ),
+                      onPressed: isBusy
+                          ? null
+                          : () async {
+                              setDialogState(() => isBusy = true);
+                              try {
+                                await _pickAndUploadEventFile(dialogCtx, setDialogState);
+                              } finally {
+                                if (ctx.mounted) {
+                                  setDialogState(() => isBusy = false);
+                                }
+                              }
+                            },
+                      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                      label: Text(
+                        _eventFiles.isEmpty ? Statics.getLabel('AddMedia') : Statics.getLabel('AddMoreMedia'),
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                if (_eventFiles.isEmpty)
+                  TextButton(
+                    onPressed: isBusy ? null : () => Navigator.of(dialogCtx).pop(),
+                    child: Text(
+                      Statics.getLabel('Skip'),
+                      style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w600),
+                    ),
+                  )
+                else
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: isBusy ? null : () => Navigator.of(dialogCtx).pop(),
+                    child: Text(Statics.getLabel('Done')),
+                  ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 

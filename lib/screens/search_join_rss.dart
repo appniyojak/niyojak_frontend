@@ -405,7 +405,7 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
     //   _isExpanded1 = false;
     //   _isExpanded = false;
     // });
-    if (outputType == "Search") {
+    if (outputType == "" || outputType == "Search") {
       setState(() {
         _showList = true;
         _isSearching = false;

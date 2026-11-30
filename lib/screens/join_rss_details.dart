@@ -139,17 +139,19 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
   void getDetailsColumnsandRows(List<dynamic> dataList) async {
     List<DataColumn> cols = [];
 
-    cols.add(new DataColumn(label: Text(Statics.getLabel('StatusDate'))));
-    cols.add(new DataColumn(label: Text(Statics.getLabel('Status'))));
-    cols.add(new DataColumn(label: Text(Statics.getLabel('Status') + " " + Statics.getLabel('Remark'))));
+    cols.add(new DataColumn(headingRowAlignment: MainAxisAlignment.center, label: Text(Statics.getLabel('Status'))));
+    cols.add(new DataColumn(headingRowAlignment: MainAxisAlignment.center, label: Text(Statics.getLabel('Status') + " " + Statics.getLabel('Remark'))));
+    cols.add(new DataColumn(headingRowAlignment: MainAxisAlignment.center, label: Text(Statics.getLabel('Name'))));
+    cols.add(new DataColumn(headingRowAlignment: MainAxisAlignment.center, label: Text(Statics.getLabel('StatusDate'))));
 
     List<DataRow> row = [];
     for (var data in dataList) {
       List<DataCell> cells = [];
 
-      cells.add(new DataCell(Container(width: 100, child: Text(data["StatusDateStr"].toString()))));
-      cells.add(new DataCell(Container(width: 100, child: Text(data["StatusCode"].toString()))));
-      cells.add(new DataCell(Container(width: 100, child: Text(data["StatusRemark"].toString()))));
+      cells.add(new DataCell(Text(data["StatusCode"].toString())));
+      cells.add(new DataCell(Text(data["StatusRemark"].toString())));
+      cells.add(new DataCell(Text("${data["FullName"]} - ${data["MobileNumber"]}")));
+      cells.add(new DataCell(Text(data["StatusDateStr"].toString())));
 
       row.add(new DataRow(cells: cells));
     }
@@ -314,12 +316,8 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
         await saveSwDetails();
       }
       print("sub 7");
-    } on Exception catch (error) {
-      print("sub 8");
-
-      Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
-    } catch (error) {
-      print("sub 9");
+    } catch (error, st) {
+      log("sub 9 >>> $error", error: error, stackTrace: st);
 
       Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
     }
@@ -441,11 +439,17 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
     var data = await Statics.saveJoinRSSForApp(inputData);
     print("data ---->>>$data");
     setState(() {
-      widget.joinRSSID = data;
-      widget.onSaveDetails(widget.joinRSSID);
-      getJoinRSSDetails(data);
-      Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+      // widget.joinRSSID = data;
+      // widget.onSaveDetails(widget.joinRSSID);
+      // getJoinRSSDetails(data);
     });
+    if (data != null && data != -1) {
+      log("data ---->>>dataSavedSuccessfully");
+      Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
+      Navigator.of(context).pop(true);
+      return;
+    }
+    Statics.showToast(Statics.getLabel('unableToCompleteProcess'));
   }
 
   @override
@@ -951,7 +955,7 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
                           print("JKdfhskff");
                           await _submit().then((value) {
                             if (value != null && !value) return;
-                            Navigator.of(context).pop();
+                            // Navigator.of(context).pop();
                           });
                         },
                         child: Text(

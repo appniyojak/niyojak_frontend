@@ -149,7 +149,7 @@ class SwayamsevakOtherInfoState extends State<SwayamsevakOtherInfo> {
   bool _hasBelt = false;
   bool _hasShoes = false;
   bool _hasSocks = false;
-  bool _hasDanda = true;
+  bool _hasDanda = false;
 
   // bool _hasbeenVistarak = false;
   //bool _hasBeenPrachaarak = false;
