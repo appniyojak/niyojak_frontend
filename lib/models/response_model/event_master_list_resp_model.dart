@@ -208,6 +208,31 @@ class EventMaster {
     }
   }
 
+  String get formattedDateRange {
+    final startD = formatEventDate(fromDateStr ?? eventDateStr);
+    final endD = formatEventDate(toDateStr ?? eventDateStr ?? fromDateStr);
+
+    if (endD.isEmpty || startD == endD) {
+      return startD.isNotEmpty ? startD : '--';
+    }
+    if (startD.isNotEmpty) {
+      return '$startD - $endD';
+    }
+    return endD;
+  }
+
+  String get formattedTimeRange {
+    final startT = (fromTimeStr ?? '').trim();
+    final endT = (toTimeStr ?? '').trim();
+
+    if (startT.isNotEmpty && endT.isNotEmpty) {
+      return '$startT - $endT';
+    }
+    if (startT.isNotEmpty) return startT;
+    if (endT.isNotEmpty) return endT;
+    return '';
+  }
+
   /// Formats event date and time for card display:
   /// - When From and To date are the same: "start date, start time - end time"
   /// - When From and To date are different: "start date, start time - end date , end time"

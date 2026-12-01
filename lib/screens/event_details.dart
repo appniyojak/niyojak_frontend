@@ -434,7 +434,13 @@ class _EventDetailsState extends State<EventDetails> {
                       TextFormField(
                         textInputAction: TextInputAction.next,
                         controller: _eventnameCtrl,
-                        decoration: InputDecoration(labelText: Statics.getLabel('EventName')),
+                        decoration: InputDecoration(
+                            label: RichText(
+                          text: TextSpan(children: [
+                            TextSpan(text: Statics.getLabel('EventName'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                          ]),
+                        )),
                         keyboardType: TextInputType.text,
                         validator: (value) {
                           if (value!.isEmpty) return (Statics.getLabel('EventNameValidationMessage'));
@@ -469,7 +475,13 @@ class _EventDetailsState extends State<EventDetails> {
                                 absorbing: true,
                                 child: TextFormField(
                                   controller: _fromDateCntrl,
-                                  decoration: InputDecoration(labelText: Statics.getLabel('FromEventDate')),
+                                  decoration: InputDecoration(
+                                      label: RichText(
+                                    text: TextSpan(children: [
+                                      TextSpan(text: Statics.getLabel('FromEventDate'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                    ]),
+                                  )),
                                   textInputAction: TextInputAction.done,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) return (Statics.getLabel('FromEventDateValidationMessage'));
@@ -497,7 +509,13 @@ class _EventDetailsState extends State<EventDetails> {
                                 absorbing: true,
                                 child: TextFormField(
                                   controller: _fromTimeCntrl,
-                                  decoration: InputDecoration(labelText: Statics.getLabel('FromTime')),
+                                  decoration: InputDecoration(
+                                      label: RichText(
+                                    text: TextSpan(children: [
+                                      TextSpan(text: Statics.getLabel('FromTime'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                    ]),
+                                  )),
                                   textInputAction: TextInputAction.done,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) return (Statics.getLabel('FromTimeValidationMessage'));
@@ -525,7 +543,13 @@ class _EventDetailsState extends State<EventDetails> {
                                 absorbing: true,
                                 child: TextFormField(
                                   controller: _toDateCntrl,
-                                  decoration: InputDecoration(labelText: Statics.getLabel('ToEventDate')),
+                                  decoration: InputDecoration(
+                                      label: RichText(
+                                    text: TextSpan(children: [
+                                      TextSpan(text: Statics.getLabel('ToEventDate'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                    ]),
+                                  )),
                                   textInputAction: TextInputAction.done,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) return (Statics.getLabel('ToEventDateValidationMessage'));
@@ -553,7 +577,13 @@ class _EventDetailsState extends State<EventDetails> {
                                 absorbing: true,
                                 child: TextFormField(
                                   controller: _toTimeCntrl,
-                                  decoration: InputDecoration(labelText: Statics.getLabel('ToTime')),
+                                  decoration: InputDecoration(
+                                      label: RichText(
+                                    text: TextSpan(children: [
+                                      TextSpan(text: Statics.getLabel('ToTime'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                    ]),
+                                  )),
                                   textInputAction: TextInputAction.done,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) return (Statics.getLabel('ToTimeValidationMessage'));
@@ -583,7 +613,13 @@ class _EventDetailsState extends State<EventDetails> {
                       SizedBox(height: 10),
                       if (_eventType != null)
                         DropdownButtonFormField(
-                          decoration: InputDecoration(labelText: Statics.getLabel('EventType')),
+                          decoration: InputDecoration(
+                              label: RichText(
+                            text: TextSpan(children: [
+                              TextSpan(text: Statics.getLabel('EventType'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                              TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                            ]),
+                          )),
                           isExpanded: true,
                           value: _eventTypeValue == "" ? null : _eventTypeValue,
                           items: _eventType!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.codeForDisplay!))).toList(),
@@ -611,10 +647,20 @@ class _EventDetailsState extends State<EventDetails> {
                         controller: _venueCtrl,
                         minLines: 1,
                         maxLines: null,
-                        decoration: InputDecoration(labelText: Statics.getLabel('Venue')),
+                        decoration: InputDecoration(
+                            label: RichText(
+                          text: TextSpan(children: [
+                            TextSpan(text: Statics.getLabel('Venue'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                          ]),
+                        )),
                         keyboardType: TextInputType.text,
                         onSaved: (value) {
                           event!.venue = value == "" ? null : value;
+                        },
+                        validator: (value) {
+                          if (value == null || value.isEmpty) return (Statics.getLabel('EventVenueValidationMessage'));
+                          return null;
                         },
                       ),
                       SizedBox(

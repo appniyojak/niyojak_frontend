@@ -4302,7 +4302,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                           onChanged: (value) {
                             setState(() {
                               _noDaayitva = value;
-                              _gatividhiValue = _preritSansthaValue = _levelValue = _geoUnitsValue = _pravaasi = _daayitvaValue = _levelValue = _geoUnitsValue = null;
+                              _daayitvaForValue = _gatividhiValue = _preritSansthaValue = _levelValue = _geoUnitsValue = _pravaasi = _daayitvaValue = _levelValue = _geoUnitsValue = null;
                               _othOrgNameCtrl.clear();
 
                               _daayitvaController.clear();

@@ -472,8 +472,17 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                           title: Text(Statics.getLabel('StatusWiseDetails')),
                         );
                       },
-                      body: Container(
-                        child: Column(
+                      body: Builder(builder: (context) {
+                        final double screenWidth = Statics.getDeviceSize(context).width;
+                        final double screenHeight = Statics.getDeviceSize(context).height;
+
+                        final double headerHeight = rowHeight + 40;
+
+                        final double idealTableHeight = ((setNaavList.length + 1) * rowHeight) + (headerHeight);
+                        final double maxAllowedHeight = (screenHeight) * 0.45;
+                        final double tableHeight = idealTableHeight < maxAllowedHeight ? idealTableHeight : maxAllowedHeight;
+
+                        return Column(
                           children: [
                             if (setSummerData == null)
                               Container(
@@ -491,8 +500,8 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                               )
                             else
                               Container(
-                                height: Statics.getDeviceSize(context).height * 0.50,
-                                width: Statics.getDeviceSize(context).width,
+                                width: screenWidth,
+                                height: tableHeight,
                                 child: HorizontalDataTable(
                                   leftHandSideColumnWidth: leftColumnWidth,
                                   rightHandSideColumnWidth: setStatusCodes.length * columnWidth + columnWidth,
@@ -500,21 +509,21 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                                   headerWidgets: [
                                     Container(
                                       width: leftColumnWidth,
-                                      height: rowHeight + 40,
+                                      height: headerHeight,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
                                       child: Text(Statics.getLabel('Level'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
                                     ),
                                     Container(
                                       width: columnWidth,
-                                      height: rowHeight + 40,
+                                      height: headerHeight,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: Colors.grey))),
                                       child: Text(Statics.getLabel('Total'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
                                     ),
                                     ...setStatusCodes!.map((status) => Container(
                                           width: columnWidth,
-                                          height: rowHeight + 40,
+                                          height: headerHeight,
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: Colors.grey))),
                                           child: Text(status, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
@@ -638,8 +647,8 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                                 ),
                               ),
                           ],
-                        ),
-                      ),
+                        );
+                      }),
                       isExpanded: _isExpanded1,
                     ),
                   ],

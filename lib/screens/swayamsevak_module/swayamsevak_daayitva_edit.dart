@@ -743,25 +743,25 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                               )
                                               .toList(),
                                           onChanged: (value) {
-                                            setState(() {
-                                              _selectedGeoUnitId = null;
-                                              _levelValue = value;
-                                              _selectedLevelId = value;
-                                              if (value != null && value > 8 && value < 12)
-                                                populateGeoUnits(value);
-                                              else
-                                                _controller.loadHierarchyForUser(
-                                                    fetchMode: value == 2
-                                                        ? GeoHierarchyFetchMode.vastiOnly
-                                                        : (value == 3 || value == 4)
-                                                            ? GeoHierarchyFetchMode.mandalOnly
-                                                            : value == 13
-                                                                ? GeoHierarchyFetchMode.upnagarOnly
-                                                                : GeoHierarchyFetchMode.all);
-                                              _lblValue = value == "1" ? "Shaakhaa/Saaptaahik/Maasik/Mandali" : "SelectLevelName";
-                                            });
+                                            _selectedGeoUnitId = null;
+                                            _levelValue = value;
+                                            _selectedLevelId = value;
+                                            if (value != null && value > 8 && value < 12)
+                                              populateGeoUnits(value);
+                                            else
+                                              _controller.loadHierarchyForUser(
+                                                  fetchMode: value == 2
+                                                      ? GeoHierarchyFetchMode.vastiOnly
+                                                      : (value == 3 || value == 4)
+                                                          ? GeoHierarchyFetchMode.mandalOnly
+                                                          : value == 13
+                                                              ? GeoHierarchyFetchMode.upnagarOnly
+                                                              : GeoHierarchyFetchMode.all);
+                                            _lblValue = value == "1" ? "Shaakhaa/Saaptaahik/Maasik/Mandali" : "SelectLevelName";
+                                            setState(() {});
 
                                             _selectedGeoUnitId = _controller.deepestSelectedGeoUnitId;
+                                            setState(() {});
                                             print("_levelValue >>>>>>>> $_levelValue");
                                           },
                                           validator: (value) {

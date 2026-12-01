@@ -3,7 +3,7 @@ description: Niyojak Prod project.
 
 publish_to: 'none'
 
-version: 1.0.87+87
+version: 1.0.88+88
 #version: 3.8.6+128
 
 environment:
