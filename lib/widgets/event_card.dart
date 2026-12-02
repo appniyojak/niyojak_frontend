@@ -94,7 +94,15 @@ class _EventCardState extends State<EventCard> {
   @override
   void didUpdateWidget(covariant EventCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.eventItem.eventID != widget.eventItem.eventID) {
+    final oldItem = oldWidget.eventItem;
+    final newItem = widget.eventItem;
+    final bool statusChanged = oldItem.eventID != newItem.eventID ||
+        oldItem.enableattendence != newItem.enableattendence ||
+        oldItem.pStatus != newItem.pStatus ||
+        oldItem.aStatus != newItem.aStatus ||
+        oldItem.reason != newItem.reason ||
+        oldItem.areason != newItem.areason;
+    if (statusChanged) {
       _selectedRsvp = null;
       _reasonController.clear();
       _isEditingReason = false;
@@ -640,7 +648,7 @@ class _EventCardState extends State<EventCard> {
   }
 
   bool get _isEventCompleted {
-    if (widget.eventItem.isfuture == 0) return true;
+    if (widget.tabIndex == 2 || widget.eventItem.isfuture == 0) return true;
     final dateStr = widget.eventItem.toDateStr ?? widget.eventItem.fromDateStr;
     if (dateStr != null) {
       try {
@@ -659,11 +667,16 @@ class _EventCardState extends State<EventCard> {
   Widget build(BuildContext context) {
     final eventItem = widget.eventItem;
     final bool isOwner = eventItem.ownerSwayamsevakID.toString() == Statics.userDetails["userID"];
+    final bool isOwnerAlsoPresent = eventItem.isowneralsopresent == 1;
     final bool isSharing = eventItem.isSharing == 1;
     final bool isanya = eventItem.isanya == 1;
     final bool hasTopBadge = (!isOwner && !isanya) || isSharing;
     final savedStatus = _selectedRsvp ?? _rsvpStatusFromCode(eventItem.enableattendence == 1 ? eventItem.aStatus : eventItem.pStatus);
     final typeColors = _eventTypePillColors(eventItem.eventTypeID, eventItem.eventTypeCode);
+
+    final bool isEligibleToRespond = isOwner ? isOwnerAlsoPresent : !isanya;
+    final bool isActiveTab = widget.tabIndex == 0 || widget.tabIndex == 1;
+    final bool showResponseSection = isEligibleToRespond && ((isActiveTab && !_isEventCompleted) || savedStatus != null);
 
     return Padding(
       padding: const EdgeInsets.only(top: 6, left: 4, right: 4),
@@ -749,10 +762,8 @@ class _EventCardState extends State<EventCard> {
                 ),
 
                 // RSVP / Attendance + Owner Stats
-                if ((!_isEventCompleted || savedStatus != null) && !isanya) ...[
-                  _buildResponseSection(isAttend: eventItem.enableattendence == 1),
-                  if (isOwner) _buildStatsRow(),
-                ],
+                if (showResponseSection) _buildResponseSection(isAttend: eventItem.enableattendence == 1),
+                if (isOwner) _buildStatsRow(),
               ],
             ),
           ),
