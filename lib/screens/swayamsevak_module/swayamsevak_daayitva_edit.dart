@@ -50,11 +50,11 @@ class SwayamSevakDaayitvaEdit extends StatefulWidget {
       case 9:
         return 9; // Mahaanagar
       case 10:
-        return 10; // Shahar
+        return 10; // Praant
       case 11:
-        return 11; // Praant
+        return 11; // Kshetra
       case 12:
-        return 12; // Kshetra / Akhil Bharatiya
+        return 12; // Akhil Bharatiya
       default:
         return levelId ?? 99;
     }
@@ -267,7 +267,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     if (!mounted) return;
 
     data2.removeWhere((e) => e.levelID == 5);
-    data4.forEach((e) => log(jsonEncode(e.toJson())));
+    // data4.forEach((e) => log(jsonEncode(e.toJson())));
     _allLevels = List.from(data2);
 
     final _data2 = getFilteredLevels(data2, userLevelId: userLevelId);
@@ -310,10 +310,17 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
       }
       return;
     }
-    if (_daayitvaForValue!.code != "SanghaPreritSansthaa" && _daayitvaForValue!.code != "OtherSocialOrganization" && (_selectedGeoUnitId == null || _selectedGeoUnitId.toString().trim().isEmpty)) {
+    log("LOGGING >>>>>>>>>>>>> ${_daayitvaForValue!.code}");
+    log("LOGGING >>>>>>>>>>>>> ${_daayitvaForValue!.code != "SanghaPreritSansthaa"}");
+    log("LOGGING >>>>>>>>>>>>> ${_daayitvaForValue!.code != "OtherSocialOrganization"}");
+    log("LOGGING >>>>>>>>>>>>> ${_selectedGeoUnitId == null}");
+    log("LOGGING >>>>>>>>>>>>> ${_selectedGeoUnitId?.toString().trim().isEmpty}");
+    log("LOGGING >>>>>>>>>>>>> ${(_daayitvaForValue!.code != "SanghaPreritSansthaa" && _daayitvaForValue!.code != "OtherSocialOrganization" && (_selectedGeoUnitId == null || _selectedGeoUnitId?.trim().isEmpty == true))}");
+    if (_daayitvaForValue!.code != "SanghaPreritSansthaa" && _daayitvaForValue!.code != "OtherSocialOrganization" && (_selectedGeoUnitId == null || _selectedGeoUnitId?.trim().isEmpty == true)) {
       Statics.showToast(Statics.getLabel("selectGeoUnit"));
       return;
     }
+    // return;
     if (_daayitvaForValue!.code != "SanghaPreritSansthaa" && _daayitvaForValue!.code != "OtherSocialOrganization" && _selectedLevelId != _levelValue) {
       Statics.showToast(Statics.getLabel("selectGeoUnitAsPerLevel"));
       return;
@@ -370,53 +377,52 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
         }
 
         if (!mounted) return;
-        setState(() {
-          swDaayitva = data;
-          // _daayitvaFor = data1;
-          // if (_daayitvaFor != null) {
-          _daayitvaForValue = widget.daayitvaForID != null
-              ? _daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID) > -1
-                  ? _daayitvaFor![_daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID)]
-                  : null
-              : null;
-          //}
+        swDaayitva = data;
+        // _daayitvaFor = data1;
+        // if (_daayitvaFor != null) {
+        _daayitvaForValue = widget.daayitvaForID != null
+            ? _daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID) > -1
+                ? _daayitvaFor![_daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID)]
+                : null
+            : null;
+        //}
 
-          _daayitvaValue = swDaayitva!.daayitvaID == null ? null : swDaayitva!.daayitvaID.toString();
-          _levelValue = swDaayitva!.levelID == null ? null : swDaayitva!.levelID;
-          if (_levelValue != null) populateGeoUnits(_levelValue!);
-          _geoUnitsValue = swDaayitva!.daayitvaGeoUnitID == null ? null : swDaayitva!.daayitvaGeoUnitID.toString();
-          _daayitvaController.text = (swDaayitva!.daayitvaName == null || swDaayitva!.daayitvaName == ""
-              ? (data2 != null && data2.length > 0)
-                  ? data2[0].daayitvaName
-                  : ""
-              : swDaayitva!.daayitvaName)!;
-          _startYearCtrl.text = swDaayitva!.startYear == null ? "" : swDaayitva!.startYear.toString();
+        _daayitvaValue = swDaayitva!.daayitvaID == null ? null : swDaayitva!.daayitvaID.toString();
+        _levelValue = swDaayitva!.levelID == null ? null : swDaayitva!.levelID;
+        if (_levelValue != null) populateGeoUnits(_levelValue!);
+        _geoUnitsValue = swDaayitva!.daayitvaGeoUnitID == null ? null : swDaayitva!.daayitvaGeoUnitID.toString();
+        _daayitvaController.text = (swDaayitva!.daayitvaName == null || swDaayitva!.daayitvaName == ""
+            ? (data2 != null && data2.length > 0)
+                ? data2[0].daayitvaName
+                : ""
+            : swDaayitva!.daayitvaName)!;
+        _startYearCtrl.text = swDaayitva!.startYear == null ? "" : swDaayitva!.startYear.toString();
 
-          _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
+        _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
 
-          _preritSansthaValue = swDaayitva?.sanghaPreritSansthaaID?.toString();
+        _preritSansthaValue = swDaayitva?.sanghaPreritSansthaaID?.toString();
 
-          _gatividhiValue = swDaayitva!.gatividhiID == null ? null : swDaayitva!.gatividhiID.toString();
-          _aayaamValue = swDaayitva!.aayaamID == null ? null : swDaayitva!.aayaamID.toString();
+        _gatividhiValue = swDaayitva!.gatividhiID == null ? null : swDaayitva!.gatividhiID.toString();
+        _aayaamValue = swDaayitva!.aayaamID == null ? null : swDaayitva!.aayaamID.toString();
 
-          _preritDesgCtrl.text = swDaayitva!.sanghaPreritSansthaaDesignation ?? "";
+        _preritDesgCtrl.text = swDaayitva!.sanghaPreritSansthaaDesignation ?? "";
 
-          _preritRemarkCtrl.text = swDaayitva!.sanghaPreritSansthaaRemark == null ? "" : swDaayitva!.sanghaPreritSansthaaRemark.toString();
+        _preritRemarkCtrl.text = swDaayitva!.sanghaPreritSansthaaRemark == null ? "" : swDaayitva!.sanghaPreritSansthaaRemark.toString();
 
-          _othOrgNameCtrl.text = swDaayitva!.otherSocialOrganizationName == null ? "" : swDaayitva!.otherSocialOrganizationName.toString();
+        _othOrgNameCtrl.text = swDaayitva!.otherSocialOrganizationName == null ? "" : swDaayitva!.otherSocialOrganizationName.toString();
 
-          _othDesgCtrl.text = swDaayitva!.otherSocialOrganizationDesignation == null ? "" : swDaayitva!.otherSocialOrganizationDesignation.toString();
+        _othDesgCtrl.text = swDaayitva!.otherSocialOrganizationDesignation == null ? "" : swDaayitva!.otherSocialOrganizationDesignation.toString();
 
-          _othRemarksCtrl.text = swDaayitva!.otherSocialOrganizationRemark == null ? "" : swDaayitva!.otherSocialOrganizationRemark.toString();
+        _othRemarksCtrl.text = swDaayitva!.otherSocialOrganizationRemark == null ? "" : swDaayitva!.otherSocialOrganizationRemark.toString();
 
-          _isCurrent = swDaayitva!.isCurrent == true ? true : false;
+        _isCurrent = swDaayitva!.isCurrent == true ? true : false;
 
-          _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
-          _selectedLevelId = swDaayitva?.levelID;
+        _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
+        _selectedLevelId = swDaayitva?.levelID;
 
-          _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
-          _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
-        });
+        _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
+        _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
+        setState(() {});
         await populateAreaDetails();
         if (_isLevelRestricted) {
           Statics.showToast(Statics.getLabel('daayitvaRestrictedMessage'), toastLength: Toast.LENGTH_LONG);
@@ -505,7 +511,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     });
   }
 
-  void populateGeoUnits(int levelID) async {
+  Future<void> populateGeoUnits(int levelID) async {
     var data4;
     if (levelID == "") {
       data4 = await Statics.getGeoUnitsByLevel(Statics.levels['MahaanagarLevelID']);
@@ -742,14 +748,14 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                                 ),
                                               )
                                               .toList(),
-                                          onChanged: (value) {
+                                          onChanged: (value) async {
                                             _selectedGeoUnitId = null;
                                             _levelValue = value;
                                             _selectedLevelId = value;
                                             if (value != null && value > 8 && value < 12)
-                                              populateGeoUnits(value);
+                                              await populateGeoUnits(value);
                                             else
-                                              _controller.loadHierarchyForUser(
+                                              await _controller.loadHierarchyForUser(
                                                   fetchMode: value == 2
                                                       ? GeoHierarchyFetchMode.vastiOnly
                                                       : (value == 3 || value == 4)
@@ -956,7 +962,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //     //         },
                               //     //         itemBuilder: (context, suggestion) {
                               //     //           return ListTile(
-                              //     //             title: Text(suggestion.daayitvaName!),
+                              //     //             title: Text(suggestion.localizedDaayitvaName),
                               //     //           );
                               //     //         },
                               //     //         // validator: (value) {
@@ -973,7 +979,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //     //         //   return suggestionsBox;
                               //     //         // },
                               //     //         onSelected: (suggestion) {
-                              //     //           this._daayitvaController.text = suggestion.daayitvaName!;
+                              //     //           this._daayitvaController.text = suggestion.localizedDaayitvaName;
                               //     //           _daayitvaValue = suggestion.daayitvaID.toString();
                               //     //           print("field SelectDaayitva name :--${suggestion.daayitvaName}");
                               //     //           print("field SelectDaayitva ID :--${_daayitvaValue}");
@@ -1030,12 +1036,12 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //     //         },
                               //     //         itemBuilder: (context, suggestion) {
                               //     //           return ListTile(
-                              //     //             title: Text(suggestion.daayitvaName!),
+                              //     //             title: Text(suggestion.localizedDaayitvaName),
                               //     //           );
                               //     //         },
                               //     //         onSelected: (suggestion) {
                               //     //           setState(() {
-                              //     //             _daayitvaController.text = suggestion.daayitvaName!;
+                              //     //             _daayitvaController.text = suggestion.localizedDaayitvaName;
                               //     //             _daayitvaValue = suggestion.daayitvaID.toString();
                               //     //             print("field SelectDaayitva name :--${suggestion.daayitvaName}");
                               //     //             print("field SelectDaayitva ID :--${_daayitvaValue}");
@@ -1083,12 +1089,12 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               //             },
                               //             itemBuilder: (context, suggestion) {
                               //               return ListTile(
-                              //                 title: Text(suggestion.daayitvaName!),
+                              //                 title: Text(suggestion.localizedDaayitvaName),
                               //               );
                               //             },
                               //             onSelected: (suggestion) {
                               //               setState(() {
-                              //                 _daayitvaController.text = suggestion.daayitvaName!;
+                              //                 _daayitvaController.text = suggestion.localizedDaayitvaName;
                               //                 _daayitvaValue = suggestion.daayitvaID.toString();
                               //                 _selectedDaayitvaID = suggestion.daayitvaID.toString();
                               //                 print("field SelectDaayitva name :--${suggestion.daayitvaName}");
