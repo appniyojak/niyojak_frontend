@@ -531,7 +531,7 @@ Map<String, dynamic> dashboardData = {
   'TotalSwayamsevakCount': '',
 };
 
-Map<String, dynamic> packageInfo = {'versionNumber': ''};
+Map<String, dynamic> packageInfo = {'versionNumber': '', 'buildnumber': ''};
 
 // List<ShaakhaaVruttaBAL> lstShaakhaaVrutta = [];
 

@@ -1066,6 +1066,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onPressed: () async {
                       await pref.setBool("isRead", true);
                       await pref.setString("appVer", Statics.packageInfo['versionNumber']);
+                      await pref.setString("buildnumber", Statics.packageInfo['buildnumber']);
                       Navigator.pop(ct);
                     },
                     icon: const Icon(Icons.check_circle, color: Colors.white),

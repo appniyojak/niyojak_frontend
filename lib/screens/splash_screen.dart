@@ -71,9 +71,11 @@ class _SplashScreenCheckState extends State<SplashScreenCheck> {
     await Future.delayed(Duration(seconds: 2));
     PackageInfo info = await PackageInfo.fromPlatform();
     Statics.packageInfo['versionNumber'] = info.version;
-    print("App version >> " + info.version);
+    Statics.packageInfo['buildnumber'] = info.buildNumber;
+    print("App version >>   ${info.version} + ${info.buildNumber}");
     SharedPreferences pref = await SharedPreferences.getInstance();
     await pref.setString("appVer", Statics.packageInfo['versionNumber']);
+    await pref.setString("buildnumber", Statics.packageInfo['buildnumber']);
     var data = pref.getString("AbhiyanSwayamsevakData");
     var loggedIn = pref.getString("loggedIn");
     var otpuser = pref.getString("otpuser");
@@ -178,6 +180,7 @@ class _SplashScreenCheckState extends State<SplashScreenCheck> {
     var inputData = json.encode({
       "AppUserID": (Statics.userDetails['userID'] == '' ? null : Statics.userDetails['userID']),
       "ClientAppVersionNumber": Statics.packageInfo['versionNumber'],
+      "buildnumber": Statics.packageInfo['buildnumber'],
       "devicetype": Platform.isAndroid ? 1 : 0,
     });
     print(inputData);
