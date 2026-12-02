@@ -370,16 +370,15 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
         }
 
         if (!mounted) return;
-        setState(() {
-          swDaayitva = data;
-          // _daayitvaFor = data1;
-          // if (_daayitvaFor != null) {
-          _daayitvaForValue = widget.daayitvaForID != null
-              ? _daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID) > -1
-                  ? _daayitvaFor![_daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID)]
-                  : null
-              : null;
-          //}
+        swDaayitva = data;
+        // _daayitvaFor = data1;
+        // if (_daayitvaFor != null) {
+        _daayitvaForValue = widget.daayitvaForID != null
+            ? _daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID) > -1
+                ? _daayitvaFor![_daayitvaFor!.indexWhere((p) => p.staticID.toString() == widget.daayitvaForID)]
+                : null
+            : null;
+        //}
 
           _daayitvaValue = swDaayitva!.daayitvaID == null ? null : swDaayitva!.daayitvaID.toString();
           _levelValue = swDaayitva!.levelID == null ? null : swDaayitva!.levelID;
@@ -388,31 +387,31 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
           _daayitvaController.text = data2.isNotEmpty ? data2[0].localizedDaayitvaName : (swDaayitva!.daayitvaName ?? "");
           _startYearCtrl.text = swDaayitva!.startYear == null ? "" : swDaayitva!.startYear.toString();
 
-          _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
+        _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
 
-          _preritSansthaValue = swDaayitva?.sanghaPreritSansthaaID?.toString();
+        _preritSansthaValue = swDaayitva?.sanghaPreritSansthaaID?.toString();
 
-          _gatividhiValue = swDaayitva!.gatividhiID == null ? null : swDaayitva!.gatividhiID.toString();
-          _aayaamValue = swDaayitva!.aayaamID == null ? null : swDaayitva!.aayaamID.toString();
+        _gatividhiValue = swDaayitva!.gatividhiID == null ? null : swDaayitva!.gatividhiID.toString();
+        _aayaamValue = swDaayitva!.aayaamID == null ? null : swDaayitva!.aayaamID.toString();
 
-          _preritDesgCtrl.text = swDaayitva!.sanghaPreritSansthaaDesignation ?? "";
+        _preritDesgCtrl.text = swDaayitva!.sanghaPreritSansthaaDesignation ?? "";
 
-          _preritRemarkCtrl.text = swDaayitva!.sanghaPreritSansthaaRemark == null ? "" : swDaayitva!.sanghaPreritSansthaaRemark.toString();
+        _preritRemarkCtrl.text = swDaayitva!.sanghaPreritSansthaaRemark == null ? "" : swDaayitva!.sanghaPreritSansthaaRemark.toString();
 
-          _othOrgNameCtrl.text = swDaayitva!.otherSocialOrganizationName == null ? "" : swDaayitva!.otherSocialOrganizationName.toString();
+        _othOrgNameCtrl.text = swDaayitva!.otherSocialOrganizationName == null ? "" : swDaayitva!.otherSocialOrganizationName.toString();
 
-          _othDesgCtrl.text = swDaayitva!.otherSocialOrganizationDesignation == null ? "" : swDaayitva!.otherSocialOrganizationDesignation.toString();
+        _othDesgCtrl.text = swDaayitva!.otherSocialOrganizationDesignation == null ? "" : swDaayitva!.otherSocialOrganizationDesignation.toString();
 
-          _othRemarksCtrl.text = swDaayitva!.otherSocialOrganizationRemark == null ? "" : swDaayitva!.otherSocialOrganizationRemark.toString();
+        _othRemarksCtrl.text = swDaayitva!.otherSocialOrganizationRemark == null ? "" : swDaayitva!.otherSocialOrganizationRemark.toString();
 
-          _isCurrent = swDaayitva!.isCurrent == true ? true : false;
+        _isCurrent = swDaayitva!.isCurrent == true ? true : false;
 
-          _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
-          _selectedLevelId = swDaayitva?.levelID;
+        _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
+        _selectedLevelId = swDaayitva?.levelID;
 
-          _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
-          _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
-        });
+        _selectedDaayitvashreeni = _daayitvashreeni != null && _daayitvashreeni!.isNotEmpty ? _daayitvashreeni?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvashreeni) : null;
+        _selectedDaayitvaVayogat = _daayitvaVayogat != null && _daayitvaVayogat!.isNotEmpty ? _daayitvaVayogat?.firstWhereOrNull((e) => e.staticID == swDaayitva?.daayitvaVayogat) : null;
+        setState(() {});
         await populateAreaDetails();
         if (_isLevelRestricted) {
           Statics.showToast(Statics.getLabel('daayitvaRestrictedMessage'), toastLength: Toast.LENGTH_LONG);
@@ -501,7 +500,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     });
   }
 
-  void populateGeoUnits(int levelID) async {
+  Future<void> populateGeoUnits(int levelID) async {
     var data4;
     if (levelID == "") {
       data4 = await Statics.getGeoUnitsByLevel(Statics.levels['MahaanagarLevelID']);
@@ -736,14 +735,14 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                                 ),
                                               )
                                               .toList(),
-                                          onChanged: (value) {
+                                          onChanged: (value) async {
                                             _selectedGeoUnitId = null;
                                             _levelValue = value;
                                             _selectedLevelId = value;
                                             if (value != null && value > 8 && value < 12)
-                                              populateGeoUnits(value);
+                                              await populateGeoUnits(value);
                                             else
-                                              _controller.loadHierarchyForUser(
+                                              await _controller.loadHierarchyForUser(
                                                   fetchMode: value == 2
                                                       ? GeoHierarchyFetchMode.vastiOnly
                                                       : (value == 3 || value == 4)
