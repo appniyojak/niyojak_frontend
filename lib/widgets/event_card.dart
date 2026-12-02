@@ -74,11 +74,9 @@ class _EventCardState extends State<EventCard> {
   TextEditingController _reasonController = TextEditingController();
   bool _isUpdatingRsvp = false;
 
-  // Whether the RSVP section is showing the होय/नाही/अर्ध picker (true) or
-  // the confirmed one-line summary with "बदला" (false). Null until the
-  // first build decides a default (edit if no answer yet, confirmed if
-  // there's already a saved response).
-  bool? _isEditingRsvp;
+  // Whether the "कारण" (reason) TextField is currently expanded for editing
+  // when "नाही" is selected.
+  bool _isEditingReason = false;
 
   var _todaysDate = DateTime.parse(DateFormat('yyyy-MM-dd').format(DateTime.now()));
 
@@ -99,7 +97,7 @@ class _EventCardState extends State<EventCard> {
     if (oldWidget.eventItem.eventID != widget.eventItem.eventID) {
       _selectedRsvp = null;
       _reasonController.clear();
-      _isEditingRsvp = false;
+      _isEditingReason = false;
     }
   }
 
@@ -172,7 +170,7 @@ class _EventCardState extends State<EventCard> {
 
     if (success) {
       Statics.showToast(Statics.getLabel('RsvpUpdateSuccess') ?? 'तुमचा प्रतिसाद नोंदवला गेला');
-      if (mounted) setState(() => _isEditingRsvp = false);
+      if (mounted) setState(() => _isEditingReason = false);
       widget.search();
     } else {
       Statics.showToast(Statics.getLabel('RsvpUpdateFailed') ?? 'प्रतिसाद नोंदवताना अडचण आली, पुन्हा प्रयत्न करा');
@@ -488,7 +486,10 @@ class _EventCardState extends State<EventCard> {
     if (_isUpdatingRsvp) return;
 
     final previous = _selectedRsvp;
-    setState(() => _selectedRsvp = status);
+    setState(() {
+      _selectedRsvp = status;
+      _isEditingReason = status == RsvpStatus.no;
+    });
 
     if (status == RsvpStatus.no) {
       // Wait for the reason field's confirm action.
@@ -555,7 +556,7 @@ class _EventCardState extends State<EventCard> {
                               style: TextStyle(fontSize: 12),
                             ),
                             Text(
-                              (Statics.getLabel(suggestion.levelName ?? "--", returnKey: true)) + "-",
+                              (suggestion.levelName ?? "--") + "-",
                               style: TextStyle(fontSize: 12),
                             ),
                             Text(
@@ -660,115 +661,172 @@ class _EventCardState extends State<EventCard> {
     final bool isOwner = eventItem.ownerSwayamsevakID.toString() == Statics.userDetails["userID"];
     final bool isSharing = eventItem.isSharing == 1;
     final bool isanya = eventItem.isanya == 1;
+    final bool hasTopBadge = (!isOwner && !isanya) || isSharing;
+    final savedStatus = _selectedRsvp ?? _rsvpStatusFromCode(eventItem.enableattendence == 1 ? eventItem.aStatus : eventItem.pStatus);
+    final typeColors = _eventTypePillColors(eventItem.eventTypeID, eventItem.eventTypeCode);
 
     return Padding(
-      padding: const EdgeInsets.only(top: 6, left: 5, right: 5),
+      padding: const EdgeInsets.only(top: 6, left: 4, right: 4),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // .event-card
           Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(14, (isOwner || !isSharing) ? 7 : 14, 0, 12),
+            padding: EdgeInsets.fromLTRB(16, hasTopBadge ? 18 : 14, 16, 14),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFECEAEF), width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.06),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
+                  color: Colors.black.withValues(alpha: 0.045),
+                  blurRadius: 12,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // .name
+                // Top row: event type badge + 3-dots menu
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 2,
-                        children: [
-                          Text(
-                            eventItem.eventName ?? "--",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black,
-                            ),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: typeColors.bg,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          eventItem.eventTypeCode ?? "--",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: typeColors.text,
                           ),
-                          // .type
-                          Text(
-                            eventItem.eventTypeCode ?? "--",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.purple.shade700,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-
-                    // .menu-dots
                     _buildPopupMenu(context),
                   ],
                 ),
-                SizedBox(height: 6),
-                // .datetime
+                const SizedBox(height: 10),
+
+                // Event name
                 Text(
-                  eventItem.formattedDateTime,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Colors.grey.shade700,
+                  eventItem.eventName ?? "--",
+                  style: const TextStyle(
+                    fontSize: 17.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1F2937),
+                    height: 1.3,
                   ),
                 ),
-                SizedBox(height: 2),
-                // .loc
-                Text(
-                  eventItem.geoUnitName ?? "--",
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Colors.grey.shade700,
+                const SizedBox(height: 12),
+
+                // Date, Time, Location card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F6F9),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 10,
+                    children: [
+                      _buildInfoRow(Icons.event_available_outlined, eventItem.formattedDateRange),
+                      if (eventItem.formattedTimeRange.isNotEmpty) _buildInfoRow(Icons.schedule_outlined, eventItem.formattedTimeRange),
+                      _buildInfoRow(Icons.location_on_rounded, eventItem.venue?.isEmpty == true ? "--" : eventItem.venue ?? "--"),
+                    ],
                   ),
                 ),
 
-                // .stats (owner) / .rsvp-inline (not owner)
-                if ((isOwner || !_isEventCompleted || (_selectedRsvp ?? _rsvpStatusFromCode(eventItem.pStatus)) != null) && !isanya)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        eventItem.enableattendence == 1 ? _buildAttendSection() : _buildRsvpSection(),
-                        if (isOwner) _buildStatsRow(),
-                      ],
-                    ),
-                  ),
+                // RSVP / Attendance + Owner Stats
+                if ((!_isEventCompleted || savedStatus != null) && !isanya) ...[
+                  _buildResponseSection(isAttend: eventItem.enableattendence == 1),
+                  if (isOwner) _buildStatsRow(),
+                ],
               ],
             ),
           ),
 
-          // .badge-mine — shown only when the current user is NOT the owner (invited)
-          Positioned(
-            top: -7,
-            left: 12,
-            child: Row(
-              spacing: 4,
-              children: [if (!isOwner && !isanya) _buildMineBadge("Apekshit"), if (isSharing) _buildMineBadge("Sharing")],
+          // .badge-mine — shown when the current user is invited or co-sharing
+          if (hasTopBadge)
+            Positioned(
+              top: -8,
+              left: 16,
+              child: Row(
+                spacing: 6,
+                children: [
+                  if (!isOwner && !isanya) _buildMineBadge("Apekshit"),
+                  if (isSharing) _buildMineBadge("Sharing"),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
   // ---- UI pieces as plain Widget-returning methods (no widget classes) ----
+
+  static const ({Color bg, Color text}) _bluePill = (bg: Color(0xFFEAF2FE), text: Color(0xFF235BB4));
+  static const ({Color bg, Color text}) _orangePill = (bg: Color(0xFFFFF3E6), text: Color(0xFFC2590A));
+  static const ({Color bg, Color text}) _tealPill = (bg: Color(0xFFE6F7F5), text: Color(0xFF0F766E));
+  static const ({Color bg, Color text}) _purplePill = (bg: Color(0xFFF5ECFE), text: Color(0xFF7E22CE));
+  static const ({Color bg, Color text}) _greenPill = (bg: Color(0xFFECFDF3), text: Color(0xFF15803D));
+  static const ({Color bg, Color text}) _rosePill = (bg: Color(0xFFFDF2F8), text: Color(0xFFBE185D));
+  static const ({Color bg, Color text}) _indigoPill = (bg: Color(0xFFEEF2FF), text: Color(0xFF4338CA));
+  static const ({Color bg, Color text}) _amberPill = (bg: Color(0xFFFEF9E7), text: Color(0xFFB45309));
+  static const ({Color bg, Color text}) _cyanPill = (bg: Color(0xFFECFEFF), text: Color(0xFF0E7490));
+
+  static const List<({Color bg, Color text})> _fallbackEventTypeColors = [
+    _purplePill,
+    _tealPill,
+    _greenPill,
+    _rosePill,
+    _indigoPill,
+    _amberPill,
+    _cyanPill,
+    _orangePill,
+    _bluePill,
+  ];
+
+  static final List<(List<String> keywords, ({Color bg, Color text}) colors)> _eventTypeKeywordColors = [
+    (['बैठक', 'baithak'], _bluePill),
+    (['वर्ग', 'varga', 'प्रशिक्षण', 'prashikshan', 'अभ्यास', 'abhyas'], _amberPill),
+    (['उत्सव', 'utsav'], _orangePill),
+    (['सहल', 'sampark'], _greenPill),
+    (['स्पर्धा', 'spardha', 'क्रीडा', 'krida', 'अन्य', 'anya'], _cyanPill),
+    // (['शिबिर', 'शिविर', 'shibir'], _tealPill),
+    // (['कार्यक्रम', 'karyakram', 'समारंभ', 'samarambh'], _indigoPill),
+    // (['संमेलन', 'सम्मेलन', 'sammelan', 'सत्संग', 'satsang'], _rosePill),
+    // (['अभियान', 'abhiyaan', 'abhiyan', 'संपर्क', 'sampark'], _greenPill),
+    // (['जयंती', 'jayanti', 'पुण्यतिथी', 'दिन', 'divas'], _amberPill),
+  ];
+
+  ({Color bg, Color text}) _eventTypePillColors(int? eventTypeID, String? eventTypeCode) {
+    final normalized = (eventTypeCode ?? '').trim().toLowerCase();
+    for (final entry in _eventTypeKeywordColors) {
+      if (entry.$1.any(normalized.contains)) {
+        return entry.$2;
+      }
+    }
+    if (eventTypeID != null) {
+      return _fallbackEventTypeColors[eventTypeID.abs() % _fallbackEventTypeColors.length];
+    }
+    if (normalized.isNotEmpty) {
+      return _fallbackEventTypeColors[normalized.hashCode.abs() % _fallbackEventTypeColors.length];
+    }
+    return _bluePill;
+  }
 
   Widget _buildPopupMenu(BuildContext context) {
     final eventItem = widget.eventItem;
@@ -808,10 +866,13 @@ class _EventCardState extends State<EventCard> {
           // Navigator.of(context).pushNamed(EditEvent.routeName, arguments: Statics.ScreenArguments(eventItem.eventID!, value)).then((value) => widget._search());
         }
       },
-      icon: Icon(
-        FontAwesomeIcons.ellipsisV,
-        color: Colors.grey.shade700,
-        size: 16,
+      child: const Padding(
+        padding: EdgeInsets.all(4),
+        child: Icon(
+          Icons.more_vert_rounded,
+          color: Color(0xFF9CA3AF),
+          size: 20,
+        ),
       ),
       itemBuilder: (BuildContext context) {
         return [
@@ -841,13 +902,50 @@ class _EventCardState extends State<EventCard> {
     );
   }
 
-  Widget _buildStatPill(String emoji, String label, Color color) {
+  Widget _buildInfoRow(IconData icon, String text) {
+    return Row(
+      children: [
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 3,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+          child: Icon(icon, size: 17, color: const Color(0xFF831F9E)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF374151),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatPill(IconData icon, Color iconColor, String label, Color textColor) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(emoji, style: TextStyle(fontSize: 12)),
-        SizedBox(width: 5),
-        Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+        Icon(icon, size: 15, color: iconColor),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: textColor),
+        ),
       ],
     );
   }
@@ -857,341 +955,280 @@ class _EventCardState extends State<EventCard> {
     final eventItem = widget.eventItem;
     final eventFuture = widget.tabIndex == 0;
     return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Color(0xFFEEEFF2), width: 1)),
       ),
       child: Wrap(
-        spacing: 12,
-        runSpacing: 6,
+        spacing: 14,
+        runSpacing: 8,
         children: [
-          _buildStatPill('👥', '${eventItem.apekshitCnt ?? 0} ${Statics.getLabel("Apekshit")}', Colors.purple.shade700),
           _buildStatPill(
-              '✅', '${eventFuture ? (eventItem.presentCnt ?? 0) : (eventItem.uppresentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Apekshit2" : "AttendancePresent")}', Colors.green.shade700),
-          _buildStatPill('⏳', '${eventFuture ? (eventItem.halfCnt ?? 0) : (eventItem.uphalftimeCnt ?? 0)} ${Statics.getLabel("AttendanceHalf")}', const Color(0xFFB76E00)),
-          _buildStatPill('❌', '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Absent2" : "AttendanceAbsent")}', Colors.red.shade700),
-          if (eventFuture) _buildStatPill('❓', '${eventItem.notSureCnt ?? 0} ${Statics.getLabel("AttendanceNotSureShort", returnKey: true)}', const Color(0xFF1565C0)),
-          if (eventFuture) _buildStatPill('❗', '${eventItem.noResponseCnt ?? 0} ${Statics.getLabel("AttendanceNoResponse", returnKey: true)}', const Color(0xFF5E6265)),
-          if (!eventFuture) _buildStatPill('⭐', '${eventItem.upisneewCnt ?? 0} ${Statics.getLabel("NewLabel2", returnKey: true)}', const Color(0xFF1565C0)),
+            Icons.groups_rounded,
+            const Color(0xFF3B82F6),
+            '${eventItem.apekshitCnt ?? 0} ${Statics.getLabel("Apekshit")}',
+            const Color(0xFF4B5563),
+          ),
+          _buildStatPill(
+            Icons.check_circle_rounded,
+            const Color(0xFF16A34A),
+            '${eventFuture ? (eventItem.presentCnt ?? 0) : (eventItem.uppresentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Apekshit2" : "AttendancePresent")}',
+            const Color(0xFF16A34A),
+          ),
+          _buildStatPill(
+            Icons.timelapse_rounded,
+            const Color(0xFFD97706),
+            '${eventFuture ? (eventItem.halfCnt ?? 0) : (eventItem.uphalftimeCnt ?? 0)} ${Statics.getLabel("AttendanceHalf")}',
+            const Color(0xFFB45309),
+          ),
+          _buildStatPill(
+            Icons.cancel_rounded,
+            const Color(0xFFDC2626),
+            '${eventFuture ? (eventItem.absentCnt ?? 0) : (eventItem.upabscentCnt ?? 0)} ${Statics.getLabel(eventFuture ? "Absent2" : "AttendanceAbsent")}',
+            const Color(0xFFDC2626),
+          ),
+          if (eventFuture)
+            _buildStatPill(
+              Icons.help_rounded,
+              const Color(0xFF2563EB),
+              '${eventItem.notSureCnt ?? 0} ${Statics.getLabel("AttendanceNotSureShort", returnKey: true)}',
+              const Color(0xFF1D4ED8),
+            ),
+          if (eventFuture)
+            _buildStatPill(
+              Icons.error_rounded,
+              const Color(0xFF6B7280),
+              '${eventItem.noResponseCnt ?? 0} ${Statics.getLabel("AttendanceNoResponse", returnKey: true)}',
+              const Color(0xFF4B5563),
+            ),
+          if (!eventFuture)
+            _buildStatPill(
+              Icons.star_rounded,
+              const Color(0xFF2563EB),
+              '${eventItem.upisneewCnt ?? 0} ${Statics.getLabel("NewLabel2", returnKey: true)}',
+              const Color(0xFF1D4ED8),
+            ),
         ],
       ),
     );
   }
 
-  /// Segmented control OR a small spinner while a request is in flight.
-  Widget _buildRsvpControl(bool rsvp) {
-    if (_isUpdatingRsvp) {
-      return SizedBox(
-        width: 20,
-        height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.purple.shade700),
+  ({Color bg, Color border, Color text}) _rsvpButtonColors(RsvpStatus status, bool isSelected) {
+    if (!isSelected) {
+      return (
+        bg: Colors.white,
+        border: const Color(0xFFE5E7EB),
+        text: const Color(0xFF374151),
       );
     }
-    return _buildMiniSegmented(rsvp);
+    switch (status) {
+      case RsvpStatus.yes:
+        return (
+          bg: const Color(0xFFECFDF3),
+          border: const Color(0xFFA7F3D0),
+          text: const Color(0xFF15803D),
+        );
+      case RsvpStatus.no:
+        return (
+          bg: const Color(0xFFFEF2F2),
+          border: const Color(0xFFFECACA),
+          text: const Color(0xFFB91C1C),
+        );
+      case RsvpStatus.half:
+        return (
+          bg: const Color(0xFFFFFBEB),
+          border: const Color(0xFFFDE68A),
+          text: const Color(0xFFB45309),
+        );
+      case RsvpStatus.notSure:
+        return (
+          bg: const Color(0xFFEFF6FF),
+          border: const Color(0xFFBFDBFE),
+          text: const Color(0xFF1D4ED8),
+        );
+    }
   }
 
-  Widget _buildMiniSegmented(bool rsvp) {
-    var options = [
+  Widget _buildResponseOptions({required bool includeNotSure}) {
+    final options = <(RsvpStatus, String)>[
       (RsvpStatus.yes, 'ConfirmationYes'),
       (RsvpStatus.no, 'ConfirmationNo'),
       (RsvpStatus.half, 'ConfirmationHalf'),
+      if (includeNotSure) (RsvpStatus.notSure, 'ConfirmationNotSure'),
     ];
-    if (rsvp) options.add((RsvpStatus.notSure, 'ConfirmationNotSure'));
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Container(
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade200,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: options.map((opt) {
-            final isSelected = _selectedRsvp == opt.$1;
-            return GestureDetector(
-              onTap: () => _onRsvpOptionTapped(opt.$1),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.purple.shade700 : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  Statics.getLabel(opt.$2, returnKey: true),
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : Colors.grey.shade700,
+    return Row(
+      spacing: 8,
+      children: options.map((opt) {
+        final isSelected = _selectedRsvp == opt.$1;
+        final colors = _rsvpButtonColors(opt.$1, isSelected);
+        return Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(11),
+            onTap: _isUpdatingRsvp ? null : () => _onRsvpOptionTapped(opt.$1),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              height: 42,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: BoxDecoration(
+                color: colors.bg,
+                borderRadius: BorderRadius.circular(11),
+                border: Border.all(color: colors.border, width: 1),
+              ),
+              alignment: Alignment.center,
+              child: _isUpdatingRsvp && isSelected
+                  ? SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: colors.text),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        Statics.getLabel(opt.$2, returnKey: true),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                          color: colors.text,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  /// Read-only one-line summary shown for completed events when an answer exists.
+  Widget _buildConfirmedSummary() {
+    final bool isNo = _selectedRsvp == RsvpStatus.no;
+    final bool isHalf = _selectedRsvp == RsvpStatus.half;
+    final bool isNotSure = _selectedRsvp == RsvpStatus.notSure;
+    final IconData icon = isHalf
+        ? Icons.timelapse_rounded
+        : isNo
+            ? Icons.cancel
+            : isNotSure
+                ? Icons.help_center_rounded
+                : Icons.check_circle;
+    final Color color = isHalf
+        ? Colors.orange.shade700
+        : isNo
+            ? Colors.red.shade700
+            : isNotSure
+                ? const Color(0xFF00796B)
+                : Colors.green.shade700;
+    final String label = isNo ? '${Statics.getLabel('ReasonLabel')}: ${_reasonController.text}' : '${Statics.getLabel('ResponseLabel')}: ${_selectedRsvp?.name ?? ''}';
+
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Color(0xFFEEEFF2), width: 1)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: color),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Unified RSVP / Attendance section: shows question + rounded option buttons,
+  // with optional reason input when "नाही" is selected.
+  Widget _buildResponseSection({required bool isAttend}) {
+    final eventItem = widget.eventItem;
+    _selectedRsvp ??= _rsvpStatusFromCode(isAttend ? eventItem.aStatus : eventItem.pStatus);
+    final savedReason = isAttend ? eventItem.areason : eventItem.reason;
+    if (_reasonController.text.isEmpty && savedReason != null) {
+      _reasonController.text = savedReason;
+    }
+
+    // In completed events: show response if answered (read-only), else hide.
+    if (_isEventCompleted) {
+      if (_selectedRsvp != null) {
+        return _buildConfirmedSummary();
+      }
+      return const SizedBox.shrink();
+    }
+
+    final bool showReasonField = _selectedRsvp == RsvpStatus.no && (_isEditingReason || _reasonController.text.trim().isEmpty);
+    final bool showSavedReason = _selectedRsvp == RsvpStatus.no && !showReasonField && _reasonController.text.trim().isNotEmpty;
+    final String questionText = isAttend ? Statics.getLabel('AttendQuestion') : Statics.getLabel('RsvpQuestion');
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.only(top: 12),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Color(0xFFEEEFF2), width: 1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            questionText,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF4B5563),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _buildResponseOptions(includeNotSure: !isAttend),
+          if (showSavedReason) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${Statics.getLabel('ReasonLabel')}: ${_reasonController.text}',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.red.shade700),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-
-  /// Confirmed one-line summary shown once a response is saved:
-  /// "✓ प्रतिसाद : होय / अर्ध / निश्चित नाही" or "✗ कारण : <reason>" — plus "बदला" to
-  /// go back into edit mode (the होय/नाही/अर्ध/निश्चित नाही picker).
-  Widget _buildRsvpConfirmed({bool allowChange = true}) {
-    final bool isNo = _selectedRsvp == RsvpStatus.no;
-    final bool isHalf = _selectedRsvp == RsvpStatus.half;
-    final bool isNotSure = _selectedRsvp == RsvpStatus.notSure;
-    final IconData icon = isHalf
-        ? Icons.timelapse_rounded
-        : isNo
-            ? Icons.cancel
-            : isNotSure
-                ? Icons.help_center_rounded
-                : Icons.check_circle;
-    final Color color = isHalf
-        ? Colors.orange.shade700
-        : isNo
-            ? Colors.red.shade700
-            : isNotSure
-                ? const Color(0xFF00796B)
-                : Colors.green.shade700;
-    final String label = isNo ? '${Statics.getLabel('ReasonLabel')}: ${_reasonController.text}' : '${Statics.getLabel('ResponseLabel')}: ${_selectedRsvp?.name ?? ''}';
-
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: color),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (allowChange)
-            GestureDetector(
-              onTap: () => setState(() => _isEditingRsvp = true),
-              child: Text(
-                Statics.getLabel('change'),
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.purple.shade700,
-                  decoration: TextDecoration.underline,
+                GestureDetector(
+                  onTap: () => setState(() => _isEditingReason = true),
+                  child: Text(
+                    Statics.getLabel('change'),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.purple.shade700,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  // .rsvp-inline — either the confirmed summary + "बदला", or (in edit mode)
-  // "तुम्ही येणार का?" + होय/नाही/अर्ध/निश्चित नाही + "कारण" reason field (reason only
-  // for नाही). Shown when isOwner == false.
-  Widget _buildRsvpSection() {
-    final eventItem = widget.eventItem;
-    _selectedRsvp ??= _rsvpStatusFromCode(eventItem.pStatus);
-    if (_reasonController.text.isEmpty && eventItem.reason != null) {
-      _reasonController.text = eventItem.reason!;
-    }
-
-    // In completed events: show response if answered (without change button), else hide completely.
-    if (_isEventCompleted) {
-      if (_selectedRsvp != null) {
-        return _buildRsvpConfirmed(allowChange: false);
-      } else {
-        return const SizedBox.shrink();
-      }
-    }
-
-    // First build: show the confirmed summary if there's already a saved
-    // response, otherwise go straight to the picker.
-    _isEditingRsvp ??= _selectedRsvp == null;
-
-    if (_isEditingRsvp == false) {
-      return _buildRsvpConfirmed(allowChange: true);
-    }
-
-    final bool showReason = _selectedRsvp == RsvpStatus.no;
-
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  Statics.getLabel('RsvpQuestion') ?? 'तुम्ही येणार का?',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
-                ),
-              ),
-              _buildRsvpControl(true),
-            ],
-          ),
-          if (showReason) ...[
-            SizedBox(height: 10),
-            TextField(
-              controller: _reasonController,
-              enabled: !_isUpdatingRsvp,
-              minLines: 1,
-              maxLines: 3,
-              style: TextStyle(fontSize: 12.5),
-              onSubmitted: (_) => _onReasonConfirmed(),
-              decoration: InputDecoration(
-                isDense: true,
-                labelText: Statics.getLabel('ReasonLabel') ?? 'कारण',
-                labelStyle: TextStyle(fontSize: 12.5),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                suffixIcon: IconButton(
-                  icon: Icon(Icons.check_circle, color: Colors.purple.shade700, size: 20),
-                  onPressed: _isUpdatingRsvp ? null : _onReasonConfirmed,
-                ),
-              ),
+              ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  /// Confirmed one-line summary shown once a response is saved:
-  /// "✓ प्रतिसाद : होय / अर्ध / निश्चित नाही" or "✗ कारण : <reason>" — plus "बदला" to
-  /// go back into edit mode (the होय/नाही/अर्ध/निश्चित नाही picker).
-  Widget _buildAttendConfirmed({bool allowChange = true}) {
-    final bool isNo = _selectedRsvp == RsvpStatus.no;
-    final bool isHalf = _selectedRsvp == RsvpStatus.half;
-    final bool isNotSure = _selectedRsvp == RsvpStatus.notSure;
-    final IconData icon = isHalf
-        ? Icons.timelapse_rounded
-        : isNo
-            ? Icons.cancel
-            : isNotSure
-                ? Icons.help_center_rounded
-                : Icons.check_circle;
-    final Color color = isHalf
-        ? Colors.orange.shade700
-        : isNo
-            ? Colors.red.shade700
-            : isNotSure
-                ? const Color(0xFF00796B)
-                : Colors.green.shade700;
-    final String label = isNo ? '${Statics.getLabel('ReasonLabel')}: ${_reasonController.text}' : '${Statics.getLabel('ResponseLabel')}: ${_selectedRsvp?.name ?? ''}';
-
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: color),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (allowChange)
-            GestureDetector(
-              onTap: () => setState(() => _isEditingRsvp = true),
-              child: Text(
-                Statics.getLabel('change'),
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.purple.shade700,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  // .rsvp-inline — either the confirmed summary + "बदला", or (in edit mode)
-  // "तुम्ही येणार का?" + होय/नाही/अर्ध/निश्चित नाही + "कारण" reason field (reason only
-  // for नाही). Shown when isOwner == false.
-  Widget _buildAttendSection() {
-    final eventItem = widget.eventItem;
-    _selectedRsvp ??= _rsvpStatusFromCode(eventItem.aStatus);
-    if (_reasonController.text.isEmpty && eventItem.areason != null) {
-      _reasonController.text = eventItem.areason!;
-    }
-
-    // In completed events: show response if answered (without change button), else hide completely.
-    if (_isEventCompleted) {
-      if (_selectedRsvp != null) {
-        return _buildAttendConfirmed(allowChange: false);
-      } else {
-        return const SizedBox.shrink();
-      }
-    }
-
-    // First build: show the confirmed summary if there's already a saved
-    // response, otherwise go straight to the picker.
-    _isEditingRsvp ??= _selectedRsvp == null;
-
-    if (_isEditingRsvp == false) {
-      return _buildAttendConfirmed(allowChange: true);
-    }
-
-    final bool showReason = _selectedRsvp == RsvpStatus.no;
-
-    return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade200, width: 1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  Statics.getLabel('AttendQuestion') ?? 'तुम्ही येणार का?',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Colors.black87),
-                ),
-              ),
-              _buildRsvpControl(false),
-            ],
-          ),
-          if (showReason) ...[
-            SizedBox(height: 10),
+          if (showReasonField) ...[
+            const SizedBox(height: 10),
             TextField(
               controller: _reasonController,
               enabled: !_isUpdatingRsvp,
               minLines: 1,
               maxLines: 3,
-              style: TextStyle(fontSize: 12.5),
+              style: const TextStyle(fontSize: 13),
               onSubmitted: (_) => _onReasonConfirmed(),
               decoration: InputDecoration(
                 isDense: true,
-                labelText: Statics.getLabel('ReasonLabel') ?? 'कारण',
-                labelStyle: TextStyle(fontSize: 12.5),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                labelText: Statics.getLabel('ReasonLabel'),
+                labelStyle: const TextStyle(fontSize: 12.5),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 suffixIcon: IconButton(
                   icon: Icon(Icons.check_circle, color: Colors.purple.shade700, size: 20),
                   onPressed: _isUpdatingRsvp ? null : _onReasonConfirmed,
@@ -1206,7 +1243,7 @@ class _EventCardState extends State<EventCard> {
 
   Widget _buildMineBadge(String label) {
     return Container(
-      padding: EdgeInsets.only(left: 8, right: 8, top: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: Colors.purple.shade700,
         borderRadius: BorderRadius.circular(999),
@@ -1214,7 +1251,7 @@ class _EventCardState extends State<EventCard> {
       child: Text(
         Statics.getLabel(label, returnKey: true),
         textAlign: TextAlign.center,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 9.5,
           fontWeight: FontWeight.w700,
           color: Colors.white,
