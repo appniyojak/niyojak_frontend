@@ -73,6 +73,7 @@ class EventMaster {
   int? upisneewCnt;
   int? pStatus;
   int? aStatus;
+  int? isowneralsopresent;
   int? isfuture;
   int? isSharing;
   int? isanya;
@@ -118,6 +119,7 @@ class EventMaster {
     this.upisneewCnt,
     this.pStatus,
     this.aStatus,
+    this.isowneralsopresent,
     this.isfuture,
     this.isSharing,
     this.isanya,
@@ -166,6 +168,7 @@ class EventMaster {
     upisneewCnt = json["upisneewCnt"] is int ? json["upisneewCnt"] : (json["upisneewCnt"] != null ? int.tryParse('${json["upisneewCnt"]}') : null);
     pStatus = json['pStatus'];
     aStatus = json['aStatus'];
+    isowneralsopresent = json['isowneralsopresent'];
     isfuture = json['isfuture'];
     isSharing = json['isSharing'];
     isanya = json['isanya'];
@@ -318,6 +321,7 @@ class EventMaster {
     data['upisneewCnt'] = this.upisneewCnt;
     data['pStatus'] = this.pStatus;
     data['aStatus'] = this.aStatus;
+    data['isowneralsopresent'] = this.isowneralsopresent;
     data['isfuture'] = this.isfuture;
     data['isSharing'] = this.isSharing;
     data['isanya'] = this.isanya;

@@ -1067,6 +1067,79 @@ Future<List<GatividhiMasterBAL>> getGatividhiLDB() async {
   return _gatividhiMasterBAL;
 }
 
+Future<Map<int, GatividhiMasterBAL>> getGatividhiMapLDB() async {
+  final list = await getGatividhiLDB();
+  return {for (final item in list) if (item.gatividhiID != null) item.gatividhiID!: item};
+}
+
+Future<Map<int, AayaamMasterBAL>> getAayaamMapLDB() async {
+  final list = await getAayamLDB();
+  return {for (final item in list) if (item.aayaamID != null) item.aayaamID!: item};
+}
+
+Future<Map<int, StaticMasterBAL>> getStaticMapLDB() async {
+  final result = await DatabaseHelper.getData("Select * from StaticMaster;");
+  final Map<int, StaticMasterBAL> map = {};
+  for (final element in result) {
+    final info = StaticMasterBAL.fromMap(element);
+    if (info.staticID != null) {
+      map[info.staticID!] = info;
+    }
+  }
+  return map;
+}
+
+String getLocalizedGatividhi(Map<int, GatividhiMasterBAL> map, int? id, String? fallback) {
+  if (id != null && map.containsKey(id)) {
+    final name = map[id]!.localizedGatividhiName;
+    if (name.isNotEmpty) return name;
+  }
+  return fallback ?? '';
+}
+
+String getLocalizedAayaam(Map<int, AayaamMasterBAL> map, int? id, String? fallback) {
+  if (id != null && map.containsKey(id)) {
+    final name = map[id]!.localizedAayaamName;
+    if (name.isNotEmpty) return name;
+  }
+  return fallback ?? '';
+}
+
+String getLocalizedStatic(Map<int, StaticMasterBAL> map, int? id, String? fallback) {
+  if (id != null && map.containsKey(id)) {
+    final name = map[id]!.localizedCodeForDisplay;
+    if (name.isNotEmpty) return name;
+  }
+  return fallback ?? '';
+}
+
+const Map<String, String> _sansthaLabelKeys = {
+  "धार्मिक": "dhaarmik",
+  "सामाजिक": "saamaajik",
+  "शैक्षणिक": "saiksanik",
+  "सेवा": "seva",
+  "सांस्कृतिक": "saanskrtik",
+  "अन्य": "otherEnter",
+};
+
+String getLocalizedSansthaType(String? rawValue) {
+  if (rawValue == null || rawValue.isEmpty) return rawValue ?? '';
+  final key = _sansthaLabelKeys[rawValue];
+  return key != null ? getLabel(key) : rawValue;
+}
+
+const Map<String, String> _genderForWhomLabelKeys = {
+  "महिला": "Female",
+  "पुरुष": "Male",
+  "दोघांसाठी": "forBoth",
+};
+
+String getLocalizedGenderForWhom(String? rawValue) {
+  if (rawValue == null || rawValue.isEmpty) return rawValue ?? '';
+  final key = _genderForWhomLabelKeys[rawValue];
+  return key != null ? getLabel(key) : rawValue;
+}
+
 Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevel(String levelID) async {
   var result = await DatabaseHelper.getData('Select * from GeoUnitMaster WHERE LevelID=' + levelID + '  ORDER BY GeoUnitMaster.DisplaySequence;');
 
