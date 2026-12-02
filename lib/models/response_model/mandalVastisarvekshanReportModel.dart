@@ -861,7 +861,7 @@ class SwayamsevakCountByStudentCategory {
   SwayamsevakCountByStudentCategory.fromJson(Map<String, dynamic> json) {
     studentCategoryID = json['StudentCategoryID'];
     studentCategoryName = json['StudentCategoryName'];
-    studentCategoryID = json['CountByStudentCategory'];
+    countByStudentCategory = json['CountByStudentCategory'];
   }
 
   Map<String, dynamic> toJson() {
@@ -887,7 +887,7 @@ class SocialOrganizationKaaryakartaaCountByAreaOfOperation {
       Map<String, dynamic> json) {
     studentCategoryID = json['MainAreaOfOperationID'];
     studentCategoryName = json['AreaOfOperation'];
-    studentCategoryID = json['KaaryakartaaCount'];
+    countByStudentCategory = json['KaaryakartaaCount'];
   }
 
   Map<String, dynamic> toJson() {

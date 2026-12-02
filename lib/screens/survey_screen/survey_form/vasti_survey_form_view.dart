@@ -904,7 +904,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
             if (dependentItems.isNotEmpty) SizedBox(height: 10),
             if (dependentItems.isNotEmpty)
               _buildDropdown(
-                  hintText: "Select Dependent Value",
+                  hintText: Statics.getLabel('selectUpshreni'),
                   value: selectedDependentValue,
                   items: dependentItems,
                   onChanged: (newValue) {
@@ -927,7 +927,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
             if (thirdLevelItems.isNotEmpty) SizedBox(height: 10),
             if (thirdLevelItems.isNotEmpty)
               _buildDropdown(
-                hintText: "Select Third Level Value",
+                hintText: Statics.getLabel('selectUpshreni2'),
                 value: selectedThirdLevelValue,
                 items: thirdLevelItems,
                 onChanged: (newValue) {
@@ -4095,7 +4095,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                                               SizedBox(height: 12),
                                               _buildInfoRow("${Statics.getLabel('OrganizationName')}", selectedData.padh),
                                               SizedBox(height: 12),
-                                              _buildInfoRow("${Statics.getLabel('sansthetKuthalaPadavar')}", selectedData.sanstha),
+                                              _buildInfoRow("${Statics.getLabel('sansthetKuthalaPadavar')}", Statics.getLocalizedSansthaType(selectedData.sanstha)),
                                               SizedBox(height: 12),
                                               _buildInfoRow("${Statics.getLabel('SelectDaayitva')}", Statics.getLabel(selectedData.daayitva.toString())),
                                             ],
@@ -9149,7 +9149,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                                 cells: [
                                   DataCell(Text(data.selectedDropdownValueName ?? '')),
                                   DataCell(Text(data.name ?? '')),
-                                  DataCell(Text(data.konasathi ?? '')),
+                                  DataCell(Text(Statics.getLocalizedGenderForWhom(data.konasathi))),
                                 ]);
                           }).toList(),
                         ),
@@ -9195,7 +9195,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                                         _buildInfoRow("${Statics.getLabel('balopasanaOnly')}", selectedData.selectedDropdownValueName),
                                         _buildInfoRow("${Statics.getLabel('otherBalopasanaKendra')}", selectedData.otherBalopasanaShreniName),
                                         _buildInfoRow("${Statics.getLabel('Name')}", selectedData.name),
-                                        _buildInfoRow("${Statics.getLabel('konasathi')}", selectedData.konasathi),
+                                        _buildInfoRow("${Statics.getLabel('konasathi')}", Statics.getLocalizedGenderForWhom(selectedData.konasathi)),
                                       ],
                                     ),
                                   ),
@@ -11128,7 +11128,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                         ),
                         ...genderMap.entries.map((entry) {
                           return RadioListTile<int>(
-                            title: Text(entry.value),
+                            title: Text(Statics.getLocalizedGenderForWhom(entry.value)),
                             value: entry.key,
                             groupValue: selectedGenderIndex,
                             onChanged: (value) {
@@ -11817,7 +11817,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                         ? vastisarvekshanDropdown2(
                       dataModel: vastisarvekshanDropDownDataModel!,
                       filterTypeName: "महाविद्यालयीनप्रकार",
-                      hintText: "महाविद्यालयीन प्रकार",
+                      hintText: Statics.getLabel('mahavidyalayinPrakaar'),
                       onItemSelected: (id, value, isOther) {
                         selectedMahavidyalayinPrakarId = id;
                         selectedMahavidyalayinPrakarName = value;
@@ -12866,7 +12866,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "अभियान कार्यकर्ता जोडा",
+                Statics.getLabel('addAbhiyaanKaryakarta'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
@@ -13024,7 +13024,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                                         value: value,
                                         child: Padding(
                                           padding: const EdgeInsets.only(top: 3.0),
-                                          child: Text(value),
+                                          child: Text(Statics.getLocalizedSansthaType(value)),
                                         ),
                                       );
                                     }).toList(),
@@ -13038,7 +13038,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                                       textInputAction: TextInputAction.done,
                                       controller: _anyaSansthaCntrl,
                                       decoration: InputDecoration(
-                                        hintText: "संस्था कुठल्या विषयात काम करते",
+                                        hintText: Statics.getLabel('gruhVruttaQues3'),
                                       ),
                                       keyboardType: TextInputType.text,
                                       onSaved: (value) {
@@ -13226,11 +13226,11 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                 onPressed: () async {
                   if (_fullNameCntrl.text.isEmpty) {
                     print("पूर्ण नाव प्रविष्ट करा");
-                    Statics.showToast("पूर्ण नाव प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation1'));
                     return null;
                   } else if (_mobileCntrl.text.isEmpty || _mobileCntrl.text.length < 10) {
                     print("मोबाइल क्रमांक प्रविष्ट करा");
-                    Statics.showToast("मोबाइल क्रमांक प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation2'));
                     return null;
                     // } else if (showFields && _linkedvastiValue == null && _linkedgraamValue == null) {
                     //   print("निवास स्थान निवडा");
@@ -13238,15 +13238,15 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                     //   return null;
                   } else if (selectedSansthaValue == "अन्य" && _anyaSansthaCntrl.text.isEmpty) {
                     print("अन्य संस्था प्रविष्ट करा");
-                    Statics.showToast("अन्य संस्था प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation3'));
                     return null;
                   } else if (selectedSansthaValue != "" && _sansthaNameCntrl.text.isEmpty) {
                     print("संस्थेचे नाव प्रविष्ट करा");
-                    Statics.showToast("संस्थेचे नाव प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation4'));
                     return null;
                   } else if (selectedSansthaValue != "" && _sansthaPadhCntrl.text.isEmpty) {
                     print("संस्थेमध्ये पद प्रविष्ट करा");
-                    Statics.showToast("संस्थेमध्ये पद प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation5'));
                     return null;
                     // } else if (selectedDayitvValue.isEmpty) {
                     //   print("दायित्व निवडा");

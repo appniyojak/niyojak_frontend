@@ -3372,7 +3372,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                               SizedBox(height: 12),
                                               _buildInfoRow("${Statics.getLabel('OrganizationName')}", selectedData.padh),
                                               SizedBox(height: 12),
-                                              _buildInfoRow("${Statics.getLabel('sansthetKuthalaPadavar')}", selectedData.sanstha),
+                                              _buildInfoRow("${Statics.getLabel('sansthetKuthalaPadavar')}", Statics.getLocalizedSansthaType(selectedData.sanstha)),
                                               SizedBox(height: 12),
                                               _buildInfoRow("${Statics.getLabel('SelectDaayitva')}", Statics.getLabel(selectedData.daayitva.toString())),
                                             ],
@@ -6634,7 +6634,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "अभियान कार्यकर्ता जोडा",
+                Statics.getLabel('addAbhiyaanKaryakarta'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
@@ -6790,7 +6790,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                         value: value,
                                         child: Padding(
                                           padding: const EdgeInsets.only(top: 3.0),
-                                          child: Text(value),
+                                          child: Text(Statics.getLocalizedSansthaType(value)),
                                         ),
                                       );
                                     }).toList(),
@@ -6804,7 +6804,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                       textInputAction: TextInputAction.done,
                                       controller: _anyaSansthaCntrl,
                                       decoration: InputDecoration(
-                                        hintText: "संस्था कुठल्या विषयात काम करते",
+                                        hintText: Statics.getLabel('gruhVruttaQues3'),
                                       ),
                                       keyboardType: TextInputType.text,
                                       onSaved: (value) {
@@ -6992,11 +6992,11 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                 onPressed: () async {
                   if (_fullNameCntrl.text.isEmpty) {
                     print("पूर्ण नाव प्रविष्ट करा");
-                    Statics.showToast("पूर्ण नाव प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation1'));
                     return null;
                   } else if (_mobileCntrl.text.isEmpty || _mobileCntrl.text.length < 10) {
                     print("मोबाइल क्रमांक प्रविष्ट करा");
-                    Statics.showToast("मोबाइल क्रमांक प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation2'));
                     return null;
                     // } else if (showFields && _linkedvastiValue == null && _linkedgraamValue == null) {
                     //   print("निवास स्थान निवडा");
@@ -7004,15 +7004,15 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                     //   return null;
                   } else if (selectedSansthaValue == "अन्य" && _anyaSansthaCntrl.text.isEmpty) {
                     print("अन्य संस्था प्रविष्ट करा");
-                    Statics.showToast("अन्य संस्था प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation3'));
                     return null;
                   } else if (selectedSansthaValue != "" && _sansthaNameCntrl.text.isEmpty) {
                     print("संस्थेचे नाव प्रविष्ट करा");
-                    Statics.showToast("संस्थेचे नाव प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation4'));
                     return null;
                   } else if (selectedSansthaValue != "" && _sansthaPadhCntrl.text.isEmpty) {
                     print("संस्थेमध्ये पद प्रविष्ट करा");
-                    Statics.showToast("संस्थेमध्ये पद प्रविष्ट करा");
+                    Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation5'));
                     return null;
                     // } else if (selectedDayitvValue.isEmpty) {
                     //   print("दायित्व निवडा");

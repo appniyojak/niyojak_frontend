@@ -2540,6 +2540,11 @@ Map<String, String> resEnglish = {
   //--------------------- DAAYITVA LEVEL RESTRICTION KEYS ---------------------
   'daayitvaRestrictedTitle': "Editing Restricted",
   'daayitvaRestrictedMessage': "You cannot edit this daayitva because it belongs to a higher level than your assigned level.",
+
+  //--------------------- SURVEY MODULE KEYS ---------------------
+  'forBoth': "For Both",
+  'sansthanCount': "Institution Count",
+  'pleaseSelectType': "Please select type",
 };
 
 ///1,584
@@ -5096,6 +5101,11 @@ Map<String, String> resMarathi = {
   //--------------------- DAAYITVA LEVEL RESTRICTION KEYS ---------------------
   'daayitvaRestrictedTitle': "बदल करण्यास प्रतिबंधित",
   'daayitvaRestrictedMessage': "हे दायित्व आपल्या स्तरापेक्षा उच्च स्तरावरील असल्याने आपण यात बदल करू शकत नाही.",
+
+  //--------------------- SURVEY MODULE KEYS ---------------------
+  'forBoth': "दोघांसाठी",
+  'sansthanCount': "संस्थान संख्या",
+  'pleaseSelectType': "कृपया प्रकार निवडा",
 };
 
 ///1,583
@@ -7630,4 +7640,9 @@ Map<String, String> resHindi = {
   //--------------------- DAAYITVA LEVEL RESTRICTION KEYS ---------------------
   'daayitvaRestrictedTitle': "संपादन प्रतिबंधित",
   'daayitvaRestrictedMessage': "यह दायित्व आपके स्तर से उच्च स्तर का होने के कारण आप इसमें बदलाव नहीं कर सकते।",
+
+  //--------------------- SURVEY MODULE KEYS ---------------------
+  'forBoth': "दोनों के लिए",
+  'sansthanCount': "संस्थान संख्या",
+  'pleaseSelectType': "कृपया प्रकार चुनें",
 };

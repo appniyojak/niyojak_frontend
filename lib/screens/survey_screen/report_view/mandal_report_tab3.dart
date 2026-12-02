@@ -42,6 +42,9 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
   bool isVastiSearch = false;
 
   List<StaticMasterBAL>? _baithakTypes;
+  Map<int, GatividhiMasterBAL> _gatividhiMap = {};
+  Map<int, AayaamMasterBAL> _aayaamMap = {};
+  Map<int, StaticMasterBAL> _staticMap = {};
 
   //=====================================  NEW  ADD ========================================================================================
   final rowTitles = [
@@ -83,9 +86,15 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
 
   Future<void> populateDropdown({bool fromClear = false}) async {
     var data = await Statics.getStaticLDB('AnnualBaithakType');
+    final gMap = await Statics.getGatividhiMapLDB();
+    final aMap = await Statics.getAayaamMapLDB();
+    final sMap = await Statics.getStaticMapLDB();
     if (!mounted) return;
     _baithakTypes = data;
     _baithakTypes = _baithakTypes!.where((element) => element.showAnnualBaithakkey!.contains('1')).toList();
+    _gatividhiMap = gMap;
+    _aayaamMap = aMap;
+    _staticMap = sMap;
     // print("_baithakTypes :-- $_baithakTypes");
     setState(() {});
   }
@@ -103,7 +112,7 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
   void getGeoUnitID() async {
     setState(() {
       geoUnitID = Statics.userDetails["DaayitvaGeoUnitID"];
-      geoUnitName = Statics.userDetails["DaayitvaGeoUnitName"] + "-" + Statics.userDetails["LevelName"];
+      geoUnitName = "${Statics.userDetails["DaayitvaGeoUnitName"]}-${Statics.getLabel(Statics.userDetails["LevelName"] ?? "", returnKey: true)}";
     });
   }
 
@@ -517,7 +526,7 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
                                 rows: data!.listKaaryakartaaCountByGatividhi!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.gatividhiName ?? '')),
+                                      DataCell(Text(Statics.getLocalizedGatividhi(_gatividhiMap, item.gatividhiID, item.gatividhiName))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString() ?? "0"))),
                                     ],
                                   );
@@ -554,7 +563,7 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
                                 rows: data!.listKaaryakartaaCountByAayaam!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.aayaamName ?? '')),
+                                      DataCell(Text(Statics.getLocalizedAayaam(_aayaamMap, item.aayaamID, item.aayaamName))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString() ?? "0"))),
                                     ],
                                   );
@@ -591,7 +600,7 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
                                 rows: data!.listSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.areaOfOperation ?? '')),
+                                      DataCell(Text(Statics.getLocalizedStatic(_staticMap, item.areaOfOperationID, item.areaOfOperation))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString() ?? "0"))),
                                     ],
                                   );
@@ -632,7 +641,7 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
                                 rows: data!.listSwayamsevakCountByStudentCategory!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.studentCategoryName ?? '')),
+                                      DataCell(Text(Statics.getLocalizedStatic(_staticMap, item.studentCategoryID, item.studentCategoryName))),
                                       DataCell(Center(child: Text(item.countByStudentCategory.toString() ?? "0"))),
                                     ],
                                   );

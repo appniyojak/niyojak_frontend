@@ -221,7 +221,7 @@ class _VastiSarvekshanScreenState extends State<VastiSarvekshanScreen> {
             Expanded(
               child: selectedList.isEmpty
                   ? Center(
-                      child: Text("No Data Found"),
+                      child: Text(Statics.getLabel('NoDataFound')),
                     )
                   : Scrollbar(
                       thumbVisibility: true,
@@ -382,7 +382,7 @@ class _VastiSarvekshanScreenState extends State<VastiSarvekshanScreen> {
                                 textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
                                 onPressed: () async {
                                   if (selectedType == null) {
-                                    Statics.showToast("please select type");
+                                    Statics.showToast(Statics.getLabel('pleaseSelectType'));
                                     return;
                                   }
                                   setState(() {});

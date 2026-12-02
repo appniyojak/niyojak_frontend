@@ -43,12 +43,21 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
   bool isVastiSearch = false;
 
   List<StaticMasterBAL>? _baithakTypes;
+  Map<int, GatividhiMasterBAL> _gatividhiMap = {};
+  Map<int, AayaamMasterBAL> _aayaamMap = {};
+  Map<int, StaticMasterBAL> _staticMap = {};
 
   Future<void> populateDropdown({bool fromClear = false}) async {
     var data = await Statics.getStaticLDB('AnnualBaithakType');
+    final gMap = await Statics.getGatividhiMapLDB();
+    final aMap = await Statics.getAayaamMapLDB();
+    final sMap = await Statics.getStaticMapLDB();
     if (!mounted) return;
     _baithakTypes = data;
     _baithakTypes = _baithakTypes!.where((element) => element.showAnnualBaithakkey!.contains('1')).toList();
+    _gatividhiMap = gMap;
+    _aayaamMap = aMap;
+    _staticMap = sMap;
     // print("_baithakTypes :-- $_baithakTypes");
     setState(() {});
   }
@@ -1007,7 +1016,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                                     label: Expanded(
                                       child: Center(
                                         child: Text(
-                                          'गतिविधी',
+                                          Statics.getLabel('Gatividhi'),
                                           textAlign: TextAlign.center,
                                           style: TextStyle(fontWeight: FontWeight.bold),
                                         ),
@@ -1029,7 +1038,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                                 rows: data!.kaaryakartaaCountByGatividhi!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Center(child: Text(item.gatividhiName ?? ''))),
+                                      DataCell(Center(child: Text(Statics.getLocalizedGatividhi(_gatividhiMap, item.gatividhiID, item.gatividhiName)))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString()))),
                                     ],
                                   );
@@ -1097,7 +1106,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                                 rows: data!.kaaryakartaaCountByAayaam!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Center(child: Text(item.aayaamName ?? ''))),
+                                      DataCell(Center(child: Text(Statics.getLocalizedAayaam(_aayaamMap, item.aayaamID, item.aayaamName)))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString()))),
                                     ],
                                   );
@@ -1165,7 +1174,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                                 rows: data!.sanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Center(child: Text(item.areaOfOperation ?? ''))),
+                                      DataCell(Center(child: Text(Statics.getLocalizedStatic(_staticMap, item.areaOfOperationID, item.areaOfOperation)))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString()))),
                                     ],
                                   );
@@ -1233,7 +1242,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                                 rows: data!.socialOrganizationKaaryakartaaCountByAreaOfOperation!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Center(child: Text(item.studentCategoryName ?? ''))),
+                                      DataCell(Center(child: Text(Statics.getLocalizedStatic(_staticMap, item.studentCategoryID, item.studentCategoryName)))),
                                       DataCell(Center(child: Text(item.countByStudentCategory.toString()))),
                                     ],
                                   );
@@ -1301,7 +1310,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                                 rows: data!.swayamsevakCountByStudentCategory!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Center(child: Text(item.studentCategoryName ?? ''))),
+                                      DataCell(Center(child: Text(Statics.getLocalizedStatic(_staticMap, item.studentCategoryID, item.studentCategoryName)))),
                                       DataCell(Center(child: Text(item.countByStudentCategory.toString()))),
                                     ],
                                   );
@@ -1369,7 +1378,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                                 rows: data!.listSwayamsevakCountByVyavasaayeeCategory!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Center(child: Text(item.vyavasaayeeCategoryName ?? ''))),
+                                      DataCell(Center(child: Text(Statics.getLocalizedStatic(_staticMap, item.vyavasaayeeCategoryID, item.vyavasaayeeCategoryName)))),
                                       DataCell(Center(child: Text(item.countByVyavasaayeeCategory.toString()))),
                                     ],
                                   );
@@ -2359,7 +2368,7 @@ class _MandalSurveyReportViewScreen2State extends State<MandalSurveyReportViewSc
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
-                      "मंडल ->  ",
+                      "${Statics.getLabel('Mandal')} ->  ",
                       style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     Text(

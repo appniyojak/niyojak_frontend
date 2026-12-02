@@ -41,12 +41,21 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
   bool isVastiSearch = false;
 
   List<StaticMasterBAL>? _baithakTypes;
+  Map<int, GatividhiMasterBAL> _gatividhiMap = {};
+  Map<int, AayaamMasterBAL> _aayaamMap = {};
+  Map<int, StaticMasterBAL> _staticMap = {};
 
   Future<void> populateDropdown({bool fromClear = false}) async {
     var data = await Statics.getStaticLDB('AnnualBaithakType');
+    final gMap = await Statics.getGatividhiMapLDB();
+    final aMap = await Statics.getAayaamMapLDB();
+    final sMap = await Statics.getStaticMapLDB();
     if (!mounted) return;
     _baithakTypes = data;
     _baithakTypes = _baithakTypes!.where((element) => element.showAnnualBaithakkey!.contains('1')).toList();
+    _gatividhiMap = gMap;
+    _aayaamMap = aMap;
+    _staticMap = sMap;
     print("_baithakTypes :-- $_baithakTypes");
     setState(() {});
   }
@@ -1306,7 +1315,7 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
                                 rows: data!.listKaaryakartaaCountByGatividhi!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.gatividhiName ?? '')),
+                                      DataCell(Text(Statics.getLocalizedGatividhi(_gatividhiMap, item.gatividhiID, item.gatividhiName))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString()))),
                                     ],
                                   );
@@ -1343,7 +1352,7 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
                                 rows: data!.listKaaryakartaaCountByAayaam!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.aayaamName ?? '')),
+                                      DataCell(Text(Statics.getLocalizedAayaam(_aayaamMap, item.aayaamID, item.aayaamName))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString() ?? "0"))),
                                     ],
                                   );
@@ -1380,7 +1389,7 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
                                 rows: data!.listSanghaPreritSansthaaKaaryakartaaCountByAreaOfOperation!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.areaOfOperation ?? '')),
+                                      DataCell(Text(Statics.getLocalizedStatic(_staticMap, item.areaOfOperationID, item.areaOfOperation))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString() ?? "0"))),
                                     ],
                                   );
@@ -1417,7 +1426,7 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
                                 rows: data!.socialOrganizationKaaryakartaaCountByAreaOfOperation!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.areaOfOperation ?? '')),
+                                      DataCell(Text(Statics.getLocalizedStatic(_staticMap, item.mainAreaOfOperationID, item.areaOfOperation))),
                                       DataCell(Center(child: Text(item.kaaryakartaaCount.toString() ?? "0"))),
                                     ],
                                   );
@@ -1454,7 +1463,7 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
                                 rows: data!.listSwayamsevakCountByStudentCategory!.map((item) {
                                   return DataRow(
                                     cells: [
-                                      DataCell(Text(item.studentCategoryName ?? '')),
+                                      DataCell(Text(Statics.getLocalizedStatic(_staticMap, item.studentCategoryID, item.studentCategoryName))),
                                       DataCell(Center(child: Text(item.countByStudentCategory.toString() ?? "0"))),
                                     ],
                                   );
@@ -1521,7 +1530,7 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
                                         rows: data!.listSwayamsevakCountByVyavasaayeeCategory!.map((item) {
                                           return DataRow(
                                             cells: [
-                                              DataCell(Center(child: Text(item.vyavasaayeeCategoryName ?? ''))),
+                                              DataCell(Center(child: Text(Statics.getLocalizedStatic(_staticMap, item.vyavasaayeeCategoryID, item.vyavasaayeeCategoryName)))),
                                               DataCell(Center(child: Text(item.countByVyavasaayeeCategory.toString()))),
                                             ],
                                           );
@@ -3019,7 +3028,7 @@ class _VastiSurveyReportTab1State extends State<VastiSurveyReportTab1> {
                                           label: Expanded(
                                             child: Center(
                                               child: Text(
-                                                'संस्थान संख्या',
+                                                Statics.getLabel('sansthanCount'),
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(fontWeight: FontWeight.bold),
                                               ),
