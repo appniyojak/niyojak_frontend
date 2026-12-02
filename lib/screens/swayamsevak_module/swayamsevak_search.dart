@@ -4302,30 +4302,37 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                           onChanged: (value) {
                             setState(() {
                               _noDaayitva = value;
+                              _daayitvaForValue = _gatividhiValue = _preritSansthaValue = _levelValue = _geoUnitsValue = _pravaasi = _daayitvaValue = _levelValue = _geoUnitsValue = null;
+                              _othOrgNameCtrl.clear();
+
+                              _daayitvaController.clear();
                             });
                           },
                         ),
                         SizedBox(height: 10),
-                        CheckboxListTile(
-                          contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                          controlAffinity: ListTileControlAffinity.leading,
-                          title: Text(
-                            Statics.getLabel("Pravaasi"),
-                            style: TextStyle(fontSize: 15),
+                        IgnorePointer(
+                          ignoring: _noDaayitva == true,
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(
+                              Statics.getLabel("Pravaasi"),
+                              style: TextStyle(fontSize: 15),
+                            ),
+                            checkColor: Colors.white,
+                            activeColor: Colors.purple,
+                            value: _pravaasi == null ? false : _pravaasi,
+                            onChanged: (value) {
+                              setState(() {
+                                _pravaasi = value;
+                                print('Checkbox is now: $value');
+                              });
+                            },
                           ),
-                          checkColor: Colors.white,
-                          activeColor: Colors.purple,
-                          value: _pravaasi == null ? false : _pravaasi,
-                          onChanged: (value) {
-                            setState(() {
-                              _pravaasi = value;
-                              print('Checkbox is now: $value');
-                            });
-                          },
                         ),
-                        if (_daayitvaFor != null)
+                        if (_daayitvaFor != null && _noDaayitva != true)
                           DropdownButtonFormField<StaticMasterBAL>(
-                            decoration: InputDecoration(labelText: Statics.getLabel('SelectDaayitvaFor')),
+                            decoration: InputDecoration(enabled: _noDaayitva != true, labelText: Statics.getLabel('SelectDaayitvaFor')),
                             isExpanded: true,
                             value: _daayitvaForValue == null || _daayitvaFor == null || _daayitvaFor!.length == 0 ? null : _daayitvaForValue,
                             items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
@@ -4336,7 +4343,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                             },
                           ),
                         SizedBox(height: 10),
-                        if (_daayitvaForValue != null)
+                        if (_daayitvaForValue != null && _noDaayitva != true)
                           if (_daayitvaForValue!.code == "OtherSocialOrganization")
                             Column(
                               children: [
@@ -4349,7 +4356,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                                 SizedBox(height: 10),
                               ],
                             ),
-                        if (_daayitvaForValue != null)
+                        if (_daayitvaForValue != null && _noDaayitva != true)
                           if (_daayitvaForValue!.code == "Gatividhi")
                             Column(
                               children: [
@@ -4367,7 +4374,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                                 SizedBox(height: 10),
                               ],
                             ),
-                        if (_daayitvaForValue != null)
+                        if (_daayitvaForValue != null && _noDaayitva != true)
                           if (_daayitvaForValue!.code == "SanghaPreritSansthaa")
                             Column(
                               children: [
@@ -4386,7 +4393,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                                 SizedBox(height: 10),
                               ],
                             ),
-                        if (_daayitvaForValue != null)
+                        if (_daayitvaForValue != null && _noDaayitva != true)
                           if (_daayitvaForValue!.code != "SanghaPreritSansthaa" && _daayitvaForValue!.code != "OtherSocialOrganization")
                             Column(
                               children: [

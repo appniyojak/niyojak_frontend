@@ -19,7 +19,7 @@ class EventRepository {
   final ApiClient _client = ApiClient.instance;
 
   /// Fetches event list with filters
-  Future<List<EventMaster>> getEventList({
+  Future<EvenMasterRespModel> getEventList({
     int? eventID,
     String? searchPattern,
     String? fromDate,
@@ -46,10 +46,10 @@ class EventRepository {
       final data = await _client.post(EventEndpoints.getEventListUrl, body);
       log('[EventRepository] getEventList resp: ${jsonEncode(data)}');
       final model = EvenMasterRespModel.fromJson(data);
-      return model.listEventMaster ?? [];
+      return model;
     } catch (e, st) {
       log('[EventRepository] getEventList error: $e', error: e, stackTrace: st);
-      return [];
+      return EvenMasterRespModel(status: "Failed", message: "exception", eventFiles: [], listEventMaster: []);
     }
   }
 
@@ -131,6 +131,7 @@ class EventRepository {
         "ApekshitOrSharing": apekshitOrSharing,
       };
       final data = await _client.post(EventEndpoints.getEventApekshitListUrl, body);
+      log('[EventRepository] getEventMembers data: ${jsonEncode(data)}');
       return data['ListEventApekshitSwayamsevak'] is List ? data['ListEventApekshitSwayamsevak'] : [];
     } catch (e, st) {
       log('[EventRepository] getEventMembers error: $e', error: e, stackTrace: st);
@@ -278,6 +279,60 @@ class EventRepository {
       return (success: isSuccess, message: msg.isNotEmpty ? msg : (isSuccess ? 'Media deleted successfully' : 'Failed to delete media'));
     } catch (e, st) {
       log('[EventRepository] deleteEventVruttaMedia error: $e', error: e, stackTrace: st);
+      return (success: false, message: e.toString());
+    }
+  }
+
+  /// Saves files attached to an event (plain request body map, no model class)
+  Future<({bool success, String message})> saveEventFiles({
+    required int eventID,
+    int? modifiedBy,
+    String mahiti = '',
+    required String base64,
+    String filepath = '',
+  }) async {
+    try {
+      final body = {
+        "EventID": eventID,
+        "ModifiedBy": modifiedBy ?? int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0"),
+        "mahiti": mahiti,
+        "base64": base64,
+        "filepath": filepath,
+      };
+      final data = await _client.post(EventEndpoints.saveEventFilesUrl, body);
+      final msg = ApiResponseHelper.extractMessage(data) ?? '';
+      final statusVal = data['Status'] ?? data['status'];
+      final isSuccess = !ApiResponseHelper.isFailure(statusVal) && (ApiResponseHelper.isSuccess(statusVal) || msg.toLowerCase().contains('success') || msg.toLowerCase().contains('saved'));
+      return (
+        success: isSuccess,
+        message: msg.isNotEmpty ? msg : (isSuccess ? 'File uploaded successfully' : 'Failed to upload file'),
+      );
+    } catch (e, st) {
+      log('[EventRepository] saveEventFiles error: $e', error: e, stackTrace: st);
+      return (success: false, message: e.toString());
+    }
+  }
+
+  /// Deletes a specific file attached to an event (plain request body map, no model class)
+  Future<({bool success, String message})> deleteEventMedia({
+    int? eventID,
+    int? mediaPkId,
+  }) async {
+    try {
+      final body = {
+        "EventID": eventID,
+        "MediaPkId": mediaPkId,
+      };
+      final data = await _client.post(EventEndpoints.deleteEventMediaUrl, body);
+      final msg = ApiResponseHelper.extractMessage(data) ?? '';
+      final statusVal = data['Status'] ?? data['status'];
+      final isSuccess = !ApiResponseHelper.isFailure(statusVal) && (ApiResponseHelper.isSuccess(statusVal) || msg.toLowerCase().contains('success') || msg.toLowerCase().contains('deleted'));
+      return (
+        success: isSuccess,
+        message: msg.isNotEmpty ? msg : (isSuccess ? 'Media deleted successfully' : 'Failed to delete media'),
+      );
+    } catch (e, st) {
+      log('[EventRepository] deleteEventMedia error: $e', error: e, stackTrace: st);
       return (success: false, message: e.toString());
     }
   }

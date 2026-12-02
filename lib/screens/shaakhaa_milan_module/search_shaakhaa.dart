@@ -192,7 +192,7 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
       });
     } else {
       print("dataList.length >>>>>>>>>>>  ${dataList?.length}");
-      if (dataList?.isEmpty == true) {
+      if (dataList == null || dataList.isEmpty) {
         Statics.showErrorDialog(context, Statics.getLabel("noDataFoundTryAnotherSearch"));
         setState(() {
           _isSearching = false;
@@ -287,9 +287,10 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
     });
   }
 
-  void viewLocation(var dataList, var ctx) async {
+  void viewLocation(List<ShaakhaaList> dataList, var ctx) async {
     _latLng = [];
-    for (var shaakhaaItem in dataList) {
+    for (var item in dataList) {
+      var shaakhaaItem = item.toJson();
       if (shaakhaaItem["ShaakhaaLatitude"] != null && shaakhaaItem["ShaakhaaLatitude"].toString() != "") {
         _latLng.add(Statics.cLatLong(
             shaakhaaItem["ShaakhaaID"], shaakhaaItem["GeoUnitName"].toString(), shaakhaaItem["FrequencyCode"].toString(), LatLng(shaakhaaItem["ShaakhaaLatitude"], shaakhaaItem["ShaakhaaLongitude"])));

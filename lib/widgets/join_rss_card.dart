@@ -104,7 +104,9 @@ class JoinRSSCard extends StatelessWidget {
                             );
                             print("viewType  JoinRss -- name ${joinRSSItem["Name"]} -- email ${joinRSSItem['Email']} -- mobile ${joinRSSItem["MobileNumber"]}");
                           } else {
-                            Navigator.of(context).pushNamed(EditJoinRss.routeName, arguments: Statics.ScreenArguments(joinRSSItem["JoinRSSID"], value));
+                            Navigator.of(context).pushNamed(EditJoinRss.routeName, arguments: Statics.ScreenArguments(joinRSSItem["JoinRSSID"], value)).then((value) {
+                              if (value == true) searchNew('search');
+                            });
                           }
                         },
                         icon: Icon(
