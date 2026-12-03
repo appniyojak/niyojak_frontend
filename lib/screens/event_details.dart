@@ -19,6 +19,7 @@ import '../providers/bals.dart';
 import '../utils/globals.dart';
 import '../utils/stable_geounit_class.dart';
 import '../widgets/legend.dart';
+import 'map_location_picker_screen.dart';
 import 'shakha_pustika/download_play_cell_widget.dart';
 
 class EventDetails extends StatefulWidget {
@@ -48,6 +49,7 @@ class _EventDetailsState extends State<EventDetails> {
   bool _isDownloadingFile = false;
 
   EventMasterBAL? event;
+  int? eventIdNEW;
 
   List<StaticMasterBAL>? _eventType;
   String? _eventTypeValue;
@@ -68,6 +70,8 @@ class _EventDetailsState extends State<EventDetails> {
   var _ownerCtrl = TextEditingController();
   var _descriptionCtrl = TextEditingController();
   var _venueCtrl = TextEditingController();
+  String? _lat;
+  String? _lng;
   var _prepDescriptionCtrl = TextEditingController();
 
   @override
@@ -137,8 +141,25 @@ class _EventDetailsState extends State<EventDetails> {
         });
         return;
       }
-      var data = EventMasterBAL(_list[0].eventID, _list[0].praantID, _list[0].eventTypeID, _list[0].eventName, _list[0].description, _list[0].fromDateStr, _list[0].toDateStr, _list[0].fromTimeStr,
-          _list[0].toTimeStr, _list[0].geoUnitID, _list[0].ownerSwayamsevakID, _list[0].ownerSwayamsevakName, _list[0].ownerSwayamsevakMobileNumber, _list[0].preparationDetail, _list[0].venue);
+      var data = EventMasterBAL(
+        _list[0].eventID,
+        _list[0].praantID,
+        _list[0].eventTypeID,
+        _list[0].eventName,
+        _list[0].description,
+        _list[0].fromDateStr,
+        _list[0].toDateStr,
+        _list[0].fromTimeStr,
+        _list[0].toTimeStr,
+        _list[0].geoUnitID,
+        _list[0].ownerSwayamsevakID,
+        _list[0].ownerSwayamsevakName,
+        _list[0].ownerSwayamsevakMobileNumber,
+        _list[0].preparationDetail,
+        _list[0].venue,
+        lat: _list[0].lat,
+        lng: _list[0].lng,
+      );
 
       event = data;
       _eventFiles = List<Datafiles>.from(dataList.eventFiles ?? []);
@@ -205,6 +226,8 @@ class _EventDetailsState extends State<EventDetails> {
           _eventTypeValue = event!.eventTypeID == null ? null : event!.eventTypeID.toString();
 
           _venueCtrl.text = event!.venue == null ? "" : event!.venue!;
+          _lat = event!.lat;
+          _lng = event!.lng;
           _prepDescriptionCtrl.text = event!.preparationDetail == null ? "" : event!.preparationDetail!;
 
           _ownerID = event!.ownerSwayamsevakID.toString();
@@ -226,6 +249,7 @@ class _EventDetailsState extends State<EventDetails> {
   }
 
   _pickFromDate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     DateTime? date = await showDatePicker(
         context: context,
         initialDate: _fromDate == null ? DateTime.now() : _fromDate!,
@@ -251,6 +275,7 @@ class _EventDetailsState extends State<EventDetails> {
   }
 
   _pickToDate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     DateTime? date = await showDatePicker(
         context: context,
         initialDate: _toDate == null ? DateTime.now() : _toDate!,
@@ -276,6 +301,7 @@ class _EventDetailsState extends State<EventDetails> {
   }
 
   _pickFrmTime() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     TimeOfDay? time = await showTimePicker(
       context: context,
       initialTime: _fromTime == null ? TimeOfDay.now() : _fromTime!,
@@ -301,6 +327,7 @@ class _EventDetailsState extends State<EventDetails> {
   }
 
   _pickToTime() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     TimeOfDay? time = await showTimePicker(
       context: context,
       initialTime: _toTime == null ? TimeOfDay.now() : _toTime!,
@@ -375,7 +402,7 @@ class _EventDetailsState extends State<EventDetails> {
       }
     }
     var inputData = json.encode({
-      "EventID": widget.eventId,
+      "EventID": eventIdNEW ?? widget.eventId,
       "PraantID": 1,
       "EventName": event!.eventName,
       "OwnerSwayamsevakID": _ownerID,
@@ -392,6 +419,8 @@ class _EventDetailsState extends State<EventDetails> {
               (_toTime!.period == DayPeriod.am ? " AM" : " PM")
           : null),
       "Venue": event!.venue,
+      "lat": _lat,
+      "lng": _lng,
       "PreparationDetail": event!.preparationDetail,
       "Description": event!.description,
       "ModifiedBy": Statics.userDetails["userID"]
@@ -402,13 +431,14 @@ class _EventDetailsState extends State<EventDetails> {
       Statics.showToast(Statics.getLabel('unableToSaveData'));
     } else {
       setState(() {
-        widget.eventId = int.tryParse(data.toString()) ?? widget.eventId;
-        widget.onSaveDetails(widget.eventId);
+        eventIdNEW = int.tryParse(data.toString()) ?? widget.eventId;
+        widget.onSaveDetails(eventIdNEW);
         _isLoading = false;
         Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
       });
+      log("LOGGING >>>>>>>>>>> ${eventIdNEW ?? widget.eventId}");
       if (!mounted) return;
-      if (widget.eventId != null && widget.eventId! > 0) {
+      if (eventIdNEW != null && eventIdNEW! > 0) {
         await _showEventFilesDialog();
       }
       if (mounted) {
@@ -417,265 +447,393 @@ class _EventDetailsState extends State<EventDetails> {
     }
   }
 
+  Future<void> _openMapPicker() async {
+    FocusScope.of(context).unfocus();
+    final initial = Statics.parseCoordinates(_lat, _lng);
+    final result = await Navigator.of(context).push<PickedMapLocation>(
+      MaterialPageRoute(
+        builder: (_) => MapLocationPickerScreen(
+          initialLocation: initial,
+          initialAddress: _venueCtrl.text.trim(),
+        ),
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() {
+        _lat = result.latitude.toStringAsFixed(6);
+        _lng = result.longitude.toStringAsFixed(6);
+        if (result.address.isNotEmpty) {
+          _venueCtrl.text = result.address;
+        }
+        event?.lat = _lat;
+        event?.lng = _lng;
+        event?.venue = _venueCtrl.text;
+      });
+    }
+  }
+
+  Widget _buildVenueSection(bool isViewOnly) {
+    final hasCoords = Statics.parseCoordinates(_lat, _lng) != null;
+    final primary = Theme.of(context).primaryColor;
+
+    final venueField = TextFormField(
+      textInputAction: TextInputAction.next,
+      controller: _venueCtrl,
+      minLines: 1,
+      maxLines: null,
+      readOnly: isViewOnly,
+      decoration: InputDecoration(
+        label: RichText(
+          text: TextSpan(children: [
+            TextSpan(text: Statics.getLabel('Venue'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+            TextSpan(text: "  *", style: TextStyle(color: Colors.red)),
+          ]),
+        ),
+        suffixIcon: isViewOnly
+            ? (hasCoords
+                ? IconButton(
+                    icon: const Icon(Icons.directions_rounded, color: Colors.purple),
+                    tooltip: Statics.getLabel('OpenInGoogleMaps', returnKey: true),
+                    onPressed: () => Statics.openGoogleMapsDirections(lat: _lat, lng: _lng),
+                  )
+                : null)
+            : IconButton(
+                icon: const Icon(Icons.add_location_alt_rounded, color: Colors.purple),
+                tooltip: Statics.getLabel('PickLocationOnMap', returnKey: true),
+                onPressed: _openMapPicker,
+              ),
+      ),
+      keyboardType: TextInputType.text,
+      onSaved: (value) {
+        event!.venue = value == "" ? null : value;
+      },
+      validator: (value) {
+        if (value == null || value.isEmpty) return (Statics.getLabel('EventVenueValidationMessage'));
+        return null;
+      },
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (isViewOnly && hasCoords)
+          GestureDetector(
+            onTap: () => Statics.openGoogleMapsDirections(lat: _lat, lng: _lng),
+            child: AbsorbPointer(
+              absorbing: true,
+              child: venueField,
+            ),
+          )
+        else
+          AbsorbPointer(
+            absorbing: isViewOnly,
+            child: venueField,
+          ),
+        if (hasCoords) ...[
+          const SizedBox(height: 6),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: isViewOnly ? () => Statics.openGoogleMapsDirections(lat: _lat, lng: _lng) : _openMapPicker,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: primary.withValues(alpha: 0.25)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isViewOnly ? Icons.directions_rounded : Icons.location_on_rounded,
+                    size: 16,
+                    color: primary,
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      isViewOnly ? Statics.getLabel('OpenInGoogleMaps', returnKey: true) : '${Statics.getLabel('CoordinatesCaptured', returnKey: true)}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: primary,
+                      ),
+                    ),
+                  ),
+                  if (!isViewOnly) ...[
+                    const SizedBox(width: 6),
+                    InkWell(
+                      onTap: () {
+                        setState(() {
+                          _lat = null;
+                          _lng = null;
+                          event?.lat = null;
+                          event?.lng = null;
+                        });
+                      },
+                      child: Icon(Icons.close_rounded, size: 16, color: Colors.grey.shade700),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool isViewOnly = widget.viewType == "ViewMenu";
     return Scaffold(
-      body: ModalProgressHUD(
-          child: SingleChildScrollView(
-            child: Container(
-              padding: EdgeInsets.all(20),
-              width: Statics.getDeviceSize(context).width,
-              child: AbsorbPointer(
-                absorbing: widget.viewType == "ViewMenu" ? true : false,
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: ModalProgressHUD(
+            child: SingleChildScrollView(
+              child: Container(
+                padding: EdgeInsets.all(20),
+                width: Statics.getDeviceSize(context).width,
                 child: Form(
                   key: _formKey,
                   child: Column(
                     children: <Widget>[
-                      TextFormField(
-                        textInputAction: TextInputAction.next,
-                        controller: _eventnameCtrl,
-                        decoration: InputDecoration(
-                            label: RichText(
-                          text: TextSpan(children: [
-                            TextSpan(text: Statics.getLabel('EventName'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
-                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
-                          ]),
-                        )),
-                        keyboardType: TextInputType.text,
-                        validator: (value) {
-                          if (value!.isEmpty) return (Statics.getLabel('EventNameValidationMessage'));
-                          return null;
-                        },
-                        onSaved: (value) {
-                          event!.eventName = value;
-                        },
+                      AbsorbPointer(
+                        absorbing: isViewOnly,
+                        child: Column(
+                          children: <Widget>[
+                            TextFormField(
+                              textInputAction: TextInputAction.next,
+                              controller: _eventnameCtrl,
+                              decoration: InputDecoration(
+                                  label: RichText(
+                                text: TextSpan(children: [
+                                  TextSpan(text: Statics.getLabel('EventName'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                  TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                ]),
+                              )),
+                              keyboardType: TextInputType.text,
+                              validator: (value) {
+                                if (value!.isEmpty) return (Statics.getLabel('EventNameValidationMessage'));
+                                return null;
+                              },
+                              onSaved: (value) {
+                                event!.eventName = value;
+                              },
+                            ),
+                            SizedBox(
+                              height: 10,
+                            ),
+                            TextFormField(
+                              textInputAction: TextInputAction.next,
+                              controller: _descriptionCtrl,
+                              minLines: 1,
+                              maxLines: null,
+                              decoration: InputDecoration(labelText: Statics.getLabel('Description')),
+                              keyboardType: TextInputType.text,
+                              onSaved: (value) {
+                                event!.description = value == "" ? null : value;
+                              },
+                            ),
+                            SizedBox(height: 10),
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: Statics.getDeviceSize(context).width * 0.7,
+                                  child: GestureDetector(
+                                    onTap: _pickFromDate,
+                                    child: AbsorbPointer(
+                                      absorbing: true,
+                                      child: TextFormField(
+                                        controller: _fromDateCntrl,
+                                        decoration: InputDecoration(
+                                            label: RichText(
+                                          text: TextSpan(children: [
+                                            TextSpan(text: Statics.getLabel('FromEventDate'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                          ]),
+                                        )),
+                                        textInputAction: TextInputAction.done,
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) return (Statics.getLabel('FromEventDateValidationMessage'));
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  color: Colors.purple,
+                                  icon: FaIcon(FontAwesomeIcons.solidCalendarAlt),
+                                  onPressed: _pickFromDate,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 10),
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: Statics.getDeviceSize(context).width * 0.7,
+                                  child: GestureDetector(
+                                    onTap: _pickFrmTime,
+                                    child: AbsorbPointer(
+                                      absorbing: true,
+                                      child: TextFormField(
+                                        controller: _fromTimeCntrl,
+                                        decoration: InputDecoration(
+                                            label: RichText(
+                                          text: TextSpan(children: [
+                                            TextSpan(text: Statics.getLabel('FromTime'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                          ]),
+                                        )),
+                                        textInputAction: TextInputAction.done,
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) return (Statics.getLabel('FromTimeValidationMessage'));
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  color: Colors.purple,
+                                  icon: FaIcon(FontAwesomeIcons.clock),
+                                  onPressed: _pickFrmTime,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 10),
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: Statics.getDeviceSize(context).width * 0.7,
+                                  child: GestureDetector(
+                                    onTap: _pickToDate,
+                                    child: AbsorbPointer(
+                                      absorbing: true,
+                                      child: TextFormField(
+                                        controller: _toDateCntrl,
+                                        decoration: InputDecoration(
+                                            label: RichText(
+                                          text: TextSpan(children: [
+                                            TextSpan(text: Statics.getLabel('ToEventDate'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                          ]),
+                                        )),
+                                        textInputAction: TextInputAction.done,
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) return (Statics.getLabel('ToEventDateValidationMessage'));
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  color: Colors.purple,
+                                  icon: FaIcon(FontAwesomeIcons.solidCalendarAlt),
+                                  onPressed: _pickToDate,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 10),
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: Statics.getDeviceSize(context).width * 0.7,
+                                  child: GestureDetector(
+                                    onTap: _pickToTime,
+                                    child: AbsorbPointer(
+                                      absorbing: true,
+                                      child: TextFormField(
+                                        controller: _toTimeCntrl,
+                                        decoration: InputDecoration(
+                                            label: RichText(
+                                          text: TextSpan(children: [
+                                            TextSpan(text: Statics.getLabel('ToTime'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                          ]),
+                                        )),
+                                        textInputAction: TextInputAction.done,
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) return (Statics.getLabel('ToTimeValidationMessage'));
+                                          if (_fromDate != null && _toDate != null && _fromTime != null && _toTime != null) {
+                                            bool isSameDay = _fromDate!.year == _toDate!.year && _fromDate!.month == _toDate!.month && _fromDate!.day == _toDate!.day;
+                                            if (isSameDay) {
+                                              int fromMinutes = _fromTime!.hour * 60 + _fromTime!.minute;
+                                              int toMinutes = _toTime!.hour * 60 + _toTime!.minute;
+                                              if (toMinutes < fromMinutes) {
+                                                return Statics.getLabel('ToTimeCanNotBeBeforeFromTime');
+                                              }
+                                            }
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  color: Colors.purple,
+                                  icon: FaIcon(FontAwesomeIcons.clock),
+                                  onPressed: _pickToTime,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 10),
+                            if (_eventType != null)
+                              DropdownButtonFormField(
+                                decoration: InputDecoration(
+                                    label: RichText(
+                                  text: TextSpan(children: [
+                                    TextSpan(text: Statics.getLabel('EventType'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
+                                    TextSpan(text: "  *", style: TextStyle(color: Colors.red))
+                                  ]),
+                                )),
+                                isExpanded: true,
+                                value: _eventTypeValue == "" ? null : _eventTypeValue,
+                                items: _eventType!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
+                                onChanged: (value) {
+                                  setState(() {
+                                    _eventTypeValue = value;
+                                  });
+                                },
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) return (Statics.getLabel('EventTypeValidationMessage'));
+                                  return null;
+                                },
+                                onSaved: (value) {
+                                  if (value != null && value.isNotEmpty)
+                                    event!.eventTypeID = int.parse(value);
+                                  else
+                                    event!.eventTypeID = null;
+                                },
+                              ),
+                          ],
+                        ),
                       ),
                       SizedBox(
                         height: 10,
                       ),
-                      TextFormField(
-                        textInputAction: TextInputAction.next,
-                        controller: _descriptionCtrl,
-                        minLines: 1,
-                        maxLines: null,
-                        decoration: InputDecoration(labelText: Statics.getLabel('Description')),
-                        keyboardType: TextInputType.text,
-                        onSaved: (value) {
-                          event!.description = value == "" ? null : value;
-                        },
+                      _buildVenueSection(isViewOnly),
+                      SizedBox(
+                        height: 10,
                       ),
-                      SizedBox(height: 10),
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.7,
-                            child: GestureDetector(
-                              onTap: _pickFromDate,
-                              child: AbsorbPointer(
-                                absorbing: true,
-                                child: TextFormField(
-                                  controller: _fromDateCntrl,
-                                  decoration: InputDecoration(
-                                      label: RichText(
-                                    text: TextSpan(children: [
-                                      TextSpan(text: Statics.getLabel('FromEventDate'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
-                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
-                                    ]),
-                                  )),
-                                  textInputAction: TextInputAction.done,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) return (Statics.getLabel('FromEventDateValidationMessage'));
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            color: Colors.purple,
-                            icon: FaIcon(FontAwesomeIcons.solidCalendarAlt),
-                            onPressed: _pickFromDate,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10),
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.7,
-                            child: GestureDetector(
-                              onTap: _pickFrmTime,
-                              child: AbsorbPointer(
-                                absorbing: true,
-                                child: TextFormField(
-                                  controller: _fromTimeCntrl,
-                                  decoration: InputDecoration(
-                                      label: RichText(
-                                    text: TextSpan(children: [
-                                      TextSpan(text: Statics.getLabel('FromTime'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
-                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
-                                    ]),
-                                  )),
-                                  textInputAction: TextInputAction.done,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) return (Statics.getLabel('FromTimeValidationMessage'));
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            color: Colors.purple,
-                            icon: FaIcon(FontAwesomeIcons.clock),
-                            onPressed: _pickFrmTime,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10),
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.7,
-                            child: GestureDetector(
-                              onTap: _pickToDate,
-                              child: AbsorbPointer(
-                                absorbing: true,
-                                child: TextFormField(
-                                  controller: _toDateCntrl,
-                                  decoration: InputDecoration(
-                                      label: RichText(
-                                    text: TextSpan(children: [
-                                      TextSpan(text: Statics.getLabel('ToEventDate'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
-                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
-                                    ]),
-                                  )),
-                                  textInputAction: TextInputAction.done,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) return (Statics.getLabel('ToEventDateValidationMessage'));
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            color: Colors.purple,
-                            icon: FaIcon(FontAwesomeIcons.solidCalendarAlt),
-                            onPressed: _pickToDate,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10),
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: Statics.getDeviceSize(context).width * 0.7,
-                            child: GestureDetector(
-                              onTap: _pickToTime,
-                              child: AbsorbPointer(
-                                absorbing: true,
-                                child: TextFormField(
-                                  controller: _toTimeCntrl,
-                                  decoration: InputDecoration(
-                                      label: RichText(
-                                    text: TextSpan(children: [
-                                      TextSpan(text: Statics.getLabel('ToTime'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
-                                      TextSpan(text: "  *", style: TextStyle(color: Colors.red))
-                                    ]),
-                                  )),
-                                  textInputAction: TextInputAction.done,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) return (Statics.getLabel('ToTimeValidationMessage'));
-                                    if (_fromDate != null && _toDate != null && _fromTime != null && _toTime != null) {
-                                      bool isSameDay = _fromDate!.year == _toDate!.year && _fromDate!.month == _toDate!.month && _fromDate!.day == _toDate!.day;
-                                      if (isSameDay) {
-                                        int fromMinutes = _fromTime!.hour * 60 + _fromTime!.minute;
-                                        int toMinutes = _toTime!.hour * 60 + _toTime!.minute;
-                                        if (toMinutes < fromMinutes) {
-                                          return Statics.getLabel('ToTimeCanNotBeBeforeFromTime');
-                                        }
-                                      }
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            color: Colors.purple,
-                            icon: FaIcon(FontAwesomeIcons.clock),
-                            onPressed: _pickToTime,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10),
-                      if (_eventType != null)
-                        DropdownButtonFormField(
-                          decoration: InputDecoration(
-                              label: RichText(
-                            text: TextSpan(children: [
-                              TextSpan(text: Statics.getLabel('EventType'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
-                              TextSpan(text: "  *", style: TextStyle(color: Colors.red))
-                            ]),
-                          )),
-                          isExpanded: true,
-                          value: _eventTypeValue == "" ? null : _eventTypeValue,
-                          items: _eventType!.map((bg) => DropdownMenuItem(value: bg.staticID.toString(), child: Text(bg.localizedCodeForDisplay))).toList(),
-                          onChanged: (value) {
-                            setState(() {
-                              _eventTypeValue = value;
-                            });
-                          },
-                          validator: (value) {
-                            if (value == null || value.isEmpty) return (Statics.getLabel('EventTypeValidationMessage'));
-                            return null;
-                          },
+                      AbsorbPointer(
+                        absorbing: isViewOnly,
+                        child: TextFormField(
+                          textInputAction: TextInputAction.next,
+                          controller: _prepDescriptionCtrl,
+                          minLines: 1,
+                          maxLines: null,
+                          decoration: InputDecoration(labelText: Statics.getLabel('PreparationDetail')),
+                          keyboardType: TextInputType.text,
                           onSaved: (value) {
-                            if (value != null && value.isNotEmpty)
-                              event!.eventTypeID = int.parse(value);
-                            else
-                              event!.eventTypeID = null;
+                            event!.preparationDetail = value == "" ? null : value;
                           },
                         ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      TextFormField(
-                        textInputAction: TextInputAction.next,
-                        controller: _venueCtrl,
-                        minLines: 1,
-                        maxLines: null,
-                        decoration: InputDecoration(
-                            label: RichText(
-                          text: TextSpan(children: [
-                            TextSpan(text: Statics.getLabel('Venue'), style: TextStyle(color: Colors.grey.shade800, fontSize: 18)),
-                            TextSpan(text: "  *", style: TextStyle(color: Colors.red))
-                          ]),
-                        )),
-                        keyboardType: TextInputType.text,
-                        onSaved: (value) {
-                          event!.venue = value == "" ? null : value;
-                        },
-                        validator: (value) {
-                          if (value == null || value.isEmpty) return (Statics.getLabel('EventVenueValidationMessage'));
-                          return null;
-                        },
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      TextFormField(
-                        textInputAction: TextInputAction.next,
-                        controller: _prepDescriptionCtrl,
-                        minLines: 1,
-                        maxLines: null,
-                        decoration: InputDecoration(labelText: Statics.getLabel('PreparationDetail')),
-                        keyboardType: TextInputType.text,
-                        onSaved: (value) {
-                          event!.preparationDetail = value == "" ? null : value;
-                        },
                       ),
                       SizedBox(
                         height: 14,
@@ -684,25 +842,32 @@ class _EventDetailsState extends State<EventDetails> {
                       SizedBox(
                         height: 20,
                       ),
-                      Legend(legendString: 'TargetGeoUnit', fontsize: 18),
-                      if (_isGeoUnitMismatch) _buildTargetGeoUnitConfirmBanner(),
-                      dropdownSection(),
+                      AbsorbPointer(
+                        absorbing: isViewOnly,
+                        child: Column(
+                          children: [
+                            Legend(legendString: 'TargetGeoUnit', fontsize: 18),
+                            if (_isGeoUnitMismatch) _buildTargetGeoUnitConfirmBanner(),
+                            dropdownSection(),
 
-                      ///
-                      SizedBox(height: 10),
-                      TextFormField(
-                        textInputAction: TextInputAction.next,
-                        enabled: false,
-                        controller: _ownerCtrl,
-                        decoration: InputDecoration(labelText: Statics.getLabel('EventOwner')),
-                        keyboardType: TextInputType.text,
+                            ///
+                            SizedBox(height: 10),
+                            TextFormField(
+                              textInputAction: TextInputAction.next,
+                              enabled: false,
+                              controller: _ownerCtrl,
+                              decoration: InputDecoration(labelText: Statics.getLabel('EventOwner')),
+                              keyboardType: TextInputType.text,
+                            ),
+                          ],
+                        ),
                       ),
                       SizedBox(
                         height: 20,
                       ),
                       if (_isLoading)
                         CircularProgressIndicator()
-                      else if (widget.viewType == "ViewMenu")
+                      else if (isViewOnly)
                         Text(Statics.getLabel('canNotMakeChanges'))
                       else
                         MaterialButton(
@@ -724,14 +889,14 @@ class _EventDetailsState extends State<EventDetails> {
                 ),
               ),
             ),
-          ),
-          inAsyncCall: _isfetingData),
+            inAsyncCall: _isfetingData),
+      ),
     );
   }
 
   Future<void> _refreshEventFiles() async {
-    if (widget.eventId == null || widget.eventId! <= 0) return;
-    final dataList = await Statics.getEventList(eventID: widget.eventId);
+    if ((eventIdNEW ?? widget.eventId) == null || (eventIdNEW ?? widget.eventId!) <= 0) return;
+    final dataList = await Statics.getEventList(eventID: eventIdNEW ?? widget.eventId);
     if (!mounted) return;
     final _list = dataList.listEventMaster;
     if (_list != null && _list.isNotEmpty) {
@@ -1019,6 +1184,7 @@ class _EventDetailsState extends State<EventDetails> {
                   onPressed: isUploading
                       ? null
                       : () async {
+                          log("LOGGING 4444444 >>>>>>>>>>> ${eventIdNEW ?? widget.eventId}");
                           bool isConnected = await Statics.isInternetConnected();
                           if (!isConnected) {
                             if (context.mounted) {
@@ -1031,7 +1197,7 @@ class _EventDetailsState extends State<EventDetails> {
 
                           try {
                             final result = await Statics.saveEventFiles(
-                              eventID: int.parse(widget.eventId.toString()),
+                              eventID: int.parse((eventIdNEW ?? widget.eventId).toString()),
                               modifiedBy: int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0"),
                               mahiti: "",
                               base64: picked.base64DataUrl,
@@ -1078,6 +1244,7 @@ class _EventDetailsState extends State<EventDetails> {
         maxNonImageSizeMb: 10.0,
       );
       if (picked != null && mounted) {
+        log("LOGGING 3333333 >>>>>>>>>>> ${eventIdNEW ?? widget.eventId}");
         final uploaded = await _showUploadConfirmationDialog(picked);
         if (uploaded && mounted) {
           setParentDialogState(() {});
@@ -1145,7 +1312,7 @@ class _EventDetailsState extends State<EventDetails> {
 
     try {
       final result = await Statics.deleteEventMedia(
-        eventID: widget.eventId,
+        eventID: eventIdNEW ?? widget.eventId,
         mediaPkId: file.pkid,
       );
 
@@ -1169,7 +1336,7 @@ class _EventDetailsState extends State<EventDetails> {
   }
 
   Widget _buildFormMediaSection() {
-    final bool isExistingEvent = widget.eventId != null && widget.eventId! > 0;
+    final bool isExistingEvent = (eventIdNEW ?? widget.eventId) != null && (eventIdNEW ?? widget.eventId)! > 0;
     final bool canEdit = widget.viewType != "ViewMenu";
     final primary = Theme.of(context).primaryColor;
 
@@ -1302,7 +1469,7 @@ class _EventDetailsState extends State<EventDetails> {
           if (hasAudio) ...[
             Expanded(
               child: DownloadPlayCell(
-                pkid: file.pkid ?? widget.eventId ?? 0,
+                pkid: file.pkid ?? eventIdNEW ?? widget.eventId ?? 0,
                 tablename: 'eventfiles',
                 remoteRelativePath: filePath,
                 resolvedUrlForDiskCheck: fileUrl,
@@ -1363,7 +1530,7 @@ class _EventDetailsState extends State<EventDetails> {
                 borderRadius: BorderRadius.circular(8),
                 onTap: () => _openAnyaFile(
                   fileUrl,
-                  "EventFile_${widget.eventId}_${file.pkid ?? index}",
+                  "EventFile_${eventIdNEW ?? widget.eventId}_${file.pkid ?? index}",
                 ),
                 child: Row(
                   children: [
@@ -1508,6 +1675,7 @@ class _EventDetailsState extends State<EventDetails> {
                       onPressed: isBusy
                           ? null
                           : () async {
+                              log("LOGGING 222222 >>>>>>>>>>> ${eventIdNEW ?? widget.eventId}");
                               setDialogState(() => isBusy = true);
                               try {
                                 await _pickAndUploadEventFile(dialogCtx, setDialogState);

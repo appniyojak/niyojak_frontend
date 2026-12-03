@@ -1683,6 +1683,8 @@ class EventMasterBAL {
   String? ownerSwayamsevakMobileNumber;
   String? preparationDetail;
   String? venue;
+  String? lat;
+  String? lng;
 
   EventMasterBAL(
     this.eventID,
@@ -1699,8 +1701,10 @@ class EventMasterBAL {
     this.ownerSwayamsevakName,
     this.ownerSwayamsevakMobileNumber,
     this.preparationDetail,
-    this.venue,
-  );
+    this.venue, {
+    this.lat,
+    this.lng,
+  });
 
   EventMasterBAL.fromMap(Map<String, dynamic> map) {
     eventID = map["EventID"];
@@ -1718,6 +1722,8 @@ class EventMasterBAL {
     ownerSwayamsevakMobileNumber = map["OwnerSwayamsevakMobileNumber"];
     preparationDetail = map["PreparationDetail"];
     venue = map["Venue"];
+    lat = (map["lat"] ?? map["Lat"])?.toString();
+    lng = (map["lng"] ?? map["Lng"])?.toString();
   }
 }
 

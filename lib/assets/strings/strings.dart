@@ -2515,6 +2515,14 @@ Map<String, String> resEnglish = {
   'Done': "Done",
   'MediaOptionalAddLaterNote': "Adding media is optional. You can add files now or later when editing the event.",
   'Skip': "Skip",
+  'PickLocationOnMap': "Pick Location on Map",
+  'SearchPlaceHint': "Search place or address",
+  'ConfirmLocation': "Confirm Location",
+  'FetchingAddress': "Fetching address...",
+  'SelectedLocation': "Selected Location",
+  'OpenInGoogleMaps': "Open in Google Maps",
+  'CoordinatesCaptured': "Map location linked",
+  'NoSearchResultsFound': "No matching places found",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "Change Geo",
@@ -5076,6 +5084,14 @@ Map<String, String> resMarathi = {
   'Done': "पूर्ण",
   'MediaOptionalAddLaterNote': "मीडिया जोडणे ऐच्छिक आहे. तुम्ही आता किंवा नंतर कार्यक्रम संपादन करतानाही फाईल्स जोडू शकता.",
   'Skip': "वगळा",
+  'PickLocationOnMap': "नकाशावर ठिकाण निवडा",
+  'SearchPlaceHint': "ठिकाण किंवा पत्ता शोधा",
+  'ConfirmLocation': "ठिकाण निश्चित करा",
+  'FetchingAddress': "पत्ता मिळवत आहे...",
+  'SelectedLocation': "निवडलेले ठिकाण",
+  'OpenInGoogleMaps': "Google Maps मध्ये उघडा",
+  'CoordinatesCaptured': "नकाशा ठिकाण जोडले",
+  'NoSearchResultsFound': "जुळणारे ठिकाण सापडले नाही",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदला",
@@ -7615,6 +7631,14 @@ Map<String, String> resHindi = {
   'Done': "पूर्ण",
   'MediaOptionalAddLaterNote': "मीडिया जोड़ना वैकल्पिक है। आप अभी या बाद में कार्यक्रम संपादन के समय भी फ़ाइलें जोड़ सकते हैं।",
   'Skip': "छोड़ें",
+  'PickLocationOnMap': "मानचित्र पर स्थान चुनें",
+  'SearchPlaceHint': "स्थान या पता खोजें",
+  'ConfirmLocation': "स्थान की पुष्टि करें",
+  'FetchingAddress': "पता प्राप्त किया जा रहा है...",
+  'SelectedLocation': "चयनित स्थान",
+  'OpenInGoogleMaps': "Google Maps में खोलें",
+  'CoordinatesCaptured': "मानचित्र स्थान जोड़ा गया",
+  'NoSearchResultsFound': "कोई मिलता-जुलता स्थान नहीं मिला",
 
   //--------------------- SAJJAN ANYA GEO CHANGE KEYS ---------------------
   'ChangeGeo': "स्थान बदलें",

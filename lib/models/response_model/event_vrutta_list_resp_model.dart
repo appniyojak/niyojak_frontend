@@ -285,6 +285,8 @@ class Eventdetail {
   String? toTimeStr;
   String? trail;
   String? venue;
+  String? lat;
+  String? lng;
   String? eventdate;
 
   Eventdetail(
@@ -303,7 +305,9 @@ class Eventdetail {
       this.toTimeStr,
       this.trail,
       this.eventdate,
-      this.venue});
+      this.venue,
+      this.lat,
+      this.lng});
 
   Eventdetail.fromJson(Map<String, dynamic> json) {
     description = json['Description'];
@@ -321,6 +325,8 @@ class Eventdetail {
     toTimeStr = json['ToTimeStr'];
     trail = json['Trail'];
     venue = json['Venue'];
+    lat = (json['lat'] ?? json['Lat'])?.toString();
+    lng = (json['lng'] ?? json['Lng'])?.toString();
     eventdate = json['eventdate'];
   }
 
@@ -341,6 +347,8 @@ class Eventdetail {
     data['ToTimeStr'] = this.toTimeStr;
     data['Trail'] = this.trail;
     data['Venue'] = this.venue;
+    data['lat'] = this.lat;
+    data['lng'] = this.lng;
     data['eventdate'] = this.eventdate;
     return data;
   }

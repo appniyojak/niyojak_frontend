@@ -86,6 +86,7 @@ class EventRepository {
     try {
       final body = input is String ? jsonDecode(input) : input;
       final data = await _client.post(EventEndpoints.saveEventDataUrl, body);
+      log('[EventRepository] saveEventDetails data: ${jsonEncode(data)}');
       return data['OutputEventID']?.toString() ?? '';
     } catch (e, st) {
       log('[EventRepository] saveEventDetails error: $e', error: e, stackTrace: st);
@@ -303,6 +304,7 @@ class EventRepository {
       final msg = ApiResponseHelper.extractMessage(data) ?? '';
       final statusVal = data['Status'] ?? data['status'];
       final isSuccess = !ApiResponseHelper.isFailure(statusVal) && (ApiResponseHelper.isSuccess(statusVal) || msg.toLowerCase().contains('success') || msg.toLowerCase().contains('saved'));
+      log('[EventRepository] saveEventFiles data: ${jsonEncode(data)}');
       return (
         success: isSuccess,
         message: msg.isNotEmpty ? msg : (isSuccess ? 'File uploaded successfully' : 'Failed to upload file'),

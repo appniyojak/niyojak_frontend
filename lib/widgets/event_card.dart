@@ -863,7 +863,14 @@ class _EventCardState extends State<EventCard> {
           _changeEventOwner(context, eventItem.eventID);
         } else if (value == "EditVrutta" || value == "ViewVrutta") {
           print("value  == $value");
-          Navigator.of(context).pushNamed(EventVrutta.routeName, arguments: Statics.ScreenArguments(eventItem.eventID!, value));
+          Navigator.of(context).pushNamed(
+            EventVrutta.routeName,
+            arguments: Statics.ScreenArgumentsNew(
+              eventItem.eventID!,
+              value,
+              val: {'lat': eventItem.lat, 'lng': eventItem.lng},
+            ),
+          );
         } else if (value == "attendance") {
           print("value  == $value");
           Navigator.of(context).pushNamed(EventAttendanceStatusScreen.routeName, arguments: eventItem.eventID).then((value) => widget.search());

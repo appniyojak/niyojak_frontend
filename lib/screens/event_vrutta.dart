@@ -29,9 +29,10 @@ class EventVrutta extends StatefulWidget {
 }
 
 class _EventVruttaState extends State<EventVrutta> {
-  Statics.ScreenArguments? args;
   var eventID;
   var viewType;
+  String? _fallbackLat;
+  String? _fallbackLng;
 
   var _isFirstCall = true;
   bool _isFetchingData = false;
@@ -69,9 +70,19 @@ class _EventVruttaState extends State<EventVrutta> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_isFirstCall) {
-      args = ModalRoute.of(context)!.settings.arguments as Statics.ScreenArguments;
-      eventID = args!.itemID;
-      viewType = args!.viewType;
+      final rawArgs = ModalRoute.of(context)!.settings.arguments;
+      if (rawArgs is Statics.ScreenArgumentsNew) {
+        eventID = rawArgs.itemID;
+        viewType = rawArgs.viewType;
+        if (rawArgs.val is Map) {
+          final map = rawArgs.val as Map;
+          _fallbackLat = map['lat']?.toString();
+          _fallbackLng = map['lng']?.toString();
+        }
+      } else if (rawArgs is Statics.ScreenArguments) {
+        eventID = rawArgs.itemID;
+        viewType = rawArgs.viewType;
+      }
       _getVruttaList();
     }
     _isFirstCall = false;
@@ -732,9 +743,15 @@ class _EventVruttaState extends State<EventVrutta> {
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String? value, {Color? iconColor}) {
+  Widget _buildInfoRow(
+    IconData icon,
+    String label,
+    String? value, {
+    Color? iconColor,
+    VoidCallback? onTap,
+  }) {
     if (value == null || value.trim().isEmpty) return const SizedBox.shrink();
-    return Padding(
+    final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         spacing: 8,
@@ -750,11 +767,25 @@ class _EventVruttaState extends State<EventVrutta> {
             child: Text(
               value,
               textAlign: TextAlign.start,
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF222222)),
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: onTap != null ? FontWeight.w600 : FontWeight.w500,
+                color: onTap != null ? _saffron : const Color(0xFF222222),
+                decoration: onTap != null ? TextDecoration.underline : null,
+                decorationColor: _saffron,
+              ),
             ),
           ),
+          if (onTap != null)
+            const Icon(Icons.directions_rounded, size: 18, color: _saffron),
         ],
       ),
+    );
+    if (onTap == null) return content;
+    return InkWell(
+      borderRadius: BorderRadius.circular(6),
+      onTap: onTap,
+      child: content,
     );
   }
 
@@ -805,6 +836,9 @@ class _EventVruttaState extends State<EventVrutta> {
   // 1. Top Part: Event Details
   Widget _buildEventDetailsSection(Eventdetail? details) {
     if (details == null) return const SizedBox.shrink();
+    final venueLat = (details.lat?.trim().isNotEmpty == true) ? details.lat : _fallbackLat;
+    final venueLng = (details.lng?.trim().isNotEmpty == true) ? details.lng : _fallbackLng;
+    final hasCoords = Statics.parseCoordinates(venueLat, venueLng) != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -813,7 +847,12 @@ class _EventVruttaState extends State<EventVrutta> {
         _buildInfoRow(Icons.event_rounded, "EventName", details.eventName),
         // _buildInfoRow(Icons.category_rounded, "प्रकार", details.eventType),
         _buildInfoRow(Icons.access_time_rounded, "eventDate", (details.eventdate ?? "")),
-        _buildInfoRow(Icons.location_on_rounded, "Venue", details.venue),
+        _buildInfoRow(
+          Icons.location_on_rounded,
+          "Venue",
+          details.venue,
+          onTap: hasCoords ? () => Statics.openGoogleMapsDirections(lat: venueLat, lng: venueLng) : null,
+        ),
         _buildInfoRow(
           Icons.person_outline_rounded,
           "EventOwner",

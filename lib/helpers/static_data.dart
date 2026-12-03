@@ -8553,3 +8553,35 @@ List<int> defColors = [
   0xffD2691E,
   0xffA0522D,
 ];
+
+LatLng? parseCoordinates(String? lat, String? lng) {
+  final latVal = double.tryParse((lat ?? '').trim());
+  final lngVal = double.tryParse((lng ?? '').trim());
+  if (latVal == null || lngVal == null || (latVal == 0 && lngVal == 0)) {
+    return null;
+  }
+  return LatLng(latVal, lngVal);
+}
+
+Future<void> openGoogleMapsDirections({
+  required String? lat,
+  required String? lng,
+}) async {
+  final coords = parseCoordinates(lat, lng);
+  if (coords == null) {
+    showToast(getLabel('unableToCompleteProcess'));
+    return;
+  }
+  final uri = Uri.parse(
+    'https://www.google.com/maps?saddr=My+Location&daddr=${coords.latitude},${coords.longitude}',
+  );
+  try {
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched) {
+      await launchUrl(uri, mode: LaunchMode.platformDefault);
+    }
+  } catch (e) {
+    log('Error launching Google Maps: $e');
+    showToast(getLabel('unableToCompleteProcess'));
+  }
+}

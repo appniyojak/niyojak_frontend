@@ -61,6 +61,8 @@ class EventMaster {
   String? toDateStr;
   String? toTimeStr;
   String? venue;
+  String? lat;
+  String? lng;
   int? apekshitCnt;
   int? presentCnt;
   int? absentCnt;
@@ -107,6 +109,8 @@ class EventMaster {
     this.toDateStr,
     this.toTimeStr,
     this.venue,
+    this.lat,
+    this.lng,
     this.apekshitCnt,
     this.presentCnt,
     this.absentCnt,
@@ -154,6 +158,8 @@ class EventMaster {
     toDateStr = json['ToDateStr'];
     toTimeStr = json['ToTimeStr'];
     venue = json['Venue'];
+    lat = (json['lat'] ?? json['Lat'])?.toString();
+    lng = (json['lng'] ?? json['Lng'])?.toString();
     apekshitCnt = json['apekshitCnt'] is int ? json['apekshitCnt'] : int.tryParse('${json['apekshitCnt'] ?? ''}');
     presentCnt = json['presentCnt'] is int ? json['presentCnt'] : int.tryParse('${json['presentCnt'] ?? ''}');
     absentCnt = json['absentCnt'] is int ? json['absentCnt'] : int.tryParse('${json['absentCnt'] ?? ''}');
@@ -309,6 +315,8 @@ class EventMaster {
     data['ToDateStr'] = this.toDateStr;
     data['ToTimeStr'] = this.toTimeStr;
     data['Venue'] = this.venue;
+    data['lat'] = this.lat;
+    data['lng'] = this.lng;
     data['apekshitCnt'] = this.apekshitCnt;
     data['presentCnt'] = this.presentCnt;
     data['absentCnt'] = this.absentCnt;
