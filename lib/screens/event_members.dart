@@ -144,7 +144,7 @@ class _EventMembersState extends State<EventMembers> {
                         if (value == null || value.trim().isEmpty) {
                           return Statics.getLabel('enterMessageValidation');
                         }
-                        if (value.trim().length > 200) {
+                        if (value.trim().characters.length > 200) {
                           return Statics.getLabel('enterMessageValidation200');
                         }
                         return null;

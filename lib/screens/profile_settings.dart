@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/static_data.dart' as Statics;
 import '../providers/bals.dart';
+import '../utils/user_session.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/legend.dart';
 import 'home_screen/home_screen.dart';
@@ -92,6 +93,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
         Statics.userDetails['languagePreference'] = _selprfrdLangCode!;
         Statics.userDetails['PreferredLanguageCode'] = _selprfrdLangCode!;
         Statics.userDetails['PreferredLanguageID'] = _selprfrdLangvalue;
+        UserSession.instance.setLanguage(_selprfrdLangCode!, _selprfrdLangvalue);
       }
       setState(() {
         Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
@@ -128,32 +130,40 @@ class _ProfileSettingsState extends State<ProfileSettings> {
               key: _formKey,
               child: Column(
                 children: <Widget>[
-                  Container(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Legend(legendString: 'PersonalDetails'),
-                        Text(Statics.userDetails['FullName'], style: TextStyle(fontSize: 24)),
-                        Wrap(
-                          spacing: 5,
-                          children: [
-                            Text(
-                              Statics.userDetails['DaayitvaGeoUnitName'],
-                              style: TextStyle(fontSize: 18),
-                            ),
-                            Text(
-                              Statics.userDetails['LevelName'],
-                              style: TextStyle(fontSize: 18),
-                            ),
-                            Text(
-                              Statics.userDetails['DaayitvaName'],
-                              style: TextStyle(fontSize: 18),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 10),
-                      ],
-                    ),
+                  AnimatedBuilder(
+                    animation: UserSession.instance,
+                    builder: (context, _) {
+                      final session = UserSession.instance;
+                      final displayName = session.isLoaded ? session.fullName : (Statics.userDetails['FullName']?.toString() ?? '');
+                      final displayGeoUnit = session.isLoaded ? session.daayitvaGeoUnitName : (Statics.userDetails['DaayitvaGeoUnitName']?.toString() ?? '');
+                      final displayLevel = session.isLoaded ? session.levelName : (Statics.userDetails['LevelName']?.toString() ?? '');
+                      final displayDaayitva = session.isLoaded ? session.daayitvaName : (Statics.userDetails['DaayitvaName']?.toString() ?? '');
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Legend(legendString: 'PersonalDetails'),
+                          Text(displayName, style: TextStyle(fontSize: 24)),
+                          Wrap(
+                            spacing: 5,
+                            children: [
+                              Text(
+                                displayGeoUnit,
+                                style: TextStyle(fontSize: 18),
+                              ),
+                              Text(
+                                displayLevel,
+                                style: TextStyle(fontSize: 18),
+                              ),
+                              Text(
+                                displayDaayitva,
+                                style: TextStyle(fontSize: 18),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 10),
+                        ],
+                      );
+                    },
                   ),
                   SizedBox(height: 10),
                   Legend(legendString: 'ChangeLanguage'),

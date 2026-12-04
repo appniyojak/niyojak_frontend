@@ -673,6 +673,7 @@ class _EventCardState extends State<EventCard> {
     final bool hasTopBadge = (!isOwner && !isanya) || isSharing;
     final savedStatus = _selectedRsvp ?? _rsvpStatusFromCode(eventItem.enableattendence == 1 ? eventItem.aStatus : eventItem.pStatus);
     final typeColors = _eventTypePillColors(eventItem.eventTypeID, eventItem.eventTypeCode);
+    final bool hasCoords = Statics.parseCoordinates(eventItem.lat, eventItem.lng) != null;
 
     final bool isEligibleToRespond = isOwner ? isOwnerAlsoPresent : !isanya;
     final bool isActiveTab = widget.tabIndex == 0 || widget.tabIndex == 1;
@@ -756,7 +757,11 @@ class _EventCardState extends State<EventCard> {
                     children: [
                       _buildInfoRow(Icons.event_available_outlined, eventItem.formattedDateRange),
                       if (eventItem.formattedTimeRange.isNotEmpty) _buildInfoRow(Icons.schedule_outlined, eventItem.formattedTimeRange),
-                      _buildInfoRow(Icons.location_on_rounded, eventItem.venue?.isEmpty == true ? "--" : eventItem.venue ?? "--"),
+                      _buildInfoRow(
+                        Icons.location_on_rounded,
+                        eventItem.venue?.isEmpty == true ? "--" : eventItem.venue ?? "--",
+                        onTap: hasCoords ? () => Statics.openGoogleMapsDirections(lat: eventItem.lat, lng: eventItem.lng) : null,
+                      ),
                     ],
                   ),
                 ),
@@ -920,8 +925,8 @@ class _EventCardState extends State<EventCard> {
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String text) {
-    return Row(
+  Widget _buildInfoRow(IconData icon, String text, {VoidCallback? onTap}) {
+    final row = Row(
       children: [
         Container(
           width: 30,
@@ -943,14 +948,29 @@ class _EventCardState extends State<EventCard> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF374151),
+              fontWeight: onTap != null ? FontWeight.w600 : FontWeight.w500,
+              color: onTap != null ? const Color(0xFF831F9E) : const Color(0xFF374151),
+              decoration: onTap != null ? TextDecoration.underline : null,
+              decorationColor: const Color(0xFF831F9E),
             ),
           ),
         ),
+        if (onTap != null) ...[
+          const SizedBox(width: 8),
+          const Icon(Icons.directions_rounded, size: 19, color: Color(0xFF831F9E)),
+        ],
       ],
+    );
+    if (onTap == null) return row;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: row,
+      ),
     );
   }
 

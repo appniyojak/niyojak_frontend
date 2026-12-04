@@ -5,6 +5,7 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../helpers/static_data.dart' as Statics;
 import '../providers/bals.dart';
+import '../utils/user_session.dart';
 
 class SoochiDetails extends StatefulWidget {
   static const String routeName = '/edit-shaakhaa-screen';
@@ -52,9 +53,11 @@ class SoochiDetailsState extends State<SoochiDetails> {
       getSocchiDetails(widget.soochiId);
     } else {
       if (!mounted) return;
+      final session = UserSession.instance;
+      final ownerName = session.isLoaded ? session.fullName : (Statics.userDetails["FullName"]?.toString() ?? "");
       setState(() {
-        soochi = new SoochiMasterBAL(null, 1, "", Statics.userDetails["UserID"], Statics.userDetails["FullName"], null, "", "", 0);
-        _ownerCtrl.text = Statics.userDetails["FullName"];
+        soochi = new SoochiMasterBAL(null, 1, "", Statics.userDetails["UserID"], ownerName, null, "", "", 0);
+        _ownerCtrl.text = ownerName;
         _ownerID = Statics.userDetails["userID"];
       });
     }

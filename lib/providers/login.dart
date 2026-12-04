@@ -17,6 +17,7 @@ import '../models/response_model/AbhiyaanLoginDataResponse.dart';
 import '../providers/bals.dart';
 import '../providers/swayamsevak_provider.dart';
 import '../utils/hard_loader.dart';
+import '../utils/user_session.dart';
 
 class LogIn {
   Future<int> isAutorized() async {
@@ -508,6 +509,16 @@ class LogIn {
       await Statics.deleteUserToken();
       print("logOut running");
 
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      final String? prefLang = pref.getString("languagePreference");
+      final String activeLang = Statics.userDetails['languagePreference']?.toString().trim() ?? '';
+      final String sessionLang = UserSession.instance.languagePreference.trim();
+      final String preservedLang = (activeLang.isNotEmpty && activeLang != 'null')
+          ? activeLang
+          : (prefLang != null && prefLang.trim().isNotEmpty)
+              ? prefLang.trim()
+              : (sessionLang.isNotEmpty ? sessionLang : 'Marathi');
+
       // Update user details
       Statics.userDetails['isAuthorized'] = false;
       Statics.userDetails['isLoggedIn'] = 'false';
@@ -519,13 +530,13 @@ class LogIn {
       // await db.execute(sqlStr1);
       // print("Database updated with PreferredLanguageCode");
 
-      Statics.userDetails['languagePreference'] = 'Marathi';
+      Statics.userDetails['languagePreference'] = preservedLang;
 
-      // Clear SharedPreferences
-      SharedPreferences pref = await SharedPreferences.getInstance();
+      // Clear SharedPreferences while retaining the user's last language choice
       await pref.clear();
       print("SharedPreferences cleared");
       await pref.reload();
+      await pref.setString("languagePreference", preservedLang);
       print("SharedPreferences reloaded");
 
       // Call logoutUser function
@@ -548,11 +559,13 @@ class LogIn {
       final appDir = await getApplicationSupportDirectory();
       await _clearDirectoryContents(appDir);
 
+      UserSession.instance.clear(preserveLanguage: true);
+      UserSession.instance.setLanguage(preservedLang);
       Statics.levelId = 0;
       Statics.userDetails = {
         'userID': '',
         'MobileNumber': '',
-        'languagePreference': 'Marathi',
+        'languagePreference': preservedLang,
         'isAuthorized': false,
         'isFirstLogin': false,
         'DaayitvaGeoUnitID': '',

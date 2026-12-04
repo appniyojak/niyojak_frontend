@@ -33,6 +33,7 @@ import '../../screens/change_password.dart';
 import '../../utils/cust_painters.dart';
 import '../../utils/globals.dart';
 import '../../utils/stable_geounit_class.dart';
+import '../../utils/user_session.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/expandable_section.dart';
 import '../../widgets/horizontal_graph_bar_widget.dart';
@@ -930,7 +931,11 @@ class _HomeScreenState extends State<HomeScreen> {
         Navigator.of(context).pushNamed(ChangePassword.routeName);
         break;
       case "ChangeLanguage":
-        Navigator.of(context).pushNamed(ProfileSettings.routeName);
+        await Navigator.of(context).pushNamed(ProfileSettings.routeName);
+        if (mounted) {
+          _populateChoices();
+          _getGeoUnitID();
+        }
         break;
       case "ContactUs":
         Navigator.of(context).pushNamed(ContactUs.routeName);
@@ -960,9 +965,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _getGeoUnitID() {
+    final session = UserSession.instance;
     setState(() {
-      geoUnitID = Statics.userDetails["DaayitvaGeoUnitID"];
-      geoUnitName = '${Statics.userDetails["DaayitvaGeoUnitName"]}-${Statics.getLabel(Statics.userDetails["LevelName"] ?? "", returnKey: true)}';
+      geoUnitID = session.isLoaded ? session.daayitvaGeoUnitId.toString() : Statics.userDetails["DaayitvaGeoUnitID"];
+      final unitName = session.isLoaded ? session.daayitvaGeoUnitName : (Statics.userDetails["DaayitvaGeoUnitName"]?.toString() ?? '');
+      final lvlName = session.isLoaded ? session.levelName : Statics.getLabel(Statics.userDetails["LevelName"] ?? "", returnKey: true);
+      geoUnitName = '$unitName-$lvlName';
     });
   }
 
@@ -2769,25 +2777,36 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ─── Shared user header ───────────────────────────────────────────────────
   Widget _userHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(children: [
-          Expanded(
-            child: Text(
-              '${Statics.userDetails['FullName']}, ${Statics.userDetails['MobileNumber']}',
-              style: const TextStyle(fontSize: 18),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 2,
-            ),
-          ),
-        ]),
-        Wrap(spacing: 5, children: [
-          Text(Statics.userDetails['DaayitvaGeoUnitName'], style: const TextStyle(fontSize: 12)),
-          Text(Statics.userDetails['LevelName'], style: const TextStyle(fontSize: 12)),
-          Text('$userDaayitvaNameforshow', style: const TextStyle(fontSize: 12)),
-        ]),
-      ],
+    return AnimatedBuilder(
+      animation: UserSession.instance,
+      builder: (context, _) {
+        final session = UserSession.instance;
+        final fullName = session.isLoaded ? session.fullName : (Statics.userDetails['FullName']?.toString() ?? '');
+        final mobile = session.isLoaded ? session.mobileNumber : (Statics.userDetails['MobileNumber']?.toString() ?? '');
+        final geoUnit = session.isLoaded ? session.daayitvaGeoUnitName : (Statics.userDetails['DaayitvaGeoUnitName']?.toString() ?? '');
+        final lvl = session.isLoaded ? session.levelName : (Statics.userDetails['LevelName']?.toString() ?? '');
+        final daayitva = session.isLoaded ? session.daayitvaName : (userDaayitvaNameforshow ?? '');
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(
+                child: Text(
+                  '$fullName, $mobile',
+                  style: const TextStyle(fontSize: 18),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                ),
+              ),
+            ]),
+            Wrap(spacing: 5, children: [
+              Text(geoUnit, style: const TextStyle(fontSize: 12)),
+              Text(lvl, style: const TextStyle(fontSize: 12)),
+              Text(daayitva, style: const TextStyle(fontSize: 12)),
+            ]),
+          ],
+        );
+      },
     );
   }
 

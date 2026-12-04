@@ -18,6 +18,7 @@ import '../models/response_model/event_master_list_resp_model.dart';
 import '../providers/bals.dart';
 import '../utils/globals.dart';
 import '../utils/stable_geounit_class.dart';
+import '../utils/user_session.dart';
 import '../widgets/legend.dart';
 import 'map_location_picker_screen.dart';
 import 'shakha_pustika/download_play_cell_widget.dart';
@@ -83,10 +84,12 @@ class _EventDetailsState extends State<EventDetails> {
       getEventDetails(eventID);
     } else {
       if (!mounted) return;
+      final session = UserSession.instance;
+      final ownerName = session.isLoaded ? session.fullName : (Statics.userDetails["FullName"]?.toString() ?? "");
       setState(() {
-        event = new EventMasterBAL(null, 1, null, "", "", "", "", "", "", null, Statics.userDetails["UserID"], Statics.userDetails["FullName"], "", "", "");
+        event = new EventMasterBAL(null, 1, null, "", "", "", "", "", "", null, Statics.userDetails["UserID"], ownerName, "", "", "");
 
-        _ownerCtrl.text = Statics.userDetails["FullName"];
+        _ownerCtrl.text = ownerName;
         _ownerID = Statics.userDetails["userID"];
       });
     }
@@ -438,7 +441,7 @@ class _EventDetailsState extends State<EventDetails> {
       });
       log("LOGGING >>>>>>>>>>> ${eventIdNEW ?? widget.eventId}");
       if (!mounted) return;
-      if (eventIdNEW != null && eventIdNEW! > 0) {
+      if (eventIdNEW != null && eventIdNEW! > 0 && widget.viewType != "EditMenu") {
         await _showEventFilesDialog();
       }
       if (mounted) {
@@ -1208,9 +1211,15 @@ class _EventDetailsState extends State<EventDetails> {
 
                             if (result.success) {
                               uploaded = true;
-                              Navigator.of(dialogCtx).pop();
                               Statics.showToast(Statics.getLabel('MediaUploadedSuccess'));
-                              await _refreshEventFiles();
+                              try {
+                                await _refreshEventFiles();
+                              } catch (e, stack) {
+                                log("Refresh event files error: $e\n$stack");
+                              }
+                              if (dialogCtx.mounted) {
+                                Navigator.of(dialogCtx).pop();
+                              }
                             } else {
                               setDialogState(() => isUploading = false);
                               Statics.showToast(result.message.isNotEmpty ? result.message : Statics.getLabel('unableToCompleteProcess'));
@@ -1246,7 +1255,7 @@ class _EventDetailsState extends State<EventDetails> {
       if (picked != null && mounted) {
         log("LOGGING 3333333 >>>>>>>>>>> ${eventIdNEW ?? widget.eventId}");
         final uploaded = await _showUploadConfirmationDialog(picked);
-        if (uploaded && mounted) {
+        if (uploaded && parentDialogCtx.mounted) {
           setParentDialogState(() {});
         }
       }
@@ -1678,7 +1687,7 @@ class _EventDetailsState extends State<EventDetails> {
                               log("LOGGING 222222 >>>>>>>>>>> ${eventIdNEW ?? widget.eventId}");
                               setDialogState(() => isBusy = true);
                               try {
-                                await _pickAndUploadEventFile(dialogCtx, setDialogState);
+                                await _pickAndUploadEventFile(ctx, setDialogState);
                               } finally {
                                 if (ctx.mounted) {
                                   setDialogState(() => isBusy = false);

@@ -77,6 +77,7 @@ import '../models/response_model/yuva_sangam_vrutta_resp.dart';
 import '../providers/bals.dart';
 import '../repositories/event_repository.dart';
 import '../utils/globals.dart';
+import '../utils/user_session.dart';
 import './database_helper.dart';
 import 'media_downloader/media_downloader_service.dart';
 import 'offline_data_api_repo.dart';
@@ -787,20 +788,31 @@ void showToast(var message, {Toast? toastLength}) {
 
 Future<void> populateUserDetailsMap() async {
   var result = await DatabaseHelper.getData('Select * from UserDataMaster;');
+  var resultLevels = await DatabaseHelper.getData('Select * from LevelMaster;');
+  final List<LevelMasterBAL> allLevels = resultLevels.map<LevelMasterBAL>((e) => LevelMasterBAL.fromMap(e)).toList();
 
-  result.forEach((element) {
+  for (var element in result) {
     var uData = UserDataBAL.fromMap(element);
     userDetails['userID'] = uData.swayamsevakID.toString();
     userDetails['MobileNumber'] = uData.mobileNumber.toString();
-    userDetails['languagePreference'] = uData.preferredLanguageCode.toString();
+    final dbLang = uData.preferredLanguageCode?.trim() ?? '';
+    if (dbLang.isNotEmpty && dbLang != 'null') {
+      userDetails['languagePreference'] = dbLang;
+      userDetails['PreferredLanguageCode'] = dbLang;
+      try {
+        final pref = await SharedPreferences.getInstance();
+        await pref.setString("languagePreference", dbLang);
+      } catch (_) {}
+    } else {
+      userDetails['PreferredLanguageCode'] = '';
+    }
+    userDetails['PreferredLanguageID'] = uData.preferredLanguageID;
     userDetails['isAuthorized'] = true;
     userDetails['isLoggedIn'] = 'true';
     userDetails['isFirstLogin'] = uData.isFirstLogin;
 
     userDetails['DaayitvaGeoUnitID'] = uData.daayitvaGeoUnitID.toString();
-    userDetails['DaayitvaGeoUnitName'] = uData.daayitvaGeoUnitName.toString();
     userDetails['DaayitvaName'] = uData.daayitvaName.toString();
-    userDetails['DaayitvaNameforshow'] = uData.daayitvaNameforshow.toString();
     userDetails['DaayitvaId'] = uData.daayitvaID.toString();
 
     print(" Level Id >>>>>>>>>>>>>>>>>>>>>>>>>>> ${uData.levelID}");
@@ -812,11 +824,8 @@ Future<void> populateUserDetailsMap() async {
     userDetails['isUpdatedVersion'] = true;
 
     userDetails['LinkedVastiID'] = uData.linkedVastiID.toString();
-    userDetails['LinkedVastiName'] = uData.linkedVastiName.toString();
     userDetails['LinkedGraamID'] = uData.linkedGraamID.toString();
-    userDetails['LinkedGraamName'] = uData.linkedGraamName.toString();
     userDetails['LinkedShaakhaaID'] = uData.linkedShaakhaaID.toString();
-    userDetails['LinkedShaakhaaName'] = uData.linkedShaakhaaName.toString();
     userDetails['LinkedGeoUnitHierarchy'] = uData.linkedGeoUnitHierarchy.toString();
     userDetails['LastLoginTimeStamp'] = uData.lastLoginTimeStamp;
     userDetails['isLoggedIn'] = uData.isLoggedIn;
@@ -824,13 +833,60 @@ Future<void> populateUserDetailsMap() async {
     userDetails['ShowShakhaSaptaha'] = uData.showShakhaSaptaha;
     userDetails['ShowPustika'] = uData.showPustika;
     userDetails['isvistaruser'] = uData.isvistaruser;
-  });
+
+    // Resolve localized master records locally without altering role-check strings
+    GeoUnitMasterBAL? daayitvaGeoUnit;
+    GeoUnitMasterBAL? linkedVasti;
+    GeoUnitMasterBAL? linkedGraam;
+    GeoUnitMasterBAL? linkedShaakhaa;
+    LevelMasterBAL? levelMaster;
+    DaayitvaMasterBAL? daayitvaMaster;
+
+    try {
+      for (final lvl in allLevels) {
+        if (lvl.levelID == uData.levelID) {
+          levelMaster = lvl;
+          break;
+        }
+      }
+      if ((uData.daayitvaGeoUnitID ?? 0) > 0) {
+        daayitvaGeoUnit = await getGeoUnitsByID(uData.daayitvaGeoUnitID.toString());
+      }
+      if ((uData.linkedVastiID ?? 0) > 0) {
+        linkedVasti = await getGeoUnitsByID(uData.linkedVastiID.toString());
+      }
+      if ((uData.linkedGraamID ?? 0) > 0) {
+        linkedGraam = await getGeoUnitsByID(uData.linkedGraamID.toString());
+      }
+      if ((uData.linkedShaakhaaID ?? 0) > 0) {
+        linkedShaakhaa = await getLocalShaakhaaByID(uData.linkedShaakhaaID!);
+      }
+      if ((uData.daayitvaID ?? 0) > 0) {
+        final dList = await getDaayitvaLDB('', '', uData.daayitvaID.toString());
+        if (dList.isNotEmpty) daayitvaMaster = dList.first;
+      }
+    } catch (_) {}
+
+    UserSession.instance.setUserData(
+      uData,
+      daayitvaGeoUnit: daayitvaGeoUnit,
+      linkedVasti: linkedVasti,
+      linkedGraam: linkedGraam,
+      linkedShaakhaa: linkedShaakhaa,
+      levelMaster: levelMaster,
+      daayitvaMaster: daayitvaMaster,
+    );
+
+    userDetails['DaayitvaGeoUnitName'] = UserSession.instance.daayitvaGeoUnitName;
+    userDetails['DaayitvaNameforshow'] = UserSession.instance.daayitvaName;
+    userDetails['LinkedVastiName'] = UserSession.instance.linkedVastiName;
+    userDetails['LinkedGraamName'] = UserSession.instance.linkedGraamName;
+    userDetails['LinkedShaakhaaName'] = UserSession.instance.linkedShaakhaaName;
+  }
 
   levelId = int.tryParse(Statics.userDetails["LevelID"]?.toString() ?? "0") ?? 0;
 
-  var resultLevels = await DatabaseHelper.getData('Select * from LevelMaster;');
-  resultLevels.forEach((element) {
-    var lvlItem = LevelMasterBAL.fromMap(element);
+  allLevels.forEach((lvlItem) {
     if (lvlItem.levelName == 'Kshetra') {
       levels['KshetraLevelID'] = lvlItem.levelID.toString();
     } else if (lvlItem.levelName == 'Praant') {
@@ -864,9 +920,40 @@ Future<void> populateUserAbhiyaanDetailsMap() async {
 
   if (result.isEmpty) {
     abhiyaanUserDetails["isEmpty"] = true;
+    UserSession.instance.setAbhiyaanUserData(null);
   } else {
-    result.forEach((element) {
+    final resultLevels = await DatabaseHelper.getData('Select * from LevelMaster;');
+    final allLevels = resultLevels.map<LevelMasterBAL>((e) => LevelMasterBAL.fromMap(e)).toList();
+
+    for (var element in result) {
       var uData = AbhiyaanUserDataBAL.fromJson(element);
+      GeoUnitMasterBAL? geoUnit;
+      LevelMasterBAL? levelMaster;
+
+      try {
+        if ((uData.geoUnitID ?? 0) > 0) {
+          geoUnit = await getGeoUnitsByID(uData.geoUnitID.toString());
+        }
+        final targetLevelId = geoUnit?.levelID;
+        if (targetLevelId != null) {
+          for (final lvl in allLevels) {
+            if (lvl.levelID == targetLevelId) {
+              levelMaster = lvl;
+              break;
+            }
+          }
+        } else if ((uData.levelName ?? '').isNotEmpty) {
+          for (final lvl in allLevels) {
+            if (lvl.levelName == uData.levelName || lvl.levelEnglish == uData.levelName || lvl.levelHindi == uData.levelName || lvl.levelMarathi == uData.levelName) {
+              levelMaster = lvl;
+              break;
+            }
+          }
+        }
+      } catch (_) {}
+
+      UserSession.instance.setAbhiyaanUserData(uData, geoUnit: geoUnit, levelMaster: levelMaster);
+
       abhiyaanUserDetails['AbhiyaDaayitvaID'] = uData.abhiyaDaayitvaID;
       abhiyaanUserDetails['AbhiyanSwayamsevakID'] = uData.abhiyanSwayamsevakID;
       abhiyaanUserDetails['DaayityaName'] = uData.daayityaName;
@@ -874,8 +961,8 @@ Future<void> populateUserAbhiyaanDetailsMap() async {
       abhiyaanUserDetails['FullName'] = uData.fullName;
       abhiyaanUserDetails['GeoUnitID'] = uData.geoUnitID;
 
-      abhiyaanUserDetails['GeoUnitName'] = uData.geoUnitName;
-      abhiyaanUserDetails['LevelName'] = uData.levelName;
+      abhiyaanUserDetails['GeoUnitName'] = UserSession.instance.abhiyaanGeoUnitName;
+      abhiyaanUserDetails['LevelName'] = UserSession.instance.abhiyaanLevelName;
       abhiyaanUserDetails['MobileNumber'] = uData.mobileNumber;
       abhiyaanUserDetails['ParentBhaagID'] = uData.parentBhaagID;
       abhiyaanUserDetails['ParentMahaanagarID'] = uData.parentMahaanagarID;
@@ -887,7 +974,7 @@ Future<void> populateUserAbhiyaanDetailsMap() async {
 
       abhiyaanUserDetails['PreferredLanguageID'] = uData.preferredLanguageID;
       abhiyaanUserDetails["isEmpty"] = false;
-    });
+    }
   }
 }
 
@@ -2109,27 +2196,32 @@ Future<bool> checkForTableExists(String table) async {
   return false;
 }
 
+Future<void> _applyLocalProfileUpdate(String strFieldName, String strFieldValue, String strFieldValueCode) async {
+  String strSql = "UPDATE UserDataMaster SET " +
+      strFieldName +
+      " = " +
+      strFieldValue +
+      (strFieldValueCode == "" ? "" : ", PreferredLanguageCode  = '" + strFieldValueCode + "' ") +
+      " WHERE SwayamsevakID = " +
+      userDetails["userID"] +
+      ";";
+  await DatabaseHelper.executeQuery(strSql);
+  if (strFieldName == "PreferredLanguageID" && strFieldValueCode.isNotEmpty) {
+    SharedPreferences pref = await SharedPreferences.getInstance();
+    await pref.setString("languagePreference", strFieldValueCode);
+    userDetails['languagePreference'] = strFieldValueCode;
+    userDetails['PreferredLanguageCode'] = strFieldValueCode;
+    UserSession.instance.setLanguage(strFieldValueCode, int.tryParse(strFieldValue));
+  }
+  await populateUserDetailsMap();
+  await populateUserAbhiyaanDetailsMap();
+}
+
 Future<String> updateProfileData(String strFieldName, String strFieldValue, String strFieldValueCode) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
     if (strFieldName == "PreferredLanguageID") {
-      String strSql = "UPDATE UserDataMaster SET " +
-          strFieldName +
-          " = " +
-          strFieldValue +
-          (strFieldValueCode == "" ? "" : ", PreferredLanguageCode  = '" + strFieldValueCode + "' ") +
-          " WHERE SwayamsevakID = " +
-          userDetails["userID"] +
-          ";";
-      await DatabaseHelper.executeQuery(strSql);
-      await populateUserDetailsMap();
-      await populateUserAbhiyaanDetailsMap();
-      if (strFieldValueCode.isNotEmpty) {
-        SharedPreferences pref = await SharedPreferences.getInstance();
-        await pref.setString("languagePreference", strFieldValueCode);
-        userDetails['languagePreference'] = strFieldValueCode;
-        userDetails['PreferredLanguageCode'] = strFieldValueCode;
-      }
+      await _applyLocalProfileUpdate(strFieldName, strFieldValue, strFieldValueCode);
       return "Data Saved sucessfully";
     }
     return "";
@@ -2146,23 +2238,7 @@ Future<String> updateProfileData(String strFieldName, String strFieldValue, Stri
   if (message.toString().startsWith("Operation failed")) {
     message = "Cannot Update Settings";
   } else {
-    String strSql = "UPDATE UserDataMaster SET " +
-        strFieldName +
-        " = " +
-        strFieldValue +
-        (strFieldValueCode == "" ? "" : ", PreferredLanguageCode  = '" + strFieldValueCode + "' ") +
-        " WHERE SwayamsevakID = " +
-        userDetails["userID"] +
-        ";";
-    await DatabaseHelper.executeQuery(strSql);
-    await populateUserDetailsMap();
-    await populateUserAbhiyaanDetailsMap();
-    if (strFieldValueCode.isNotEmpty) {
-      SharedPreferences pref = await SharedPreferences.getInstance();
-      await pref.setString("languagePreference", strFieldValueCode);
-      userDetails['languagePreference'] = strFieldValueCode;
-      userDetails['PreferredLanguageCode'] = strFieldValueCode;
-    }
+    await _applyLocalProfileUpdate(strFieldName, strFieldValue, strFieldValueCode);
     message = "Data Saved sucessfully";
   }
   return message;

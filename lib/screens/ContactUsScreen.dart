@@ -11,6 +11,7 @@ import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 
 import '../helpers/static_data.dart' as Statics;
 import '../providers/swayamsevak_provider.dart';
+import '../utils/user_session.dart';
 
 class ContactUs extends StatefulWidget {
   static const routeName = '/contact-us';
@@ -333,7 +334,9 @@ class _ContactUsState extends State<ContactUs> {
 
         var data = {
           "userid": (Statics.userDetails["userID"] != null && Statics.userDetails["userID"]!.toString().trim().isNotEmpty) ? Statics.userDetails["userID"] : 0,
-          "name": fromLogin ? attachNameController.text.trim() : Statics.userDetails["FullName"] ?? "",
+          "name": fromLogin
+              ? attachNameController.text.trim()
+              : (UserSession.instance.isLoaded ? UserSession.instance.fullName : (Statics.userDetails["FullName"] ?? "")),
           "mobile": fromLogin ? attachMobileController.text.trim() : Statics.userDetails["MobileNumber"] ?? "",
           "daayitva": fromLogin ? attachDaayitvaController.text.trim() : Statics.userDetails["DaayitvaName"] ?? "",
           "msg": messageController.text.trim(),

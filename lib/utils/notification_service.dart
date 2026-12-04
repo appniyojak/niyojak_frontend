@@ -269,6 +269,9 @@ class PushNotificationService with WidgetsBindingObserver {
     debugPrint('[PushNotification] Foreground message data: ${message.data}');
     debugPrint('[PushNotification] Foreground message notification: ${message.notification?.toMap()}');
 
+    final String title = notification.title ?? message.data['title'] ?? 'Notification';
+    final String body = notification.body ?? message.data['body'] ?? '';
+
     if (Platform.isIOS) {
       // Let iOS show its native banner; skip the local-notification duplicate.
       await _messaging.setForegroundNotificationPresentationOptions(
@@ -279,8 +282,22 @@ class PushNotificationService with WidgetsBindingObserver {
       return;
     }
 
-    final imageUrl = message.data['image'];
-    final bigPicture = (imageUrl != null && imageUrl.toString().isNotEmpty) ? await _downloadAsAndroidBitmap(imageUrl.toString()) : null;
+    final imageUrl = message.data['image']?.toString();
+    final bigPicture = (imageUrl != null && imageUrl.isNotEmpty) ? await _downloadAsAndroidBitmap(imageUrl) : null;
+
+    final StyleInformation styleInformation = bigPicture != null
+        ? BigPictureStyleInformation(
+            bigPicture,
+            largeIcon: bigPicture,
+            contentTitle: title,
+            summaryText: body,
+          )
+        : BigTextStyleInformation(
+            body,
+            htmlFormatBigText: false,
+            contentTitle: title,
+            htmlFormatContentTitle: false,
+          );
 
     final androidDetails = AndroidNotificationDetails(
       _channel.id,
@@ -290,13 +307,13 @@ class PushNotificationService with WidgetsBindingObserver {
       priority: Priority.high,
       playSound: true,
       largeIcon: bigPicture,
-      styleInformation: bigPicture != null ? BigPictureStyleInformation(bigPicture, largeIcon: bigPicture) : null,
+      styleInformation: styleInformation,
     );
 
     await _localNotifications.show(
       _notificationId++,
-      notification.title,
-      notification.body,
+      title,
+      body,
       NotificationDetails(android: androidDetails),
       payload: jsonEncode(message.data),
     );

@@ -6,6 +6,7 @@ import '../../../models/response_model/vasti_survey_report_model.dart';
 import '../../../providers/bals.dart';
 import '../../../utils/globals.dart';
 import '../../../utils/stable_geounit_class.dart';
+import '../../../utils/user_session.dart';
 import '../../../widgets/single_column_row.dart';
 import '../../../widgets/two_column_row.dart';
 
@@ -110,9 +111,12 @@ class _MandalSurveyReportViewScreen3State extends State<MandalSurveyReportViewSc
   }
 
   void getGeoUnitID() async {
+    final session = UserSession.instance;
     setState(() {
-      geoUnitID = Statics.userDetails["DaayitvaGeoUnitID"];
-      geoUnitName = "${Statics.userDetails["DaayitvaGeoUnitName"]}-${Statics.getLabel(Statics.userDetails["LevelName"] ?? "", returnKey: true)}";
+      geoUnitID = session.isLoaded ? session.daayitvaGeoUnitId.toString() : Statics.userDetails["DaayitvaGeoUnitID"];
+      final unitName = session.isLoaded ? session.daayitvaGeoUnitName : (Statics.userDetails["DaayitvaGeoUnitName"]?.toString() ?? '');
+      final lvlName = session.isLoaded ? session.levelName : Statics.getLabel(Statics.userDetails["LevelName"] ?? "", returnKey: true);
+      geoUnitName = "$unitName-$lvlName";
     });
   }
 

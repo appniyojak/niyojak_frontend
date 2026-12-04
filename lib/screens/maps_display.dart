@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../helpers/static_data.dart' as Statics;
+import '../utils/user_session.dart';
 
 class MapDisplay extends StatefulWidget {
   static const String routeName = '/view-shaakhaa-location';
@@ -70,7 +71,10 @@ class _MapDisplayState extends State<MapDisplay> {
         markerId: MarkerId('M-001'),
         icon: mapMarkerPin!,
         position: CurLatLng!,
-        infoWindow: InfoWindow(title: Statics.userDetails["FullName"], snippet: 'Current Location')));
+        infoWindow: InfoWindow(
+          title: UserSession.instance.isLoaded ? UserSession.instance.fullName : Statics.userDetails["FullName"],
+          snippet: 'Current Location',
+        )));
 
     if (_latLong.length > 0) {
       for (Statics.cLatLong latlng in _latLong) {

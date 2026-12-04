@@ -17,6 +17,7 @@ import '../providers/login.dart';
 import '../screens/login_screen.dart';
 import '../screens/update_version.dart';
 import '../utils/notification_service.dart';
+import '../utils/user_session.dart';
 import 'AbhiyanScreen.dart';
 import 'home_screen/home_screen.dart';
 import 'shatabdi_vrutta_sankalan/gruh_sampark_abhiyaan/gruh_abhiyaan_main_tab_screen.dart';
@@ -47,10 +48,14 @@ class _SplashScreenCheckState extends State<SplashScreenCheck> {
     print("_setDefaultLanguage");
     SharedPreferences pref = await SharedPreferences.getInstance();
     var languagePreference = pref.getString("languagePreference");
-    if (languagePreference == null) {
+    if (languagePreference == null || languagePreference.trim().isEmpty) {
       await pref.setString("languagePreference", "Marathi");
       Statics.userDetails['languagePreference'] = 'Marathi';
+      UserSession.instance.setLanguage('Marathi');
       await _updateDatabaseLanguagePreference();
+    } else {
+      Statics.userDetails['languagePreference'] = languagePreference;
+      UserSession.instance.setLanguage(languagePreference);
     }
   }
 

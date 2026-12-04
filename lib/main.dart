@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:niyojak_prod/providers/sankalp_screen_provider.dart';
 import 'package:niyojak_prod/screens/AbhiyaanSwayamsevak.dart';
 import 'package:niyojak_prod/screens/AbhiyanAddSwayamsevak.dart';
@@ -114,6 +115,7 @@ import 'screens/swayamsevak_module/edit_module/edit_swayamsevak_basic_info.dart'
 import 'screens/swayamsevak_module/swayamsevak_daayitva_edit.dart';
 import 'utils/notification_service.dart';
 import 'utils/stable_geounit_class.dart';
+import 'utils/user_session.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -132,6 +134,13 @@ Future<void> main() async {
   await PushNotificationService.instance.init();
 
   await DatabaseHelper.initDatabase();
+
+  final pref = await SharedPreferences.getInstance();
+  final savedLanguage = pref.getString("languagePreference");
+  if (savedLanguage != null && savedLanguage.trim().isNotEmpty) {
+    Statics.userDetails['languagePreference'] = savedLanguage.trim();
+    UserSession.instance.setLanguage(savedLanguage.trim());
+  }
 
   MediaDownloadService.configure(Statics.baseUrl);
   await MediaDownloadService.instance.start();
