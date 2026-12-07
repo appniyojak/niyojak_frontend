@@ -950,7 +950,7 @@ Map<String, String> resEnglish = {
   'AskConfirmation': 'Confirmation',
   'ConfirmationYes': 'Yes',
   'ConfirmationNo': 'No',
-  'ConfirmationHalf': 'Half',
+  'ConfirmationHalf': 'Half Time',
   'RsvpQuestion': 'Will you come?',
   'AttendQuestion': 'Did you arrive?',
   'RsvpUpdateSuccess': 'Your response was noted',
@@ -2535,7 +2535,9 @@ Map<String, String> resEnglish = {
   'isactive': "Current Daayitva",
 
   //--------------------- FILE PICKER & UPLOAD KEYS ---------------------
+  'fileTooLargeTitle': "File Too Large",
   'fileSizeExceedsLimit': "File size exceeds limit of {max} MB. Cannot be uploaded.",
+  'fileSizeExceedsDetailed': "This app cannot let you pick files larger than {max} MB.\n\nSelected file \"{name}\" is {size} MB. Please choose a smaller file.",
   'imageCompressFailed': "Image exceeds 5 MB even after compression. Please choose a smaller image.",
   'camera': "Camera",
   'gallery': "Gallery",
@@ -2553,6 +2555,28 @@ Map<String, String> resEnglish = {
   'forBoth': "For Both",
   'sansthanCount': "Institution Count",
   'pleaseSelectType': "Please select type",
+
+  //--------------------- MOBILE CHECK & CONTACT PICKER KEYS ---------------------
+  'checkRegistrationTitle': "Check Registration",
+  'checkRegistrationSubtitle': "Before entering details, check whether their mobile number already exists in the system.",
+  'proceedNext': "Proceed",
+  'pickFromContacts': "Pick from Contacts",
+  'confirmSelectedContactTitle': "Confirm Selected Contact",
+  'confirmSelectedContactMsg': "Do you want to proceed with this selected mobile number?",
+  'chooseDifferent': "Choose Different",
+  'noPhoneInContact': "No valid phone number found in selected contact",
+  'recordAlreadyExists': "Mobile Number Already Exists",
+  'existsInSection': "Registered In",
+  'swayamsevakTypeLabel': "Swayamsevak",
+  'editDetails': "Edit Details",
+
+  //--------------------- EVENT ATTENDANCE ANALYSIS KEYS ---------------------
+  'attendanceAnalysis': "Attendance Analysis",
+  'karyakshetraLabel': "Karyakshetra",
+  'levelWiseTab': "Level Wise",
+  'daayitvaWiseTab': "Daayitva Wise",
+  'selectGeoUnitFilter': "Select Karyakshetra",
+  'attendanceSummaryOverview': "Attendance Overview",
 };
 
 ///1,584
@@ -3519,7 +3543,7 @@ Map<String, String> resMarathi = {
   'AskConfirmation': 'खात्री करा',
   'ConfirmationYes': 'होय',
   'ConfirmationNo': 'नाही',
-  'ConfirmationHalf': 'अर्ध',
+  'ConfirmationHalf': 'अर्धवेळ',
   'ReasonLabel': 'कारण',
   'ReasonHintLabel': 'गैरहजर राहण्याचे कारण...',
   'ResponseLabel': 'प्रतिसाद',
@@ -5104,7 +5128,9 @@ Map<String, String> resMarathi = {
   'isactive': "सध्याचे दायित्व",
 
   //--------------------- FILE PICKER & UPLOAD KEYS ---------------------
+  'fileTooLargeTitle': "फाईलचा आकार खूप मोठा आहे",
   'fileSizeExceedsLimit': "फाईलचा आकार {max} MB पेक्षा जास्त आहे. अपलोड करता येत नाही.",
+  'fileSizeExceedsDetailed': "हे ॲप {max} MB पेक्षा जास्त आकाराची फाईल निवडू देत नाही.\n\nनिवडलेली फाईल \"{name}\" ही {size} MB ची आहे. कृपया लहान फाईल निवडा.",
   'imageCompressFailed': "कॉम्प्रेशननंतरही प्रतिमेचा आकार 5 MB पेक्षा जास्त आहे. कृपया लहान प्रतिमा निवडा.",
   'camera': "कॅमेरा",
   'gallery': "गॅलरी",
@@ -5122,6 +5148,28 @@ Map<String, String> resMarathi = {
   'forBoth': "दोघांसाठी",
   'sansthanCount': "संस्थान संख्या",
   'pleaseSelectType': "कृपया प्रकार निवडा",
+
+  //--------------------- MOBILE CHECK & CONTACT PICKER KEYS ---------------------
+  'checkRegistrationTitle': "नोंदणी तपासा",
+  'checkRegistrationSubtitle': "नवीन माहिती भरण्यापूर्वी त्यांचा मोबाईल क्रमांक सिस्टममध्ये आहे का ते तपासा.",
+  'proceedNext': "पुढील प्रक्रिया",
+  'pickFromContacts': "संपर्क यादीतून निवडा",
+  'confirmSelectedContactTitle': "निवडलेला संपर्क निश्चित करा",
+  'confirmSelectedContactMsg': "तुम्हाला निवडलेल्या मोबाईल क्रमांकासह पुढे जायचे आहे का?",
+  'chooseDifferent': "वेगळा निवडा",
+  'noPhoneInContact': "निवडलेल्या संपर्कात वैध मोबाईल क्रमांक आढळला नाही",
+  'recordAlreadyExists': "मोबाईल क्रमांक आधीपासून नोंदवलेला आहे",
+  'existsInSection': "येथे नोंद आढळली",
+  'swayamsevakTypeLabel': "स्वयंसेवक",
+  'editDetails': "माहिती सुधारा",
+
+  //--------------------- EVENT ATTENDANCE ANALYSIS KEYS ---------------------
+  'attendanceAnalysis': "उपस्थिती विश्लेषण",
+  'karyakshetraLabel': "कार्यक्षेत्र",
+  'levelWiseTab': "स्तरानुसार",
+  'daayitvaWiseTab': "दायित्वानुसार",
+  'selectGeoUnitFilter': "कार्यक्षेत्र निवडा",
+  'attendanceSummaryOverview': "एकूण उपस्थिती सारांश",
 };
 
 ///1,583
@@ -6085,7 +6133,7 @@ Map<String, String> resHindi = {
   'AskConfirmation': 'पुष्टी करें',
   'ConfirmationYes': 'हाँ',
   'ConfirmationNo': 'नहीं',
-  'ConfirmationHalf': 'अर्ध',
+  'ConfirmationHalf': 'अर्धवेळ',
   'ReasonLabel': 'कारण',
   'ReasonHintLabel': 'अनुपस्थित रहने का कारण...',
   'ResponseLabel': 'प्रतिसाद',
@@ -7542,15 +7590,6 @@ Map<String, String> resHindi = {
   'graaminSthan': 'ग्रामीण\n स्थान',
   'ekunSthan': 'कुल\n स्थान',
 
-  'MandalSankhya': 'मंडल\n संख्या',
-  'shaakhaaYuktaMandal': 'शाखायुक्त\n मंडल',
-
-  'NagarGraaminTaaluka': 'तालुका\n संख्या',
-  'shaakhaaYuktaTaaluka': 'शाखायुक्त\n तालुका',
-
-  //--------------------- DRAFT KEYS ---------------------
-  'backOnline': 'पुनः ऑनलाइन',
-  'duplicateRecordsFound': 'डुप्लिकेट रिकॉर्ड मिले',
   'duplicateRecordsDescription': 'कुछ ऑफ़लाइन रिकॉर्ड पहले से ही सर्वर पर सहेजे गए हैं। कृपया समीक्षा करें और डुप्लिकेट ड्राफ़्ट हटाएं:',
   'duplicateEntriesFound': '{count} डुप्लिकेट प्रविष्टियां मिलीं',
   'fixNow': 'अभी ठीक करें',
@@ -7651,7 +7690,9 @@ Map<String, String> resHindi = {
   'isactive': "वर्तमान दायित्व",
 
   //--------------------- FILE PICKER & UPLOAD KEYS ---------------------
+  'fileTooLargeTitle': "फ़ाइल का आकार बहुत बड़ा है",
   'fileSizeExceedsLimit': "फ़ाइल का आकार {max} MB से अधिक है। अपलोड नहीं किया जा सकता।",
+  'fileSizeExceedsDetailed': "यह ऐप {max} MB से बड़ी फ़ाइल चुनने की अनुमति नहीं देता।\n\nचयनित फ़ाइल \"{name}\" {size} MB की है। कृपया छोटी फ़ाइल चुनें।",
   'imageCompressFailed': "कंप्रेशन के बाद भी छवि 5 MB से अधिक है। कृपया छोटी छवि चुनें।",
   'camera': "कैमरा",
   'gallery': "गैलरी",
@@ -7669,4 +7710,26 @@ Map<String, String> resHindi = {
   'forBoth': "दोनों के लिए",
   'sansthanCount': "संस्थान संख्या",
   'pleaseSelectType': "कृपया प्रकार चुनें",
+
+  //--------------------- MOBILE CHECK & CONTACT PICKER KEYS ---------------------
+  'checkRegistrationTitle': "पंजीकरण जांचें",
+  'checkRegistrationSubtitle': "नई जानकारी भरने से पहले जांचें कि उनका मोबाइल नंबर सिस्टम में है या नहीं।",
+  'proceedNext': "आगे बढ़ें",
+  'pickFromContacts': "संपर्क सूची से चुनें",
+  'confirmSelectedContactTitle': "चयनित संपर्क की पुष्टि करें",
+  'confirmSelectedContactMsg': "क्या आप चयनित मोबाइल नंबर के साथ आगे बढ़ना चाहते हैं?",
+  'chooseDifferent': "दूसरा चुनें",
+  'noPhoneInContact': "चयनित संपर्क में वैध मोबाइल नंबर नहीं मिला",
+  'recordAlreadyExists': "मोबाइल नंबर पहले से पंजीकृत है",
+  'existsInSection': "यहाँ पंजीकृत है",
+  'swayamsevakTypeLabel': "स्वयंसेवक",
+  'editDetails': "जानकारी संपादित करें",
+
+  //--------------------- EVENT ATTENDANCE ANALYSIS KEYS ---------------------
+  'attendanceAnalysis': "उपस्थिति विश्लेषण",
+  'karyakshetraLabel': "कार्यक्षेत्र",
+  'levelWiseTab': "स्तरानुसार",
+  'daayitvaWiseTab': "दायित्वानुसार",
+  'selectGeoUnitFilter': "कार्यक्षेत्र चुनें",
+  'attendanceSummaryOverview': "कुल उपस्थिति सारांश",
 };

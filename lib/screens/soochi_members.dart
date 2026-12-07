@@ -12,6 +12,7 @@ import '../providers/bals.dart';
 import '../providers/swayamsevak_provider.dart';
 import '../widgets/legend.dart';
 import '../widgets/member_card.dart';
+import 'swayamsevak_module/edit_module/edit_swayamsevak_soochi.dart';
 
 class SoochiMembers extends StatefulWidget {
   static const String routeName = '/soochi-members-screen';
@@ -101,7 +102,11 @@ class _SoochiMembersState extends State<SoochiMembers> {
 
   void populateChoice() {
     setState(() {
-      choices = [new MenuChoices("SendMail", Icons.mail, Statics.getLabel('SendMail')), new MenuChoices("SendSMS", Icons.sms, Statics.getLabel('SendSMS'))];
+      choices = [
+        new MenuChoices("SendMail", Icons.mail, Statics.getLabel('SendMail')),
+        new MenuChoices("SendSMS", Icons.sms, Statics.getLabel('SendSMS')),
+        new MenuChoices("AddinSoochi", Icons.list, Statics.getLabel('addinSoochi')),
+      ];
     });
   }
 
@@ -189,6 +194,23 @@ class _SoochiMembersState extends State<SoochiMembers> {
         return;
       }
       UrlLauncher.launchUrl(Uri.parse("sms:" + strMobile.join(',')));
+    } else if (choice.menuType == "AddinSoochi") {
+      final selectedSwIds = _selectedMembers.values
+          .map((m) => m["SwayamsevakID"]?.toString().trim() ?? '')
+          .where((id) => id.isNotEmpty && id != '0' && id != 'null')
+          .toSet()
+          .toList();
+      if (selectedSwIds.isEmpty) {
+        Statics.showToast("Please select atleast one Member");
+        return;
+      }
+      Navigator.of(context).pushNamed(
+        EditSwayamsevakSoochiInfo.routeName,
+        arguments: Statics.ScreenArgumentsForSoochi(
+          selectedSwIds.join(','),
+          'addinSoochi',
+        ),
+      );
     }
   }
 

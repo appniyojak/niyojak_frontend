@@ -9,6 +9,7 @@ import '../helpers/static_data.dart' as Statics;
 import '../models/response_model/event_master_list_resp_model.dart';
 import '../models/response_model/new_search_swayamsevak_model.dart';
 import '../screens/edit_event.dart';
+import '../screens/event_attendance_analysis_screen.dart';
 import '../screens/event_attendance_screen.dart';
 import '../screens/event_members.dart';
 import '../screens/event_vrutta.dart';
@@ -879,6 +880,16 @@ class _EventCardState extends State<EventCard> {
         } else if (value == "attendance") {
           print("value  == $value");
           Navigator.of(context).pushNamed(EventAttendanceStatusScreen.routeName, arguments: eventItem.eventID).then((value) => widget.search());
+        } else if (value == "attendanceAnalysis") {
+          Navigator.of(context).pushNamed(
+            EventAttendanceAnalysisScreen.routeName,
+            arguments: {
+              'eventID': eventItem.eventID,
+              'geoUnitID': eventItem.geoUnitID,
+              'geoUnitName': eventItem.geoUnitName,
+              'eventName': eventItem.eventName,
+            },
+          );
         } else if (value == "DuplicateEvent") {
           print("value  == $value");
           showDuplicateDialog();
@@ -889,17 +900,12 @@ class _EventCardState extends State<EventCard> {
           // Navigator.of(context).pushNamed(EditEvent.routeName, arguments: Statics.ScreenArguments(eventItem.eventID!, value)).then((value) => widget._search());
         }
       },
-      child: const Padding(
-        padding: EdgeInsets.all(4),
-        child: Icon(
-          Icons.more_vert_rounded,
-          color: Color(0xFF9CA3AF),
-          size: 20,
-        ),
-      ),
+      iconColor: Color(0xFF9CA3AF),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       itemBuilder: (BuildContext context) {
         return [
           if ((_isOwner || _isSharing) && eventItem.viewattend == 1) Statics.MenuItem(Statics.getLabel('attendance'), Icons.playlist_add_check_rounded, 'attendance'),
+          if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('attendanceAnalysis'), Icons.analytics_outlined, 'attendanceAnalysis'),
           Statics.MenuItem(Statics.getLabel('Vrutta'), FontAwesomeIcons.eye, ((_isOwner || _isSharing) && !_viewonly) ? 'EditVrutta' : 'ViewVrutta'),
           Statics.MenuItem(Statics.getLabel('ApekshitList'), Icons.people, ((_isOwner || _isSharing) && !_isEventCompleted) ? 'AddApekshitList' : 'ViewApekshitList'),
           if ((_isOwner || _isSharing) && !_viewonly) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),

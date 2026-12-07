@@ -107,8 +107,20 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
       args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
       geoidPassed = (args?["geoUnitId"] ?? 0).toString();
       headerText = args?["headerText"];
-
-      // _getVruttaList();
+      if (args?['isBulkMode'] is bool) {
+        isBulkMode = args!['isBulkMode'] as bool;
+        _hideModeSwitch = true;
+      }
+      final prefilledMobile = args?['prefilledMobile']?.toString().trim() ?? '';
+      final prefilledName = args?['prefilledName']?.toString().trim() ?? '';
+      if (prefilledMobile.isNotEmpty) {
+        sajjanShaktiPhoneController.text = prefilledMobile;
+        anyaPrabhaviLokMobileNoController.text = prefilledMobile;
+      }
+      if (prefilledName.isNotEmpty) {
+        sajjanShaktiNameController.text = prefilledName;
+        anyaPrabhaviLokNaavController.text = prefilledName;
+      }
     }
     _isFirstCall = false;
   }
@@ -129,6 +141,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
   // ---------------- BULK UPLOAD STATE ----------------
 // Default entry mode is single; user can switch to bulk.
   bool isBulkMode = false;
+  bool _hideModeSwitch = false;
 
   bool isDownloadingTemplate = false;
   bool isAnalyzingExcel = false;
@@ -144,7 +157,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
   //////////////////////////////////////////////////////////////////////////////////////
 
   int? sajjanShaktiType;
-  bool? showTypeOfForm = false;
+  bool? showTypeOfForm = true;
   List<VastisarAnyaprabhavilokam> anyaPrabhaviLokDataList = [];
   int? selectedanyaPrabhaviLokRowIndex;
   int? anyaPrabhaviLokSamparkStithiId;
@@ -301,8 +314,17 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
     await resetSajjanShaktiAndAnyaPrabhaviLokData();
     setState(() {});
     if (_result) {
-      Navigator.of(context).pop();
+      Navigator.of(context).pop(true);
     }
+  }
+
+  bool _validateVastiOrGraamSelected() {
+    final geoId = int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0;
+    if (geoId <= 0 || ![2, 3].contains(_controller.deepestSelectedLevelId)) {
+      Statics.showToast(Statics.getLabel('SelectVastiOrGraamValidation'));
+      return false;
+    }
+    return true;
   }
 
   /////////////////////////////////////// NEW BULK LOGIC ///////////////////////////////////////
@@ -491,6 +513,9 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
   }
 
   Future<void> submitBulkData() async {
+    if (!_validateVastiOrGraamSelected()) {
+      return;
+    }
     if (bulkValidList.isEmpty) {
       Statics.showToast("${Statics.getLabel('noValidRowsToSubmit')}");
       return;
@@ -582,7 +607,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 ]),
               ),
               SizedBox(height: 15),
-              if (showTypeOfForm == true && sajjanShaktiType != null)
+              if (showTypeOfForm == true && sajjanShaktiType != null && !_hideModeSwitch)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
                   child: Row(
@@ -1073,6 +1098,10 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                         // Helper function
                         bool isEmpty(String? text) => text == null || text.trim().isEmpty;
 
+                        if (!_validateVastiOrGraamSelected()) {
+                          return;
+                        }
+
                         if (sajjanShaktiType == 1) {
                           // 🔹 Required field checks
                           if (isEmpty(sajjanShaktiNameController.text)) {
@@ -1228,10 +1257,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 level: GeoLevel.Mahaanagar,
                 title: 'Mahaanagar',
                 controller: ctrl,
-                onChanged: (p0) => setState(() {
-                  sajjanShaktiType = null;
-                  showTypeOfForm = false;
-                }),
+                onChanged: (p0) => setState(() {}),
               ),
 
               // if (ctrl.hasItems(GeoLevel.vibhaag))
@@ -1239,10 +1265,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 level: GeoLevel.Vibhaag,
                 title: 'Vibhaag',
                 controller: ctrl,
-                onChanged: (p0) => setState(() {
-                  sajjanShaktiType = null;
-                  showTypeOfForm = false;
-                }),
+                onChanged: (p0) => setState(() {}),
               ),
 
               if (ctrl.hasItems(GeoLevel.Bhaag))
@@ -1250,10 +1273,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                   level: GeoLevel.Bhaag,
                   title: 'Bhaag',
                   controller: ctrl,
-                  onChanged: (p0) => setState(() {
-                    sajjanShaktiType = null;
-                    showTypeOfForm = false;
-                  }),
+                  onChanged: (p0) => setState(() {}),
                 ),
 
               if (ctrl.hasItems(GeoLevel.Nagar))
@@ -1261,10 +1281,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                   level: GeoLevel.Nagar,
                   title: 'Nagar',
                   controller: ctrl,
-                  onChanged: (p0) => setState(() {
-                    sajjanShaktiType = null;
-                    showTypeOfForm = false;
-                  }),
+                  onChanged: (p0) => setState(() {}),
                 ),
 
               ////////////////////////////////////////
@@ -1275,10 +1292,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                   level: GeoLevel.upnagarUpkhanda,
                   title: 'upnagarUpkhanda',
                   controller: ctrl,
-                  onChanged: (p0) => setState(() {
-                    sajjanShaktiType = null;
-                    showTypeOfForm = false;
-                  }),
+                  onChanged: (p0) => setState(() {}),
                 ),
 
               ////////////////////////////////////////
@@ -1288,10 +1302,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                   level: GeoLevel.Mandal,
                   title: 'Mandal',
                   controller: ctrl,
-                  onChanged: (p0) => setState(() {
-                    sajjanShaktiType = null;
-                    showTypeOfForm = false;
-                  }),
+                  onChanged: (p0) => setState(() {}),
                 ),
 
               if (ctrl.hasItems(GeoLevel.Graam))

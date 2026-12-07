@@ -46,6 +46,7 @@ import './screens/edit_join_rss.dart';
 import './screens/edit_sewa_vasti.dart';
 import './screens/edit_soochi.dart';
 import './screens/event_calender.dart';
+import './screens/event_attendance_analysis_screen.dart';
 import './screens/event_members.dart';
 import './screens/event_vrutta.dart';
 import './screens/help_screen.dart';
@@ -292,6 +293,7 @@ class NiyojakAppState extends State<NiyojakApp> {
                 EditSoochiScreen.routeName: (ctx) => EditSoochiScreen(),
                 SearchEvent.routeName: (ctx) => SearchEvent(),
                 EventAttendanceStatusScreen.routeName: (ctx) => EventAttendanceStatusScreen(),
+                EventAttendanceAnalysisScreen.routeName: (ctx) => const EventAttendanceAnalysisScreen(),
                 SearchSoochiScreen.routeName: (ctx) => SearchSoochiScreen(),
                 ChangePassword.routeName: (ctx) => ChangePassword(),
                 ProfileSettings.routeName: (ctx) => ProfileSettings(),

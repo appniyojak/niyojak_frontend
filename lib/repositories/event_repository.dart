@@ -7,6 +7,7 @@ import '../helpers/updated_proj_structure/api_endpoints.dart';
 import '../models/response_model/event_attendance_resp_model.dart';
 import '../models/response_model/event_master_list_resp_model.dart';
 import '../models/response_model/event_vrutta_list_resp_model.dart';
+import '../models/response_model/upastit_report_resp_model.dart';
 import '../utils/globals.dart';
 
 /// Repository responsible for all Event / Karyakram API interactions.
@@ -62,6 +63,29 @@ class EventRepository {
       return EvenAttendanceRespModel.fromJson(data);
     } catch (e, st) {
       log('[EventRepository] getEventStatusForAll error: $e', error: e, stackTrace: st);
+      return null;
+    }
+  }
+
+  /// Fetches Attendance Analysis report (`getupastitreport`)
+  Future<UpastitReportRespModel?> getUpastitReportData({
+    int? eventID,
+    int? geoUnitID,
+  }) async {
+    final rawUserId = Statics.userDetails["userID"];
+    final appUserId = rawUserId is int ? rawUserId : int.tryParse('${rawUserId ?? ''}');
+    final body = {
+      "EventID": eventID,
+      "GeoUnitID": geoUnitID,
+      "AppUserID": appUserId ?? rawUserId,
+    };
+    try {
+      log('[EventRepository] getUpastitReport req: ${jsonEncode(body)}');
+      final data = await _client.post(EventEndpoints.getUpastitReportUrl, body);
+      log('[EventRepository] getUpastitReport resp: ${jsonEncode(data)}');
+      return UpastitReportRespModel.fromJson(data);
+    } catch (e, st) {
+      log('[EventRepository] getUpastitReport error: $e', error: e, stackTrace: st);
       return null;
     }
   }

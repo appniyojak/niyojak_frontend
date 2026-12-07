@@ -252,7 +252,7 @@ class AppFilePicker {
       final result = await FilePicker.platform.pickFiles(
         type: pickerType,
         allowedExtensions: extensionsToPass,
-        withData: true,
+        withData: kIsWeb,
       );
 
       if (result == null || result.files.isEmpty) {
@@ -262,6 +262,30 @@ class AppFilePicker {
       final picked = result.files.first;
       final rawExt = (picked.extension ?? '').trim().toLowerCase().replaceAll('.', '');
       final ext = rawExt.isEmpty ? 'dat' : rawExt;
+      final isImg = isImageExtension(ext);
+      final maxNonImageBytes = (maxNonImageSizeMb * 1024 * 1024).round();
+
+      // Pre-read metadata size check for non-image files so huge files are not
+      // loaded into memory before rejecting them.
+      if (!isImg && picked.size > 0 && picked.size > maxNonImageBytes) {
+        final shouldRePick = await _handleFileSizeExceeded(
+          context: context,
+          fileName: picked.name,
+          fileSizeBytes: picked.size,
+          maxMb: maxNonImageSizeMb,
+        );
+        if (shouldRePick && (context == null || context.mounted)) {
+          return pickFile(
+            context: context,
+            mode: mode,
+            imageSource: imageSource,
+            maxImageSizeMb: maxImageSizeMb,
+            maxNonImageSizeMb: maxNonImageSizeMb,
+            allowedExtensions: allowedExtensions,
+          );
+        }
+        return null;
+      }
 
       Uint8List? bytes = picked.bytes;
       if (bytes == null && picked.path != null) {
@@ -276,20 +300,46 @@ class AppFilePicker {
       final localFile = picked.path != null ? File(picked.path!) : null;
 
       // 1. Process as Image (5 MB limit with auto-compression)
-      if (isImageExtension(ext)) {
-        return await _processImageBytes(
+      if (isImg) {
+        final processed = await _processImageBytes(
+          context: context,
           rawBytes: bytes,
           sourceFile: localFile,
           fileName: picked.name,
           extension: ext,
           maxImageSizeMb: maxImageSizeMb,
         );
+        if (processed.shouldRePick && (context == null || context.mounted)) {
+          return pickFile(
+            context: context,
+            mode: mode,
+            imageSource: imageSource,
+            maxImageSizeMb: maxImageSizeMb,
+            maxNonImageSizeMb: maxNonImageSizeMb,
+            allowedExtensions: allowedExtensions,
+          );
+        }
+        return processed.file;
       }
 
-      // 2. Process as Non-Image (Audio, Document, PDF, etc. with variable max limit)
-      final maxNonImageBytes = (maxNonImageSizeMb * 1024 * 1024).round();
+      // 2. Fallback byte-size check for non-image files (e.g. if metadata size was 0)
       if (bytes.lengthInBytes > maxNonImageBytes) {
-        _showLargeFileToast(maxNonImageSizeMb);
+        final shouldRePick = await _handleFileSizeExceeded(
+          context: context,
+          fileName: picked.name,
+          fileSizeBytes: bytes.lengthInBytes,
+          maxMb: maxNonImageSizeMb,
+        );
+        if (shouldRePick && (context == null || context.mounted)) {
+          return pickFile(
+            context: context,
+            mode: mode,
+            imageSource: imageSource,
+            maxImageSizeMb: maxImageSizeMb,
+            maxNonImageSizeMb: maxNonImageSizeMb,
+            allowedExtensions: allowedExtensions,
+          );
+        }
         return null;
       }
 
@@ -355,16 +405,26 @@ class AppFilePicker {
     final name = xFile.name.isNotEmpty ? xFile.name : xFile.path.split(Platform.pathSeparator).last;
     final ext = name.contains('.') ? name.split('.').last.toLowerCase() : 'jpg';
 
-    return _processImageBytes(
+    final processed = await _processImageBytes(
+      context: context,
       rawBytes: bytes,
       sourceFile: file,
       fileName: name,
       extension: ext,
       maxImageSizeMb: maxImageSizeMb,
     );
+    if (processed.shouldRePick && (context == null || context.mounted)) {
+      return _pickImageFile(
+        context: context,
+        choice: choice,
+        maxImageSizeMb: maxImageSizeMb,
+      );
+    }
+    return processed.file;
   }
 
-  static Future<AppPickedFile?> _processImageBytes({
+  static Future<({AppPickedFile? file, bool shouldRePick})> _processImageBytes({
+    BuildContext? context,
     required Uint8List rawBytes,
     required File? sourceFile,
     required String fileName,
@@ -375,18 +435,21 @@ class AppFilePicker {
 
     // If already below threshold, keep original bytes and full quality
     if (rawBytes.lengthInBytes <= maxSizeBytes) {
-      return AppPickedFile(
-        file: sourceFile ?? File(''),
-        path: sourceFile?.path ?? '',
-        name: fileName,
-        extension: extension,
-        bytes: rawBytes,
-        sizeInBytes: rawBytes.lengthInBytes,
-        wasCompressed: false,
+      return (
+        file: AppPickedFile(
+          file: sourceFile ?? File(''),
+          path: sourceFile?.path ?? '',
+          name: fileName,
+          extension: extension,
+          bytes: rawBytes,
+          sizeInBytes: rawBytes.lengthInBytes,
+          wasCompressed: false,
+        ),
+        shouldRePick: false,
       );
     }
 
-    // Image is larger than 5 MB — run compression in background isolate
+    // Image is larger than limit — run compression in background isolate
     dev.log('[AppFilePicker] Image size (${(rawBytes.lengthInBytes / (1024 * 1024)).toStringAsFixed(2)} MB) > ${maxImageSizeMb} MB. Compressing in background isolate...');
 
     final compressed = await compute(
@@ -395,11 +458,21 @@ class AppFilePicker {
     );
 
     if (compressed == null || compressed.lengthInBytes > maxSizeBytes) {
-      // Exceeds 5 MB even after compression
-      dev.log('[AppFilePicker] Image exceeds ${maxImageSizeMb} MB even after compression (${compressed?.lengthInBytes ?? 0} bytes).');
+      // Exceeds limit even after compression
+      final actualBytes = compressed?.lengthInBytes ?? rawBytes.lengthInBytes;
+      dev.log('[AppFilePicker] Image exceeds $maxImageSizeMb MB even after compression ($actualBytes bytes).');
       final msg = Statics.getLabel('imageCompressFailed', returnKey: true);
-      Statics.showToast(msg.isNotEmpty && msg != 'imageCompressFailed' ? msg : 'Image exceeds ${maxImageSizeMb.toInt()} MB even after compression. Please choose a smaller image.');
-      return null;
+      final resolvedMsg = (msg.isNotEmpty && msg != 'imageCompressFailed')
+          ? msg
+          : 'Image exceeds ${maxImageSizeMb.toInt()} MB even after compression. Please choose a smaller image.';
+      final shouldRePick = await _handleFileSizeExceeded(
+        context: context,
+        fileName: fileName,
+        fileSizeBytes: actualBytes,
+        maxMb: maxImageSizeMb,
+        customMessage: resolvedMsg,
+      );
+      return (file: null, shouldRePick: shouldRePick);
     }
 
     dev.log('[AppFilePicker] Compressed successfully to ${(compressed.lengthInBytes / (1024 * 1024)).toStringAsFixed(2)} MB.');
@@ -418,15 +491,109 @@ class AppFilePicker {
       finalFile = File('');
     }
 
-    return AppPickedFile(
-      file: finalFile,
-      path: finalFile.path,
-      name: fileName,
-      extension: extension == 'png' ? 'png' : 'jpg',
-      bytes: compressed,
-      sizeInBytes: compressed.lengthInBytes,
-      wasCompressed: true,
+    return (
+      file: AppPickedFile(
+        file: finalFile,
+        path: finalFile.path,
+        name: fileName,
+        extension: extension == 'png' ? 'png' : 'jpg',
+        bytes: compressed,
+        sizeInBytes: compressed.lengthInBytes,
+        wasCompressed: true,
+      ),
+      shouldRePick: false,
     );
+  }
+
+  /// Shows a blocking popup dialog when [context] is mounted so the user clearly
+  /// sees why the selected file was rejected and can immediately choose another.
+  /// Falls back to a toast if no mounted [context] is provided.
+  static Future<bool> _handleFileSizeExceeded({
+    required BuildContext? context,
+    required String fileName,
+    required int fileSizeBytes,
+    required double maxMb,
+    String? customMessage,
+  }) async {
+    final maxLabel = maxMb % 1 == 0 ? maxMb.toInt().toString() : maxMb.toStringAsFixed(1);
+    final selectedMbStr = (fileSizeBytes / (1024 * 1024)).toStringAsFixed(2);
+
+    if (context == null || !context.mounted) {
+      if (customMessage != null && customMessage.isNotEmpty) {
+        Statics.showToast(customMessage);
+      } else {
+        _showLargeFileToast(maxMb);
+      }
+      return false;
+    }
+
+    final titleRaw = Statics.getLabel('fileTooLargeTitle', returnKey: true);
+    final title = (titleRaw.isNotEmpty && titleRaw != 'fileTooLargeTitle') ? titleRaw : 'File Too Large';
+
+    String bodyText;
+    if (customMessage != null && customMessage.isNotEmpty) {
+      bodyText = customMessage;
+    } else {
+      final template = Statics.getLabel('fileSizeExceedsDetailed', returnKey: true);
+      if (template.isNotEmpty && template != 'fileSizeExceedsDetailed') {
+        bodyText = template
+            .replaceAll('{max}', maxLabel)
+            .replaceAll('{name}', fileName)
+            .replaceAll('{size}', selectedMbStr);
+      } else {
+        bodyText = 'This app cannot let you pick files larger than $maxLabel MB.\n\nSelected file "$fileName" is $selectedMbStr MB. Please choose a smaller file.';
+      }
+    }
+
+    final action = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.warning_amber_rounded, color: Colors.orange.shade800, size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Color(0xFF1F2937)),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            bodyText,
+            style: TextStyle(fontSize: 14, height: 1.45, color: Colors.grey.shade800),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(false),
+              child: Text(Statics.getLabel('Cancel')),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF8E24AA),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () => Navigator.of(dialogCtx).pop(true),
+              child: Text(Statics.getLabel('chooseDifferent')),
+            ),
+          ],
+        );
+      },
+    );
+
+    return action == true;
   }
 
   static void _showLargeFileToast(double maxMb) {

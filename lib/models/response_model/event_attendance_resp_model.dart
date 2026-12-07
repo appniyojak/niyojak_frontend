@@ -40,8 +40,8 @@ class EvenAttendanceRespModel {
     status = json['Status'];
     message = json['Message'];
     totalExpected = json['totalExpected'];
-    totalisnewCnt = json['totalisnewCnt'];
-    totalCnt = json['totalCnt'];
+    totalisnewCnt = json['totalisnewCnt'] ?? json['totalNewJoinedCnt'];
+    totalCnt = json['totalCnt'] ?? json['totalUpasthitCnt'];
     totalPresentCnt = json['totalPresentCnt'];
     totalHalfpresentCnt = json['totalHalfpresentCnt'];
     totalAbsentCnt = json['totalAbsentCnt'];

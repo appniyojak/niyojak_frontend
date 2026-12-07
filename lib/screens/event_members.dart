@@ -4,6 +4,8 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:intl/intl.dart';
+import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../helpers/static_data.dart' as Statics;
@@ -11,6 +13,7 @@ import '../models/response_model/new_search_swayamsevak_model.dart';
 import '../providers/bals.dart';
 import '../widgets/event_member_card.dart';
 import '../widgets/legend.dart';
+import 'swayamsevak_module/edit_module/edit_swayamsevak_soochi.dart';
 
 class EventMembers extends StatefulWidget {
   static const String routeName = '/event-members-screen';
@@ -46,6 +49,8 @@ class _EventMembersState extends State<EventMembers> {
 
   var _isLoading = false;
   var _isFirstCall = true;
+  bool _isfetingData = false;
+  List<dynamic>? _loadedMembers;
 
   @override
   void initState() {
@@ -301,16 +306,138 @@ class _EventMembersState extends State<EventMembers> {
         return;
       }
       _showSendNotificationDialog();
+    } else if (choice.menuType == "AddinSoochi") {
+      if (selectedSwayamsevakIDs.isEmpty) {
+        Statics.showToast("Please select atleast one Member");
+        return;
+      }
+      Navigator.of(context).pushNamed(
+        EditSwayamsevakSoochiInfo.routeName,
+        arguments: Statics.ScreenArgumentsForSoochi(
+          selectedSwayamsevakIDs.join(','),
+          'addinSoochi',
+        ),
+      );
     }
   }
 
   Future<List<dynamic>> _getMembersList() async {
     bool isConnected = await Statics.isInternetConnected();
     if (isConnected) {
-      return Statics.getEventMembers(eventID, null, isSharing == true ? "Sharing" : "Apekshit");
+      final list = await Statics.getEventMembers(eventID, null, isSharing == true ? "Sharing" : "Apekshit");
+      _loadedMembers = list;
+      return list;
     } else {
       Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
       return [];
+    }
+  }
+
+  Future<void> _getCsv() async {
+    List<dynamic> dataList;
+    if (_loadedMembers != null && _loadedMembers!.isNotEmpty) {
+      dataList = _loadedMembers!;
+    } else {
+      setState(() {
+        _isfetingData = true;
+      });
+      dataList = await _getMembersList();
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
+    }
+
+    if (dataList.isEmpty) {
+      Statics.showToast(Statics.getLabel('noDataFoundTryAnotherSearch'));
+      return;
+    }
+
+    final bool selectedOnly = selectedSwayamsevakIDs.isNotEmpty;
+    final List<dynamic> exportList = selectedOnly
+        ? dataList.where((d) {
+            final swId = d["SwayamsevakID"]?.toString();
+            return swId != null && selectedSwayamsevakIDs.contains(swId);
+          }).toList()
+        : dataList;
+
+    final total = exportList.length;
+    if (total == 0) {
+      Statics.showToast(Statics.getLabel('noDataFoundTryAnotherSearch'));
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(Statics.getLabel('ExportToExcel')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              Statics.getLabel(selectedOnly ? 'SelectedRecordsOnly' : 'AllRecords'),
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.table_chart_rounded, size: 18, color: Colors.grey.shade700),
+                const SizedBox(width: 8),
+                Text(
+                  '${Statics.getLabel('totalDisplayed')}: ',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '$total',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.green),
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(Statics.getLabel('Cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.green.shade600),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(Statics.getLabel('downloadBtn')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _isfetingData = true;
+    });
+
+    try {
+      final List<List<dynamic>> rows = [
+        ["Full Name", "Mobile Number", "E-mail"],
+      ];
+      for (final data in exportList) {
+        rows.add([
+          (data["SwayamsevakName"] ?? data["SwayamsevakFullName"] ?? "").toString(),
+          (data["MobileNumber"] ?? "").toString(),
+          (data["Email"] ?? "").toString(),
+        ]);
+      }
+      if (rows.length > 1) {
+        final prefix = isSharing ? "EventSharingMembersList_" : "EventApekshitMembersList_";
+        await Statics.convertToCsv(rows, prefix + DateFormat('ddMMyyyyHHmmss').format(DateTime.now()), context);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isfetingData = false;
+        });
+      }
     }
   }
 
@@ -479,6 +606,11 @@ class _EventMembersState extends State<EventMembers> {
                     Icons.notifications,
                     Statics.getLabel('SendNotification', returnKey: true),
                   ),
+                  new MenuChoices(
+                    "AddinSoochi",
+                    Icons.list,
+                    Statics.getLabel('addinSoochi'),
+                  ),
                 ];
                 return menuList.map((MenuChoices choice) {
                   return PopupMenuItem<MenuChoices>(
@@ -490,7 +622,16 @@ class _EventMembersState extends State<EventMembers> {
             ),
         ],
       ),
-      body: SingleChildScrollView(
+      floatingActionButton: FloatingActionButton(
+        heroTag: "btn3",
+        tooltip: Statics.getLabel("ExportToExcel"),
+        onPressed: _getCsv,
+        child: Icon(Icons.download_sharp),
+        backgroundColor: Colors.green,
+      ),
+      body: ModalProgressHUD(
+        inAsyncCall: _isfetingData,
+        child: SingleChildScrollView(
         child: Container(
           padding: EdgeInsets.all(20),
           width: Statics.getDeviceSize(context).width,
@@ -748,6 +889,7 @@ class _EventMembersState extends State<EventMembers> {
             ]),
           ),
         ),
+      ),
       ),
     );
   }

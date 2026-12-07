@@ -282,8 +282,23 @@ class _AppDrawerState extends State<AppDrawer> {
                 style: TextStyle(fontSize: 18),
               ),
               onTap: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pushNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(0, 'EditMenu'));
+                final navigator = Navigator.of(context);
+                final rootContext = navigator.context;
+                navigator.pop();
+                // showCheckMobileNoExistsDialog(
+                //   context: rootContext,
+                //   onNotFound: (mobile, name) {
+                navigator.pushNamed(
+                  EditSwayamsevakScreen.routeName,
+                  arguments: Statics.ScreenArgumentsNew(
+                    0,
+                    'EditMenu',
+                    // mobile: mobile,
+                    // name: (name != null && name.trim().isNotEmpty) ? name.trim() : null,
+                  ),
+                );
+                // },
+                // );
               },
             ),
             Divider(),

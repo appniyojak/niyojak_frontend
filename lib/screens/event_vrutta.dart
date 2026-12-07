@@ -704,7 +704,7 @@ class _EventVruttaState extends State<EventVrutta> {
     );
   }
 
-  void _showNamesDialog(String title, List<NamesModel>? names) {
+  void _showNamesDialog(String title, List<NamesModel>? names, {bool enableSelection = false}) {
     showDialog(
       context: context,
       builder: (ctx) {
@@ -718,6 +718,8 @@ class _EventVruttaState extends State<EventVrutta> {
             title: title,
             list: list,
             hasAnyReason: hasAnyReason,
+            enableSelection: enableSelection,
+            eventID: int.tryParse(eventID?.toString() ?? ''),
           ),
         );
       },
@@ -1018,7 +1020,11 @@ class _EventVruttaState extends State<EventVrutta> {
               label: AttendanceStatus.noResponse.label,
               count: apekshit?.noResponseCnt ?? 0,
               color: Colors.grey.shade700,
-              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.noResponse.label}", data.apekshitnoResponse),
+              onEyeTap: () => _showNamesDialog(
+                "${Statics.getLabel("Apekshit")} - ${AttendanceStatus.noResponse.label}",
+                data.apekshitnoResponse,
+                enableSelection: true,
+              ),
             ),
           ],
         ),
@@ -1720,12 +1726,16 @@ class _NamesDialogContent extends StatefulWidget {
   final String title;
   final List<NamesModel> list;
   final bool hasAnyReason;
+  final bool enableSelection;
+  final int? eventID;
 
   const _NamesDialogContent({
     Key? key,
     required this.title,
     required this.list,
     required this.hasAnyReason,
+    this.enableSelection = false,
+    this.eventID,
   }) : super(key: key);
 
   @override
@@ -1735,6 +1745,9 @@ class _NamesDialogContent extends StatefulWidget {
 class _NamesDialogContentState extends State<_NamesDialogContent> {
   final ScrollController _verticalController = ScrollController();
   final ScrollController _horizontalController = ScrollController();
+  final GlobalKey<FormState> _notiFormKey = GlobalKey<FormState>();
+  final TextEditingController _msgController = TextEditingController();
+  final Set<int> _selectedIndices = {};
 
   static const Color _saffron = Color(0xFF8600D4);
   static const Color _gold = Color(0xFF8620A8);
@@ -1744,11 +1757,193 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
   void dispose() {
     _verticalController.dispose();
     _horizontalController.dispose();
+    _msgController.dispose();
     super.dispose();
+  }
+
+  bool get _isAllSelected => widget.list.isNotEmpty && _selectedIndices.length == widget.list.length;
+
+  List<String> get _selectedMobiles => _selectedIndices
+      .where((i) => i >= 0 && i < widget.list.length)
+      .map((i) => (widget.list[i].mobileNumber ?? '').trim())
+      .where((m) => m.isNotEmpty && m != 'null')
+      .toSet()
+      .toList();
+
+  List<String> get _selectedSwayamsevakIDs => _selectedIndices
+      .where((i) => i >= 0 && i < widget.list.length)
+      .map((i) => widget.list[i].swayamsevakID?.toString().trim() ?? '')
+      .where((id) => id.isNotEmpty && id != '0' && id != 'null')
+      .toSet()
+      .toList();
+
+  void _toggleSelectAll(bool? value) {
+    setState(() {
+      _selectedIndices.clear();
+      if (value == true) {
+        for (int i = 0; i < widget.list.length; i++) {
+          _selectedIndices.add(i);
+        }
+      }
+    });
+  }
+
+  void _toggleIndex(int index, bool? value) {
+    setState(() {
+      if (value == true) {
+        _selectedIndices.add(index);
+      } else {
+        _selectedIndices.remove(index);
+      }
+    });
+  }
+
+  void _sendSms() {
+    final mobiles = _selectedMobiles;
+    if (mobiles.isEmpty) {
+      Statics.showToast("Please select atleast one Member");
+      return;
+    }
+    launchUrl(Uri.parse("sms:${mobiles.join(',')}"));
+  }
+
+  void _showSendNotificationDialog() {
+    final swIds = _selectedSwayamsevakIDs;
+    if (swIds.isEmpty) {
+      Statics.showToast("Please select atleast one Member");
+      return;
+    }
+    bool isSending = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              title: Row(
+                children: [
+                  Icon(Icons.notifications_active, color: Theme.of(context).primaryColor),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      Statics.getLabel('SendNotification', returnKey: true),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+              content: Form(
+                key: _notiFormKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "${Statics.getLabel("SelectedMembers")}: ${swIds.length}",
+                      style: TextStyle(fontSize: 13, color: Colors.grey.shade700, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _msgController,
+                      maxLength: 200,
+                      maxLines: 4,
+                      minLines: 2,
+                      enabled: !isSending,
+                      decoration: InputDecoration(
+                        labelText: Statics.getLabel('MessageOnly'),
+                        hintText: Statics.getLabel('MessageOnlyHint'),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        alignLabelWithHint: true,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return Statics.getLabel('enterMessageValidation');
+                        }
+                        if (value.trim().characters.length > 200) {
+                          return Statics.getLabel('enterMessageValidation200');
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: <Widget>[
+                TextButton(
+                  onPressed: isSending ? null : () => Navigator.pop(dialogContext),
+                  child: Text(Statics.getLabel('Cancel', returnKey: true)),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).primaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: isSending
+                      ? null
+                      : () async {
+                          if (!_notiFormKey.currentState!.validate()) {
+                            return;
+                          }
+                          final isConnected = await Statics.isInternetConnected();
+                          if (!isConnected) {
+                            if (mounted) {
+                              Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+                            }
+                            return;
+                          }
+                          final messageText = _msgController.text.trim();
+                          setDialogState(() {
+                            isSending = true;
+                          });
+
+                          final modifiedBy = int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0") ?? 0;
+                          final result = await Statics.sendEventNotiToSwayamsevak(
+                            modifiedBy: modifiedBy,
+                            swayamsevakids: swIds.join(','),
+                            text: messageText,
+                            eventID: widget.eventID ?? 0,
+                          );
+
+                          if (ctx.mounted) {
+                            setDialogState(() {
+                              isSending = false;
+                            });
+                          }
+
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext);
+                          }
+
+                          if (result.success) {
+                            _msgController.clear();
+                            Statics.showToast(Statics.getLabel("notificationSuccess"));
+                          } else if (mounted) {
+                            Statics.showErrorDialog(context, Statics.getLabel('unableToCompleteProcess'));
+                          }
+                        },
+                  child: isSending
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : Text(Statics.getLabel('Send', returnKey: true)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    const double colCheckbox = 32.0;
     const double colIndex = 36.0;
     const double colName = 145.0;
     const double colDaayitva = 120.0;
@@ -1756,7 +1951,16 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
     const double colReason = 130.0;
     const double gap = 8.0;
 
-    final double totalWidth = 20.0 + colIndex + gap + colName + gap + colDaayitva + gap + colMobile + (widget.hasAnyReason ? (gap + colReason) : 0.0);
+    final double totalWidth = 20.0 +
+        (widget.enableSelection ? (colCheckbox + gap) : 0.0) +
+        colIndex +
+        gap +
+        colName +
+        gap +
+        colDaayitva +
+        gap +
+        colMobile +
+        (widget.hasAnyReason ? (gap + colReason) : 0.0);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1785,6 +1989,36 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: _saffron),
                 ),
               ),
+              if (widget.enableSelection && _selectedIndices.isNotEmpty) ...[
+                const SizedBox(width: 4),
+                PopupMenuButton<String>(
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.more_vert, color: _saffron),
+                  onSelected: (value) {
+                    if (value == 'SendSMS') {
+                      _sendSms();
+                    } else if (value == 'SendNotification') {
+                      _showSendNotificationDialog();
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem<String>(
+                      value: 'SendSMS',
+                      child: ListTile(
+                        leading: const Icon(Icons.sms),
+                        title: Text(Statics.getLabel('SendSMS')),
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'SendNotification',
+                      child: ListTile(
+                        leading: const Icon(Icons.notifications),
+                        title: Text(Statics.getLabel('SendNotification', returnKey: true)),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(width: 6),
               IconButton(
                 icon: const Icon(Icons.close),
@@ -1839,6 +2073,23 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                               child: Row(
                                 children: [
+                                  if (widget.enableSelection) ...[
+                                    SizedBox(
+                                      width: colCheckbox,
+                                      child: SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: Checkbox(
+                                          value: _isAllSelected,
+                                          activeColor: _saffron,
+                                          checkColor: Colors.white,
+                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          onChanged: _toggleSelectAll,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: gap),
+                                  ],
                                   const SizedBox(
                                     width: colIndex,
                                     child: Text(
@@ -1908,6 +2159,23 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                                           child: Row(
                                             crossAxisAlignment: CrossAxisAlignment.center,
                                             children: [
+                                              if (widget.enableSelection) ...[
+                                                SizedBox(
+                                                  width: colCheckbox,
+                                                  child: SizedBox(
+                                                    width: 24,
+                                                    height: 24,
+                                                    child: Checkbox(
+                                                      value: _selectedIndices.contains(i),
+                                                      activeColor: _saffron,
+                                                      checkColor: Colors.white,
+                                                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                      onChanged: (val) => _toggleIndex(i, val),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: gap),
+                                              ],
                                               SizedBox(
                                                 width: colIndex,
                                                 child: Text(
@@ -1986,6 +2254,50 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                 ),
               ),
             ),
+            if (widget.enableSelection && _selectedIndices.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _saffron,
+                        side: BorderSide(color: _saffron.withValues(alpha: 0.6)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      ),
+                      onPressed: _sendSms,
+                      icon: const Icon(Icons.sms, size: 17),
+                      label: Text(
+                        Statics.getLabel('SendSMS'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _saffron,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      ),
+                      onPressed: _showSendNotificationDialog,
+                      icon: const Icon(Icons.notifications_active, size: 17),
+                      label: Text(
+                        Statics.getLabel('SendNotification', returnKey: true),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ],
       ),

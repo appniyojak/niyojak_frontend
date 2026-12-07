@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
+import 'package:archive/archive.dart' show Archive, ArchiveFile, ZipDecoder, ZipEncoder;
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +26,7 @@ import '../models/response_model/AbhiyaanLoginDataResponse.dart';
 import '../models/response_model/AbhiyaanSwayamsevakListResponse.dart';
 import '../models/response_model/TulnatmakResponseModel.dart';
 import '../models/response_model/bulk_excel_sajjan_anya_resp_model.dart';
+import '../models/response_model/check_mobile_exists_resp_model.dart';
 import '../models/response_model/event_attendance_resp_model.dart';
 import '../models/response_model/event_master_list_resp_model.dart';
 import '../models/response_model/event_vrutta_list_resp_model.dart';
@@ -62,6 +64,7 @@ import '../models/response_model/shaakhaa_vistar_list_resp_model.dart';
 import '../models/response_model/shaakhaa_vistar_report_repo_model.dart';
 import '../models/response_model/shaakhaa_vrutta_report_home_resp_model.dart';
 import '../models/response_model/shakha_pustika_byid_responsemodel.dart';
+import '../models/response_model/upastit_report_resp_model.dart';
 import '../models/response_model/shakha_pustika_list_response_model.dart';
 import '../models/response_model/taluka_mandal_model.dart';
 import '../models/response_model/upkhanda_upnagar_report_data_model.dart';
@@ -378,6 +381,7 @@ const String urlDeleteSajjanAnya = baseUrlAPI + '/deletesajjanshaktiAnyaprabhavi
 const String urlUpdateSajjan = baseUrlAPI + '/updatesajjanshaktibyid';
 const String urlUpdateAnyaPrabhavi = baseUrlAPI + '/updateAnyaprabhavilokambyid';
 const String urlChangeGeoForSajjanAnya = baseUrlAPI + '/changeGeoForSajjanAnya';
+const String urlCheckMobileNoExists = baseUrlAPI + '/checkmobilenoexits';
 //////////////////////////////////////////////////////////////////////////////////////////
 const String patchSuffix = '';
 const String dbVersion = '8';
@@ -1156,12 +1160,18 @@ Future<List<GatividhiMasterBAL>> getGatividhiLDB() async {
 
 Future<Map<int, GatividhiMasterBAL>> getGatividhiMapLDB() async {
   final list = await getGatividhiLDB();
-  return {for (final item in list) if (item.gatividhiID != null) item.gatividhiID!: item};
+  return {
+    for (final item in list)
+      if (item.gatividhiID != null) item.gatividhiID!: item
+  };
 }
 
 Future<Map<int, AayaamMasterBAL>> getAayaamMapLDB() async {
   final list = await getAayamLDB();
-  return {for (final item in list) if (item.aayaamID != null) item.aayaamID!: item};
+  return {
+    for (final item in list)
+      if (item.aayaamID != null) item.aayaamID!: item
+  };
 }
 
 Future<Map<int, StaticMasterBAL>> getStaticMapLDB() async {
@@ -1747,9 +1757,14 @@ Future<List<DaayitvaMasterBAL>> getDaayitvaLDB(String _daayitvaForValue, String 
   if (_daayitvaValue != "") {
     result = await DatabaseHelper.getData("Select * from DaayitvaMaster WHERE DaayitvaID = " + _daayitvaValue + ";");
   } else if (_daayitvaForValue == "") {
-    result = await DatabaseHelper.getData("Select * from DaayitvaMaster " + (pattern == "" ? "" : " WHERE (DaayitvaName LIKE \'$pattern%\' OR DaayitvaNameEnglish LIKE \'$pattern%\' OR DaayitvaNameHindi LIKE \'$pattern%\' OR DaayitvaNameMarathi LIKE \'$pattern%\')") + ";");
+    result = await DatabaseHelper.getData("Select * from DaayitvaMaster " +
+        (pattern == "" ? "" : " WHERE (DaayitvaName LIKE \'$pattern%\' OR DaayitvaNameEnglish LIKE \'$pattern%\' OR DaayitvaNameHindi LIKE \'$pattern%\' OR DaayitvaNameMarathi LIKE \'$pattern%\')") +
+        ";");
   } else {
-    result = await DatabaseHelper.getData("Select * from DaayitvaMaster where DaayitvaForID = " + _daayitvaForValue + (pattern == "" ? "" : " AND (DaayitvaName LIKE \'$pattern%\' OR DaayitvaNameEnglish LIKE \'$pattern%\' OR DaayitvaNameHindi LIKE \'$pattern%\' OR DaayitvaNameMarathi LIKE \'$pattern%\')") + ";");
+    result = await DatabaseHelper.getData("Select * from DaayitvaMaster where DaayitvaForID = " +
+        _daayitvaForValue +
+        (pattern == "" ? "" : " AND (DaayitvaName LIKE \'$pattern%\' OR DaayitvaNameEnglish LIKE \'$pattern%\' OR DaayitvaNameHindi LIKE \'$pattern%\' OR DaayitvaNameMarathi LIKE \'$pattern%\')") +
+        ";");
   }
 
   result.forEach((element) {
@@ -4983,6 +4998,8 @@ Future<EvenMasterRespModel> getEventList({int? eventID, String? searchPattern, S
 
 Future<EvenAttendanceRespModel?> getEventStatusForAllSwayamsevakData(Map<String, dynamic> inputJson) => EventRepository.instance.getEventStatusForAllSwayamsevakData(inputJson);
 
+Future<UpastitReportRespModel?> getUpastitReportData({int? eventID, int? geoUnitID}) => EventRepository.instance.getUpastitReportData(eventID: eventID, geoUnitID: geoUnitID);
+
 Future<bool> changeEventStatusForSwayamsevakData(Map<String, dynamic> inputJson) => EventRepository.instance.changeEventStatusForSwayamsevakData(inputJson);
 
 Future<String> saveEventDetails(String inputJson) => EventRepository.instance.saveEventDetails(inputJson);
@@ -5000,11 +5017,15 @@ Future<void> deleteUserToken() async {
     if (connected != true) {
       return;
     }
+
+    SharedPreferences pref = await SharedPreferences.getInstance();
+    final _deviceToken = await pref.getString("deviceToken");
+
     Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
 
     print(deleteUserDeviceToken);
 
-    final body = {"swayamsevakid": userDetails["userID"]};
+    final body = {"swayamsevakid": userDetails["userID"], "deviceToken": _deviceToken};
     print(body);
 
     var response = await http.post(Uri.parse(deleteUserDeviceToken), headers: jHeaders, body: json.encode(body));
@@ -5574,10 +5595,145 @@ Future<String> _getDirectoryPathFun(String fileName) async {
   return path;
 }
 
+Future<String> _resolveExcelExportPath(String fileName) async {
+  Directory? dir;
+  if (Platform.isAndroid) {
+    dir = Directory('/storage/emulated/0/Download');
+
+    if (!await dir.exists()) {
+      dir = await getExternalStorageDirectory();
+    }
+  } else {
+    dir = await getApplicationDocumentsDirectory();
+  }
+  final safeName = fileName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
+  final ts = DateTime.now().toIso8601String().replaceAll(':', '-').split(".").first;
+  final path = '${dir!.path}/${safeName}_$ts.xlsx';
+  log(path);
+  return path;
+}
+
+Future<void> _saveAndOpenExcelBytes(List<int> bytes, String fileName, BuildContext context) async {
+  final path = await _resolveExcelExportPath(fileName);
+  final file = File(path);
+  await file.create(recursive: true);
+  await file.writeAsBytes(bytes, flush: true);
+
+  final result = await OpenFilex.open(file.path);
+
+  if (result.type != ResultType.done) {
+    String message;
+    switch (result.type) {
+      case ResultType.noAppToOpen:
+        message = Statics.getLabel("noExcelAppFoundError");
+        break;
+      case ResultType.error:
+        message = Statics.getLabel("errorOccurred");
+        break;
+      case ResultType.permissionDenied:
+        message = Statics.getLabel("noPermissionGiven");
+        break;
+      default:
+        message = Statics.getLabel("unableToOpenFile");
+    }
+
+    Fluttertoast.showToast(msg: message, toastLength: Toast.LENGTH_LONG, gravity: ToastGravity.BOTTOM, backgroundColor: Colors.red);
+  }
+}
+
+/// Sanitizes an Excel worksheet name (max 31 chars, none of [ ] : * ? / \).
+String sanitizeExcelSheetName(String name, String fallback) {
+  var s = name.replaceAll(RegExp(r'[\[\]:*?/\\]'), ' ').trim();
+  if (s.isEmpty) s = fallback;
+  return s.length > 31 ? s.substring(0, 31) : s;
+}
+
+/// `excel` package's rename()/delete() crash with the installed `archive` version,
+/// so the default `Sheet1` entry is renamed directly in `xl/workbook.xml`.
+List<int> _renameDefaultExcelSheet(List<int> xlsx, String newName) {
+  try {
+    final src = ZipDecoder().decodeBytes(xlsx);
+    final out = Archive();
+    final safe = newName.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+    for (final f in src.files) {
+      if (!f.isFile) continue;
+      List<int> data = List<int>.from(f.content as List<int>);
+      if (f.name == 'xl/workbook.xml') {
+        final xml = utf8.decode(data);
+        final updated = xml.replaceFirstMapped(
+          RegExp(r'(<sheet\b[^>]*?\bname=")Sheet1(")'),
+          (m) => '${m[1]}$safe${m[2]}',
+        );
+        data = utf8.encode(updated);
+      }
+      out.addFile(ArchiveFile(f.name, data.length, data));
+    }
+
+    return ZipEncoder().encode(out) ?? xlsx;
+  } catch (e) {
+    log('Sheet rename failed: $e');
+    return xlsx;
+  }
+}
+
+/// Exports one or more named worksheets into a single `.xlsx` file and opens it.
+Future<void> exportMultiSheetExcel({
+  required Map<String, List<List<dynamic>>> sheets,
+  required String fileName,
+  required BuildContext context,
+  bool boldFirstRow = true,
+}) async {
+  try {
+    final excel = Excel.createExcel();
+    String? firstSheetName;
+
+    for (final entry in sheets.entries) {
+      if (entry.value.isEmpty) continue;
+      final cleanName = sanitizeExcelSheetName(entry.key, 'Sheet');
+      final Sheet sheet;
+      if (firstSheetName == null) {
+        firstSheetName = cleanName;
+        sheet = excel['Sheet1'];
+      } else {
+        sheet = excel[cleanName];
+      }
+
+      for (final row in entry.value) {
+        sheet.appendRow(row);
+      }
+
+      if (boldFirstRow) {
+        try {
+          final colCount = entry.value.first.length;
+          for (int c = 0; c < colCount; c++) {
+            sheet.cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 0)).cellStyle = CellStyle(bold: true);
+          }
+        } catch (_) {}
+      }
+    }
+
+    var bytes = excel.encode();
+    if (bytes == null) return;
+    if (firstSheetName != null && firstSheetName != 'Sheet1') {
+      bytes = _renameDefaultExcelSheet(bytes, firstSheetName);
+    }
+
+    await _saveAndOpenExcelBytes(bytes, fileName, context);
+  } catch (e, st) {
+    log("Exception at multi-sheet Excel >>>>>>>>> $e", error: e, stackTrace: st);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to export file: ${Statics.getLabel("noExcelAppFoundError")}')),
+      );
+    }
+  }
+}
+
 Future<void> convertToCsv(List<List<dynamic>> rows, String fileName, BuildContext context) async {
   try {
     final _path = await _getDirectoryPathFun(fileName);
-    final file = File(_path);
+    if (_path.isEmpty) return;
 
     // Create Excel
     final excel = Excel.createExcel();
@@ -5589,34 +5745,8 @@ Future<void> convertToCsv(List<List<dynamic>> rows, String fileName, BuildContex
 
     // Save file
     final bytes = excel.save();
-    await file.create(recursive: true);
-    await file.writeAsBytes(bytes!);
-
-    final result = await OpenFilex.open(file.path);
-
-    // Check result type
-    if (result.type != ResultType.done) {
-      // Handle known failure types
-      String message;
-      switch (result.type) {
-        case ResultType.noAppToOpen:
-          message = Statics.getLabel("noExcelAppFoundError");
-          break;
-        case ResultType.error:
-          message = Statics.getLabel("errorOccurred");
-          break;
-        case ResultType.permissionDenied:
-          message = Statics.getLabel("noPermissionGiven");
-          break;
-        default:
-          message = Statics.getLabel("unableToOpenFile");
-      }
-
-      Fluttertoast.showToast(msg: message, toastLength: Toast.LENGTH_LONG, gravity: ToastGravity.BOTTOM, backgroundColor: Colors.red);
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(content: Text('Excel file saved and opened: $_path')),
-      // );
-    }
+    if (bytes == null) return;
+    await _saveAndOpenExcelBytes(bytes, fileName, context);
   } catch (e, st) {
     log("Exception at Excel >>>>>>>>> $e", error: e, stackTrace: st);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -8659,5 +8789,48 @@ Future<void> openGoogleMapsDirections({
   } catch (e) {
     log('Error launching Google Maps: $e');
     showToast(getLabel('unableToCompleteProcess'));
+  }
+}
+
+Future<CheckMobileNoExistsRespModel?> checkMobileNoExists({
+  required String mobileNo,
+  int? geoId,
+}) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) {
+    showToast(getLabel('internetNotConnected'));
+    return null;
+  }
+
+  final Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  final Map<String, dynamic> body = {
+    "AppUserID": int.tryParse(userDetails["userID"]?.toString() ?? "0") ?? 0,
+    "mobilno": mobileNo.trim(),
+    "geoid": geoId,
+  };
+
+  log("checkMobileNoExists req: ${jsonEncode(body)}");
+  try {
+    final response = await http.post(
+      Uri.parse(urlCheckMobileNoExists),
+      headers: jHeaders,
+      body: jsonEncode(body),
+    );
+    log("checkMobileNoExists status=${response.statusCode} body=${response.body}");
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) {
+        return CheckMobileNoExistsRespModel.fromJson(decoded);
+      }
+      if (decoded is Map) {
+        return CheckMobileNoExistsRespModel.fromJson(Map<String, dynamic>.from(decoded));
+      }
+    }
+    showToast(getLabel('unableToCompleteProcess'));
+    return null;
+  } catch (e, st) {
+    log("checkMobileNoExists error: $e", error: e, stackTrace: st);
+    showToast(getLabel('unableToCompleteProcess'));
+    return null;
   }
 }

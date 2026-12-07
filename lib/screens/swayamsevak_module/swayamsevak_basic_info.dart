@@ -13,6 +13,7 @@ import '../../providers/bals.dart';
 import '../../providers/swayamsevak_provider.dart';
 import '../../utils/globals.dart';
 import '../../utils/stable_geounit_class.dart';
+import '../../widgets/contact_picker_button.dart';
 import '../../widgets/legend.dart';
 
 class SwayamsevakBasicInfo extends StatefulWidget {
@@ -323,21 +324,29 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                     SizedBox(
                       height: 10,
                     ),
-                    TextFormField(
-                      textInputAction: TextInputAction.next,
-                      controller: mobileController,
-                      decoration: InputDecoration(labelText: Statics.getLabel('Mobile')),
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                      maxLength: 10,
-                      validator: (value) {
-                        if (value!.isEmpty || value.trim().length < 10) return (Statics.getLabel('MobileValidationMessage'));
-                        return null;
-                      },
-                      onSaved: (value) {
-                        swDetails?.mobileNumber = value!.trim();
-                      },
-                    ),
+                    Row(children: [
+                      Expanded(
+                          child: TextFormField(
+                        textInputAction: TextInputAction.next,
+                        controller: mobileController,
+                        decoration: InputDecoration(labelText: Statics.getLabel('Mobile')),
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                        maxLength: 10,
+                        validator: (value) {
+                          if (value!.isEmpty || value.trim().length < 10) return (Statics.getLabel('MobileValidationMessage'));
+                          return null;
+                        },
+                        onSaved: (value) {
+                          swDetails?.mobileNumber = value!.trim();
+                        },
+                      )),
+                      const SizedBox(width: 10),
+                      ContactPickerButton(
+                        mobileController: mobileController,
+                        nameController: nameController,
+                      ),
+                    ]),
                     SizedBox(
                       height: 10,
                     ),

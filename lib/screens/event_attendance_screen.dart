@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../helpers/static_data.dart' as Statics;
@@ -180,6 +181,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
 
   bool _isLoading = true;
   bool _isTakingAttendance = false;
+  bool _isExporting = false;
 
   /// isUpasthit == 1 -> data is actual ongoing / post-event attendance, organizer can take attendance.
   /// isUpasthit == 0 -> data is pre-event RSVP commitment only, view-only (no editing).
@@ -451,6 +453,59 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       return;
     }
     await _updateAttendanceFor(person, AttendanceStatus.absent);
+  }
+
+  Future<void> _exportAttendanceToExcel() async {
+    if (_isExporting) return;
+    if (_allSwayamsevak.isEmpty) {
+      Statics.showToast(Statics.getLabel('NoDataFound'));
+      return;
+    }
+
+    setState(() => _isExporting = true);
+    try {
+      final List<List<dynamic>> rows = [
+        [
+          Statics.getLabel('Status'),
+          Statics.getLabel('FullName'),
+          Statics.getLabel('mobileNumberLabel'),
+          Statics.getLabel('Daayitva'),
+          Statics.getLabel('NewLabel'),
+          // if (_isUpasthit == 1) ...[
+          Statics.getLabel('Apekshit'),
+          Statics.getLabel('ReasonLabel'),
+          // ],
+        ],
+      ];
+
+      for (final person in _allSwayamsevak) {
+        final name = (person.fullName ?? '').trim();
+        final mobile = (person.mobileNumber ?? '').trim();
+        final daayitva = (person.dname ?? '').trim();
+        final reason = (person.reason ?? '').trim();
+        rows.add([
+          person.status.label,
+          name.isEmpty ? '--' : name,
+          mobile.isEmpty ? '--' : mobile,
+          daayitva.isEmpty ? '--' : daayitva,
+          person.isnew == 1 ? Statics.getLabel('ConfirmationYes') : '-',
+          // if (_isUpasthit == 1) ...[
+          person.expectedIsPresent == null ? '--' : person.expectedLabel,
+          reason.isEmpty ? '--' : reason,
+          // ],
+        ]);
+      }
+
+      final sheetName = Statics.getLabel('attendance');
+      final fileName = 'EventAttendance_${eventId ?? 0}_${DateFormat('ddMMyyyyHHmmss').format(DateTime.now())}';
+      await Statics.exportMultiSheetExcel(
+        sheets: {sheetName: rows},
+        fileName: fileName,
+        context: context,
+      );
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
   }
 
   void _makePhoneCall(String? mobile) async {
@@ -744,13 +799,26 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                 ),
               ),
-            ] else
+            ] else ...[
               IconButton(
                 icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                 tooltip: Statics.getLabel('refresh'),
                 onPressed: _fetchAttendance,
               ),
+            ],
           ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: (_isLoading || _isExporting) ? null : _exportAttendanceToExcel,
+          label: _isExporting
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                )
+              : const Icon(Icons.download_rounded, color: Colors.white),
+          backgroundColor: Colors.green,
+          tooltip: Statics.getLabel('ExportToExcel'),
         ),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator(color: Color(0xFF9C2AA0)))

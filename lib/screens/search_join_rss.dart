@@ -1020,13 +1020,13 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                 controller: ctrl,
               ),
 
-            /// CONDITIONAL
+            /*/// CONDITIONAL
             if (ctrl.hasItems(GeoLevel.upnagarUpkhanda))
               GeoDropdownWidget(
                 level: GeoLevel.upnagarUpkhanda,
                 title: 'upnagarUpkhanda',
                 controller: ctrl,
-              ),
+              ),*/
           ],
         ),
       );

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:excel/excel.dart' as ex;
 import 'package:flutter/foundation.dart';
+
 // + imports for Vastisarsajjanshakti and VastisarAnyaprabhavilokam if not already there
 import 'package:flutter/material.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
@@ -19,6 +20,7 @@ import '../../../widgets/app_drawer.dart';
 import '../../models/response_model/get_vasti_data_by_id_model.dart';
 import '../../models/response_model/search_sajjan_anya_model.dart';
 import '../../utils/stable_geounit_class.dart';
+import '../../widgets/check_mobile_exists_dialog.dart';
 import '../../widgets/marquee_name_cell.dart';
 import '../shaakhaa_milan_module/report_widgets/helper_widgets.dart';
 import '../shatabdi_vrutta_sankalan/pramukh_jansanvad/add_sajjan_anya_pramukh_jan_screen.dart';
@@ -712,10 +714,60 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             actions: [
-              IconButton(
-                  onPressed: () => Navigator.of(context).pushNamed(AddSajjanAnyaPrakukhJanScreen.routeName,
-                      arguments: {'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(), "headerText": Statics.getLabel("addNewSajjAnyaBtn")}),
-                  icon: Icon(Icons.add_circle)),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.add_circle),
+                onSelected: (value) {
+                  if (value == 'singleEntry') {
+                    showCheckMobileNoExistsDialog(
+                      context: context,
+                      onNotFound: (mobile, name) {
+                        Navigator.of(context).pushNamed(
+                          AddSajjanAnyaPrakukhJanScreen.routeName,
+                          arguments: {
+                            'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(),
+                            'headerText': Statics.getLabel("addNewSajjAnyaBtn"),
+                            'isBulkMode': false,
+                            'prefilledMobile': mobile,
+                            if (name != null && name.trim().isNotEmpty) 'prefilledName': name.trim(),
+                          },
+                        ).then((res) {
+                          if (res == true) _fetchData();
+                        });
+                      },
+                      onAfterEditSajjanAnya: _fetchData,
+                    );
+                  } else if (value == 'bulkUpload') {
+                    Navigator.of(context).pushNamed(
+                      AddSajjanAnyaPrakukhJanScreen.routeName,
+                      arguments: {
+                        'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(),
+                        'headerText': Statics.getLabel("addNewSajjAnyaBtn"),
+                        'isBulkMode': true,
+                      },
+                    ).then((res) {
+                      if (res == true) _fetchData();
+                    });
+                  }
+                },
+                itemBuilder: (ctx) => [
+                  PopupMenuItem<String>(
+                    value: 'singleEntry',
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.person_add_alt_1_rounded, color: Colors.purple),
+                      title: Text(Statics.getLabel('singleEntry')),
+                    ),
+                  ),
+                  PopupMenuItem<String>(
+                    value: 'bulkUpload',
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.upload_file_rounded, color: Colors.purple),
+                      title: Text(Statics.getLabel('bulkUpload')),
+                    ),
+                  ),
+                ],
+              ),
               SizedBox(width: 18)
             ],
             bottom: TabBar(
