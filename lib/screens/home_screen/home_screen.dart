@@ -35,7 +35,6 @@ import '../../utils/globals.dart';
 import '../../utils/stable_geounit_class.dart';
 import '../../utils/user_session.dart';
 import '../../widgets/app_drawer.dart';
-import '../../widgets/expandable_section.dart';
 import '../../widgets/horizontal_graph_bar_widget.dart';
 import '../../widgets/reusable_tab_cards.dart';
 import '../../widgets/scrollable_data_table.dart';
@@ -2787,6 +2786,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final lvl = session.isLoaded ? session.levelName : (Statics.userDetails['LevelName']?.toString() ?? '');
         final daayitva = session.isLoaded ? session.daayitvaName : (userDaayitvaNameforshow ?? '');
         return Column(
+          spacing: 4,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
@@ -2799,11 +2799,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ]),
-            Wrap(spacing: 5, children: [
+            RichText(
+                text: TextSpan(children: [
+              TextSpan(text: geoUnit, style: const TextStyle(color: Colors.black, fontSize: 16)),
+              TextSpan(text: " " + lvl + " ", style: const TextStyle(color: Colors.black, fontSize: 16)),
+              TextSpan(text: daayitva, style: const TextStyle(color: Colors.black, fontSize: 16)),
+            ])),
+            /*Wrap(spacing: 5, children: [
               Text(geoUnit, style: const TextStyle(fontSize: 12)),
               Text(lvl, style: const TextStyle(fontSize: 12)),
               Text(daayitva, style: const TextStyle(fontSize: 12)),
-            ]),
+            ]),*/
           ],
         );
       },

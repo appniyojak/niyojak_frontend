@@ -18,6 +18,7 @@ import '../screens/search_soochi_screen.dart';
 import '../screens/shaakhaa_milan_module/shaakha_main_tab_screen.dart';
 import '../screens/swayamsevak_module/edit_module/edit_swayamsevak_screen.dart';
 import '../screens/swayamsevak_module/swayamsevak_search.dart';
+import 'check_mobile_exists_dialog.dart';
 
 class AppDrawer extends StatefulWidget {
   const AppDrawer({Key? key}) : super(key: key);
@@ -285,20 +286,21 @@ class _AppDrawerState extends State<AppDrawer> {
                 final navigator = Navigator.of(context);
                 final rootContext = navigator.context;
                 navigator.pop();
-                // showCheckMobileNoExistsDialog(
-                //   context: rootContext,
-                //   onNotFound: (mobile, name) {
-                navigator.pushNamed(
-                  EditSwayamsevakScreen.routeName,
-                  arguments: Statics.ScreenArgumentsNew(
-                    0,
-                    'EditMenu',
-                    // mobile: mobile,
-                    // name: (name != null && name.trim().isNotEmpty) ? name.trim() : null,
-                  ),
+                showCheckMobileNoExistsDialog(
+                  context: rootContext,
+                  bgColor: Colors.purple.shade50,
+                  onNotFound: (mobile, name) {
+                    navigator.pushNamed(
+                      EditSwayamsevakScreen.routeName,
+                      arguments: Statics.ScreenArgumentsNew(
+                        0,
+                        'EditMenu',
+                        mobile: mobile,
+                        name: (name != null && name.trim().isNotEmpty) ? name.trim() : null,
+                      ),
+                    );
+                  },
                 );
-                // },
-                // );
               },
             ),
             Divider(),

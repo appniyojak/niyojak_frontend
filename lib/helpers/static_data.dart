@@ -8644,8 +8644,9 @@ class ScreenArguments2 {
   String? daayitvaForID;
   String? daayitvaForCode;
   String? dataID;
+  dynamic val;
 
-  ScreenArguments2(this.swayamsevakID, this.viewType, this.onSaveDetails, this.daayitvaForID, this.daayitvaForCode, this.dataID);
+  ScreenArguments2(this.swayamsevakID, this.viewType, this.onSaveDetails, this.daayitvaForID, this.daayitvaForCode, this.dataID, {this.val});
 }
 
 class ArgIdVal {

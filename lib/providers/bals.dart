@@ -407,6 +407,7 @@ class SwayamsevakDaayitvaBAL {
   String? otherSocialOrganizationRemark;
   bool? isCurrent;
   String? areaOfOperationIDs;
+  String? anyamahiti;
 
   SwayamsevakDaayitvaBAL(
       this.swayamsevakID,
@@ -429,7 +430,8 @@ class SwayamsevakDaayitvaBAL {
       this.otherSocialOrganizationDesignation,
       this.otherSocialOrganizationRemark,
       this.isCurrent,
-      this.areaOfOperationIDs);
+      this.areaOfOperationIDs,
+      this.anyamahiti);
 
   Map<String, dynamic> toJson() {
     return {
@@ -454,6 +456,7 @@ class SwayamsevakDaayitvaBAL {
       'otherSocialOrganizationRemark': otherSocialOrganizationRemark,
       'isCurrent': isCurrent,
       'areaOfOperationIDs': areaOfOperationIDs,
+      'anyamahiti': anyamahiti,
     };
   }
 }

@@ -1387,6 +1387,7 @@ import '../../providers/swayamsevak_provider.dart';
 import '../../utils/globals.dart';
 import '../../utils/stable_geounit_class.dart';
 import '../../widgets/app_drawer.dart';
+import '../../widgets/check_mobile_exists_dialog.dart';
 import '../../widgets/legend.dart';
 import '../../widgets/swayamsevak_card.dart';
 import '../../widgets/titlebar.dart';
@@ -2620,7 +2621,25 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       UrlLauncher.launch("sms:" + strMobile.join(','));
     } else if (choice.menuType == "EditMenu") {
       print("EditMenu");
-      Navigator.of(context).pushNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(0, 'EditMenu'));
+      // Navigator.of(context).pushNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(0, 'EditMenu'));
+
+      final navigator = Navigator.of(context);
+      final rootContext = navigator.context;
+      showCheckMobileNoExistsDialog(
+        context: rootContext,
+        bgColor: Colors.purple.shade50,
+        onNotFound: (mobile, name) {
+          navigator.pushNamed(
+            EditSwayamsevakScreen.routeName,
+            arguments: Statics.ScreenArgumentsNew(
+              0,
+              'EditMenu',
+              mobile: mobile,
+              name: (name != null && name.trim().isNotEmpty) ? name.trim() : null,
+            ),
+          );
+        },
+      );
     } else if (choice.menuType == 'EditMenuNew') {
       print('EditMenuNew');
 

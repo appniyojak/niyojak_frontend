@@ -121,6 +121,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
   // }
 
   void getSwDetails(var theId) async {
+    await Future.wait([_homeGeoController.loadHierarchyForUser(), _linkedGeoController.loadHierarchyForUser()]);
     if (mounted)
       setState(() {
         _isfetingData = true;
@@ -200,7 +201,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
         "Email": email.isEmpty ? null : email,
         "BirthDateStr": (_birthDate != null ? DateFormat('dd-MM-yyyy').format(_birthDate!) : null),
         "LinkedGeoUnitID": _homeGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedGeoUnitID,
-        "LinkedShaakhaaID": _linkedGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedShaakhaaID,
+        "LinkedShaakhaaID": _linkedGeoController.deepestSelectedLevelId != 1 ? null : _linkedGeoController.deepestSelectedGeoUnitId,
         "CanUseApp": _canUseApp,
       },
       "ModifiedBy": Statics.userDetails["userID"].toString()
@@ -238,19 +239,63 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
           Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
         }
       });
+    if (data != '-11' && data != '-12') getSwDetails(widget.swId);
   }
 
   Future<void> _submit() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     if (!_formKey.currentState!.validate()) {
       // Invalid!
       return;
     }
-    if ((_homeGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedGeoUnitID) == null) {
+    _formKey.currentState!.save();
+    if (((_homeGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedGeoUnitID) == null) || (_homeGeoController.deepestSelectedLevelId ?? 0) > 3) {
       // Invalid!
       Statics.showMessageDialog(context, Statics.getLabel('SelectLinkedGeoUnit'));
       return;
     }
-    _formKey.currentState!.save();
+    if (((_homeGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedGeoUnitID) == null) || (_homeGeoController.deepestSelectedLevelId ?? 0) > 3) {
+      // Invalid!
+      Statics.showMessageDialog(context, Statics.getLabel('SelectLinkedGeoUnit'));
+      return;
+    }
+    if (_linkedGeoController.deepestSelectedLevelId != 1) {
+      // Invalid!
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(Statics.getLabel('AskConfirmation')),
+          content: Text(Statics.getLabel('SelectLinkedShaakhaConfirmation')),
+          actions: [
+            TextButton(
+              child: Text(Statics.getLabel('clear')),
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                _linkedGeoController.loadHierarchyForUser();
+              },
+            ),
+            TextButton(
+              child: Text(Statics.getLabel('submitwithoutshakhaa')),
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                await saveSwDetails();
+              },
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.purple,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(Statics.getLabel('selectshakhaa'), style: TextStyle(color: Colors.white)),
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+              },
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     if (mounted)
       setState(() {
         _isLoading = true;
@@ -311,7 +356,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                     TextFormField(
                       textInputAction: TextInputAction.next,
                       controller: nameController,
-                      decoration: InputDecoration(labelText: Statics.getLabel('FullName')),
+                      decoration: _textFieldDecor(Statics.getLabel('FullName')),
                       keyboardType: TextInputType.text,
                       validator: (value) {
                         if (value!.isEmpty) return (Statics.getLabel('FullNameValidationMessage'));
@@ -329,12 +374,17 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                           child: TextFormField(
                         textInputAction: TextInputAction.next,
                         controller: mobileController,
-                        decoration: InputDecoration(labelText: Statics.getLabel('Mobile')),
+                        decoration: _textFieldDecor(Statics.getLabel('Mobile')),
                         keyboardType: TextInputType.phone,
-                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(10),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         maxLength: 10,
                         validator: (value) {
-                          if (value!.isEmpty || value.trim().length < 10) return (Statics.getLabel('MobileValidationMessage'));
+                          if (value!.isEmpty || value.trim().length < 10) {
+                            return Statics.getLabel('MobileValidationMessage');
+                          }
                           return null;
                         },
                         onSaved: (value) {
@@ -379,7 +429,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                           child: TextFormField(
                             readOnly: true,
                             controller: birthDateController,
-                            decoration: InputDecoration(labelText: Statics.getLabel('BirthDate')),
+                            decoration: _textFieldDecor(Statics.getLabel('BirthDate')),
                             textInputAction: TextInputAction.next,
                             // controller: widget.viewType == 'JoinRss' ? emailController : _emailCntrl,
                             // maxLength: 100,
@@ -476,10 +526,19 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                 return const SizedBox.shrink();
               }
 
-              return GeoDropdownWidget(
-                level: node.level,
-                title: node.levelName,
-                controller: ctrl,
+              return GestureDetector(
+                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                child: GeoDropdownWidget(
+                  level: node.level,
+                  title: node.levelName,
+                  controller: ctrl,
+                  isRequired: !showShaakhaa,
+                  onChanged: showShaakhaa
+                      ? null
+                      : ![GeoLevel.Vasti, GeoLevel.Graam].contains(node.level)
+                          ? null
+                          : (p0) => _linkedGeoController.setHierarchyFromGeoUnitId(geoUnitId: controller.deepestSelectedGeoUnitId),
+                ),
               );
             }).toList(),
           );
@@ -520,6 +579,31 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
             child: body,
           ),
         ],
+      ),
+    );
+  }
+
+  InputDecoration _textFieldDecor(String label, {bool isRequired = true}) {
+    return InputDecoration(
+      label: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: label,
+              style: TextStyle(
+                color: Colors.grey[700],
+              ),
+            ),
+            if (isRequired)
+              const TextSpan(
+                text: ' *',
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

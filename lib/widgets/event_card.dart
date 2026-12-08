@@ -768,8 +768,8 @@ class _EventCardState extends State<EventCard> {
                 ),
 
                 // RSVP / Attendance + Owner Stats
-                if (showResponseSection) _buildResponseSection(isAttend: eventItem.enableattendence == 1),
-                if (isOwner) _buildStatsRow(),
+                if (isOwnerAlsoPresent) _buildResponseSection(isAttend: eventItem.enableattendence == 1),
+                if (isOwner || isSharing) _buildStatsRow(),
               ],
             ),
           ),

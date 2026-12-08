@@ -778,8 +778,7 @@ class _EventVruttaState extends State<EventVrutta> {
               ),
             ),
           ),
-          if (onTap != null)
-            const Icon(Icons.directions_rounded, size: 18, color: _saffron),
+          if (onTap != null) const Icon(Icons.directions_rounded, size: 18, color: _saffron),
         ],
       ),
     );
@@ -1763,12 +1762,8 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
 
   bool get _isAllSelected => widget.list.isNotEmpty && _selectedIndices.length == widget.list.length;
 
-  List<String> get _selectedMobiles => _selectedIndices
-      .where((i) => i >= 0 && i < widget.list.length)
-      .map((i) => (widget.list[i].mobileNumber ?? '').trim())
-      .where((m) => m.isNotEmpty && m != 'null')
-      .toSet()
-      .toList();
+  List<String> get _selectedMobiles =>
+      _selectedIndices.where((i) => i >= 0 && i < widget.list.length).map((i) => (widget.list[i].mobileNumber ?? '').trim()).where((m) => m.isNotEmpty && m != 'null').toSet().toList();
 
   List<String> get _selectedSwayamsevakIDs => _selectedIndices
       .where((i) => i >= 0 && i < widget.list.length)
@@ -1951,16 +1946,8 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
     const double colReason = 130.0;
     const double gap = 8.0;
 
-    final double totalWidth = 20.0 +
-        (widget.enableSelection ? (colCheckbox + gap) : 0.0) +
-        colIndex +
-        gap +
-        colName +
-        gap +
-        colDaayitva +
-        gap +
-        colMobile +
-        (widget.hasAnyReason ? (gap + colReason) : 0.0);
+    final double totalWidth =
+        20.0 + (widget.enableSelection ? (colCheckbox + gap) : 0.0) + colIndex + gap + colName + (widget.hasAnyReason ? (gap + colReason) : 0.0) + gap + colDaayitva + gap + colMobile;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -2105,6 +2092,16 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: _saffron),
                                     ),
                                   ),
+                                  if (widget.hasAnyReason) ...[
+                                    const SizedBox(width: gap),
+                                    SizedBox(
+                                      width: colReason,
+                                      child: Text(
+                                        Statics.getLabel('ReasonLabel', returnKey: true),
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: _saffron),
+                                      ),
+                                    ),
+                                  ],
                                   const SizedBox(width: gap),
                                   SizedBox(
                                     width: colDaayitva,
@@ -2121,16 +2118,6 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: _saffron),
                                     ),
                                   ),
-                                  if (widget.hasAnyReason) ...[
-                                    const SizedBox(width: gap),
-                                    SizedBox(
-                                      width: colReason,
-                                      child: Text(
-                                        Statics.getLabel('ReasonLabel', returnKey: true),
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: _saffron),
-                                      ),
-                                    ),
-                                  ],
                                 ],
                               ),
                             ),
@@ -2191,6 +2178,16 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                                                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
                                                 ),
                                               ),
+                                              if (widget.hasAnyReason) ...[
+                                                const SizedBox(width: gap),
+                                                SizedBox(
+                                                  width: colReason,
+                                                  child: Text(
+                                                    widget.list[i].reason ?? '-',
+                                                    style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+                                                  ),
+                                                ),
+                                              ],
                                               const SizedBox(width: gap),
                                               SizedBox(
                                                 width: colDaayitva,
@@ -2228,16 +2225,6 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                                                       )
                                                     : const Text('-', style: TextStyle(fontSize: 12)),
                                               ),
-                                              if (widget.hasAnyReason) ...[
-                                                const SizedBox(width: gap),
-                                                SizedBox(
-                                                  width: colReason,
-                                                  child: Text(
-                                                    widget.list[i].reason ?? '-',
-                                                    style: TextStyle(color: Colors.red.shade700, fontSize: 12),
-                                                  ),
-                                                ),
-                                              ],
                                             ],
                                           ),
                                         ),

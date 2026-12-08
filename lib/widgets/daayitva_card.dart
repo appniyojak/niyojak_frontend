@@ -107,9 +107,15 @@ class DaayitvaCard extends StatelessWidget {
                   if (value == 'Delete') {
                     _deleteDaayitva(context, _daayitvaItem["DaayitvaDataID"], _daayitvaItem["DaayitvaForCode"]);
                   } else
-                    Navigator.of(context).pushNamed(EditDaayitva.routeName,
-                        arguments: Statics.ScreenArguments2(
-                            swID, value, onSaveSwDetails, _daayitvaItem["DaayitvaForID"].toString(), _daayitvaItem["DaayitvaForCode"], _daayitvaItem["DaayitvaDataID"].toString()));
+                    Navigator.of(context)
+                        .pushNamed(EditDaayitva.routeName,
+                            arguments: Statics.ScreenArguments2(
+                                swID, value, onSaveSwDetails, _daayitvaItem["DaayitvaForID"].toString(), _daayitvaItem["DaayitvaForCode"], _daayitvaItem["DaayitvaDataID"].toString()))
+                        .then(
+                      (value) {
+                        if (value == true) this.getSwDetails(swID);
+                      },
+                    );
                 },
                 icon: Icon(
                   FontAwesomeIcons.ellipsisV,

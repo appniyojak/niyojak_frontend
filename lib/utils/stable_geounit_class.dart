@@ -1258,6 +1258,34 @@ class GeoHierarchyController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Resolves the hierarchy trail for [geoUnitId] and populates all dropdown
+  /// levels and selected values via [setHierarchyFromTrail].
+  ///
+  /// Returns the resolved [GeoHierarchyTrail], or `null` if [geoUnitId] is
+  /// null/empty/`'0'` or no matching GeoUnit is found.
+  Future<GeoHierarchyTrail?> setHierarchyFromGeoUnitId({
+    required String? geoUnitId,
+    GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all,
+    bool setMahanagar = true,
+  }) async {
+    final cleanId = geoUnitId?.trim() ?? '';
+    if (cleanId.isEmpty || cleanId == '0' || cleanId.toLowerCase() == 'null') {
+      return null;
+    }
+
+    final trail = await getTrailFromGeoUnitId(cleanId);
+    if (trail == null) {
+      return null;
+    }
+
+    await setHierarchyFromTrail(
+      trail: trail,
+      fetchMode: fetchMode,
+      setMahanagar: setMahanagar,
+    );
+    return trail;
+  }
+
   ////////////////////////////////////////////
 
   List<GeoUnitMasterBAL> getItems(
@@ -1289,6 +1317,7 @@ class GeoDropdownWidget extends StatelessWidget {
   final TextStyle Function(GeoUnitMasterBAL item)? itemTextStyle;
   final bool? isDisabled;
   final bool isSankalpit;
+  final bool isRequired;
 
   const GeoDropdownWidget({
     super.key,
@@ -1303,6 +1332,7 @@ class GeoDropdownWidget extends StatelessWidget {
     this.itemTextStyle,
     this.fetchMode = GeoHierarchyFetchMode.all,
     this.isSankalpit = false,
+    this.isRequired = false,
   });
 
   @override
@@ -1313,6 +1343,7 @@ class GeoDropdownWidget extends StatelessWidget {
       isDisabled: isDisabled ?? controller.isLevelLocked(level),
       value: controller.getSelectedValue(level),
       label: Statics.getLabel(title, returnKey: true),
+      isRequired: isRequired,
       decoration: decoration,
       items: items.map((e) {
         return DropdownMenuItem(

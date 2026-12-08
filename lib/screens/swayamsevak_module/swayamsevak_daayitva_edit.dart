@@ -24,8 +24,9 @@ class SwayamSevakDaayitvaEdit extends StatefulWidget {
   var daayitvaForID;
   var daayitvaForCode;
   var dataID;
+  var val;
 
-  SwayamSevakDaayitvaEdit({Key? key, this.swId, this.onSaveSwDetails, this.viewType, this.daayitvaForID, this.daayitvaForCode, this.dataID}) : super(key: key);
+  SwayamSevakDaayitvaEdit({Key? key, this.swId, this.onSaveSwDetails, this.viewType, this.daayitvaForID, this.daayitvaForCode, this.dataID, this.val}) : super(key: key);
 
   /// Returns organizational hierarchy rank (1 = lowest, 12 = highest).
   /// Level 13 (UpaNagar/Upkhanda) has rank 5, placed strictly between Mandal (4) and Nagar (6).
@@ -188,6 +189,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
   var _endYearCtrl = TextEditingController();
   TextEditingController _daayitvaController = TextEditingController();
 
+  var _anyamahitiCtrl = TextEditingController();
+
   List<dynamic>? _sanghaPreritSanstha;
   String? _preritSansthaValue = "";
   var _preritDesgCtrl = TextEditingController();
@@ -215,6 +218,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 
   _firstData() async {
     await initData();
+    _isCurrent = widget.val == "new";
     int dataID = int.parse(widget.dataID);
     print("dataID :::---- $dataID");
     if (dataID > 0) {
@@ -222,7 +226,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
     } else {
       if (!mounted) return;
       setState(() {
-        swDaayitva = new SwayamsevakDaayitvaBAL(int.parse(widget.swId), 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
+        swDaayitva = new SwayamsevakDaayitvaBAL(int.parse(widget.swId), 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "", "");
       });
       populateAreaDetails();
     }
@@ -380,12 +384,12 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
             : null;
         //}
 
-          _daayitvaValue = swDaayitva!.daayitvaID == null ? null : swDaayitva!.daayitvaID.toString();
-          _levelValue = swDaayitva!.levelID == null ? null : swDaayitva!.levelID;
-          if (_levelValue != null) populateGeoUnits(_levelValue!);
-          _geoUnitsValue = swDaayitva!.daayitvaGeoUnitID == null ? null : swDaayitva!.daayitvaGeoUnitID.toString();
-          _daayitvaController.text = data2.isNotEmpty ? data2[0].localizedDaayitvaName : (swDaayitva!.daayitvaName ?? "");
-          _startYearCtrl.text = swDaayitva!.startYear == null ? "" : swDaayitva!.startYear.toString();
+        _daayitvaValue = swDaayitva!.daayitvaID == null ? null : swDaayitva!.daayitvaID.toString();
+        _levelValue = swDaayitva!.levelID == null ? null : swDaayitva!.levelID;
+        if (_levelValue != null) populateGeoUnits(_levelValue!);
+        _geoUnitsValue = swDaayitva!.daayitvaGeoUnitID == null ? null : swDaayitva!.daayitvaGeoUnitID.toString();
+        _daayitvaController.text = data2.isNotEmpty ? data2[0].localizedDaayitvaName : (swDaayitva!.daayitvaName ?? "");
+        _startYearCtrl.text = swDaayitva!.startYear == null ? "" : swDaayitva!.startYear.toString();
 
         _endYearCtrl.text = swDaayitva!.endYear == null ? "" : swDaayitva!.endYear.toString();
 
@@ -405,6 +409,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
         _othRemarksCtrl.text = swDaayitva!.otherSocialOrganizationRemark == null ? "" : swDaayitva!.otherSocialOrganizationRemark.toString();
 
         _isCurrent = swDaayitva!.isCurrent == true ? true : false;
+
+        _anyamahitiCtrl.text = swDaayitva!.anyamahiti ?? "";
 
         _selectedGeoUnitId = swDaayitva?.daayitvaGeoUnitID?.toString();
         _selectedLevelId = swDaayitva?.levelID;
@@ -471,6 +477,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
       "ModifiedBy": Statics.userDetails["userID"].toString(),
       "Daayitvashreeni": _selectedDaayitvashreeni?.staticID,
       "DaayitvaVayogat": _selectedDaayitvaVayogat?.staticID,
+      "anyamahiti": _anyamahitiCtrl.text,
     });
     print(inputData);
 // print("swDaayitva?.levelID :--- ${swDaayitva?.levelID}");
@@ -493,11 +500,16 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
 // print("swDaayitva?.swayamsevakID :--- ${swDaayitva?.swayamsevakID}");
     var data = await SwayamsevakProvider().saveSwayamsevakDaayitvaForApp(inputData);
     if (!mounted) return;
-    setState(() {
-      widget.swId = data;
-      widget.onSaveSwDetails(widget.swId);
+    if (data != "" && data != "null" && data != "-1") {
+      setState(() {
+        widget.swId = data;
+        widget.onSaveSwDetails(widget.swId);
+      });
       Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
-    });
+      Navigator.pop(context, true);
+      return;
+    }
+    Statics.showToast(Statics.getLabel('unableToSaveData'));
   }
 
   Future<void> populateGeoUnits(int levelID) async {
@@ -579,10 +591,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                       child: Column(
                         children: [
                           Column(
+                            spacing: 12,
                             children: [
                               if (_daayitvaFor != null)
                                 DropdownButtonFormField<StaticMasterBAL>(
-                                  decoration: InputDecoration(labelText: Statics.getLabel('SelectDaayitvaFor')),
+                                  decoration: textFieldDecor(Statics.getLabel('SelectDaayitvaFor')),
                                   isExpanded: true,
                                   value: _daayitvaForValue == null ? null : _daayitvaForValue,
                                   items: _daayitvaFor!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.localizedCodeForDisplay))).toList(),
@@ -621,68 +634,60 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                 ),
                               if (_daayitvaForValue != null)
                                 if (_daayitvaForValue!.code == "Aayaam")
-                                  Column(
-                                    children: [
-                                      SizedBox(height: 10),
-                                      DropdownButtonFormField(
-                                        decoration: InputDecoration(labelText: Statics.getLabel('SelectAayaam')),
-                                        isExpanded: true,
-                                        value: _aayaamValue == "" ? null : _aayaamValue,
-                                        items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.localizedAayaamName))).toList(),
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _aayaamValue = value;
-                                          });
-                                        },
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) return (Statics.getLabel('AayaamVaidationMessage'));
-                                          return null;
-                                        },
-                                        onSaved: (value) {
-                                          if (value != null && value.isNotEmpty) {
-                                            swDaayitva!.aayaamID = int.parse(value);
-                                            print("field SelectAayaam :--${value}");
-                                          } else {
-                                            swDaayitva!.aayaamID = null;
-                                          }
-                                        },
-                                      ),
-                                    ],
+                                  DropdownButtonFormField(
+                                    decoration: textFieldDecor(Statics.getLabel('SelectAayaam')),
+                                    isExpanded: true,
+                                    value: _aayaamValue == "" ? null : _aayaamValue,
+                                    items: _aayam!.map((bg) => DropdownMenuItem(value: bg.aayaamID.toString(), child: Text(bg.localizedAayaamName))).toList(),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _aayaamValue = value;
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) return (Statics.getLabel('AayaamVaidationMessage'));
+                                      return null;
+                                    },
+                                    onSaved: (value) {
+                                      if (value != null && value.isNotEmpty) {
+                                        swDaayitva!.aayaamID = int.parse(value);
+                                        print("field SelectAayaam :--${value}");
+                                      } else {
+                                        swDaayitva!.aayaamID = null;
+                                      }
+                                    },
                                   )
                                 else if (_daayitvaForValue!.code == "Gatividhi")
-                                  Column(
-                                    children: [
-                                      SizedBox(height: 10),
-                                      DropdownButtonFormField(
-                                        decoration: InputDecoration(labelText: Statics.getLabel('SelectGatividhi')),
-                                        isExpanded: true,
-                                        value: _gatividhiValue == "" ? null : _gatividhiValue,
-                                        items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.localizedGatividhiName))).toList(),
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _gatividhiValue = value;
-                                            _selectedDaayitvashreeni = null;
-                                            _selectedDaayitvaVayogat = null;
-                                          });
-                                        },
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) return (Statics.getLabel('GaitividhiVaidationMessage'));
-                                          return null;
-                                        },
-                                        onSaved: (value) {
-                                          if (value != null && value.isNotEmpty) {
-                                            swDaayitva!.gatividhiID = int.parse(value);
-                                            print("field SelectGatividhi :--${value}");
-                                          } else {
-                                            swDaayitva!.gatividhiID = null;
-                                          }
-                                        },
-                                      ),
-                                    ],
+                                  DropdownButtonFormField(
+                                    decoration: textFieldDecor(Statics.getLabel('SelectGatividhi')),
+                                    isExpanded: true,
+                                    value: _gatividhiValue == "" ? null : _gatividhiValue,
+                                    items: _gatividhi!.map((bg) => DropdownMenuItem(value: bg.gatividhiID.toString(), child: Text(bg.localizedGatividhiName))).toList(),
+                                    onChanged: (value) {
+                                      setState(() {
+                                        _gatividhiValue = value;
+                                        _selectedDaayitvashreeni = null;
+                                        _selectedDaayitvaVayogat = null;
+                                      });
+                                    },
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) return (Statics.getLabel('GaitividhiVaidationMessage'));
+                                      return null;
+                                    },
+                                    onSaved: (value) {
+                                      if (value != null && value.isNotEmpty) {
+                                        swDaayitva!.gatividhiID = int.parse(value);
+                                        print("field SelectGatividhi :--${value}");
+                                      } else {
+                                        swDaayitva!.gatividhiID = null;
+                                      }
+                                    },
                                   ),
+
                               if (_daayitvaForValue != null)
                                 if (_daayitvaForValue!.code != "SanghaPreritSansthaa" && _daayitvaForValue!.code != "OtherSocialOrganization")
                                   Column(
+                                    spacing: 10,
                                     children: [
                                       SizedBox(height: 10),
                                       if (_isLevelRestricted)
@@ -716,7 +721,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                         )
                                       else
                                         DropdownButtonFormField(
-                                          decoration: InputDecoration(labelText: Statics.getLabel('SelectLevel')),
+                                          decoration: textFieldDecor(Statics.getLabel('SelectLevel')),
                                           isExpanded: true,
                                           value: (_level != null && _level!.any((bg) => bg.levelID == _levelValue)) ? _levelValue : null,
                                           items: (_level ?? [])
@@ -770,7 +775,6 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             }
                                           },
                                         ),
-                                      SizedBox(height: 10),
 
                                       ///
                                       _buildExpansionPanel(),
@@ -805,7 +809,6 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                       //       swDaayitva!.daayitvaGeoUnitID = null;
                                       //   },
                                       // ),
-                                      SizedBox(height: 10),
                                       Row(
                                         children: [
                                           Container(
@@ -869,7 +872,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                       if (_daayitvaForValue!.code == "Sangha" && (_levelValue ?? 0) > 3) ...[
                                         SizedBox(height: 12),
                                         DropdownButtonFormField<StaticMasterBAL>(
-                                          decoration: InputDecoration(labelText: Statics.getLabel('Daayitvashreeni')),
+                                          decoration: textFieldDecor(Statics.getLabel('Daayitvashreeni')),
                                           isExpanded: true,
                                           value: _selectedDaayitvashreeni,
                                           items: _daayitvashreeni!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
@@ -887,9 +890,8 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             print("field SelectDaayitvashreeni :--${value.staticID}");
                                           },
                                         ),
-                                        SizedBox(height: 12),
                                         DropdownButtonFormField<StaticMasterBAL>(
-                                          decoration: InputDecoration(labelText: Statics.getLabel('DaayitvaVayogat')),
+                                          decoration: textFieldDecor(Statics.getLabel('DaayitvaVayogat')),
                                           isExpanded: true,
                                           value: _selectedDaayitvaVayogat,
                                           items: _daayitvaVayogat!.map((bg) => DropdownMenuItem(value: bg, child: Text(bg.codeForDisplay!))).toList(),
@@ -907,7 +909,6 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             print("field SelectDaayitvaVayogat :--${value.staticID}");
                                           },
                                         ),
-                                        SizedBox(height: 12),
                                       ]
                                     ],
                                   ),
@@ -1106,12 +1107,13 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                               if (_daayitvaForValue != null)
                                 if (_daayitvaForValue!.code == "SanghaPreritSansthaa")
                                   Column(
+                                    spacing: 10,
                                     children: [
                                       // Legend(
                                       //     legendString: 'Sangha-PreritSansthaa',
                                       //     fontsize: 18),
                                       DropdownButtonFormField<dynamic>(
-                                        decoration: InputDecoration(labelText: Statics.getLabel('SansthaaName')),
+                                        decoration: textFieldDecor(Statics.getLabel('SansthaaName')),
                                         isExpanded: true,
                                         value: _preritSansthaValue == "" ? null : _preritSansthaValue,
                                         items: _sanghaPreritSanstha!.map((bg) => DropdownMenuItem(value: bg["SanghaPreritSansthaaID"].toString(), child: Text(bg["SansthaaName"]))).toList(),
@@ -1132,13 +1134,10 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             swDaayitva!.sanghaPreritSansthaaID = null;
                                         },
                                       ),
-                                      SizedBox(
-                                        height: 10,
-                                      ),
                                       TextFormField(
                                         textInputAction: TextInputAction.next,
                                         controller: _preritDesgCtrl,
-                                        decoration: InputDecoration(labelText: Statics.getLabel('Designation')),
+                                        decoration: textFieldDecor(Statics.getLabel('Designation')),
                                         keyboardType: TextInputType.text,
                                         validator: (value) {
                                           if (value == null || value.isEmpty) return (Statics.getLabel('DesignationValidationMessage'));
@@ -1164,14 +1163,12 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             swDaayitva!.sanghaPreritSansthaaRemark = null;
                                         },
                                       ),
-                                      SizedBox(
-                                        height: 10,
-                                      ),
                                     ],
                                   ),
                               if (_daayitvaForValue != null)
                                 if (_daayitvaForValue!.code == "OtherSocialOrganization")
                                   Column(
+                                    spacing: 10,
                                     children: [
                                       // Legend(
                                       //     legendString:
@@ -1180,7 +1177,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                       TextFormField(
                                         textInputAction: TextInputAction.next,
                                         controller: _othOrgNameCtrl,
-                                        decoration: InputDecoration(labelText: Statics.getLabel('SansthaaName')),
+                                        decoration: textFieldDecor(Statics.getLabel('SansthaaName')),
                                         keyboardType: TextInputType.text,
                                         validator: (value) {
                                           if (value == null || value.isEmpty) return (Statics.getLabel('DesignationValidationMessage'));
@@ -1194,11 +1191,10 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             swDaayitva!.otherSocialOrganizationName = null;
                                         },
                                       ),
-                                      SizedBox(height: 10),
                                       TextFormField(
                                         textInputAction: TextInputAction.next,
                                         controller: _othDesgCtrl,
-                                        decoration: InputDecoration(labelText: Statics.getLabel('Designation')),
+                                        decoration: textFieldDecor(Statics.getLabel('Designation')),
                                         keyboardType: TextInputType.text,
                                         validator: (value) {
                                           if (value == null || value.isEmpty) return (Statics.getLabel('OrganizationNameValidationMessage'));
@@ -1211,7 +1207,6 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             swDaayitva!.otherSocialOrganizationDesignation = null;
                                         },
                                       ),
-                                      SizedBox(height: 10),
                                       TextFormField(
                                         textInputAction: TextInputAction.next,
                                         controller: _othRemarksCtrl,
@@ -1224,7 +1219,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                             swDaayitva!.otherSocialOrganizationRemark = null;
                                         },
                                       ),
-                                      SizedBox(height: 20),
+                                      SizedBox(height: 10),
                                       Legend(legendString: 'AreaOfOperations', fontsize: 16),
                                       Container(
                                         width: Statics.getDeviceSize(context).width * 0.8,
@@ -1248,10 +1243,11 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                       ),
                                     ],
                                   ),
+                              SizedBox(height: 12),
                               TextFormField(
                                 textInputAction: TextInputAction.next,
                                 controller: _startYearCtrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('StartYear')),
+                                decoration: textFieldDecor(Statics.getLabel('StartYear')),
                                 keyboardType: TextInputType.number,
                                 maxLength: 4,
                                 validator: (value) {
@@ -1270,53 +1266,64 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                     swDaayitva!.startYear = null;
                                 },
                               ),
-                              SizedBox(
-                                height: 10,
-                              ),
-                              TextFormField(
-                                textInputAction: TextInputAction.next,
-                                controller: _endYearCtrl,
-                                decoration: InputDecoration(labelText: Statics.getLabel('EndYear')),
-                                keyboardType: TextInputType.number,
-                                maxLength: 4,
-                                validator: _isCurrent
-                                    ? null
-                                    : (value) {
-                                        // if (value!.isNotEmpty && value.length < 4)
-                                        if (value == null || value.isEmpty)
-                                          return (Statics.getLabel('ValidEndYearValidationMessage'));
-                                        else if (value.isNotEmpty) if ((int.parse(value) > int.parse(DateFormat('yyyy').format(DateTime.now())))) {
-                                          return (Statics.getLabel('ValidEndYearValidationMessage'));
-                                        }
-                                        return null;
-                                      },
-                                onSaved: (value) {
-                                  if (value != null && value.isNotEmpty)
-                                    swDaayitva!.endYear = int.parse(value);
-                                  else
-                                    swDaayitva!.endYear = 0;
-                                },
-                              ),
-                              SizedBox(
-                                height: 10,
-                              ),
-                              SizedBox(
-                                width: Statics.getDeviceSize(context).width * 0.8,
-                                child: CheckboxListTile(
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 0),
-                                  controlAffinity: ListTileControlAffinity.leading,
-                                  title: Text(Statics.getLabel('IsCurrent'), style: TextStyle(fontSize: 15)),
-                                  checkColor: Colors.white,
-                                  activeColor: Colors.purple,
-                                  value: _isCurrent,
-                                  onChanged: (value) {
-                                    setState(() {
-                                      _isCurrent = value!;
-                                    });
+                              if (widget.val == "old")
+                                TextFormField(
+                                  textInputAction: TextInputAction.next,
+                                  controller: _endYearCtrl,
+                                  decoration: textFieldDecor(Statics.getLabel('EndYear')),
+                                  keyboardType: TextInputType.number,
+                                  maxLength: 4,
+                                  validator: _isCurrent
+                                      ? null
+                                      : (value) {
+                                          // if (value!.isNotEmpty && value.length < 4)
+                                          if (value == null || value.isEmpty)
+                                            return (Statics.getLabel('ValidEndYearValidationMessage'));
+                                          else if (value.isNotEmpty) if ((int.parse(value) > int.parse(DateFormat('yyyy').format(DateTime.now())))) {
+                                            return (Statics.getLabel('ValidEndYearValidationMessage'));
+                                          }
+                                          return null;
+                                        },
+                                  onSaved: (value) {
+                                    if (value != null && value.isNotEmpty)
+                                      swDaayitva!.endYear = int.parse(value);
+                                    else
+                                      swDaayitva!.endYear = 0;
                                   },
                                 ),
+                              TextFormField(
+                                textInputAction: TextInputAction.next,
+                                controller: _anyamahitiCtrl,
+                                decoration: InputDecoration(labelText: Statics.getLabel('OtherInfo')),
+                                keyboardType: TextInputType.text,
+                                maxLines: null,
+                                minLines: 1,
+                                onSaved: (value) {
+                                  if (value != null && value.isNotEmpty)
+                                    swDaayitva!.anyamahiti = value;
+                                  else
+                                    swDaayitva!.anyamahiti = '';
+                                },
                               ),
-                              SizedBox(height: 10),
+                              SizedBox(),
+                              if (widget.val == "new")
+                                SizedBox(
+                                  width: Statics.getDeviceSize(context).width * 0.8,
+                                  child: CheckboxListTile(
+                                    contentPadding: EdgeInsets.symmetric(horizontal: 0),
+                                    controlAffinity: ListTileControlAffinity.leading,
+                                    title: Text(Statics.getLabel('IsCurrent'), style: TextStyle(fontSize: 15)),
+                                    checkColor: Colors.white,
+                                    activeColor: Colors.purple,
+                                    value: _isCurrent,
+                                    onChanged: null,
+                                    //   (value) {
+                                    // setState(() {
+                                    //   _isCurrent = value!;
+                                    // });
+                                    // },
+                                  ),
+                                ),
                             ],
                           ),
                           if (_isLoading)
@@ -1386,7 +1393,7 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
             children: [
               if ((_levelValue ?? 0) > 8 && (_levelValue ?? 0) < 13 && _geoUnits != null)
                 DropdownButtonFormField(
-                  decoration: InputDecoration(labelText: Statics.getLabel(_lblValue == "" ? 'SelectLevelName' : _lblValue!)),
+                  decoration: textFieldDecor(Statics.getLabel(_lblValue == "" ? 'SelectLevelName' : _lblValue!)),
                   isExpanded: true,
                   value: _geoUnitsValue == ""
                       ? null

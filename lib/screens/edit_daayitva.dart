@@ -18,6 +18,7 @@ class _EditDaayitvaState extends State<EditDaayitva> {
   var daayitvaForID;
   var daayitvaForCode;
   var dataID;
+  var val;
 
   @override
   void didChangeDependencies() {
@@ -29,6 +30,7 @@ class _EditDaayitvaState extends State<EditDaayitva> {
     daayitvaForID = args?.daayitvaForID;
     daayitvaForCode = args?.daayitvaForCode;
     dataID = args?.dataID;
+    val = args?.val;
 
     print("daayitvaForCode daayitvaForCode :----$daayitvaForCode");
   }
@@ -46,6 +48,7 @@ class _EditDaayitvaState extends State<EditDaayitva> {
         daayitvaForCode: daayitvaForCode,
         daayitvaForID: daayitvaForID,
         dataID: dataID,
+        val: val,
       ),
     );
   }

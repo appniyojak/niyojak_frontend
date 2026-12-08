@@ -64,7 +64,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
     } else {
       if (!mounted) return;
       setState(() {
-        swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
+        swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "", "");
       });
     }
   }
@@ -203,7 +203,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
       _daayitvaController.text = _startYearCtrl.text = "";
       _isExpanded = _isRelieved = false;
       int swID = int.parse(widget.swId);
-      swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "");
+      swDaayitva = new SwayamsevakDaayitvaBAL(swID, 1, null, null, null, null, "", null, null, null, null, null, null, null, "", "", "", "", "", false, "", "");
     });
   }
 

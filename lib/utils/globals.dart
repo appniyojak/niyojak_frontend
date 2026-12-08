@@ -271,17 +271,45 @@ Widget buildDropdownField({
   void Function(dynamic)? onSaved,
   InputDecoration? decoration,
   bool isDisabled = false,
+  bool isRequired = false,
 }) {
   return IgnorePointer(
     ignoring: isDisabled,
     child: DropdownButtonFormField<String>(
-      decoration: decoration ?? InputDecoration(labelText: label),
+      decoration: decoration ?? textFieldDecor(label, isRequired: isRequired),
       isExpanded: true,
       value: (value == null || value.isEmpty || !items.any((item) => item.value == value)) ? null : value,
       items: items,
       onChanged: onChanged,
       validator: validator,
       onSaved: onSaved,
+    ),
+  );
+}
+
+InputDecoration textFieldDecor(String label, {bool isRequired = true, double fontSize = 16}) {
+  return InputDecoration(
+    label: RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: TextStyle(
+              fontSize: fontSize,
+              color: Colors.grey[700],
+            ),
+          ),
+          if (isRequired)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(
+                fontSize: fontSize,
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+        ],
+      ),
     ),
   );
 }

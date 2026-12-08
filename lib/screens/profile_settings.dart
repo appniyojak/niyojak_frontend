@@ -143,7 +143,13 @@ class _ProfileSettingsState extends State<ProfileSettings> {
                         children: [
                           Legend(legendString: 'PersonalDetails'),
                           Text(displayName, style: TextStyle(fontSize: 24)),
-                          Wrap(
+                          RichText(
+                              text: TextSpan(children: [
+                            TextSpan(text: displayGeoUnit, style: const TextStyle(color: Colors.black, fontSize: 18)),
+                            TextSpan(text: " " + displayLevel + " ", style: const TextStyle(color: Colors.black, fontSize: 18)),
+                            TextSpan(text: displayDaayitva, style: const TextStyle(color: Colors.black, fontSize: 18)),
+                          ])),
+                          /* Wrap(
                             spacing: 5,
                             children: [
                               Text(
@@ -159,7 +165,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
                                 style: TextStyle(fontSize: 18),
                               ),
                             ],
-                          ),
+                          ),*/
                           SizedBox(height: 10),
                         ],
                       );

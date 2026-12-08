@@ -6,7 +6,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:niyojak_prod/providers/sankalp_screen_provider.dart';
 import 'package:niyojak_prod/screens/AbhiyaanSwayamsevak.dart';
 import 'package:niyojak_prod/screens/AbhiyanAddSwayamsevak.dart';
@@ -37,6 +36,7 @@ import 'package:niyojak_prod/screens/survey_screen/survey_form/vasti_survey_form
 import 'package:niyojak_prod/screens/survey_screen/vasti_reports_tabs.dart';
 import 'package:niyojak_prod/screens/view_vishesh_vyakti_shodh.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import './screens/annual_baithak_ekatrit_vrutta.dart';
 import './screens/change_password.dart';
@@ -45,8 +45,8 @@ import './screens/edit_event.dart';
 import './screens/edit_join_rss.dart';
 import './screens/edit_sewa_vasti.dart';
 import './screens/edit_soochi.dart';
-import './screens/event_calender.dart';
 import './screens/event_attendance_analysis_screen.dart';
+import './screens/event_calender.dart';
 import './screens/event_members.dart';
 import './screens/event_vrutta.dart';
 import './screens/help_screen.dart';
@@ -375,7 +375,7 @@ class NiyojakAppState extends State<NiyojakApp> {
                 child: Container(
                   decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(bottom: Radius.circular(5)), color: Colors.red.withValues(alpha: 0.7)),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Text(" Dev  -  ${Statics.packageInfo['versionNumber']} ", style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
+                  child: Text(" Dev  -  1.0.92 ", style: const TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600)),
                 ),
               ),
             if (Statics.isUat)

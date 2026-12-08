@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:background_fetch/background_fetch.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -8,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/static_data.dart' as Statics;
 import '../../../providers/login.dart';
-import '../../../widgets/check_mobile_exists_dialog.dart';
 import '../swayamsevak_basic_info.dart';
 import '../swayamsevak_daayitva_list.dart';
 import '../swayamsevak_linked_soochi.dart';
@@ -60,32 +57,32 @@ class EditSwayamsevakScreenState extends State<EditSwayamsevakScreen> with Singl
     final pref = await SharedPreferences.getInstance();
     _otpUser = pref.getString("otpuser") ?? '';
 
-    if (theId == null || theId.toString().trim().isEmpty || theId == 0 || theId.toString() == "0")
-      await showCheckMobileNoExistsDialog(
-        context: context,
-        onNotFound: (mobile, name) {
-          preFilledName = (name ?? args?.name ?? "").toString();
-          preFilledMobile = (mobile.isNotEmpty ? mobile : args?.mobile ?? "").toString();
-          preFilledEmail = (args?.email ?? "").toString();
-          setState(() {});
-          log("log >>>>>>>>>>>>>>> $preFilledName $preFilledMobile $preFilledEmail");
-          // navigator.pushNamed(
-          //   EditSwayamsevakScreen.routeName,
-          //   arguments: Statics.ScreenArgumentsNew(
-          //     0,
-          //     'EditMenu',
-          //     mobile: mobile,
-          //     name: (name != null && name.trim().isNotEmpty) ? name.trim() : null,
-          //   ),
-          // );
-        },
-      );
-    else {
-      await checkIfSoochiExits(theId);
-      preFilledName = args?.name ?? "";
-      preFilledMobile = args?.mobile ?? "";
-      preFilledEmail = args?.email ?? "";
-    }
+    // if (theId == null || theId.toString().trim().isEmpty || theId == 0 || theId.toString() == "0")
+    //   await showCheckMobileNoExistsDialog(
+    //     context: context,
+    //     onNotFound: (mobile, name) {
+    //       preFilledName = (name ?? args?.name ?? "").toString();
+    //       preFilledMobile = (mobile.isNotEmpty ? mobile : args?.mobile ?? "").toString();
+    //       preFilledEmail = (args?.email ?? "").toString();
+    //       setState(() {});
+    //       log("log >>>>>>>>>>>>>>> $preFilledName $preFilledMobile $preFilledEmail");
+    //       // navigator.pushNamed(
+    //       //   EditSwayamsevakScreen.routeName,
+    //       //   arguments: Statics.ScreenArgumentsNew(
+    //       //     0,
+    //       //     'EditMenu',
+    //       //     mobile: mobile,
+    //       //     name: (name != null && name.trim().isNotEmpty) ? name.trim() : null,
+    //       //   ),
+    //       // );
+    //     },
+    //   );
+    // else {
+    await checkIfSoochiExits(theId);
+    preFilledName = args?.name ?? "";
+    preFilledMobile = args?.mobile ?? "";
+    preFilledEmail = args?.email ?? "";
+    // }
 
     _tabController = TabController(
       length: _tabLength,
