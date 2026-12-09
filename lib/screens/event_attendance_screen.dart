@@ -280,6 +280,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
       combined.addAll(data.absent ?? []);
       combined.addAll(data.notSure ?? []);
       combined.addAll(data.noResponse ?? []);
+      combined.addAll(data.isnew ?? []);
 
       if (_isTakingAttendance) {
         for (var sw in combined) {
@@ -1432,29 +1433,30 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
               ),
 
               // Actual attendance status pill
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: person.status.bgColor,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: person.status.borderColor, width: 0.8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(person.status.icon, size: 13, color: person.status.fgColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      person.status.label,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: person.status.fgColor,
+              if (person.isnew == 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: person.status.bgColor,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: person.status.borderColor, width: 0.8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(person.status.icon, size: 13, color: person.status.fgColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        person.status.label,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: person.status.fgColor,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
 
@@ -1742,7 +1744,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         const SizedBox(height: 8),
 
         // Edit rows
-        if (_filteredEditList.isEmpty) _buildEmptyState() else ..._filteredEditList.map((person) => _buildEditRow(person)),
+        if (_filteredEditList.isEmpty) _buildEmptyState() else ..._filteredEditList.where((e) => e.isnew == 0).map((person) => _buildEditRow(person)),
       ],
     );
   }

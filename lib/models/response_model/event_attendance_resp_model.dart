@@ -17,6 +17,7 @@ class EvenAttendanceRespModel {
   List<AttendanceSwayamsevak>? present;
   List<AttendanceSwayamsevak>? halfpresent;
   List<AttendanceSwayamsevak>? notSure;
+  List<AttendanceSwayamsevak>? isnew;
 
   EvenAttendanceRespModel(
       {this.status,
@@ -34,7 +35,8 @@ class EvenAttendanceRespModel {
       this.absent,
       this.present,
       this.halfpresent,
-      this.notSure});
+      this.notSure,
+      this.isnew});
 
   EvenAttendanceRespModel.fromJson(Map<String, dynamic> json) {
     status = json['Status'];
@@ -81,6 +83,12 @@ class EvenAttendanceRespModel {
         notSure!.add(new AttendanceSwayamsevak.fromJson(v, AttendanceStatus.notSure));
       }
     }
+    if (json['isnew'] != null) {
+      isnew = <AttendanceSwayamsevak>[];
+      json['isnew'].forEach((v) {
+        isnew!.add(new AttendanceSwayamsevak.fromJson(v, AttendanceStatus.isnew));
+      });
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -110,6 +118,9 @@ class EvenAttendanceRespModel {
     }
     if (this.notSure != null) {
       data['notinterested'] = this.notSure!.map((v) => v.toJson()).toList();
+    }
+    if (this.isnew != null) {
+      data['isnew'] = this.isnew!.map((v) => v.toJson()).toList();
     }
     return data;
   }

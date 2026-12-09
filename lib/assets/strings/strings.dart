@@ -901,8 +901,9 @@ Map<String, String> resEnglish = {
   'VistaarakMonthCount': 'For How Many Months?',
   'VistaarakYearCount': 'For How Many Years?',
   'PrachaarakYearCount': 'For How Many Years?',
-  'AddCurrentDaayitva': 'Add Current Daayitva',
-  'AddOldDaayitva': 'Add Old Daayitva',
+  'NoCurrentDaayitva': 'No Current Daayitva, please add new',
+  'AddCurrentDaayitva': '+ Current Daayitva',
+  'AddOldDaayitva': '+ Old Daayitva',
   'MaxDaayitvaWhenPrachaarak': 'Max Daayitva When Prachaarak',
   'MaxDaayitvaValidationMessage': 'Please Enter Max Daayitva',
   'ValidFromYearValidationMessage': 'Please Enter Valid From Year',
@@ -1604,6 +1605,7 @@ Map<String, String> resEnglish = {
   'fillAllIMPInfo': 'Please fill all details',
   'selectLanguage': 'Select Language',
   'example0to100': 'Ex. 0 to 100',
+  'example': 'Ex.',
   'bhashaValidation': 'You have selected this language before',
   'notMoreThan100': 'Total can not be more than 100',
   'selectPraant': 'Select State',
@@ -2583,6 +2585,7 @@ Map<String, String> resEnglish = {
   'selectGeoUnitFilter': "Select Karyakshetra",
   'attendanceSummaryOverview': "Attendance Overview",
   'percentage': "Percentage",
+  'tableNote': "The count of those who have 'Not Responded' in Apekshit will not be displayed in the Attendance Table.",
 };
 
 ///1,584
@@ -3500,6 +3503,7 @@ Map<String, String> resMarathi = {
   'VistaarakMonthCount': 'किती महिने?',
   'VistaarakYearCount': 'किती वर्षे?',
   'PrachaarakYearCount': 'प्रचारक किती वर्षे?',
+  'NoCurrentDaayitva': 'सध्या कोणतेही दायित्व नाही, कृपया नवीन दायित्व जोडा.',
   'AddCurrentDaayitva': 'वर्तमान दायित्व जोडा',
   'AddOldDaayitva': 'पूर्व दायित्व जोडा',
   'MaxDaayitvaWhenPrachaarak': 'प्रचारक असताना सर्वाधिक दायित्व',
@@ -4203,6 +4207,7 @@ Map<String, String> resMarathi = {
   'fillAllIMPInfo': 'कृपया सर्व आवश्यक माहिती भरा',
   'selectLanguage': 'भाषा निवडा',
   'example0to100': 'उदा. ० ते १००',
+  'example': 'उदा.',
   'bhashaValidation': 'ही भाषा यापूर्वी निवडलेली आहे',
   'notMoreThan100': 'एकूण टक्केवारी 100 पेक्षा जास्त होऊ शकत नाही.',
   'selectPraant': 'प्रांत निवडा',
@@ -5182,6 +5187,7 @@ Map<String, String> resMarathi = {
   'selectGeoUnitFilter': "कार्यक्षेत्र निवडा",
   'attendanceSummaryOverview': "एकूण उपस्थिती सारांश",
   'percentage': "टक्केवारी",
+  'tableNote': "ज्यांनी अपेक्षितमध्ये 'प्रतिसाद दिलेला नाही', त्यांची संख्या उपस्थिती तक्त्यामध्ये दिसणार नाही.",
 };
 
 ///1,583
@@ -6096,6 +6102,7 @@ Map<String, String> resHindi = {
   'VistaarakMonthCount': 'कितने महीने?',
   'VistaarakYearCount': 'कितने वर्ष?',
   'PrachaarakYearCount': 'प्रचारक कितने वर्ष?',
+  'NoCurrentDaayitva': 'वर्तमान में कोई दायित्व नहीं है, कृपया नया दायित्व जोड़ें।',
   'AddCurrentDaayitva': 'वर्तमान दायित्व जोड़ें',
   'AddOldDaayitva': 'पूर्व दायित्व जोड़ें',
   'MaxDaayitvaWhenPrachaarak': 'प्रचारक रहते समय सर्वाधिक दायित्व',
@@ -6801,6 +6808,7 @@ Map<String, String> resHindi = {
   'fillAllIMPInfo': 'कृपया सभी आवश्यक जानकारी भरें',
   'selectLanguage': 'भाषा चुनें',
   'example0to100': 'उदाहरण के लिए 0 से 100',
+  'example': 'उदा.',
   'bhashaValidation': 'यह भाषा पहले से ही चुनी गई है',
   'notMoreThan100': 'कुल प्रतिशत 100 से अधिक नहीं हो सकता।',
   'selectPraant': 'प्रांत चुनें',
@@ -7750,4 +7758,5 @@ Map<String, String> resHindi = {
   'selectGeoUnitFilter': "कार्यक्षेत्र चुनें",
   'attendanceSummaryOverview': "कुल उपस्थिति सारांश",
   'percentage': "प्रतिशत",
+  'tableNote': "जिन्होंने अपेक्षित में 'प्रतिक्रिया नहीं' दी है, उनकी संख्या उपस्थिति तालिका में दिखाई नहीं देगी।",
 };

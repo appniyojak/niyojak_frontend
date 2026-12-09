@@ -1053,13 +1053,13 @@ class _EventVruttaState extends State<EventVrutta> {
               label: "sadbhavReportTable7", //AttendanceStatus.expected.label,
               count: upasit?.totalExpected ?? 0,
               color: Colors.grey.shade700,
-              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Apekshit")} - ${AttendanceStatus.expected.label}", data.upasitExpected),
+              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("sadbhavReportTable7")}", data.upasitExpected),
             ),
             _buildCountRow(
               label: "Total",
               count: upasit?.totalUpasthitCnt ?? 0,
               color: _gold,
-              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("totalanya_upastiti")}", data.totalUpasthitname),
+              onEyeTap: () => _showNamesDialog("${Statics.getLabel("Present")} - ${Statics.getLabel("Total")}", data.totalUpasthitname),
             ),
             _buildCountRow(
               label: AttendanceStatus.present.label,
@@ -2192,7 +2192,7 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
                                               SizedBox(
                                                 width: colDaayitva,
                                                 child: Text(
-                                                  widget.list[i].dname ?? '-',
+                                                  Statics.getLabel(widget.list[i].dname ?? '--', returnKey: true),
                                                   style: const TextStyle(fontSize: 12, color: Color(0xFF444444)),
                                                 ),
                                               ),

@@ -667,9 +667,11 @@ class _EventCardState extends State<EventCard> {
   @override
   Widget build(BuildContext context) {
     final eventItem = widget.eventItem;
-    final bool isOwner = eventItem.ownerSwayamsevakID.toString() == Statics.userDetails["userID"];
+    final bool isOwner = eventItem.isowner == 1; //eventItem.ownerSwayamsevakID.toString() == Statics.userDetails["userID"];
     final bool isOwnerAlsoPresent = eventItem.isowneralsopresent == 1;
-    final bool isSharing = eventItem.isSharing == 1;
+    final bool isSharing = eventItem.issharing == 1; //eventItem.isSharing == 1;
+    final bool isapekshit = eventItem.isapekshit == 1; //eventItem.isanya == 1;
+    final bool isnew = eventItem.isnew == 1; //eventItem.isanya == 1;
     final bool isanya = eventItem.isanya == 1;
     final bool hasTopBadge = (!isOwner && !isanya) || isSharing;
     final savedStatus = _selectedRsvp ?? _rsvpStatusFromCode(eventItem.enableattendence == 1 ? eventItem.aStatus : eventItem.pStatus);
@@ -782,8 +784,10 @@ class _EventCardState extends State<EventCard> {
               child: Row(
                 spacing: 6,
                 children: [
-                  if (!isOwner && !isanya) _buildMineBadge("Apekshit"),
+                  // if (isOwner) _buildMineBadge("Apekshit"),
                   if (isSharing) _buildMineBadge("Sharing"),
+                  if (isapekshit) _buildMineBadge("Apekshit"),
+                  if (isnew) _buildMineBadge("NewLabel"),
                 ],
               ),
             ),
@@ -911,7 +915,7 @@ class _EventCardState extends State<EventCard> {
           if ((_isOwner || _isSharing) && !_viewonly) Statics.MenuItem(Statics.getLabel('EditMenu'), FontAwesomeIcons.edit, 'EditMenu'),
           Statics.MenuItem(Statics.getLabel('ViewMenu'), FontAwesomeIcons.eye, 'ViewMenu'),
           Statics.MenuItem(Statics.getLabel('SharingList'), Icons.share, ((_isOwner || _isSharing) && !_viewonly) ? 'AddSharingList' : 'ViewSharingList'),
-          if (_isOwner || _isSharing) Statics.MenuItem(Statics.getLabel('DuplicateEvent'), Icons.sticky_note_2, 'DuplicateEvent'),
+          if (_isOwner) Statics.MenuItem(Statics.getLabel('DuplicateEvent'), Icons.sticky_note_2, 'DuplicateEvent'),
           if ((_isOwner) && !_viewonly) Statics.MenuItem(Statics.getLabel('ChangeOwner'), Icons.restore, 'ChangeOwner'),
           if (_isOwner) Statics.MenuItem(Statics.getLabel('DeleteMenu'), Icons.delete_forever_rounded, 'DeleteMenu'),
         ].map((Statics.MenuItem menuItem) {

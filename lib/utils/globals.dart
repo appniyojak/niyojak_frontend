@@ -287,7 +287,7 @@ Widget buildDropdownField({
   );
 }
 
-InputDecoration textFieldDecor(String label, {bool isRequired = true, double fontSize = 16}) {
+InputDecoration textFieldDecor(String label, {bool isRequired = true, String? helperText, double fontSize = 16}) {
   return InputDecoration(
     label: RichText(
       text: TextSpan(
@@ -311,6 +311,7 @@ InputDecoration textFieldDecor(String label, {bool isRequired = true, double fon
         ],
       ),
     ),
+    helperText: helperText,
   );
 }
 

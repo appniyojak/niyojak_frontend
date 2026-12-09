@@ -978,7 +978,9 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
                               },
                             ),
                             SizedBox(height: 10),
-                            if (_selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString())
+                            if (_boudhikDaysList.isNotEmpty &&
+                                _selectedBoudhikDaysId != null &&
+                                _selectedBoudhikDaysId == _boudhikDaysList.firstWhere((e) => e?.codeForDisplay == Statics.getLabel("anyaOption"))?.staticID.toString())
                               TextFormField(
                                 controller: _anyaBoudhikDaysCtrl,
                                 textInputAction: TextInputAction.next,

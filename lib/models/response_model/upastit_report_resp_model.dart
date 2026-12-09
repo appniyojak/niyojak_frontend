@@ -36,15 +36,17 @@ class UpastitReportRespModel {
 /// Level-wise (`slevel`) or Daayitva-wise (`dlevel`) attendance breakdown row.
 class UpastitCountDetail {
   final String label;
+  final int totalApekshitCnt;
   final int totalUpasthitCnt;
   final int totalPresentCnt;
   final int totalHalfpresentCnt;
   final int totalAbsentCnt;
   final int totalNewJoinedCnt;
-  final int totalPercent;
+  final double totalPercent;
 
   const UpastitCountDetail({
     required this.label,
+    required this.totalApekshitCnt,
     required this.totalUpasthitCnt,
     required this.totalPresentCnt,
     required this.totalHalfpresentCnt,
@@ -55,14 +57,16 @@ class UpastitCountDetail {
 
   factory UpastitCountDetail.fromJson(Map<String, dynamic> json) {
     int parseInt(dynamic v) => v is int ? v : (int.tryParse('${v ?? ''}') ?? 0);
+    double parseDouble(dynamic v) => v is double ? v : (double.tryParse('${v ?? ''}') ?? 0.0);
     return UpastitCountDetail(
       label: (json['Label'] ?? json['label'] ?? '--').toString().trim(),
+      totalApekshitCnt: parseInt(json['totalApekshitCnt']),
       totalUpasthitCnt: parseInt(json['totalUpasthitCnt']),
       totalPresentCnt: parseInt(json['totalPresentCnt']),
       totalHalfpresentCnt: parseInt(json['totalHalfpresentCnt']),
       totalAbsentCnt: parseInt(json['totalAbsentCnt']),
       totalNewJoinedCnt: parseInt(json['totalNewJoinedCnt']),
-      totalPercent: parseInt(json['totalPercent']),
+      totalPercent: parseDouble(json['totalPercent']),
     );
   }
 }

@@ -168,6 +168,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
 
   List<dynamic> _tableExcelHeaders(String labelTitle) => [
         labelTitle,
+        Statics.getLabel('sadbhavReportTable7'),
         Statics.getLabel('totalanya_upastiti'),
         Statics.getLabel('AttendancePresent'),
         Statics.getLabel('AttendanceHalf'),
@@ -178,6 +179,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
 
   List<dynamic> _detailToExcelRow(UpastitCountDetail row) => [
         row.label,
+        row.totalApekshitCnt,
         row.totalUpasthitCnt,
         row.totalPresentCnt,
         row.totalHalfpresentCnt,
@@ -190,23 +192,26 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
     final t = _computeTotals(items);
     return [
       Statics.getLabel('Total'),
+      t.totalApekshitCnt,
       t.totalUpasthitCnt,
       t.totalPresentCnt,
       t.totalHalfpresentCnt,
       t.totalAbsentCnt,
       t.totalNewJoinedCnt,
-      t.totalPercent,
+      ((t.totalPresentCnt + t.totalHalfpresentCnt) / t.totalApekshitCnt) * 100, //"--",
     ];
   }
 
   UpastitCountDetail _computeTotals(List<UpastitCountDetail> items) {
+    int apekshit = 0;
     int upasthit = 0;
     int present = 0;
     int half = 0;
     int absent = 0;
     int newJoined = 0;
-    int percent = 0;
+    double percent = 0;
     for (final item in items) {
+      apekshit += item.totalApekshitCnt;
       upasthit += item.totalUpasthitCnt;
       present += item.totalPresentCnt;
       half += item.totalHalfpresentCnt;
@@ -216,12 +221,13 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
     }
     return UpastitCountDetail(
       label: Statics.getLabel('Total'),
+      totalApekshitCnt: apekshit,
       totalUpasthitCnt: upasthit,
       totalPresentCnt: present,
       totalHalfpresentCnt: half,
       totalAbsentCnt: absent,
       totalNewJoinedCnt: newJoined,
-      totalPercent: percent,
+      totalPercent: ((present + half) / apekshit) * 100, //0, //percent,//percent/items.length,
     );
   }
 
@@ -292,8 +298,27 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
                   _buildKaryakshetraHeader(),
                   const SizedBox(height: 16),
                   _buildSegmentedToggle(),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 18),
+                  Row(
+                    spacing: 2,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "* " + Statics.getLabel('Note') + " : ",
+                        style: TextStyle(
+                            fontSize: 12, color: Colors.red.shade700, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: Colors.red, fontStyle: FontStyle.italic),
+                      ),
+                      Flexible(
+                        child: Text(
+                          Statics.getLabel('tableNote'),
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontWeight: FontWeight.w600, backgroundColor: Colors.yellow.shade200, fontStyle: FontStyle.italic),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
                   _buildAnalysisTableCard(),
+                  const SizedBox(height: 120),
                 ],
               ),
             ),
@@ -362,7 +387,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
               ),
             ),
           ),
-          if (_geoController.deepestSelectedGeoUnitId != null)
+          /*if (_geoController.deepestSelectedGeoUnitId != null)
             IconButton(
               icon: const Icon(Icons.delete, color: Colors.red),
               tooltip: Statics.getLabel('deleteMenu'),
@@ -372,7 +397,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
                       await _geoController.loadHierarchyForUser();
                       _fetchReport();
                     },
-            ),
+            ),*/
         ],
       ),
     );
@@ -708,6 +733,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
     final totals = _computeTotals(rows);
 
     final columns = [
+      (title: Statics.getLabel('sadbhavReportTable7'), color: const Color(0xFFD81D9D), getter: (UpastitCountDetail d) => d.totalApekshitCnt),
       (title: Statics.getLabel('totalanya_upastiti'), color: const Color(0xFF1D4ED8), getter: (UpastitCountDetail d) => d.totalUpasthitCnt),
       (title: Statics.getLabel('AttendancePresent'), color: const Color(0xFF15803D), getter: (UpastitCountDetail d) => d.totalPresentCnt),
       (title: Statics.getLabel('AttendanceHalf'), color: const Color(0xFFD97706), getter: (UpastitCountDetail d) => d.totalHalfpresentCnt),
@@ -840,7 +866,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
                               SizedBox(
                                 width: metricColWidth,
                                 child: Text(
-                                  '${col.getter(rows[i])}',
+                                  '${col.getter(rows[i])}${col == columns.last ? "%" : ""}',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: col.color),
                                 ),
@@ -859,7 +885,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
                             SizedBox(
                               width: metricColWidth,
                               child: Text(
-                                '${col.getter(totals)}',
+                                '${col == columns.last ? col.getter(totals).toStringAsFixed(2) : col.getter(totals)}${col == columns.last ? "%" : ""}', //col == columns.last ? "--" :
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: col.color),
                               ),

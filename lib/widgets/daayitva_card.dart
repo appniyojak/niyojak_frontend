@@ -110,7 +110,8 @@ class DaayitvaCard extends StatelessWidget {
                     Navigator.of(context)
                         .pushNamed(EditDaayitva.routeName,
                             arguments: Statics.ScreenArguments2(
-                                swID, value, onSaveSwDetails, _daayitvaItem["DaayitvaForID"].toString(), _daayitvaItem["DaayitvaForCode"], _daayitvaItem["DaayitvaDataID"].toString()))
+                                swID, value, onSaveSwDetails, _daayitvaItem["DaayitvaForID"].toString(), _daayitvaItem["DaayitvaForCode"], _daayitvaItem["DaayitvaDataID"].toString(),
+                                val: isCurrent))
                         .then(
                       (value) {
                         if (value == true) this.getSwDetails(swID);

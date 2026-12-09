@@ -445,7 +445,13 @@ class _DaayitvaListState extends State<DaayitvaList> {
                 ),
               ),*/
               SizedBox(height: 20),
-              if (_currentDaayitva != null) DaayitvaCard(widget.swId, _currentDaayitva, widget.viewType, widget.onSaveSwDetails, getSwDetails),
+              _currentDaayitva != null
+                  ? DaayitvaCard(widget.swId, _currentDaayitva, widget.viewType, widget.onSaveSwDetails, getSwDetails)
+                  : Container(
+                      height: 90,
+                      alignment: Alignment.center,
+                      child: Text(Statics.getLabel("NoCurrentDaayitva", returnKey: true)),
+                    ),
               SizedBox(height: 20),
               Row(
                 spacing: 8,
@@ -457,7 +463,7 @@ class _DaayitvaListState extends State<DaayitvaList> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(500)),
                     ),
                     onPressed: () => Navigator.of(context)
-                        .pushNamed(EditDaayitva.routeName, arguments: Statics.ScreenArguments2(widget.swId, Statics.getLabel('EditMenu'), widget.onSaveSwDetails, null, null, "0", val: "old"))
+                        .pushNamed(EditDaayitva.routeName, arguments: Statics.ScreenArguments2(widget.swId, 'EditMenu', widget.onSaveSwDetails, null, null, "0", val: "old"))
                         .then((value) {
                       if (value == true) getSwDetails(widget.swId);
                     }),

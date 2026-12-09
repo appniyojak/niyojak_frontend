@@ -4007,6 +4007,18 @@ Future<dynamic> getDashboardDataByGeoUnit(String userID, String targetGeoUnitID)
           ),
         );
       }
+      if (listBhaugolikVistaar['TotalUpNagarCount'] != null && listBhaugolikVistaar['TotalUpNagarCount'] > 0) {
+        tgLstBhaugolikVistaar.add(
+          new BhaugolikVistaarBAL(
+            'upnagarUpkhanda',
+            listBhaugolikVistaar['TotalUpNagarCount'],
+            listBhaugolikVistaar['ShaakhaaYuktaUpNagarCount'],
+            listBhaugolikVistaar['SaaptaahikYuktaUpNagarCount'],
+            listBhaugolikVistaar['MandaliYuktaUpNagarCount'],
+            listBhaugolikVistaar['GatividhiYuktaUpNagarCount'],
+          ),
+        );
+      }
       if (listBhaugolikVistaar['TotalNagarCountGraamin'] != null && listBhaugolikVistaar['TotalNagarCountGraamin'] > 0) {
         tgLstBhaugolikVistaar.add(
           new BhaugolikVistaarBAL(

@@ -86,6 +86,10 @@ class EventMaster {
   int? viewattend;
   String? displayMonthYear;
   String? monthYear;
+  int? isowner;
+  int? issharing;
+  int? isapekshit;
+  int? isnew;
 
   EventMaster({
     this.description,
@@ -134,6 +138,10 @@ class EventMaster {
     this.viewattend,
     this.displayMonthYear,
     this.monthYear,
+    this.isowner,
+    this.issharing,
+    this.isapekshit,
+    this.isnew,
   });
 
   EventMaster.fromJson(Map<String, dynamic> json) {
@@ -189,6 +197,10 @@ class EventMaster {
     if (rawEventFiles is List) {
       eventFiles = rawEventFiles.whereType<Map>().map((v) => Datafiles.fromJson(Map<String, dynamic>.from(v))).toList();
     }*/
+    isowner = json['isowner'];
+    issharing = json['issharing'];
+    isapekshit = json['isapekshit'];
+    isnew = json['isnew'];
   }
 
   static String formatEventDate(String? rawDate) {
@@ -340,6 +352,10 @@ class EventMaster {
     data['enableattendence'] = this.enableattendence;
     data['DisplayMonthYear'] = this.displayMonthYear;
     data['MonthYear'] = this.monthYear;
+    data['isowner'] = this.isowner;
+    data['issharing'] = this.issharing;
+    data['isapekshit'] = this.isapekshit;
+    data['isnew'] = this.isnew;
     /*if (this.eventFiles != null) {
       data['EventFiles'] = this.eventFiles!.map((v) => v.toJson()).toList();
     }*/
