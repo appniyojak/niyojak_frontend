@@ -57,6 +57,7 @@ import '../models/response_model/search_abhiyaan_karyakarta_model.dart';
 import '../models/response_model/search_sajjan_anya_model.dart';
 import '../models/response_model/shaakhaa_milan_report_models.dart';
 import '../models/response_model/shaakhaa_milan_tulnatmak_model.dart';
+import '../models/response_model/swayamsevak_nivas_sthan_count_model.dart';
 import '../models/response_model/shaakhaa_report_models.dart';
 import '../models/response_model/shaakhaa_vistaar_vrutta_resp_model.dart';
 import '../models/response_model/shaakhaa_vistar_detail_resp_model.dart';
@@ -382,6 +383,7 @@ const String urlUpdateSajjan = baseUrlAPI + '/updatesajjanshaktibyid';
 const String urlUpdateAnyaPrabhavi = baseUrlAPI + '/updateAnyaprabhavilokambyid';
 const String urlChangeGeoForSajjanAnya = baseUrlAPI + '/changeGeoForSajjanAnya';
 const String urlCheckMobileNoExists = baseUrlAPI + '/checkmobilenoexits';
+const String urlSwayamsevakNivasSthanCount = baseUrlAPI + '/swayamsevaknivissthancount';
 //////////////////////////////////////////////////////////////////////////////////////////
 const String patchSuffix = '';
 const String dbVersion = '8';
@@ -8871,6 +8873,43 @@ Future<CheckMobileNoExistsRespModel?> checkMobileNoExists({
   } catch (e, st) {
     log("checkMobileNoExists error: $e", error: e, stackTrace: st);
     showToast(getLabel('unableToCompleteProcess'));
+    return null;
+  }
+}
+
+Future<SwayamsevakNivasSthanCountModel?> getSwayamsevakNivasSthanCount({
+  required int appUserID,
+  int? targetGeoUnitID,
+}) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) return null;
+
+  final Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  final Map<String, dynamic> body = {
+    "AppUserID": appUserID,
+    "TargetGeoUnitID": targetGeoUnitID,
+  };
+
+  log("getSwayamsevakNivasSthanCount url=$urlSwayamsevakNivasSthanCount req=${jsonEncode(body)}");
+  try {
+    final response = await http.post(
+      Uri.parse(urlSwayamsevakNivasSthanCount),
+      headers: jHeaders,
+      body: jsonEncode(body),
+    );
+    log("getSwayamsevakNivasSthanCount status=${response.statusCode} body=${response.body}");
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) {
+        return SwayamsevakNivasSthanCountModel.fromJson(decoded);
+      }
+      if (decoded is Map) {
+        return SwayamsevakNivasSthanCountModel.fromJson(Map<String, dynamic>.from(decoded));
+      }
+    }
+    return null;
+  } catch (e, st) {
+    log("getSwayamsevakNivasSthanCount error: $e", error: e, stackTrace: st);
     return null;
   }
 }

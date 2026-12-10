@@ -26,6 +26,7 @@ import '../../helpers/updated_proj_structure/sync_manager.dart';
 import '../../models/response_model/names_data_model.dart';
 import '../../models/response_model/notification_list_model.dart';
 import '../../models/response_model/shaakhaa_vrutta_report_home_resp_model.dart';
+import '../../models/response_model/swayamsevak_nivas_sthan_count_model.dart';
 import '../../models/response_model/upkhanda_upnagar_report_data_model.dart';
 import '../../providers/bals.dart';
 import '../../providers/login.dart';
@@ -38,6 +39,7 @@ import '../../widgets/app_drawer.dart';
 import '../../widgets/horizontal_graph_bar_widget.dart';
 import '../../widgets/reusable_tab_cards.dart';
 import '../../widgets/scrollable_data_table.dart';
+import '../../widgets/shakti_vishleshan_card.dart';
 import '../../widgets/single_column_row.dart';
 import '../../widgets/two_column_row.dart';
 import '../AbhiyanScreen.dart';
@@ -82,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _draftCount = 0;
 
   final _myAreaReportController = createGeoController();
+  final _shaktiVishleshanController = createGeoController();
   final _swayamsevakController = createGeoController();
   final _anyaInfoController = createGeoController();
 
@@ -103,6 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ─── Panel expansion ───────────────────────────────────────────────────────
   bool _isMyAreaReportExp = false;
+  bool _isShaktiFilterExpanded = false;
   bool _isSwExpanded = false;
   bool _isGeounitExpanded = false;
   bool _isNagarTableExpanded = false;
@@ -183,6 +187,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Shaakhadata? shaakhaLevelData;
   Otherdata? otherLevelData;
   AbhiyanSwayamsevakdata? initialData;
+  SwayamsevakNivasSthanCountModel? _shaktiVishleshanData;
+  bool _isShaktiVishleshanLoading = false;
+  int? _userProfilePct;
+  int? _userSurveyAvgPct;
 
   // ─── Dropdown data – set 2 (Bhaugolik rachana panel) ──────────────────────
   List<GeoUnitMasterBAL>? _linkedMahaanagar2, _linkedVibhaag2;
@@ -300,6 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final dm = await MyAppGlobals.getLevelLDB();
 
     await _myAreaReportController.initialize(dm);
+    await _shaktiVishleshanController.initialize(dm);
     await _swayamsevakController.initialize(dm);
     await _anyaInfoController.initialize(dm);
 
@@ -335,6 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if ((userLevelId ?? 0) > 8) _getUpkhandUpnagarReport("0", "praant"),
       _fetchNotificationData(),
       _getShaakhaaVruttaReport(),
+      _getSwayamsevakNivasSthanCount(),
     ]);
     if (mounted) setState(() {});
   }
@@ -392,6 +402,130 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() {});
     onTabTapped(0);
     if (mounted) setState(() {});
+  }
+
+  Future<void> _getSwayamsevakNivasSthanCount() async {
+    if (mounted) setState(() => _isShaktiVishleshanLoading = true);
+    final appUserID = int.tryParse(Statics.userDetails["userID"]?.toString() ?? "0") ?? 0;
+    final targetGeoUnitID = int.tryParse(_shaktiVishleshanController.deepestSelectedGeoUnitId ?? "");
+    final res = await Statics.getSwayamsevakNivasSthanCount(
+      appUserID: appUserID,
+      targetGeoUnitID: targetGeoUnitID,
+    );
+    if (!mounted) return;
+    setState(() {
+      _shaktiVishleshanData = res;
+      _isShaktiVishleshanLoading = false;
+      if (res != null && (_userProfilePct == null || targetGeoUnitID == userGeoUnitId)) {
+        _userProfilePct = res.profile;
+        _userSurveyAvgPct = res.sarveyavg;
+      }
+    });
+  }
+
+  Widget _buildShaktiGeoFilterSection() {
+    return ChangeNotifierProvider.value(
+      value: _shaktiVishleshanController,
+      child: Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
+        final selectedUnitName = ctrl.deepestSelectedGeoUnitBAL?.localizedGeoUnitName ?? '';
+        return ExpansionPanelList(
+          elevation: 1,
+          expandedHeaderPadding: EdgeInsets.zero,
+          expansionCallback: (_, isExpanded) => setState(() => _isShaktiFilterExpanded = isExpanded),
+          children: [
+            ExpansionPanel(
+              isExpanded: _isShaktiFilterExpanded,
+              canTapOnHeader: true,
+              headerBuilder: (_, __) => ListTile(
+                dense: true,
+                title: Text(
+                  selectedUnitName.isNotEmpty
+                      ? '${Statics.getLabel('selectStar')} ($selectedUnitName)'
+                      : Statics.getLabel('selectStar'),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+              ),
+              body: Container(
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _clearButton(() async {
+                        await ctrl.loadHierarchyForUser();
+                        if (mounted) setState(() => _isShaktiFilterExpanded = false);
+                        _getSwayamsevakNivasSthanCount();
+                      }),
+                    ),
+                    GeoDropdownWidget(
+                      level: GeoLevel.Mahaanagar,
+                      title: 'Mahaanagar',
+                      controller: ctrl,
+                    ),
+                    GeoDropdownWidget(
+                      level: GeoLevel.Vibhaag,
+                      title: 'Vibhaag',
+                      controller: ctrl,
+                    ),
+                    if (ctrl.hasItems(GeoLevel.Bhaag))
+                      GeoDropdownWidget(
+                        level: GeoLevel.Bhaag,
+                        title: 'Bhaag',
+                        controller: ctrl,
+                      ),
+                    if (ctrl.hasItems(GeoLevel.Nagar))
+                      GeoDropdownWidget(
+                        level: GeoLevel.Nagar,
+                        title: 'Nagar',
+                        controller: ctrl,
+                      ),
+                    if (ctrl.hasItems(GeoLevel.upnagarUpkhanda))
+                      GeoDropdownWidget(
+                        level: GeoLevel.upnagarUpkhanda,
+                        title: 'upnagarUpkhanda',
+                        controller: ctrl,
+                      ),
+                    if (ctrl.hasItems(GeoLevel.Mandal))
+                      GeoDropdownWidget(
+                        level: GeoLevel.Mandal,
+                        title: 'Mandal',
+                        controller: ctrl,
+                      ),
+                    if (ctrl.hasItems(GeoLevel.Graam))
+                      GeoDropdownWidget(
+                        level: GeoLevel.Graam,
+                        title: 'Graam',
+                        controller: ctrl,
+                      ),
+                    if (ctrl.hasItems(GeoLevel.Vasti))
+                      GeoDropdownWidget(
+                        level: GeoLevel.Vasti,
+                        title: 'Vasti',
+                        controller: ctrl,
+                      ),
+                    const SizedBox(height: 12),
+                    MaterialButton(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                      color: Theme.of(context).primaryColor,
+                      textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
+                      onPressed: () {
+                        setState(() => _isShaktiFilterExpanded = false);
+                        _getSwayamsevakNivasSthanCount();
+                      },
+                      child: Text(
+                        Statics.getLabel('Submit'),
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
   }
 
   /// Call this function inside your TabBar's onTap or custom Tab onTap
@@ -2729,7 +2863,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _userHeader(),
+              _userHeader(showProgressSummary: true),
               const SizedBox(height: 20),
 
               if (userLevelId == 1) ...[
@@ -2748,6 +2882,14 @@ class _HomeScreenState extends State<HomeScreen> {
               // ── Yesterday Praant ───────────────────────────────────────────
               Legend(legendString: "MyGeoVruttaData", fontsize: 18),
               _buildYesterdayPraantTable(),
+              const SizedBox(height: 15),
+
+              ShaktiVishleshanCard(
+                data: _shaktiVishleshanData,
+                isLoading: _isShaktiVishleshanLoading,
+                onRetry: _getSwayamsevakNivasSthanCount,
+                filterSection: _buildShaktiGeoFilterSection(),
+              ),
               const SizedBox(height: 15),
 
               // ── My Geo Unit details (expansion) ───────────────────────────
@@ -2777,7 +2919,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ─── Shared user header ───────────────────────────────────────────────────
-  Widget _userHeader() {
+  Widget _userHeader({bool showProgressSummary = false}) {
     return AnimatedBuilder(
       animation: UserSession.instance,
       builder: (context, _) {
@@ -2787,6 +2929,86 @@ class _HomeScreenState extends State<HomeScreen> {
         final geoUnit = session.isLoaded ? session.daayitvaGeoUnitName : (Statics.userDetails['DaayitvaGeoUnitName']?.toString() ?? '');
         final lvl = session.isLoaded ? session.levelName : (Statics.userDetails['LevelName']?.toString() ?? '');
         final daayitva = session.isLoaded ? session.daayitvaName : (userDaayitvaNameforshow ?? '');
+        final roleText = [geoUnit, lvl, daayitva].where((s) => s.trim().isNotEmpty).join(' ');
+
+        if (showProgressSummary) {
+          final profilePct = _userProfilePct ?? _shaktiVishleshanData?.profile ?? 0;
+          final surveyPct = _userSurveyAvgPct ?? _shaktiVishleshanData?.sarveyavg ?? 0;
+
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFECEEF2)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: roleText.isNotEmpty ? '$fullName, ' : fullName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF111827),
+                        ),
+                      ),
+                      if (roleText.isNotEmpty)
+                        TextSpan(
+                          text: roleText,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF6A1B9A),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 45,
+                      child: _buildHeaderProgressTile(
+                        label: Statics.getLabel('selfInfoLabel'),
+                        percent: profilePct,
+                        accentColor: const Color(0xFF8E24AA),
+                        bgColor: const Color(0xFFFAF6FF),
+                        borderColor: const Color(0xFFEBDDFB),
+                        trackColor: const Color(0xFFEFE6FA),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 55,
+                      child: _buildHeaderProgressTile(
+                        label: Statics.getLabel('selfGraamVastiSurveyLabel'),
+                        percent: surveyPct,
+                        accentColor: const Color(0xFF16A34A),
+                        bgColor: const Color(0xFFF3FBF5),
+                        borderColor: const Color(0xFFCDEFD9),
+                        trackColor: const Color(0xFFDDF5E5),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
+
         return Column(
           spacing: 4,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2815,6 +3037,65 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildHeaderProgressTile({
+    required String label,
+    required int percent,
+    required Color accentColor,
+    required Color bgColor,
+    required Color borderColor,
+    required Color trackColor,
+  }) {
+    final clamped = percent.clamp(0, 100);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF374151),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '$clamped%',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: accentColor,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: clamped / 100.0,
+              minHeight: 7,
+              backgroundColor: trackColor,
+              valueColor: AlwaysStoppedAnimation<Color>(accentColor),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

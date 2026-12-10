@@ -160,6 +160,7 @@ Future<void> showCheckMobileNoExistsDialog({
                                 pickedContactName = null;
                                 pickedContactMobile = null;
                               }
+                              setDialogState(() {});
                             },
                             decoration: InputDecoration(
                               labelText: Statics.getLabel('mobileNumberLabel'),
