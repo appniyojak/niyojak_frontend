@@ -55,6 +55,7 @@ class GeoUnitMemoryCache {
         case "Nagar":
           return e.parentNagarID == pid;
         case "Upnagar":
+        case "upnagarUpkhanda":
           return e.parentUpaNagarID == pid;
         case "Mandal":
           return e.parentMandalID == pid;

@@ -42,6 +42,11 @@ class GeoHierarchyState {
   final Map<GeoLevel, String?> selectedValues = {};
 
   final Map<GeoLevel, String?> selectedNames = {};
+
+  /// MULTI-SELECT SELECTED VALUES
+  final Map<GeoLevel, List<String>> selectedMultiValues = {};
+
+  bool hasSelection(GeoLevel level) => (selectedValues[level]?.isNotEmpty ?? false) || (selectedMultiValues[level]?.isNotEmpty ?? false);
 }
 
 class GeoHierarchyTrail {
@@ -160,12 +165,9 @@ final baseHierarchy = [
     levelName: 'Vibhaag',
     levelIdKey: 'VibhaagLevelID',
     parentResolver: (state) {
-      final mahaanagar = state.selectedValues[GeoLevel.Mahaanagar];
-
       /// NO MAHAANAGAR SELECTED
       /// LOAD ROOT VIBHAAG
-
-      if (mahaanagar == null || mahaanagar.isEmpty) {
+      if (!state.hasSelection(GeoLevel.Mahaanagar)) {
         return null;
       }
 
@@ -200,9 +202,7 @@ final baseHierarchy = [
     levelName: 'Mandal',
     levelIdKey: 'MandalLevelID',
     parentResolver: (state) {
-      final upnagar = state.selectedValues[GeoLevel.upnagarUpkhanda];
-
-      if (upnagar != null && upnagar.isNotEmpty) {
+      if (state.hasSelection(GeoLevel.upnagarUpkhanda)) {
         return GeoLevel.upnagarUpkhanda;
       }
 
@@ -216,9 +216,7 @@ final baseHierarchy = [
     levelName: 'Vasti',
     levelIdKey: 'VastiLevelID',
     parentResolver: (state) {
-      final upnagar = state.selectedValues[GeoLevel.upnagarUpkhanda];
-
-      if (upnagar != null && upnagar.isNotEmpty) {
+      if (state.hasSelection(GeoLevel.upnagarUpkhanda)) {
         return GeoLevel.upnagarUpkhanda;
       }
 
@@ -241,13 +239,13 @@ final shakhaaNode = GeoHierarchyNode(
   parentResolver: (state) {
     /// PRIORITY TO VASTI
 
-    if (state.selectedValues[GeoLevel.Vasti] != null) {
+    if (state.hasSelection(GeoLevel.Vasti)) {
       return GeoLevel.Vasti;
     }
 
     /// OTHERWISE GRAAM
 
-    if (state.selectedValues[GeoLevel.Graam] != null) {
+    if (state.hasSelection(GeoLevel.Graam)) {
       return GeoLevel.Graam;
     }
 
@@ -258,6 +256,7 @@ final shakhaaNode = GeoHierarchyNode(
 GeoHierarchyController createGeoController({
   GeoLevel startLevel = GeoLevel.Mahaanagar,
   DynamicDropdownFeature? fromCacheNamespace,
+  Set<GeoLevel> sankalpitLevels = const {},
 }) {
   final fullHierarchy = [
     ...baseHierarchy,
@@ -283,6 +282,7 @@ GeoHierarchyController createGeoController({
       ...activeNodes.sublist(1), // Child levels keep their strict parent resolvers
     ],
     fromCacheNamespace: fromCacheNamespace,
+    sankalpitLevels: sankalpitLevels,
   );
 }
 
@@ -291,8 +291,19 @@ GeoHierarchyController createGeoController({
 class GeoHierarchyController extends ChangeNotifier {
   final List<GeoHierarchyNode> hierarchy;
   final DynamicDropdownFeature? fromCacheNamespace; // NEW
+  final Set<GeoLevel> _sankalpitLevels;
 
-  GeoHierarchyController({required this.hierarchy, this.fromCacheNamespace});
+  GeoHierarchyController({
+    required this.hierarchy,
+    this.fromCacheNamespace,
+    Set<GeoLevel> sankalpitLevels = const {},
+  }) : _sankalpitLevels = Set<GeoLevel>.from(sankalpitLevels);
+
+  void registerSankalpitLevel(GeoLevel level, bool isSankalpit) {
+    if (isSankalpit) {
+      _sankalpitLevels.add(level);
+    }
+  }
 
   final GeoHierarchyState state = GeoHierarchyState();
 
@@ -324,6 +335,12 @@ class GeoHierarchyController extends ChangeNotifier {
     state.selectedValues[level] = id;
 
     state.selectedNames[level] = name;
+
+    if (id != null && id.isNotEmpty) {
+      state.selectedMultiValues[level] = [id];
+    } else {
+      state.selectedMultiValues.remove(level);
+    }
   }
 
   GeoLevel? _mapLevelIdToGeoLevel(int? levelId) {
@@ -482,6 +499,7 @@ class GeoHierarchyController extends ChangeNotifier {
       if (hierarchy.isEmpty) return;
 
       // Clear starting from this controller's root level
+      state.selectedMultiValues.clear();
       clearBelow(hierarchy.first.level);
       final selection = prepareSelection(ctrlUserData!);
 
@@ -519,7 +537,7 @@ class GeoHierarchyController extends ChangeNotifier {
       /// UPNAGAR
 
       if (_hasLevel(GeoLevel.upnagarUpkhanda)) {
-        await loadLevel(GeoLevel.upnagarUpkhanda);
+        await loadLevel(GeoLevel.upnagarUpkhanda, fetchMode: fetchMode);
 
         final hasUpnagar = state.items[GeoLevel.upnagarUpkhanda]?.isNotEmpty ?? false;
 
@@ -573,6 +591,7 @@ class GeoHierarchyController extends ChangeNotifier {
     state.items.clear();
     state.selectedValues.clear();
     state.selectedNames.clear();
+    state.selectedMultiValues.clear();
 
     notifyListeners();
 
@@ -768,6 +787,269 @@ class GeoHierarchyController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<List<GeoUnitMasterBAL>> _fetchDataForParents(
+    GeoHierarchyNode node,
+    List<({String parentId, String parentType})> parents,
+    GeoHierarchyFetchMode fetchMode, {
+    bool isSankalpit = false,
+  }) async {
+    if (parents.isEmpty) {
+      return await _fetchData(
+        node,
+        '',
+        '',
+        fetchMode,
+        isSankalpit: isSankalpit,
+      );
+    }
+
+    final results = await Future.wait(
+      parents.map(
+        (p) => _fetchData(
+          node,
+          p.parentId,
+          p.parentType,
+          fetchMode,
+          isSankalpit: isSankalpit,
+        ),
+      ),
+    );
+
+    final seenIds = <int?>{};
+    final merged = <GeoUnitMasterBAL>[];
+    for (final list in results) {
+      for (final item in list) {
+        if (seenIds.add(item.geoUnitID)) {
+          merged.add(item);
+        }
+      }
+    }
+    return merged;
+  }
+
+  /// Returns `null` when a required parent level has no selection (meaning the
+  /// child level should be cleared), or a list (possibly empty for root levels)
+  /// of `(parentId, parentType)` pairs to query.
+  List<({String parentId, String parentType})>? _resolveMultiParentsForLevel(GeoLevel level) {
+    if (hierarchy.isNotEmpty && hierarchy.first.level == level) {
+      return const [];
+    }
+
+    switch (level) {
+      case GeoLevel.Mahaanagar:
+        return const [];
+
+      case GeoLevel.Vibhaag:
+        if (_hasLevel(GeoLevel.Mahaanagar)) {
+          final mahaanagars = state.selectedMultiValues[GeoLevel.Mahaanagar] ?? const [];
+          if (mahaanagars.isNotEmpty) {
+            return mahaanagars.map((id) => (parentId: id, parentType: 'Mahaanagar')).toList();
+          }
+        }
+        return const [];
+
+      case GeoLevel.Bhaag:
+        final vibhaags = state.selectedMultiValues[GeoLevel.Vibhaag] ?? const [];
+        if (vibhaags.isEmpty) return null;
+        return vibhaags.map((id) => (parentId: id, parentType: 'Vibhaag')).toList();
+
+      case GeoLevel.Nagar:
+        final bhaags = state.selectedMultiValues[GeoLevel.Bhaag] ?? const [];
+        if (bhaags.isEmpty) return null;
+        return bhaags.map((id) => (parentId: id, parentType: 'Bhaag')).toList();
+
+      case GeoLevel.upnagarUpkhanda:
+        final nagars = state.selectedMultiValues[GeoLevel.Nagar] ?? const [];
+        if (nagars.isEmpty) return null;
+        return nagars.map((id) => (parentId: id, parentType: 'Nagar')).toList();
+
+      case GeoLevel.Mandal:
+      case GeoLevel.Vasti:
+        final nagars = state.selectedMultiValues[GeoLevel.Nagar] ?? const [];
+        if (nagars.isEmpty) return null;
+        final upnagars = state.selectedMultiValues[GeoLevel.upnagarUpkhanda] ?? const [];
+        if (upnagars.isEmpty) {
+          return nagars.map((id) => (parentId: id, parentType: 'Nagar')).toList();
+        }
+        // Selected Upnagars narrow their parent Nagars, while any selected
+        // Nagars without Upnagars keep their direct children.
+        final nagarsWithUpnagars = (state.items[GeoLevel.upnagarUpkhanda] ?? const <GeoUnitMasterBAL>[])
+            .map((e) => e.parentNagarID?.toString())
+            .whereType<String>()
+            .toSet();
+        return [
+          ...upnagars.map((id) => (parentId: id, parentType: 'upnagarUpkhanda')),
+          ...nagars.where((id) => !nagarsWithUpnagars.contains(id)).map((id) => (parentId: id, parentType: 'Nagar')),
+        ];
+
+      case GeoLevel.Graam:
+        final mandals = state.selectedMultiValues[GeoLevel.Mandal] ?? const [];
+        if (mandals.isEmpty) return null;
+        return mandals.map((id) => (parentId: id, parentType: 'Mandal')).toList();
+
+      case GeoLevel.Shaakhaa:
+        final graams = state.selectedMultiValues[GeoLevel.Graam] ?? const [];
+        final vastis = state.selectedMultiValues[GeoLevel.Vasti] ?? const [];
+        if (graams.isEmpty && vastis.isEmpty) return null;
+        return [
+          ...graams.map((id) => (parentId: id, parentType: 'Graam')),
+          ...vastis.map((id) => (parentId: id, parentType: 'Vasti')),
+        ];
+    }
+  }
+
+  void _clearSingleLevel(GeoLevel level) {
+    state.items.remove(level);
+    state.selectedValues.remove(level);
+    state.selectedNames.remove(level);
+    state.selectedMultiValues.remove(level);
+  }
+
+  Future<void> _loadMultiLevel(
+    GeoLevel level, {
+    GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all,
+    bool isSankalpit = false,
+  }) async {
+    if (!_hasLevel(level)) return;
+
+    final parents = _resolveMultiParentsForLevel(level);
+    if (parents == null) {
+      _clearSingleLevel(level);
+      return;
+    }
+
+    final node = hierarchy.firstWhere((e) => e.level == level);
+    final data = await _fetchDataForParents(
+      node,
+      parents,
+      fetchMode,
+      isSankalpit: isSankalpit || _sankalpitLevels.contains(level),
+    );
+
+    if (data.isEmpty) {
+      _clearSingleLevel(level);
+      return;
+    }
+
+    state.items[level] = data;
+    final validIds = data.map((e) => e.geoUnitID.toString()).toSet();
+    final existing = state.selectedMultiValues[level] ?? const [];
+    final pruned = existing.where((id) => validIds.contains(id)).toList();
+
+    if (pruned.isEmpty) {
+      state.selectedMultiValues.remove(level);
+      state.selectedValues.remove(level);
+      state.selectedNames.remove(level);
+    } else {
+      state.selectedMultiValues[level] = pruned;
+      if (pruned.length == 1) {
+        final match = data.firstWhere((e) => e.geoUnitID.toString() == pruned.first);
+        state.selectedValues[level] = pruned.first;
+        state.selectedNames[level] = match.localizedGeoUnitName;
+      } else {
+        state.selectedValues.remove(level);
+        state.selectedNames.remove(level);
+      }
+    }
+  }
+
+  Future<void> _cascadeReloadMultiFrom(
+    GeoLevel changedLevel, {
+    GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all,
+    bool isSankalpit = false,
+  }) async {
+    switch (changedLevel) {
+      case GeoLevel.Mahaanagar:
+        await _loadMultiLevel(GeoLevel.Vibhaag, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        await _cascadeReloadMultiFrom(GeoLevel.Vibhaag, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        break;
+
+      case GeoLevel.Vibhaag:
+        await _loadMultiLevel(GeoLevel.Bhaag, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        await _cascadeReloadMultiFrom(GeoLevel.Bhaag, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        break;
+
+      case GeoLevel.Bhaag:
+        await _loadMultiLevel(GeoLevel.Nagar, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        await _cascadeReloadMultiFrom(GeoLevel.Nagar, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        break;
+
+      case GeoLevel.Nagar:
+        await _loadMultiLevel(GeoLevel.upnagarUpkhanda, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        await _cascadeReloadMultiFrom(GeoLevel.upnagarUpkhanda, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        break;
+
+      case GeoLevel.upnagarUpkhanda:
+        await Future.wait([
+          _loadMultiLevel(GeoLevel.Mandal, fetchMode: fetchMode, isSankalpit: isSankalpit),
+          _loadMultiLevel(GeoLevel.Vasti, fetchMode: fetchMode, isSankalpit: isSankalpit),
+        ]);
+        await _cascadeReloadMultiFrom(GeoLevel.Mandal, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        break;
+
+      case GeoLevel.Mandal:
+        await _loadMultiLevel(GeoLevel.Graam, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        if (_hasLevel(GeoLevel.Shaakhaa)) {
+          await _loadMultiLevel(GeoLevel.Shaakhaa, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        }
+        break;
+
+      case GeoLevel.Graam:
+      case GeoLevel.Vasti:
+        if (_hasLevel(GeoLevel.Shaakhaa)) {
+          await _loadMultiLevel(GeoLevel.Shaakhaa, fetchMode: fetchMode, isSankalpit: isSankalpit);
+        }
+        break;
+
+      case GeoLevel.Shaakhaa:
+        break;
+    }
+  }
+
+  /// Updates multi-select selections at [level] and cascades child reloads
+  /// while pruning any child selections whose parent was deselected.
+  Future<void> onMultiDropdownChanged({
+    required GeoLevel level,
+    required List<String> values,
+    GeoHierarchyFetchMode fetchMode = GeoHierarchyFetchMode.all,
+    bool isSankalpit = false,
+  }) async {
+    final cleanSet = values.where((e) => e.trim().isNotEmpty).toSet();
+    final currentItems = state.items[level] ?? const <GeoUnitMasterBAL>[];
+    final orderedSelected = currentItems.isNotEmpty
+        ? currentItems.map((e) => e.geoUnitID.toString()).where((id) => cleanSet.contains(id)).toList()
+        : cleanSet.toList();
+
+    if (orderedSelected.isEmpty) {
+      state.selectedMultiValues.remove(level);
+      state.selectedValues.remove(level);
+      state.selectedNames.remove(level);
+    } else {
+      state.selectedMultiValues[level] = orderedSelected;
+      if (orderedSelected.length == 1) {
+        final match = currentItems.cast<GeoUnitMasterBAL?>().firstWhere(
+              (e) => e?.geoUnitID.toString() == orderedSelected.first,
+              orElse: () => null,
+            );
+        state.selectedValues[level] = orderedSelected.first;
+        state.selectedNames[level] = match?.localizedGeoUnitName;
+      } else {
+        state.selectedValues.remove(level);
+        state.selectedNames.remove(level);
+      }
+    }
+
+    notifyListeners();
+
+    await _cascadeReloadMultiFrom(
+      level,
+      fetchMode: fetchMode,
+      isSankalpit: isSankalpit,
+    );
+
+    notifyListeners();
+  }
+
   bool _hasLevel(GeoLevel level) {
     return hierarchy.any(
       (e) => e.level == level,
@@ -795,6 +1077,8 @@ class GeoHierarchyController extends ChangeNotifier {
       state.selectedValues.remove(lvl);
 
       state.selectedNames.remove(lvl);
+
+      state.selectedMultiValues.remove(lvl);
     }
 
     notifyListeners();
@@ -806,14 +1090,15 @@ class GeoHierarchyController extends ChangeNotifier {
 
   bool get isUserOwnLevelSelected {
     final userLevel = _mapLevelIdToGeoLevel(ctrlUserLevelId);
-    return userLevel != null && deepestSelectedLevel == userLevel;
+    final selected = deepestSelectedLevel ?? deepestSelectedMultiLevel;
+    return userLevel != null && selected == userLevel;
   }
 
   bool get isUserLevelOrBelowSelected {
     final userLevel = _mapLevelIdToGeoLevel(ctrlUserLevelId);
     if (userLevel == null) return true;
 
-    final selected = deepestSelectedLevel;
+    final selected = deepestSelectedLevel ?? deepestSelectedMultiLevel;
     if (selected == null) return false;
 
     final userIndex = GeoLevel.values.indexOf(userLevel);
@@ -832,7 +1117,7 @@ class GeoHierarchyController extends ChangeNotifier {
       return hasItems(level);
     }
 
-    final parentSelected = state.selectedValues[parentLevel]?.isNotEmpty ?? false;
+    final parentSelected = state.hasSelection(parentLevel);
 
     return hasItems(level) && parentSelected;
   }
@@ -1068,6 +1353,8 @@ class GeoHierarchyController extends ChangeNotifier {
 
     state.selectedNames.clear();
 
+    state.selectedMultiValues.clear();
+
     notifyListeners();
 
     /// MAHAANAGAR
@@ -1301,6 +1588,85 @@ class GeoHierarchyController extends ChangeNotifier {
   ) {
     return state.selectedValues[level];
   }
+
+  List<String> getSelectedMultiValues(GeoLevel level) {
+    return List<String>.unmodifiable(state.selectedMultiValues[level] ?? const []);
+  }
+
+  /// Effective leaf GeoUnit IDs for multi-select search: falls back up the
+  /// hierarchy when deeper levels have no selection, and combines `Graam`/`Mandal`
+  /// with `Vasti` when both rural and urban branches are selected.
+  List<String> get deepestSelectedMultiGeoUnitIds {
+    final shakhaa = state.selectedMultiValues[GeoLevel.Shaakhaa] ?? const [];
+    if (shakhaa.isNotEmpty) return List<String>.from(shakhaa);
+
+    final graam = state.selectedMultiValues[GeoLevel.Graam] ?? const [];
+    final mandal = state.selectedMultiValues[GeoLevel.Mandal] ?? const [];
+    final vasti = state.selectedMultiValues[GeoLevel.Vasti] ?? const [];
+
+    if (graam.isNotEmpty || mandal.isNotEmpty || vasti.isNotEmpty) {
+      final rural = graam.isNotEmpty ? graam : mandal;
+      return {...rural, ...vasti}.toList();
+    }
+
+    for (final level in const [
+      GeoLevel.upnagarUpkhanda,
+      GeoLevel.Nagar,
+      GeoLevel.Bhaag,
+      GeoLevel.Vibhaag,
+      GeoLevel.Mahaanagar,
+    ]) {
+      final selected = state.selectedMultiValues[level] ?? const [];
+      if (selected.isNotEmpty) {
+        return List<String>.from(selected);
+      }
+    }
+
+    return const [];
+  }
+
+  String? get deepestSelectedMultiGeoUnitId {
+    final ids = deepestSelectedMultiGeoUnitIds;
+    if (ids.isEmpty) return null;
+    return ids.join(',');
+  }
+
+  GeoLevel? get deepestSelectedMultiLevel {
+    GeoLevel? deepest;
+    for (final level in GeoLevel.values) {
+      if (state.selectedMultiValues[level]?.isNotEmpty ?? false) {
+        deepest = level;
+      }
+    }
+    return deepest;
+  }
+
+  int? get deepestSelectedMultiLevelId {
+    final deepest = deepestSelectedMultiLevel;
+    return deepest == null ? null : geoLevelIds[deepest];
+  }
+
+  String? get deepestSelectedMultiLevelName => deepestSelectedMultiLevel?.name;
+
+  List<GeoUnitMasterBAL> get deepestSelectedMultiGeoUnitBALs {
+    final result = <GeoUnitMasterBAL>[];
+    final ids = deepestSelectedMultiGeoUnitIds;
+    if (ids.isEmpty) return result;
+    final idSet = ids.toSet();
+    final seen = <int?>{};
+    for (final level in GeoLevel.values) {
+      for (final item in state.items[level] ?? const <GeoUnitMasterBAL>[]) {
+        if (idSet.contains(item.geoUnitID.toString()) && seen.add(item.geoUnitID)) {
+          result.add(item);
+        }
+      }
+    }
+    return result;
+  }
+
+  List<String> get deepestSelectedMultiGeoUnitNames {
+    return deepestSelectedMultiGeoUnitBALs.map((e) => e.localizedGeoUnitName).toList();
+  }
 }
 
 //////////////////////////////////////////////// WIDGET ///////////////////////////////////////////////
@@ -1362,6 +1728,424 @@ class GeoDropdownWidget extends StatelessWidget {
       },
       validator: validator,
       onSaved: onSaved,
+    );
+  }
+}
+
+class GeoMultiSelectDropdownWidget extends StatelessWidget {
+  final GeoLevel level;
+  final String title;
+  final GeoHierarchyController controller;
+  final String? Function(List<String>?)? validator;
+  final void Function(List<String>)? onChanged;
+  final void Function(List<String>?)? onSaved;
+  final GeoHierarchyFetchMode fetchMode;
+  final InputDecoration? decoration;
+  final TextStyle Function(GeoUnitMasterBAL item)? itemTextStyle;
+  final bool? isDisabled;
+  final bool isSankalpit;
+  final bool isRequired;
+  final AutovalidateMode? autovalidateMode;
+  final bool showParentNameInDialog;
+
+  const GeoMultiSelectDropdownWidget({
+    super.key,
+    required this.level,
+    required this.title,
+    required this.controller,
+    this.validator,
+    this.onSaved,
+    this.onChanged,
+    this.isDisabled,
+    this.decoration,
+    this.itemTextStyle,
+    this.fetchMode = GeoHierarchyFetchMode.all,
+    this.isSankalpit = false,
+    this.isRequired = false,
+    this.autovalidateMode,
+    this.showParentNameInDialog = true,
+  });
+
+  Future<void> _updateSelection(
+    FormFieldState<List<String>> field,
+    List<String> values,
+  ) async {
+    await controller.onMultiDropdownChanged(
+      level: level,
+      values: values,
+      fetchMode: fetchMode,
+      isSankalpit: isSankalpit,
+    );
+    field.didChange(controller.getSelectedMultiValues(level));
+    onChanged?.call(controller.getSelectedMultiValues(level));
+  }
+
+  Map<int?, String> _buildParentNameMap() {
+    if (!showParentNameInDialog) return const {};
+
+    Map<int?, String> lookup(GeoLevel parentLevel) {
+      return {
+        for (final p in controller.getItems(parentLevel)) p.geoUnitID: p.localizedGeoUnitName,
+      };
+    }
+
+    switch (level) {
+      case GeoLevel.Mahaanagar:
+        return const {};
+      case GeoLevel.Vibhaag:
+        final parents = lookup(GeoLevel.Mahaanagar);
+        return {
+          for (final item in controller.getItems(level))
+            if (parents[item.parentMahaanagarID] != null) item.geoUnitID: parents[item.parentMahaanagarID]!,
+        };
+      case GeoLevel.Bhaag:
+        final parents = lookup(GeoLevel.Vibhaag);
+        return {
+          for (final item in controller.getItems(level))
+            if (parents[item.parentVibhaagID] != null) item.geoUnitID: parents[item.parentVibhaagID]!,
+        };
+      case GeoLevel.Nagar:
+        final parents = lookup(GeoLevel.Bhaag);
+        return {
+          for (final item in controller.getItems(level))
+            if (parents[item.parentBhaagID] != null) item.geoUnitID: parents[item.parentBhaagID]!,
+        };
+      case GeoLevel.upnagarUpkhanda:
+        final parents = lookup(GeoLevel.Nagar);
+        return {
+          for (final item in controller.getItems(level))
+            if (parents[item.parentNagarID] != null) item.geoUnitID: parents[item.parentNagarID]!,
+        };
+      case GeoLevel.Mandal:
+      case GeoLevel.Vasti:
+        final upnagars = lookup(GeoLevel.upnagarUpkhanda);
+        final nagars = lookup(GeoLevel.Nagar);
+        return {
+          for (final item in controller.getItems(level))
+            if (upnagars[item.parentUpaNagarID] != null)
+              item.geoUnitID: upnagars[item.parentUpaNagarID]!
+            else if (nagars[item.parentNagarID] != null)
+              item.geoUnitID: nagars[item.parentNagarID]!,
+        };
+      case GeoLevel.Graam:
+        final parents = lookup(GeoLevel.Mandal);
+        return {
+          for (final item in controller.getItems(level))
+            if (parents[item.parentMandalID] != null) item.geoUnitID: parents[item.parentMandalID]!,
+        };
+      case GeoLevel.Shaakhaa:
+        final vastis = lookup(GeoLevel.Vasti);
+        final graams = lookup(GeoLevel.Graam);
+        return {
+          for (final item in controller.getItems(level))
+            if (vastis[item.parentVastiID] != null)
+              item.geoUnitID: vastis[item.parentVastiID]!
+            else if (graams[item.parentGraamID] != null)
+              item.geoUnitID: graams[item.parentGraamID]!,
+        };
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    controller.registerSankalpitLevel(level, isSankalpit);
+
+    final items = controller.getItems(level);
+    final selectedIds = controller.getSelectedMultiValues(level);
+    final disabled = isDisabled ?? controller.isLevelLocked(level);
+    final label = Statics.getLabel(title, returnKey: true);
+
+    final itemMap = {
+      for (final item in items) item.geoUnitID.toString(): item,
+    };
+    final selectedItems = selectedIds.map((id) => itemMap[id]).whereType<GeoUnitMasterBAL>().toList();
+
+    return FormField<List<String>>(
+      initialValue: selectedIds,
+      autovalidateMode: autovalidateMode,
+      validator: validator != null ? (_) => validator!(controller.getSelectedMultiValues(level)) : null,
+      onSaved: (_) => onSaved?.call(controller.getSelectedMultiValues(level)),
+      builder: (field) {
+        final effectiveDecor = (decoration ?? textFieldDecor(label, isRequired: isRequired)).copyWith(
+          errorText: field.errorText,
+        );
+
+        final fieldContent = InputDecorator(
+          decoration: effectiveDecor,
+          isEmpty: selectedItems.isEmpty,
+          child: Row(
+            children: [
+              Expanded(
+                child: selectedItems.isEmpty
+                    ? const SizedBox.shrink()
+                    : disabled
+                        ? Text(
+                            selectedItems.map((e) => e.localizedGeoUnitName).join(', '),
+                            style: TextStyle(color: Colors.grey[700], fontSize: 15),
+                          )
+                        : Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: selectedItems.map((item) {
+                              final id = item.geoUnitID.toString();
+                              final customColor = itemTextStyle?.call(item).color;
+                              final chipColor = (customColor != null && customColor != Colors.black) ? customColor : Colors.purple;
+                              return Chip(
+                                label: Text(
+                                  item.localizedGeoUnitName,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: chipColor,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                backgroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  side: BorderSide(color: chipColor, width: 0.7),
+                                ),
+                                deleteIcon: Icon(Icons.close, size: 16, color: chipColor),
+                                onDeleted: () {
+                                  final updated = List<String>.from(selectedIds)..remove(id);
+                                  _updateSelection(field, updated);
+                                },
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: VisualDensity.compact,
+                              );
+                            }).toList(),
+                          ),
+              ),
+              Icon(
+                Icons.arrow_drop_down,
+                color: disabled ? Colors.grey[400] : Colors.grey[700],
+              ),
+            ],
+          ),
+        );
+
+        if (disabled) {
+          return IgnorePointer(
+            ignoring: true,
+            child: fieldContent,
+          );
+        }
+
+        return InkWell(
+          onTap: items.isEmpty
+              ? null
+              : () async {
+                  final parentNames = _buildParentNameMap();
+                  final showParentSubtitles = parentNames.values.toSet().length > 1;
+                  final result = await showDialog<List<String>>(
+                    context: context,
+                    builder: (_) => _GeoMultiSelectDialog(
+                      title: label,
+                      items: items,
+                      initialSelectedIds: selectedIds,
+                      itemTextStyle: itemTextStyle,
+                      parentNames: showParentSubtitles ? parentNames : const {},
+                    ),
+                  );
+                  if (result != null) {
+                    await _updateSelection(field, result);
+                  }
+                },
+          child: fieldContent,
+        );
+      },
+    );
+  }
+}
+
+class _GeoMultiSelectDialog extends StatefulWidget {
+  final String title;
+  final List<GeoUnitMasterBAL> items;
+  final List<String> initialSelectedIds;
+  final TextStyle Function(GeoUnitMasterBAL item)? itemTextStyle;
+  final Map<int?, String> parentNames;
+
+  const _GeoMultiSelectDialog({
+    required this.title,
+    required this.items,
+    required this.initialSelectedIds,
+    this.itemTextStyle,
+    this.parentNames = const {},
+  });
+
+  @override
+  State<_GeoMultiSelectDialog> createState() => _GeoMultiSelectDialogState();
+}
+
+class _GeoMultiSelectDialogState extends State<_GeoMultiSelectDialog> {
+  late final Set<String> _selected;
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = Set<String>.from(widget.initialSelectedIds);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmedQuery = _query.trim().toLowerCase();
+    final filteredItems = trimmedQuery.isEmpty
+        ? widget.items
+        : widget.items.where((item) {
+            if (item.localizedGeoUnitName.toLowerCase().contains(trimmedQuery)) return true;
+            final parentName = widget.parentNames[item.geoUnitID]?.toLowerCase() ?? '';
+            return parentName.contains(trimmedQuery);
+          }).toList();
+
+    final allFilteredSelected = filteredItems.isNotEmpty && filteredItems.every((e) => _selected.contains(e.geoUnitID.toString()));
+
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      title: Row(
+        children: [
+          Expanded(child: Text(widget.title)),
+          Text(
+            '${_selected.length}/${widget.items.length}',
+            style: TextStyle(fontSize: 13, color: Colors.grey[600], fontWeight: FontWeight.normal),
+          ),
+        ],
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: Statics.getLabel('Search'),
+                prefixIcon: const Icon(Icons.search, size: 20),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close, size: 18),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              ),
+              onChanged: (val) => setState(() => _query = val),
+            ),
+            if (filteredItems.isNotEmpty) ...[
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                activeColor: Colors.purple,
+                value: allFilteredSelected,
+                title: Text(
+                  Statics.getLabel('SelectAll'),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                onChanged: (checked) {
+                  setState(() {
+                    if (checked == true) {
+                      for (final item in filteredItems) {
+                        _selected.add(item.geoUnitID.toString());
+                      }
+                    } else {
+                      for (final item in filteredItems) {
+                        _selected.remove(item.geoUnitID.toString());
+                      }
+                    }
+                  });
+                },
+              ),
+              const Divider(height: 1),
+            ],
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.45,
+                ),
+                child: filteredItems.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: Text(Statics.getLabel('NoDataFound')),
+                      )
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: filteredItems.length,
+                        itemBuilder: (ctx, index) {
+                          final item = filteredItems[index];
+                          final id = item.geoUnitID.toString();
+                          final isChecked = _selected.contains(id);
+                          final parentName = widget.parentNames[item.geoUnitID];
+                          return CheckboxListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            activeColor: Colors.purple,
+                            value: isChecked,
+                            title: Text(
+                              item.localizedGeoUnitName,
+                              style: widget.itemTextStyle?.call(item),
+                            ),
+                            subtitle: parentName != null
+                                ? Text(
+                                    parentName,
+                                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                                  )
+                                : null,
+                            onChanged: (checked) {
+                              setState(() {
+                                if (checked == true) {
+                                  _selected.add(id);
+                                } else {
+                                  _selected.remove(id);
+                                }
+                              });
+                            },
+                          );
+                        },
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actionsPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      actions: [
+        if (_selected.isNotEmpty)
+          TextButton(
+            onPressed: () => setState(() => _selected.clear()),
+            child: Text(
+              Statics.getLabel('clear'),
+              style: const TextStyle(color: Colors.purple),
+            ),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          child: Text(
+            Statics.getLabel('Cancel'),
+            style: TextStyle(color: Colors.grey[700]),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_selected.toList()),
+          child: Text(
+            Statics.getLabel('Submit'),
+            style: const TextStyle(color: Colors.purple, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }
