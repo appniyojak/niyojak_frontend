@@ -100,13 +100,13 @@ class _OfflineReportGuardState extends State<OfflineReportGuard> {
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.speed_rounded, size: 16, color: Colors.white),
-                    SizedBox(width: 8),
+                  children: [
+                    const Icon(Icons.speed_rounded, size: 16, color: Colors.white),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Slow connection — live report data may take longer to load',
-                        style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                        Statics.getLabel('slowConnectionWarning'),
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                         textAlign: TextAlign.center,
                       ),
                     ),

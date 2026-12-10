@@ -438,7 +438,7 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
       if (!mounted) return;
 
       if (respData != null && respData["Status"] == '200') {
-        final message = respData["Message"] ?? 'यशस्वीरित्या जतन झाले';
+        final message = respData["Message"] ?? Statics.getLabel('dataSavedSuccessfully');
         Navigator.of(context).pop(true); // return true to caller
         Statics.showToast(Statics.getLabel("dataSavedSuccessfully"));
       } else {
@@ -493,7 +493,7 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
     };
 
     if (!allowedAudioExtensions.contains(extension)) {
-      Statics.showToast('Please select an audio file');
+      Statics.showToast(Statics.getLabel('selectAudioFileMsg'));
       return;
     }
 
@@ -553,9 +553,9 @@ class _SangrahaShkhaPustikaScreen extends State<SangrahaShkhaPustikaScreen> {
       builder: (dialogCtx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text('फाईल आकार मर्यादा'),
+          title: Text(Statics.getLabel('fileTooLargeTitle')),
           content: Text(
-            'निवडलेली फाईल ${pickedSizeMb.toStringAsFixed(2)} MB आहे. कृपया 25 MB पेक्षा लहान फाईल निवडा.',
+            Statics.getLabel('selectedFileExceeds25Mb').replaceAll('{size}', pickedSizeMb.toStringAsFixed(2)),
           ),
           actions: [
             TextButton(

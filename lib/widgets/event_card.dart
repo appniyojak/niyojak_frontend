@@ -178,11 +178,11 @@ class _EventCardState extends State<EventCard> {
     }
 
     if (success) {
-      Statics.showToast(Statics.getLabel('RsvpUpdateSuccess') ?? 'तुमचा प्रतिसाद नोंदवला गेला');
+      Statics.showToast(Statics.getLabel('RsvpUpdateSuccess'));
       if (mounted) setState(() => _isEditingReason = false);
       widget.search();
     } else {
-      Statics.showToast(Statics.getLabel('RsvpUpdateFailed') ?? 'प्रतिसाद नोंदवताना अडचण आली, पुन्हा प्रयत्न करा');
+      Statics.showToast(Statics.getLabel('RsvpUpdateFailed'));
     }
     return success;
   }
@@ -513,7 +513,7 @@ class _EventCardState extends State<EventCard> {
 
   Future<void> _onReasonConfirmed() async {
     if (_reasonController.text.trim().isEmpty) {
-      Statics.showToast(Statics.getLabel('ReasonValidationMessage') ?? 'कृपया कारण नमूद करा');
+      Statics.showToast(Statics.getLabel('ReasonValidationMessage'));
       return;
     }
     await _submitRsvp();
@@ -528,7 +528,7 @@ class _EventCardState extends State<EventCard> {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text('Select'),
+            title: Text(Statics.getLabel('selectLabel')),
             content: Row(
               children: [
                 Container(
@@ -596,7 +596,7 @@ class _EventCardState extends State<EventCard> {
             ),
             actions: <Widget>[
               MaterialButton(
-                child: Text('Submit'),
+                child: Text(Statics.getLabel('Submit')),
                 onPressed: () async {
                   if (_swValue == null || _swValue == "") {
                     return Statics.showToast(Statics.getLabel('MemberValidationMessage'));
@@ -615,7 +615,7 @@ class _EventCardState extends State<EventCard> {
                 },
               ),
               MaterialButton(
-                child: Text('Cancel'),
+                child: Text(Statics.getLabel('Cancel')),
                 onPressed: () {
                   _swValue = null;
                   _swController.text = "";

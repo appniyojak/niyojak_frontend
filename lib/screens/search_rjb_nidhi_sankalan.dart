@@ -181,7 +181,7 @@ class _SearchRamJanmaBhoomiNidhiSankalanState extends State<SearchRamJanmaBhoomi
                   print(dataSnapshot.error);
                   return Center(
                       child: Text(
-                    'Server Error, Please Try Again Later',
+                    Statics.getLabel('serverErrorTryAgain'),
                     style: TextStyle(color: Colors.red),
                   ));
                 }

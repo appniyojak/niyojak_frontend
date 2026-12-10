@@ -605,7 +605,7 @@ class AbhiyanAddSwayamsevakScreenState extends State<AbhiyanAddSwayamsevakScreen
             context: context,
             builder: (ctx) => AlertDialog(
               title: Text(getLabel('AskConfirmation')),
-              content: Text("तुम्हाला आणखी एक स्वयंसेवक जोडायचा आहे का?"),
+              content: Text(Statics.getLabel('addAnotherSwayamsevakQuestion')),
               actions: <Widget>[
                 TextButton(
                   child: Text(getLabel('ConfirmationNo')),
@@ -1025,7 +1025,7 @@ class AbhiyanAddSwayamsevakScreenState extends State<AbhiyanAddSwayamsevakScreen
                                         value: value,
                                         child: Padding(
                                           padding: const EdgeInsets.only(top: 3.0),
-                                          child: Text(value),
+                                          child: Text(Statics.getLocalizedSansthaType(value)),
                                         ),
                                       );
                                     }).toList(),
@@ -1039,7 +1039,7 @@ class AbhiyanAddSwayamsevakScreenState extends State<AbhiyanAddSwayamsevakScreen
                                       textInputAction: TextInputAction.done,
                                       controller: _anyaSansthaCntrl,
                                       decoration: InputDecoration(
-                                        hintText: "संस्था कुठल्या विषयात काम करते",
+                                        hintText: Statics.getLabel('workAreaOfSansthaHint'),
                                       ),
                                       keyboardType: TextInputType.text,
                                       onSaved: (value) {
@@ -1125,10 +1125,10 @@ class AbhiyanAddSwayamsevakScreenState extends State<AbhiyanAddSwayamsevakScreen
                               .map((bg) => DropdownMenuItem(
                                   value: bg.levelID.toString(),
                                   child: Text(bg.levelName == "Bhaag"
-                                      ? "Bhaag / Jilha"
+                                      ? Statics.getLabel('BhaagKaaryakartaaCount')
                                       : bg.levelName == "Nagar"
-                                          ? "Nagar / Taluka"
-                                          : bg.levelName!)))
+                                          ? Statics.getLabel('NagarKaaryakartaaCount')
+                                          : (bg.localizedLevelName.isNotEmpty ? bg.localizedLevelName : bg.levelName!))))
                               .toList(),
                         ),
                       ),
@@ -1178,7 +1178,7 @@ class AbhiyanAddSwayamsevakScreenState extends State<AbhiyanAddSwayamsevakScreen
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "दायित्व             :",
+                        "${Statics.getLabel('Daayitva')}             :",
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                       ),
                       Container(
@@ -1202,7 +1202,7 @@ class AbhiyanAddSwayamsevakScreenState extends State<AbhiyanAddSwayamsevakScreen
                               value: value,
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 3.0),
-                                child: Text(value),
+                                child: Text(Statics.getLocalizedAbhiyaanDaayitva(value)),
                               ),
                             );
                           }).toList(),
@@ -1258,48 +1258,39 @@ class AbhiyanAddSwayamsevakScreenState extends State<AbhiyanAddSwayamsevakScreen
                   textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
                   onPressed: () async {
                     if (selectedAbhiyanValue.isEmpty) {
-                      print("अभियान निवडा");
-                      Statics.showToast("अभियान निवडा");
+                      Statics.showToast(Statics.getLabel('selectAbhiyaanMsg'));
                       return null;
                     } else if (showFields && _fullNameCntrl.text.isEmpty) {
-                      print("पूर्ण नाव प्रविष्ट करा");
-                      Statics.showToast("पूर्ण नाव प्रविष्ट करा");
+                      Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation1'));
                       return null;
                     } else if (showFields && _mobileCntrl.text.isEmpty) {
-                      print("मोबाइल क्रमांक प्रविष्ट करा");
-                      Statics.showToast("मोबाइल क्रमांक प्रविष्ट करा");
+                      Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation2'));
                       return null;
                     } else if (showFields && _linkedvastiValue == null && _linkedgraamValue == null) {
-                      print("निवास स्थान निवडा");
-                      Statics.showToast("निवास स्थान निवडा");
+                      Statics.showToast(Statics.getLabel('selectResidenceMsg'));
                       return null;
                     } else if (showFields && selectedSansthaValue == "अन्य" && _anyaSansthaCntrl.text.isEmpty) {
-                      print("अन्य संस्था प्रविष्ट करा");
-                      Statics.showToast("अन्य संस्था प्रविष्ट करा");
+                      Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation3'));
                       return null;
                     } else if (showFields && selectedSansthaValue != "" && _sansthaNameCntrl.text.isEmpty) {
-                      print("संस्थेचे नाव प्रविष्ट करा");
-                      Statics.showToast("संस्थेचे नाव प्रविष्ट करा");
+                      Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation4'));
                       return null;
                     } else if (showFields && selectedSansthaValue != "" && _sansthaPadhCntrl.text.isEmpty) {
-                      print("संस्थेमध्ये पद प्रविष्ट करा");
-                      Statics.showToast("संस्थेमध्ये पद प्रविष्ट करा");
+                      Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation5'));
                       return null;
                     } else if (_levelValue.isEmpty) {
                       print("${Statics.getLabel('selectStar')}");
                       Statics.showToast("${Statics.getLabel('selectStar')}");
                       return null;
                     } else if (_geoUnitsValue.isEmpty) {
-                      print("स्तराचे नाव निवडा");
-                      Statics.showToast("स्तराचे नाव निवडा");
+                      Statics.showToast(Statics.getLabel('selectLevelNameMsg'));
                       return null;
                     } else if (selectedDayitvValue.isEmpty) {
-                      print("दायित्व निवडा");
-                      Statics.showToast("दायित्व निवडा");
+                      Statics.showToast(Statics.getLabel('DaayitvaValidationMessage'));
                       return null;
                     } else {
                       if (!showFields && newData.isEmpty) {
-                        Statics.showToast("मोबाइल क्रमांक प्रविष्ट करा");
+                        Statics.showToast(Statics.getLabel('addAbhiyaanKaryakartaValidation2'));
                         return null;
                       }
                       print("saving data");

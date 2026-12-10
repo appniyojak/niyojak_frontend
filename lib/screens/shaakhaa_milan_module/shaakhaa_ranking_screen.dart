@@ -58,13 +58,13 @@ class NearbyCompetitor {
 
 // Geo level items: (levelId, displayLabel)
 // TODO: confirm IDs match your DB GeoLevel table
-List<MapEntry<int, String>> _kGeoLevelItems = [
-  MapEntry(10, Statics.getLabel("praant")),
-  MapEntry(9, Statics.getLabel("Mahaanagar")),
-  MapEntry(8, Statics.getLabel("Vibhaag")),
-  MapEntry(7, Statics.getLabel("Bhaag")),
-  MapEntry(6, Statics.getLabel("Nagar")),
-];
+List<MapEntry<int, String>> get _kGeoLevelItems => [
+      MapEntry(10, Statics.getLabel("praant")),
+      MapEntry(9, Statics.getLabel("Mahaanagar")),
+      MapEntry(8, Statics.getLabel("Vibhaag")),
+      MapEntry(7, Statics.getLabel("Bhaag")),
+      MapEntry(6, Statics.getLabel("Nagar")),
+    ];
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
@@ -100,11 +100,11 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
   String get _tabBasisLabel {
     switch (_tab) {
       case RankTab.upasthiti:
-        return 'कुल उपस्थिति';
+        return Statics.getLabel('totalAttendanceLabel');
       case RankTab.naveenBharti:
-        return 'नवीन भरती';
+        return Statics.getLabel('newAdmission');
       case RankTab.kaaryakram:
-        return 'कार्यक्रम निरंतरता';
+        return Statics.getLabel('karyakramContinuity');
     }
   }
 
@@ -173,7 +173,7 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
           movement: perf.movement,
           rankChange: perf.previousRank == 0 ? 0 : perf.previousRank - perf.currentRank,
           stableDays: perf.rankStayedDays,
-          levelLabel: (_kGeoLevelItems.firstWhere((e) => e.key == _geoLevelId, orElse: () => const MapEntry(0, 'स्तर')).value) + ' स्तर',
+          levelLabel: '${_kGeoLevelItems.firstWhere((e) => e.key == _geoLevelId, orElse: () => MapEntry(0, Statics.getLabel('levelWord'))).value} ${Statics.getLabel('levelWord')}',
           value: res.myData.firstWhere((e) => e.ismyshaakha == 1, orElse: () => MyNearby(geoUnitName: '', presentcnt: 0, rankNo: 0, ismyshaakha: 1)).presentcnt,
           nearby: res.myData
               .map((e) => NearbyCompetitor(
@@ -200,7 +200,7 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F2F7),
       appBar: AppBar(
-        title: Text("मेरी शाखा का पायदान"),
+        title: Text(Statics.getLabel('myShaakhaaRankTitle')),
         backgroundColor: Color(0xFFFF6B00),
       ),
       body: Container(
@@ -234,9 +234,9 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
                             // ── Karyakram activity dropdown ───────────────
                             if (_tab == RankTab.kaaryakram) ...[
                               const SizedBox(height: 4),
-                              const Text(
-                                'रैंकिंग के लिए विशिष्ट कार्यक्रम चुनें:',
-                                style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93)),
+                              Text(
+                                Statics.getLabel('selectProgramForRanking'),
+                                style: const TextStyle(fontSize: 11, color: Color(0xFF8E8E93)),
                               ),
                               const SizedBox(height: 6),
                               Container(
@@ -250,7 +250,7 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
                                   child: DropdownButton<String>(
                                     value: _selectedKname,
                                     isExpanded: true,
-                                    hint: const Text('कार्यक्रम चुनें...', style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93))),
+                                    hint: Text(Statics.getLabel('selectProgramEllipsis'), style: const TextStyle(fontSize: 14, color: Color(0xFF8E8E93))),
                                     icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFFFF6B00), size: 22),
                                     items: karyakramItems
                                         .map((e) => DropdownMenuItem(
@@ -277,15 +277,15 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
                                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(Icons.touch_app_outlined, size: 38, color: Color(0xFFFF6B00)),
-                                    SizedBox(height: 12),
-                                    Text('ऊपर से कार्यक्रम चुनें', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1C1C1E))),
-                                    SizedBox(height: 4),
+                                  children: [
+                                    const Icon(Icons.touch_app_outlined, size: 38, color: Color(0xFFFF6B00)),
+                                    const SizedBox(height: 12),
+                                    Text(Statics.getLabel('selectProgramFromAbove'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1C1C1E))),
+                                    const SizedBox(height: 4),
                                     Text(
-                                      'रैंकिंग देखने के लिए एक कार्यक्रम\nचुनना आवश्यक है',
+                                      Statics.getLabel('selectProgramRequiredForRanking'),
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 11.5, color: Color(0xFF8E8E93)),
+                                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF8E8E93)),
                                     ),
                                   ],
                                 ),
@@ -412,7 +412,7 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
                               const SizedBox(width: 6),
                               Expanded(
                                   child: Text(
-                                v == 1 ? 'मेरी आयुगट की शाखाओं में' : 'सभी शाखाओं में',
+                                v == 1 ? Statics.getLabel('amongMyVayogatShaakhaas') : Statics.getLabel('amongAllShaakhaas'),
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
                               )),
@@ -420,9 +420,9 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
                             ],
                           ))
                       .toList(),
-                  items: const [
-                    DropdownMenuItem(value: 1, child: Text('मेरी आयुगट की शाखाओं में')),
-                    DropdownMenuItem(value: 0, child: Text('सभी शाखाओं में')),
+                  items: [
+                    DropdownMenuItem(value: 1, child: Text(Statics.getLabel('amongMyVayogatShaakhaas'))),
+                    DropdownMenuItem(value: 0, child: Text(Statics.getLabel('amongAllShaakhaas'))),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _vayogat = v);
@@ -439,9 +439,9 @@ class _ShaakhaaRankingScreenState extends State<ShaakhaaRankingScreen> {
 
   Widget _TabRow() {
     final tabs = [
-      _TabItem(RankTab.upasthiti, Icons.people_outline, 'कुल उपस्थिति'),
-      _TabItem(RankTab.naveenBharti, Icons.person_add_alt_1_outlined, 'नवीन भरती'),
-      _TabItem(RankTab.kaaryakram, Icons.show_chart, 'कार्यक्रम\nनिरंतरता'),
+      _TabItem(RankTab.upasthiti, Icons.people_outline, Statics.getLabel('totalAttendanceLabel')),
+      _TabItem(RankTab.naveenBharti, Icons.person_add_alt_1_outlined, Statics.getLabel('newAdmission')),
+      _TabItem(RankTab.kaaryakram, Icons.show_chart, Statics.getLabel('karyakramContinuityMultiline')),
     ];
 
     return Container(
@@ -647,9 +647,9 @@ class _RankCard extends StatelessWidget {
                           color: Colors.white24,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text(
-                          'कोई बदलाव नहीं',
-                          style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
+                        child: Text(
+                          Statics.getLabel('noRankChange'),
+                          style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ),
                   ],
@@ -675,7 +675,7 @@ class _RankCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        '/ ${data.totalShaakhaa} शाखाओं में',
+                        '/ ${Statics.getLabel('amongTotalShaakhaas').replaceAll('{count}', '${data.totalShaakhaa}')}',
                         style: const TextStyle(
                           fontSize: 14,
                           color: Colors.white70,
@@ -719,9 +719,9 @@ class _RankCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'स्थिति बनाए रखने का समय',
-                      style: TextStyle(
+                    Text(
+                      Statics.getLabel('rankStabilityDuration'),
+                      style: const TextStyle(
                         fontSize: 10.5,
                         color: Colors.white60,
                         fontWeight: FontWeight.w400,
@@ -730,10 +730,10 @@ class _RankCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       data.stableDays <= 0
-                          ? 'पहली बार इस पायदान पर!'
+                          ? Statics.getLabel('firstTimeAtRank')
                           : data.stableDays == 1
-                              ? 'आज इस पायदान पर आए!'
-                              : 'पिछले ${data.stableDays} दिनों से इसी पायदान पर!',
+                              ? Statics.getLabel('reachedRankToday')
+                              : Statics.getLabel('sameRankForDays').replaceAll('{days}', '${data.stableDays}'),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -891,18 +891,18 @@ class _RankTrendChartState extends State<_RankTrendChart> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'पायदान का इतिहास (Rank Trend)',
-            style: TextStyle(
+          Text(
+            Statics.getLabel('rankTrendTitle'),
+            style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
               color: Color(0xFF1C1C1E),
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'समय के साथ आपके प्रदर्शन में सुधार\n(ग्राफ में ऊपर जाना = बेहतर रैंक)',
-            style: TextStyle(fontSize: 10.5, color: Color(0xFF8E8E93), height: 1.3),
+          Text(
+            Statics.getLabel('rankTrendSubtitle'),
+            style: const TextStyle(fontSize: 10.5, color: Color(0xFF8E8E93), height: 1.3),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -1017,7 +1017,7 @@ class _RankTrendChartState extends State<_RankTrendChart> {
                             ),
                             children: [
                               TextSpan(
-                                text: 'पायदान : Rank #$rank',
+                                text: Statics.getLabel('rankTooltipLabel').replaceAll('{rank}', '$rank'),
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w500,
@@ -1104,9 +1104,9 @@ class _NearbySection extends StatelessWidget {
               children: [
                 const Icon(Icons.my_location_rounded, size: 16, color: Color(0xFFFF6B00)),
                 const SizedBox(width: 8),
-                const Text(
-                  'आस-पास की प्रतिस्पर्धा',
-                  style: TextStyle(
+                Text(
+                  Statics.getLabel('nearbyCompetition'),
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF1C1C1E),
@@ -1120,7 +1120,7 @@ class _NearbySection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'आधार: $basisLabel',
+                    '${Statics.getLabel('basisPrefix')}: $basisLabel',
                     style: const TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
@@ -1189,7 +1189,7 @@ class _NearbyRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  competitor.isMe ? '${competitor.name} (आप)' : competitor.name,
+                  competitor.isMe ? '${competitor.name} ${Statics.getLabel('youSuffix')}' : competitor.name,
                   style: TextStyle(
                     fontSize: competitor.isMe ? 14 : 13,
                     fontWeight: competitor.isMe ? FontWeight.w800 : FontWeight.w500,

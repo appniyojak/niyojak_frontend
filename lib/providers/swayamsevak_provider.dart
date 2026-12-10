@@ -743,7 +743,7 @@ class SwayamsevakProvider {
       String message = responseBody["Message"];
       // Statics.showToast(message);
     } else {
-      Statics.showToast("Failed to update status");
+      Statics.showToast(Statics.getLabel('failedToUpdateStatusMsg'));
     }
   }
 }

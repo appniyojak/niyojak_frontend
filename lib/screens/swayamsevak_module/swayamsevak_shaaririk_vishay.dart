@@ -415,7 +415,7 @@ class SwayamsevakShaaririkVishayState extends State<SwayamsevakShaaririkVishay> 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       // Invalid!
-      Statics.showToast("There are some validation issues. Cannot submit");
+      Statics.showToast(Statics.getLabel('validationIssuesCannotSubmitMsg'));
       return;
     }
     _formKey.currentState!.save();
@@ -478,7 +478,7 @@ class SwayamsevakShaaririkVishayState extends State<SwayamsevakShaaririkVishay> 
     String strGhoshVishay = getGhoshStr();
 
     if (strGhoshVishay == "") {
-      Statics.showErrorDialog(context, "Please enter details to be saved");
+      Statics.showErrorDialog(context, Statics.getLabel('enterDetailsToSaveMsg'));
       return;
     }
 

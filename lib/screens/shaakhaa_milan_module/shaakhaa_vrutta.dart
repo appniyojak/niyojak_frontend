@@ -326,46 +326,46 @@ class _ShaakhaaVruttaState extends State<ShaakhaaVrutta> {
 
   getDetailsColumnsandRows(List<dynamic> dataList) async {
     List<Widget> headerRow = [];
-    headerRow.add(Statics.createWidgetFromString(context, 'दिनांक', 100, 56, Alignment.centerLeft, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'शिशु', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'नवीन शिशु', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'बाल', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'नवीन बाल', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'त.वि.', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'नवीन त.वि.', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'त.व्य.', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'नवीन त.व्य.', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'प्रौ.', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'नवीन प्रौ.', 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('date'), 100, 56, Alignment.centerLeft, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('Shishu'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColNewShishu'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('Baal'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColNewBaal'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColTV'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColNewTV'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColTVyav'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColNewTVyav'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColProudha'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColNewProudha'), 60, 56, Alignment.center, isTotalRow: false));
 
     if (_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code == "Monthly")) {
-      headerRow.add(Statics.createWidgetFromString(context, 'मातृ.', 60, 56, Alignment.center, isTotalRow: false));
-      headerRow.add(Statics.createWidgetFromString(context, 'नवीन मातृ.', 60, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColMatru'), 60, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColNewMatru'), 60, 56, Alignment.center, isTotalRow: false));
     }
-    headerRow.add(Statics.createWidgetFromString(context, 'प्रवासी कार्य.', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'अन्य प्र. कार्य', 60, 56, Alignment.center, isTotalRow: false));
-    headerRow.add(Statics.createWidgetFromString(context, 'अभ्यागत', 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColPravasi'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColAnyaPravasi'), 60, 56, Alignment.center, isTotalRow: false));
+    headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColAbhyaagat'), 60, 56, Alignment.center, isTotalRow: false));
 
     if (_frequency.any((e) => e?.staticID == (freqId ?? lstShaakhaaVrutta[0].FrequencyID) && e?.code != "Monthly")) {
       if (vayogatCode == 'Proudh Vyavasaayee') {
-        headerRow.add(Statics.createWidgetFromString(context, 'दीर्घश्वसन', 80, 56, Alignment.centerLeft, isTotalRow: false));
+        headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColDeepBreathing'), 80, 56, Alignment.centerLeft, isTotalRow: false));
       } else if (vayogatCode == "Baal") {
-        headerRow.add(Statics.createWidgetFromString(context, 'उर्ध्वपाद', 80, 56, Alignment.centerLeft, isTotalRow: false));
+        headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColUrdhvapad'), 80, 56, Alignment.centerLeft, isTotalRow: false));
       } else {
-        headerRow.add(Statics.createWidgetFromString(context, 'दंडप्रहार', 80, 56, Alignment.centerLeft, isTotalRow: false));
-        headerRow.add(Statics.createWidgetFromString(context, 'सूर्यनमस्कार', 80, 56, Alignment.centerLeft, isTotalRow: false));
-        headerRow.add(Statics.createWidgetFromString(context, 'संचलन अभ्यास', 80, 56, Alignment.centerLeft, isTotalRow: false));
+        headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColDandaPrahaar'), 80, 56, Alignment.centerLeft, isTotalRow: false));
+        headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColSooryaNamaskaar'), 80, 56, Alignment.centerLeft, isTotalRow: false));
+        headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColSanchalanAbhyaas'), 80, 56, Alignment.centerLeft, isTotalRow: false));
       }
 
-      headerRow.add(Statics.createWidgetFromString(context, 'बोध कथा', 80, 56, Alignment.center, isTotalRow: false));
-      headerRow.add(Statics.createWidgetFromString(context, 'बौद्धिक दिवस', 80, 56, Alignment.center, isTotalRow: false));
-      headerRow.add(Statics.createWidgetFromString(context, 'सेवा दिवस', 80, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColBoodhKatha'), 80, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('BoudhikDays'), 80, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('SewaDays'), 80, 56, Alignment.center, isTotalRow: false));
 
-      headerRow.add(Statics.createWidgetFromString(context, 'सांघिक गीत', 80, 56, Alignment.center, isTotalRow: false));
-      headerRow.add(Statics.createWidgetFromString(context, 'अमृतवचन', 70, 56, Alignment.center, isTotalRow: false));
-      headerRow.add(Statics.createWidgetFromString(context, 'सुभाषित', 60, 56, Alignment.center, isTotalRow: false));
-      headerRow.add(Statics.createWidgetFromString(context, 'वैकल्पिक शारीरिक विषय', 100, 56, Alignment.centerLeft, isTotalRow: false));
-      headerRow.add(Statics.createWidgetFromString(context, 'अन्य वैकल्पिक कार्यक्रम', 100, 56, Alignment.centerLeft, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('SaanghikGeet'), 80, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('AmrutaVachan'), 70, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('Subhaashit'), 60, 56, Alignment.center, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('OptionalShaaririkVishay'), 100, 56, Alignment.centerLeft, isTotalRow: false));
+      headerRow.add(Statics.createWidgetFromString(context, Statics.getLabel('vruttaColOtherOptional'), 100, 56, Alignment.centerLeft, isTotalRow: false));
     }
 
     /* if ((

@@ -348,7 +348,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
 
   void _startTakingAttendance() {
     if (_isUpasthit != 1) {
-      Statics.showToast('कार्यक्रम सुरू झाल्यावरच उपस्थिती नोंदवता येईल');
+      Statics.showToast(Statics.getLabel('attendanceOnlyAfterEventStarts'));
       return;
     }
 
@@ -645,16 +645,16 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
               content: SizedBox(
                 width: Statics.getDeviceSize(context).width * 0.9,
                 child: isSaving
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            CircularProgressIndicator(color: Color(0xFF9C2AA0)),
-                            SizedBox(height: 12),
+                            const CircularProgressIndicator(color: Color(0xFF9C2AA0)),
+                            const SizedBox(height: 12),
                             Text(
-                              'जोडत आहे...',
-                              style: TextStyle(fontSize: 13, color: Color(0xFF9C2AA0), fontWeight: FontWeight.w600),
+                              Statics.getLabel('addingEllipsis'),
+                              style: const TextStyle(fontSize: 13, color: Color(0xFF9C2AA0), fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),

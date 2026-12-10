@@ -299,7 +299,7 @@ class SwayamsevakTransferDetailState extends State<SwayamsevakTransferDetails> {
                             fbChildren = <Widget>[
                               Center(
                                   child: Text(
-                                'Server Error, Please Try Again Later',
+                                Statics.getLabel('serverErrorTryAgain'),
                                 style: TextStyle(color: Colors.red),
                               ))
                             ];

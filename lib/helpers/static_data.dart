@@ -1237,6 +1237,33 @@ String getLocalizedGenderForWhom(String? rawValue) {
   return key != null ? getLabel(key) : rawValue;
 }
 
+const Map<String, String> _visheshTypeLabelKeys = {
+  "अनुकूल": "favorable",
+  "प्रतिकूल": "unfavorable",
+  "तटस्थ": "neutral",
+  "संघाशी जुडू इच्छितात": "wantToJoinSangh",
+  "जुने स्वयंसेवक": "oldSwayamsevak",
+  "अन्य": "otherEnter",
+};
+
+String getLocalizedVisheshType(String? rawValue) {
+  if (rawValue == null || rawValue.isEmpty) return rawValue ?? '';
+  final key = _visheshTypeLabelKeys[rawValue];
+  return key != null ? getLabel(key) : rawValue;
+}
+
+const Map<String, String> _abhiyaanDaayitvaLabelKeys = {
+  "अभियान प्रमुख": "abhiyaanPramukhKey",
+  "अभियान सह प्रमुख": "abhiyaanSahPramukh",
+  "अभियान टोळी सदस्य": "abhiyaanToliSadasya",
+};
+
+String getLocalizedAbhiyaanDaayitva(String? rawValue) {
+  if (rawValue == null || rawValue.isEmpty) return rawValue ?? '';
+  final key = _abhiyaanDaayitvaLabelKeys[rawValue];
+  return key != null ? getLabel(key) : rawValue;
+}
+
 Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevel(String levelID) async {
   var result = await DatabaseHelper.getData('Select * from GeoUnitMaster WHERE LevelID=' + levelID + '  ORDER BY GeoUnitMaster.DisplaySequence;');
 
@@ -2888,7 +2915,7 @@ Future<VastiSurveyReportModel?> vastisarvekshanReportData(context, String? userI
   if (response.statusCode == 200) {
     var responseBody = json.decode(response.body);
 
-    Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
 
     return VastiSurveyReportModel.fromJson(responseBody);
@@ -3431,7 +3458,7 @@ Future<NagarVastiSampurnaModel?> vastisarvekshanAllReportData(context, String? u
 
   if (response.statusCode == 200) {
     var responseBody = json.decode(response.body);
-    Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
 
     return NagarVastiSampurnaModel.fromJson(responseBody);
@@ -3466,7 +3493,7 @@ Future<GetVijayadashamiInitModel?> getSajjanAndAnyaGuestData(context, String? us
 
   if (response.statusCode == 200) {
     var responseBody = json.decode(response.body);
-    Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
 
     return GetVijayadashamiInitModel.fromJson(responseBody);
@@ -3501,7 +3528,7 @@ Future<int?> checkExistAbhiyanKaryakartaData(int? userID, String searchCriteria,
 
   if (response.statusCode == 200) {
     var responseBody = json.decode(response.body);
-    Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
 
     return responseBody["alreadyexists"]; //1 means exists
   } else {
@@ -3534,7 +3561,7 @@ Future<GetVijayadashamiInitModel?> getVijayadashamiInitData(context, String? use
 
   if (response.statusCode == 200) {
     var responseBody = json.decode(response.body);
-    Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
 
     return GetVijayadashamiInitModel.fromJson(responseBody);
@@ -3566,7 +3593,7 @@ Future<MandalVastisarvekshanReportModel?> vastisarvekshanOnlyMandalReportData(co
 
   if (response.statusCode == 200) {
     var responseBody = json.decode(response.body);
-    Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
 
     return MandalVastisarvekshanReportModel.fromJson(responseBody);
@@ -3600,7 +3627,7 @@ Future<TalukaMandalSampurnaModel?> vastisarvekshanAllReportDataForMandal(context
 
   if (response.statusCode == 200) {
     var responseBody = json.decode(response.body);
-    Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
 
     return TalukaMandalSampurnaModel.fromJson(responseBody);
@@ -5736,7 +5763,7 @@ Future<void> exportMultiSheetExcel({
     log("Exception at multi-sheet Excel >>>>>>>>> $e", error: e, stackTrace: st);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export file: ${Statics.getLabel("noExcelAppFoundError")}')),
+        SnackBar(content: Text(getLabel('failedToExportFileMsg').replaceAll('{error}', getLabel("noExcelAppFoundError")))),
       );
     }
   }
@@ -5762,7 +5789,7 @@ Future<void> convertToCsv(List<List<dynamic>> rows, String fileName, BuildContex
   } catch (e, st) {
     log("Exception at Excel >>>>>>>>> $e", error: e, stackTrace: st);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Failed to export file: ${Statics.getLabel("noExcelAppFoundError")}')),
+      SnackBar(content: Text(getLabel('failedToExportFileMsg').replaceAll('{error}', getLabel("noExcelAppFoundError")))),
     );
   }
 
@@ -6116,16 +6143,16 @@ Future<String> vastiSarvekshanStep1FormSubmit(context, String inputJson) async {
     print("responseBody  Status --=> ${responseBody["Status"]}");
     if (responseBody["Status"] == "200") {
       log("response --> $response");
-      Fluttertoast.showToast(msg: "माहिती संग्रहित झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: getLabel('dataSavedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
       return "success";
     } else {
-      Fluttertoast.showToast(msg: responseBody['msg'] ?? "काहीतरी गडबड आहे.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: responseBody['msg'] ?? getLabel('errorOccurred'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
       return "failed";
     }
   } catch (e) {
-    Fluttertoast.showToast(msg: "Error: ${e.toString()}", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('errorWithDetails').replaceAll('{error}', e.toString()), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
     return "error";
   }
@@ -6147,17 +6174,17 @@ Future<String> vastiSarvekshanStep2FormSubmit(context, String inputJson) async {
     print("responseBody  Status --=> ${responseBody["Status"]}");
     if (responseBody["Status"] == "200") {
       log("response --> $response");
-      Fluttertoast.showToast(msg: "माहिती संग्रहित झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: getLabel('dataSavedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
 
       return "success";
     } else {
-      Fluttertoast.showToast(msg: responseBody['msg'] ?? "काहीतरी गडबड आहे.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: responseBody['msg'] ?? getLabel('errorOccurred'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
       return "failed";
     }
   } catch (e) {
-    Fluttertoast.showToast(msg: "Error: ${e.toString()}", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('errorWithDetails').replaceAll('{error}', e.toString()), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
     return "error";
   }
@@ -6180,18 +6207,18 @@ Future<String> vastiSarvekshanStep3FormSubmit(context, String inputJson) async {
     print("responseBody  Status --=> ${responseBody["Status"]}");
     if (responseBody["Status"] == "200") {
       log("response --> $response");
-      Fluttertoast.showToast(msg: "माहिती संग्रहित झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: getLabel('dataSavedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
 
       return "success";
     } else {
-      Fluttertoast.showToast(msg: responseBody['msg'] ?? "काहीतरी गडबड आहे.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: responseBody['msg'] ?? getLabel('errorOccurred'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
 
       return "failed";
     }
   } catch (e) {
-    Fluttertoast.showToast(msg: "Error: ${e.toString()}", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('errorWithDetails').replaceAll('{error}', e.toString()), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
 
     return "error";
@@ -6211,14 +6238,14 @@ Future<String> mandalSarvekshanStep1FormSubmit(String inputJson) async {
     var responseBody = json.decode(response.body);
 
     if (response.statusCode == 200) {
-      Fluttertoast.showToast(msg: "Form submitted successfully", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: getLabel('formSubmittedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       return "success";
     } else {
-      Fluttertoast.showToast(msg: responseBody['msg'] ?? "Submission failed", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: responseBody['msg'] ?? getLabel('submissionFailedMsg'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       return "failed";
     }
   } catch (e) {
-    Fluttertoast.showToast(msg: "Error: ${e.toString()}", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('errorWithDetails').replaceAll('{error}', e.toString()), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     return "error";
   }
 }
@@ -6236,14 +6263,14 @@ Future<String> mandalSarvekshanStep3FormSubmit(String inputJson) async {
     var responseBody = json.decode(response.body);
 
     if (response.statusCode == 200) {
-      Fluttertoast.showToast(msg: "Form submitted successfully", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: getLabel('formSubmittedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       return "success";
     } else {
-      Fluttertoast.showToast(msg: responseBody['msg'] ?? "Submission failed", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      Fluttertoast.showToast(msg: responseBody['msg'] ?? getLabel('submissionFailedMsg'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       return "failed";
     }
   } catch (e) {
-    Fluttertoast.showToast(msg: "Error: ${e.toString()}", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    Fluttertoast.showToast(msg: getLabel('errorWithDetails').replaceAll('{error}', e.toString()), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     return "error";
   }
 }
@@ -6535,7 +6562,7 @@ Future<HinduSanmelanModel?> getHinduSanmelanFormData(context, {required String u
       var responseBody = json.decode(response.body);
 
       if (responseBody["Status"] == "200") {
-        Fluttertoast.showToast(msg: "माहिती प्राप्त झाली.", toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+        Fluttertoast.showToast(msg: getLabel('dataLoadedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
         return HinduSanmelanModel.fromJson(responseBody);
       }
       Fluttertoast.showToast(msg: Statics.getLabel('errorOccurred'), backgroundColor: Colors.red.shade400, toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);

@@ -2125,7 +2125,7 @@ class SwayamsevakListContainer extends StatelessWidget {
                         ),
                         SizedBox(height: 16),
                         Text(
-                          'Loading...',
+                          Statics.getLabel('loadingEllipsis'),
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.grey[600],
@@ -2144,7 +2144,7 @@ class SwayamsevakListContainer extends StatelessWidget {
                         Icon(Icons.error_outline, size: 64, color: Colors.red),
                         SizedBox(height: 16),
                         Text(
-                          'Server Error',
+                          Statics.getLabel('serverErrorTitle'),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -2153,7 +2153,7 @@ class SwayamsevakListContainer extends StatelessWidget {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Please Try Again Later',
+                          Statics.getLabel('pleaseTryAgainLater'),
                           style: TextStyle(
                             fontSize: 14,
                             color: Colors.grey[600],
@@ -2299,7 +2299,7 @@ class _SwayamsevakHomeAbhiyanCardState extends State<SwayamsevakHomeAbhiyanCard>
           });
           widget.getAbhiyaanSwayamsevakListData();
         } else {
-          Statics.showToast('Unable to delete Sahbhagi Karyakarta');
+          Statics.showToast(Statics.getLabel('CouldnotDeleteSahbhagiKaryakarta'));
         }
       }
     } catch (error) {
@@ -2312,7 +2312,7 @@ class _SwayamsevakHomeAbhiyanCardState extends State<SwayamsevakHomeAbhiyanCard>
 
   void _handleMenuSelection(String value) {
     switch (value) {
-      case 'सुधार':
+      case 'EditMenu':
         Navigator.of(context)
             .pushNamed(
               AbhiyanEditSwayamsevakScreen.routeName,
@@ -2321,7 +2321,7 @@ class _SwayamsevakHomeAbhiyanCardState extends State<SwayamsevakHomeAbhiyanCard>
             .then((_) => widget.getAbhiyaanSwayamsevakListData());
         break;
 
-      case 'माहिती पहा':
+      case 'ViewMenu':
         Navigator.of(context)
             .pushNamed(
               AbhiyanViewSwayamsevakScreen.routeName,
@@ -2330,7 +2330,7 @@ class _SwayamsevakHomeAbhiyanCardState extends State<SwayamsevakHomeAbhiyanCard>
             .then((_) => widget.getAbhiyaanSwayamsevakListData());
         break;
 
-      case 'हटवा':
+      case 'DeleteMenu':
         _deleteSahbhagiKaryakarta();
         break;
     }
@@ -2387,7 +2387,7 @@ class _SwayamsevakHomeAbhiyanCardState extends State<SwayamsevakHomeAbhiyanCard>
                         ),
                         SizedBox(width: 6),
                         Text(
-                          widget.swItem.daayityaName ?? '',
+                          Statics.getLocalizedAbhiyaanDaayitva(widget.swItem.daayityaName),
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.deepPurple[700],
@@ -2490,7 +2490,7 @@ class _SwayamsevakHomeAbhiyanCardState extends State<SwayamsevakHomeAbhiyanCard>
             Icon(Icons.more_vert, color: Colors.deepPurple, size: 20),
             SizedBox(height: 2),
             Text(
-              'Actions',
+              Statics.getLabel('actionsLabel'),
               style: TextStyle(
                 fontSize: 10,
                 color: Colors.deepPurple,
@@ -2501,18 +2501,18 @@ class _SwayamsevakHomeAbhiyanCardState extends State<SwayamsevakHomeAbhiyanCard>
         ),
         itemBuilder: (BuildContext context) {
           return [
-            _buildMenuItem('सुधार', Icons.edit),
-            _buildMenuItem('माहिती पहा', Icons.visibility),
-            _buildMenuItem('हटवा', Icons.delete),
+            _buildMenuItem('EditMenu', Statics.getLabel('EditMenu'), Icons.edit),
+            _buildMenuItem('ViewMenu', Statics.getLabel('ViewMenu'), Icons.visibility),
+            _buildMenuItem('DeleteMenu', Statics.getLabel('DeleteMenu'), Icons.delete),
           ];
         },
       ),
     );
   }
 
-  PopupMenuItem<String> _buildMenuItem(String label, IconData icon) {
+  PopupMenuItem<String> _buildMenuItem(String value, String label, IconData icon) {
     return PopupMenuItem(
-      value: label,
+      value: value,
       child: Row(
         children: [
           Icon(icon, color: Colors.deepPurple, size: 20),

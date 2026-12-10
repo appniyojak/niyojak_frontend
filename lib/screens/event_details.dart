@@ -1261,7 +1261,7 @@ class _EventDetailsState extends State<EventDetails> {
       }
     } catch (e) {
       log("Error picking event file: $e");
-      Statics.showToast("Could not pick file");
+      Statics.showToast(Statics.getLabel('couldNotPickFileMsg'));
     }
   }
 

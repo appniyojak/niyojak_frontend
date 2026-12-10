@@ -534,13 +534,13 @@ class _UpNagarkhandaAddUpdateViewState extends State<UpNagarkhandaAddUpdateView>
                               textDirection: TextDirection.ltr,
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(),
-                                hintText: "मराठीत नाव",
-                                labelText: "मराठीत नाव",
+                                hintText: Statics.getLabel('nameInMarathiLabel'),
+                                labelText: Statics.getLabel('nameInMarathiLabel'),
                                 contentPadding: EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return "कृपया मराठी नाव प्रविष्ट करा";
+                                  return Statics.getLabel('enterNameInMarathiValidation');
                                 }
                                 return null;
                               },
@@ -552,13 +552,13 @@ class _UpNagarkhandaAddUpdateViewState extends State<UpNagarkhandaAddUpdateView>
                               textDirection: TextDirection.ltr,
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(),
-                                hintText: "हिंदी में नाम",
-                                labelText: "हिंदी में नाम",
+                                hintText: Statics.getLabel('nameInHindiLabel'),
+                                labelText: Statics.getLabel('nameInHindiLabel'),
                                 contentPadding: EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return "कृपया हिंदी नाम दर्ज करें";
+                                  return Statics.getLabel('enterNameInHindiValidation');
                                 }
                                 return null;
                               },
@@ -570,13 +570,13 @@ class _UpNagarkhandaAddUpdateViewState extends State<UpNagarkhandaAddUpdateView>
                               textDirection: TextDirection.ltr,
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(),
-                                hintText: "Name in English",
-                                labelText: "Name in English",
+                                hintText: Statics.getLabel('nameInEnglishLabel'),
+                                labelText: Statics.getLabel('nameInEnglishLabel'),
                                 contentPadding: EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                               ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
-                                  return "Please enter the name in English";
+                                  return Statics.getLabel('enterNameInEnglishValidation');
                                 }
                                 return null;
                               },
@@ -1794,7 +1794,7 @@ class _UpNagarkhandaAddUpdateViewState extends State<UpNagarkhandaAddUpdateView>
               // contentPadding: EdgeInsets.zero,
               backgroundColor: Colors.white,
               surfaceTintColor: Colors.white,
-              title: Text(title ?? "Select Items", style: TextStyle(color: Colors.purple.shade400)),
+              title: Text(title ?? Statics.getLabel('selectItemsTitle'), style: TextStyle(color: Colors.purple.shade400)),
               content: SizedBox(
                 width: MediaQuery.of(context).size.width,
                 child: SingleChildScrollView(

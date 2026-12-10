@@ -877,9 +877,9 @@ class _SearchSwayamsewakSoochiScreenState extends State<SearchSwayamsewakSoochiS
             return const Center(child: CircularProgressIndicator());
           }
           if (dataSnapshot.hasError) {
-            return const Center(
+            return Center(
               child: Text(
-                'Server Error, Please Try Again Later',
+                Statics.getLabel('serverErrorTryAgain'),
                 style: TextStyle(color: Colors.red),
               ),
             );

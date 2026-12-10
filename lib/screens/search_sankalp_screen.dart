@@ -1085,7 +1085,7 @@ class _SearchSankalpScreenState extends State<SearchSankalpScreen> {
                             ],
                           )
                         : sankalpModel.isLoading == 3
-                            ? Center(child: Text("Data Not Found"))
+                            ? Center(child: Text(Statics.getLabel('NoDataFound')))
                             : sankalpModel.isLoading == 1
                                 ? Center(
                                     child: CircularProgressIndicator(),

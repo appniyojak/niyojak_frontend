@@ -55,69 +55,69 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
 
   String? _tulnatmakvruttapoint = '';
   final List<DropdownMenuItem<String>> _tulnatmakvruttapointItems = [
-    DropdownMenuItem(value: 'bahugolik', child: Text('भौगौलिक कार्यस्थिती')),
-    DropdownMenuItem(value: 'sevavrutta', child: Text('सेवा वृत्त')),
-    DropdownMenuItem(value: 'purna', child: Text('पूर्ण')),
-    DropdownMenuItem(value: 'karyastiti', child: Text('कार्यस्थिती')),
-    DropdownMenuItem(value: 'toliyukt', child: Text('टोळी युक्त')),
-    DropdownMenuItem(value: 'baithakkarnarya', child: Text('बैठक करणाऱ्या')),
-    DropdownMenuItem(value: 'palakyukta', child: Text('पालक युक्त')),
-    DropdownMenuItem(value: 'varshikotsavkarnarya', child: Text('वार्षिकोत्सव करणाऱ्या')),
+    DropdownMenuItem(value: 'bahugolik', child: Text(Statics.getLabel('bhougolikKaaryasthiti'))),
+    DropdownMenuItem(value: 'sevavrutta', child: Text(Statics.getLabel('sewaVrutta'))),
+    DropdownMenuItem(value: 'purna', child: Text(Statics.getLabel('completeCategory'))),
+    DropdownMenuItem(value: 'karyastiti', child: Text(Statics.getLabel('KaryaSthiti'))),
+    DropdownMenuItem(value: 'toliyukt', child: Text(Statics.getLabel('toliYukta'))),
+    DropdownMenuItem(value: 'baithakkarnarya', child: Text(Statics.getLabel('conductingBaithak'))),
+    DropdownMenuItem(value: 'palakyukta', child: Text(Statics.getLabel('palakYukta'))),
+    DropdownMenuItem(value: 'varshikotsavkarnarya', child: Text(Statics.getLabel('celebratingVarshikotsav'))),
   ];
   String? _bhougolikkaryastithisubpoint = '';
   final List<DropdownMenuItem<String>> _bhougolikkaryastithisubpointItems = [
-    DropdownMenuItem(value: 'mahanagar', child: Text('महानगरीय नगर')),
-    DropdownMenuItem(value: 'anyanagar', child: Text('अन्य नगर')),
-    DropdownMenuItem(value: 'ekunnagar', child: Text('एकुण नगर')),
+    DropdownMenuItem(value: 'mahanagar', child: Text(Statics.getLabel('mahanagariyaNagar'))),
+    DropdownMenuItem(value: 'anyanagar', child: Text(Statics.getLabel('anyaNagar'))),
+    DropdownMenuItem(value: 'ekunnagar', child: Text(Statics.getLabel('ekunNagarSingle'))),
     DropdownMenuItem(value: 'taluka', child: Text("${Statics.getLabel('taalukaa')}")),
-    DropdownMenuItem(value: 'madal', child: Text('मंडल')),
-    DropdownMenuItem(value: 'graam', child: Text('ग्राम')),
-    DropdownMenuItem(value: 'basti', child: Text('बस्ती')),
+    DropdownMenuItem(value: 'madal', child: Text(Statics.getLabel('Mandal'))),
+    DropdownMenuItem(value: 'graam', child: Text(Statics.getLabel('Graam'))),
+    DropdownMenuItem(value: 'basti', child: Text(Statics.getLabel('Vasti'))),
     DropdownMenuItem(value: 'sthan', child: Text("${Statics.getLabel('sthaan')}")),
   ];
   String? _mahAnyEkunManBasGram = '';
   List<DropdownMenuItem<String>> _mahAnyEkunManBasGramItems = [
     DropdownMenuItem(value: 'sakhayukta', child: Text("${Statics.getLabel('shaakhaaYukta')}")),
-    DropdownMenuItem(value: 'saptahikmilanyukt', child: Text('साप्ताहिक मिलन युक्त')),
-    DropdownMenuItem(value: 'kimandosakha', child: Text('किमान दो शाखा')),
-    DropdownMenuItem(value: 'mandaliyukt', child: Text('मंडळी युक्त')),
+    DropdownMenuItem(value: 'saptahikmilanyukt', child: Text(Statics.getLabel('SaaptaahikSLabel'))),
+    DropdownMenuItem(value: 'kimandosakha', child: Text(Statics.getLabel('minTwoShaakhaas'))),
+    DropdownMenuItem(value: 'mandaliyukt', child: Text(Statics.getLabel('mandaliYukta'))),
   ];
 
   String? _talukasubpoint = '';
   final List<DropdownMenuItem<String>> _talukasubpointItems = [
     DropdownMenuItem(value: 'sakhayukta', child: Text("${Statics.getLabel('shaakhaaYukta')}")),
-    DropdownMenuItem(value: 'sakhayuktatalukakendra', child: Text('शाखायुक्त तालुका केंद्र')),
+    DropdownMenuItem(value: 'sakhayuktatalukakendra', child: Text(Statics.getLabel('shaakhaYuktaTalukaKendra'))),
   ];
 
   String? _sthansubpoint = '';
   final List<DropdownMenuItem<String>> _sthansubpointItems = [
-    DropdownMenuItem(value: 'mahanagariya', child: Text('महानगरीय')),
-    DropdownMenuItem(value: 'anyanagar', child: Text('अन्य नगरीय')),
-    DropdownMenuItem(value: 'ekunnagar', child: Text('एकुण नगरीय')),
-    DropdownMenuItem(value: 'graminSthan', child: Text('ग्रामीण स्थान')),
-    DropdownMenuItem(value: 'ekunstan', child: Text('एकुण स्थान')),
+    DropdownMenuItem(value: 'mahanagariya', child: Text(Statics.getLabel('mahanagariyaSingle'))),
+    DropdownMenuItem(value: 'anyanagar', child: Text(Statics.getLabel('anyaNagariyaSingle'))),
+    DropdownMenuItem(value: 'ekunnagar', child: Text(Statics.getLabel('ekunNagariyaSingle'))),
+    DropdownMenuItem(value: 'graminSthan', child: Text(Statics.getLabel('graaminSthanSingle'))),
+    DropdownMenuItem(value: 'ekunstan', child: Text(Statics.getLabel('ekunSthanSingle'))),
   ];
 
   String? _sewavruttasubpoint = '';
   final List<DropdownMenuItem<String>> _sewavruttasubpointItems = [
-    DropdownMenuItem(value: 'niyamitsampakkarnaryasakha', child: Text('मासिक संपर्क करणाऱ्या शाखा')),
-    DropdownMenuItem(value: 'sevaupakramkarnaryasaakha', child: Text('सेवा उपक्रम करणाऱ्या शाखा')),
-    DropdownMenuItem(value: 'anyaupakramshaakhaa', child: Text('अन्य उपक्रम करणाऱ्या शाखा')),
-    DropdownMenuItem(value: 'sewavastiidentified', child: Text('सेवा बस्ती निश्चित केलेल्या शाखांची संख्या')),
-    DropdownMenuItem(value: 'sewapramukhidentified', child: Text('सेवा प्रमुख निश्चित केलेल्या शाखांची संख्या')),
+    DropdownMenuItem(value: 'niyamitsampakkarnaryasakha', child: Text(Statics.getLabel('niyamitSamparkKaranewaliShaakhaaCount'))),
+    DropdownMenuItem(value: 'sevaupakramkarnaryasaakha', child: Text(Statics.getLabel('sewaUpakramShaakhaaCount'))),
+    DropdownMenuItem(value: 'anyaupakramshaakhaa', child: Text(Statics.getLabel('anyaUpakramShaakhaaCount'))),
+    DropdownMenuItem(value: 'sewavastiidentified', child: Text(Statics.getLabel('sewaVastiIdentifiedShaakhaaCount'))),
+    DropdownMenuItem(value: 'sewapramukhidentified', child: Text(Statics.getLabel('sevaPramukhIdentifiedShaakhaaCount'))),
   ];
   String? _purnasubpoint = '';
   final List<DropdownMenuItem<String>> _purnasubpointItems = [
-    DropdownMenuItem(value: 'purnajilha', child: Text('पूर्ण जिल्हा')),
-    DropdownMenuItem(value: 'purnataluka', child: Text('पूर्ण तालुका')),
-    DropdownMenuItem(value: 'purnanagar', child: Text('पूर्ण नगर')),
-    DropdownMenuItem(value: 'purnamandal', child: Text('पूर्ण मंडल')),
+    DropdownMenuItem(value: 'purnajilha', child: Text(Statics.getLabel('poornaJilha'))),
+    DropdownMenuItem(value: 'purnataluka', child: Text(Statics.getLabel('poornaTaaluka'))),
+    DropdownMenuItem(value: 'purnanagar', child: Text(Statics.getLabel('poornaNagar'))),
+    DropdownMenuItem(value: 'purnamandal', child: Text(Statics.getLabel('poornaMandal'))),
   ];
   String? _karyastithisubpoint = '';
   final List<DropdownMenuItem<String>> _karyastithisubpointItems = [
     DropdownMenuItem(value: 'shakha', child: Text("${Statics.getLabel('Shaakhaa')}")),
     DropdownMenuItem(value: 'saptahikmilan', child: Text("${Statics.getLabel('SaaptaahikMilan')}")),
-    DropdownMenuItem(value: 'sanghmandali', child: Text('संघ मंडली')),
+    DropdownMenuItem(value: 'sanghmandali', child: Text(Statics.getLabel('SanghaMandali'))),
     DropdownMenuItem(value: 'masikmilan', child: Text("${Statics.getLabel('MaasikMilan')}")),
   ];
 
@@ -142,16 +142,16 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
   List<DropdownMenuItem<String>> _selectvayogatsubpointItems = [];
 
   final List<DropdownMenuItem<String>> _vayogatItems1 = [
-    DropdownMenuItem(value: 'vidyarthi', child: Text('विद्यार्थी')),
-    DropdownMenuItem(value: 'vaysai', child: Text('व्यवसायी')),
+    DropdownMenuItem(value: 'vidyarthi', child: Text(Statics.getLabel('vidyaarthi'))),
+    DropdownMenuItem(value: 'vaysai', child: Text(Statics.getLabel('vyavasaayee'))),
     DropdownMenuItem(value: 'ekun', child: Text("${Statics.getLabel('Total')}")),
   ];
 
   final List<DropdownMenuItem<String>> _vayogatItems2 = [
-    DropdownMenuItem(value: 'baal/saiyukt', child: Text('बाल / संयुक्त')),
-    DropdownMenuItem(value: 'mahavidyalain', child: Text('महाविद्यालयीन (केवळ तरुण)')),
-    DropdownMenuItem(value: 'tarunvaysai', child: Text('तरुण व्यवसायी')),
-    DropdownMenuItem(value: 'prodhvaysai', child: Text('प्रौढ व्यवसायी')),
+    DropdownMenuItem(value: 'baal/saiyukt', child: Text(Statics.getLabel('baalSanyukt2'))),
+    DropdownMenuItem(value: 'mahavidyalain', child: Text(Statics.getLabel('mahaavidyaalayeen'))),
+    DropdownMenuItem(value: 'tarunvaysai', child: Text(Statics.getLabel('TarunVyavasaayee'))),
+    DropdownMenuItem(value: 'prodhvaysai', child: Text(Statics.getLabel('ProudhaVyavasaayeeLabel'))),
     DropdownMenuItem(value: 'ekun', child: Text("${Statics.getLabel('Total')}")),
   ];
 
@@ -161,8 +161,8 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
   void _updateDropdownItems() {
     if (_karyastithisubpoint == "saptahikmilan") {
       _saptahikmilansubpointItems = [
-        DropdownMenuItem(value: 'nagriya', child: Text('नगरीय')),
-        DropdownMenuItem(value: 'gramin', child: Text('ग्रामीण')),
+        DropdownMenuItem(value: 'nagriya', child: Text(Statics.getLabel('nagariyaLabel'))),
+        DropdownMenuItem(value: 'gramin', child: Text(Statics.getLabel('graamin'))),
         DropdownMenuItem(value: 'ekun', child: Text("${Statics.getLabel('Total')}")),
       ];
     } else if (_toliyuktasubpoint == "saptahikmilan") {
@@ -306,7 +306,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text("Request Payload"),
+          title: Text(Statics.getLabel('requestPayloadTitle')),
           content: SingleChildScrollView(
             child: SelectableText(
               formattedJson,
@@ -317,7 +317,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
           ),
           actions: [
             TextButton(
-              child: const Text("Close"),
+              child: Text(Statics.getLabel('closeLabel')),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],
@@ -345,7 +345,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
 
         try {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('प्रक्रिया करत आहे')),
+            SnackBar(content: Text(Statics.getLabel('processingPleaseWait'))),
           );
           obj = await _getTulnatmakEkatritVrutta(
               _baithakType1,
@@ -861,9 +861,9 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
                                         _mahAnyEkunManBasGramItems = [];
                                         _mahAnyEkunManBasGramItems.addAll([
                                           DropdownMenuItem(value: 'sakhayukta', child: Text("${Statics.getLabel('shaakhaaYukta')}")),
-                                          DropdownMenuItem(value: 'saptahikmilanyukt', child: Text('साप्ताहिक मिलन युक्त')),
-                                          DropdownMenuItem(value: 'mandaliyukt', child: Text('मंडळी युक्त')),
-                                          DropdownMenuItem(value: 'kimandosakha', child: Text('किमान दो शाखा')),
+                                          DropdownMenuItem(value: 'saptahikmilanyukt', child: Text(Statics.getLabel('SaaptaahikSLabel'))),
+                                          DropdownMenuItem(value: 'mandaliyukt', child: Text(Statics.getLabel('mandaliYukta'))),
+                                          DropdownMenuItem(value: 'kimandosakha', child: Text(Statics.getLabel('minTwoShaakhaas'))),
                                         ]);
                                         if (value == "graam") {
                                           _mahAnyEkunManBasGramItems.removeWhere((element) => element.value == "kimandosakha");
@@ -1567,7 +1567,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "बैठक क्रमांक १  :- ",
+                                  Statics.getLabel('baithakNumber1'),
                                   style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                                 ),
                                 Expanded(
@@ -1584,7 +1584,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "बैठक क्रमांक २  :- ",
+                                  Statics.getLabel('baithakNumber2'),
                                   style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                                 ),
                                 Expanded(
@@ -1601,7 +1601,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "बैठक क्रमांक ३  :- ",
+                                  Statics.getLabel('baithakNumber3'),
                                   style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                                 ),
                                 Expanded(
@@ -1618,12 +1618,12 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "संकल्प                  :- ",
+                                  '${Statics.getLabel('sankalpaLabel')}                  :- ',
                                   style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                                 ),
                                 Expanded(
                                   child: Text(
-                                    "${tulnatmakBaithakResponse?.baithak3b == -1 ? "लागू नाही" : tulnatmakBaithakResponse?.baithak3b}",
+                                    "${tulnatmakBaithakResponse?.baithak3b == -1 ? Statics.getLabel('notApplicableShort') : tulnatmakBaithakResponse?.baithak3b}",
                                     style: TextStyle(color: Colors.black),
                                     maxLines: 2,
                                   ),
@@ -1639,7 +1639,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
                               Column(
                                 children: [
                                   Text(
-                                    "वर्तमान",
+                                    Statics.getLabel('vartamaanLabel'),
                                     style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                                   ),
                                   Row(
@@ -1660,7 +1660,7 @@ class _TulnatmakBaithakEkatritVruttaState extends State<TulnatmakBaithakEkatritV
                               Column(
                                 children: [
                                   Text(
-                                    "संकल्प",
+                                    Statics.getLabel('sankalpaLabel'),
                                     style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
                                   ),
                                   Row(
@@ -1853,7 +1853,7 @@ class BarChartSample extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
+          return Center(child: Text(Statics.getLabel('errorWithDetails').replaceAll('{error}', '${snapshot.error}')));
         } else {
           final data = snapshot.data;
           return Stack(
@@ -1891,11 +1891,11 @@ class BarChartSample extends StatelessWidget {
 
                                 switch (value.toInt()) {
                                   case 0:
-                                    return Text('बैठक 1');
+                                    return Text(Statics.getLabel('baithakShort1'));
                                   case 1:
-                                    return Text('बैठक 2');
+                                    return Text(Statics.getLabel('baithakShort2'));
                                   case 2:
-                                    return Text('बैठक 3');
+                                    return Text(Statics.getLabel('baithakShort3'));
                                   default:
                                     return Text('');
                                 }
@@ -1905,13 +1905,13 @@ class BarChartSample extends StatelessWidget {
 
                                 switch (value.toInt()) {
                                   case 0:
-                                    return Text('बैठक 1');
+                                    return Text(Statics.getLabel('baithakShort1'));
                                   case 1:
-                                    return Text('बैठक 2');
+                                    return Text(Statics.getLabel('baithakShort2'));
                                   case 2:
-                                    return Text('बैठक 3');
+                                    return Text(Statics.getLabel('baithakShort3'));
                                   case 5:
-                                    return Text('संकल्प');
+                                    return Text(Statics.getLabel('sankalpaLabel'));
                                   default:
                                     return Text('');
                                 }

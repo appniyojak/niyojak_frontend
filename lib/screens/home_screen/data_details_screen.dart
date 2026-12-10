@@ -77,14 +77,14 @@ class DataDetailsScreen extends StatelessWidget {
       await OpenFilex.open(path);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Excel exported successfully.'),
+        SnackBar(
+          content: Text(Statics.getLabel('ExportToExcelSuccess')),
         ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to export file: $e'),
+          content: Text(Statics.getLabel('failedToExportFileMsg').replaceAll('{error}', '$e')),
         ),
       );
     } finally {

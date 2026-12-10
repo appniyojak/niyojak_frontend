@@ -782,7 +782,7 @@ class _AddGruhaSamparkScreenState extends State<AddGruhaSamparkScreen> {
                                 child: Row(
                                   children: [
                                     Container(width: 50, child: Icon(Icons.edit, size: 25)),
-                                    Text('सुधारणे',
+                                    Text(Statics.getLabel('Edit'),
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.black87,
@@ -797,7 +797,7 @@ class _AddGruhaSamparkScreenState extends State<AddGruhaSamparkScreen> {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     Container(width: 50, child: Icon(Icons.delete, size: 25)),
-                                    Text('काढा',
+                                    Text(Statics.getLabel('removeLabel'),
                                         style: TextStyle(
                                           fontSize: 14,
                                           color: Colors.black87,
@@ -820,22 +820,22 @@ class _AddGruhaSamparkScreenState extends State<AddGruhaSamparkScreen> {
                     onPressed: () async {
                       // Navigator.pop(context);
                       if (selectedAbhiyanValue.isEmpty) {
-                        Statics.showToast("अभियान निवडा");
+                        Statics.showToast(Statics.getLabel('selectAbhiyaanMsg'));
                         return null;
                       } else if (_linkedvastiValue == null && _linkedgraamValue == null) {
-                        Statics.showToast("निवास स्थान निवडा");
+                        Statics.showToast(Statics.getLabel('selectResidenceMsg'));
                         return null;
                       } else if (countController.text.isEmpty) {
-                        Statics.showToast("गृह संपर्क संख्या प्रविष्ट करा");
+                        Statics.showToast(Statics.getLabel('enterGruhaSamparkCountMsg'));
                         return null;
                       } else if (_smallBaithakDone == true && baithakCountController.text.isEmpty) {
-                        Statics.showToast(" ${Statics.getLabel('baithakHeldCount')} संख्या प्रविष्ट करा");
+                        Statics.showToast(Statics.getLabel('enterFieldCountMsg').replaceAll('{field}', Statics.getLabel('baithakHeldCount')));
                         return null;
                       } else if (_smallBaithakDone == true && baithakmenCountController.text.isEmpty) {
-                        Statics.showToast(" ${Statics.getLabel('menCount')} संख्या प्रविष्ट करा");
+                        Statics.showToast(Statics.getLabel('enterFieldCountMsg').replaceAll('{field}', Statics.getLabel('menCount')));
                         return null;
                       } else if (_smallBaithakDone == true && baithakwomenCountController.text.isEmpty) {
-                        Statics.showToast(" ${Statics.getLabel('womenCount')} संख्या प्रविष्ट करा");
+                        Statics.showToast(Statics.getLabel('enterFieldCountMsg').replaceAll('{field}', Statics.getLabel('womenCount')));
                         return null;
                       } else {
                         print("else");

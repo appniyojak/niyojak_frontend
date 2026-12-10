@@ -930,11 +930,13 @@ class _HomeScreenState extends State<HomeScreen> {
         Navigator.of(context).pushNamed(ChangePassword.routeName);
         break;
       case "ChangeLanguage":
-        await Navigator.of(context).pushNamed(ProfileSettings.routeName);
-        if (mounted) {
-          _populateChoices();
-          _getGeoUnitID();
-        }
+        await Navigator.of(context).pushNamed(ProfileSettings.routeName).then(
+          (value) {
+            if (value == true) {
+              _initScreen();
+            }
+          },
+        );
         break;
       case "ContactUs":
         Navigator.of(context).pushNamed(ContactUs.routeName);
@@ -2538,11 +2540,11 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Excel file saved and opened: $_path')),
+        SnackBar(content: Text(Statics.getLabel('excelSavedAndOpenedMsg').replaceAll('{path}', _path))),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export file: $e')),
+        SnackBar(content: Text(Statics.getLabel('failedToExportFileMsg').replaceAll('{error}', '$e'))),
       );
     }
 
@@ -2581,7 +2583,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (currentBackPressTime == null || now.difference(currentBackPressTime!) > Duration(seconds: 2)) {
           currentBackPressTime = now;
           Fluttertoast.showToast(
-            msg: 'Press again to exit',
+            msg: Statics.getLabel('pressAgainToExit'),
             toastLength: Toast.LENGTH_SHORT,
             gravity: ToastGravity.BOTTOM,
             backgroundColor: Color.fromARGB(255, 92, 92, 92),

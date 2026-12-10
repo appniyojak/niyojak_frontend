@@ -61,7 +61,7 @@ class _NotificationListPageState extends State<NotificationListPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : notifications.isEmpty
-              ? Center(child: Text('No notifications found.'))
+              ? Center(child: Text(Statics.getLabel('noNotificationsFound')))
               : ListView.builder(
                   itemCount: notifications.length,
                   itemBuilder: (context, index) {
@@ -88,7 +88,7 @@ class _NotificationListPageState extends State<NotificationListPage> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      notification.msgTitle ?? 'No Title',
+                                      notification.msgTitle ?? Statics.getLabel('noTitleLabel'),
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
@@ -100,14 +100,14 @@ class _NotificationListPageState extends State<NotificationListPage> {
                                   ),
                                   if (notification.isSeen != 1)
                                     Text(
-                                      "New",
+                                      Statics.getLabel('new'),
                                       style: TextStyle(color: Colors.purple),
                                     )
                                 ],
                               ),
                               SizedBox(height: 8),
                               Text(
-                                notification.msgText ?? 'No Description',
+                                notification.msgText ?? Statics.getLabel('noDescriptionLabel'),
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black54,

@@ -290,25 +290,25 @@ class _EventMembersState extends State<EventMembers> {
   void onMenuSelected(MenuChoices choice) async {
     if (choice.menuType == "SendMail") {
       if (strEmail.length == 0) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       UrlLauncher.launch("mailto:" + strEmail.join(','));
     } else if (choice.menuType == "SendSMS") {
       if (strMobile.length == 0) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       UrlLauncher.launch("sms:" + strMobile.join(','));
     } else if (choice.menuType == "SendNotification") {
       if (selectedSwayamsevakIDs.isEmpty) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       _showSendNotificationDialog();
     } else if (choice.menuType == "AddinSoochi") {
       if (selectedSwayamsevakIDs.isEmpty) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       Navigator.of(context).pushNamed(
@@ -864,7 +864,7 @@ class _EventMembersState extends State<EventMembers> {
                   if (dataSnapshot.hasError) {
                     return Center(
                         child: Text(
-                      'Server Error, Please Try Again Later',
+                      Statics.getLabel('serverErrorTryAgain'),
                       style: TextStyle(color: Colors.red),
                     ));
                   }

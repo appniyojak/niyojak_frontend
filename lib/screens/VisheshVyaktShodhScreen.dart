@@ -520,7 +520,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
 
   Future<void> _getCsv() async {
     if (VisheshVyaktiDataList.isEmpty) {
-      Statics.showToast("No data available");
+      Statics.showToast(Statics.getLabel('NoDataFound'));
       return;
     }
 
@@ -1045,7 +1045,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
                               value: value,
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 3.0),
-                                child: Text(value),
+                                child: Text(Statics.getLocalizedSansthaType(value)),
                               ),
                             );
                           }).toList(),
@@ -1110,7 +1110,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
                                 value: value,
                                 child: Padding(
                                   padding: const EdgeInsets.only(top: 3.0),
-                                  child: Text(value),
+                                  child: Text(Statics.getLocalizedVisheshType(value)),
                                 ),
                               );
                             }).toList(),
@@ -1204,18 +1204,18 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
                                             child: PopupMenuButton(
                                               padding: EdgeInsets.all(5),
                                               onSelected: (value) async {
-                                                if (value == "सुधार") {
+                                                if (value == "EditMenu") {
                                                   await Navigator.of(context).pushNamed(
                                                     EditVisheshVyaktiScreen.routeName,
                                                     arguments: VisheshVyaktiDataList[index],
                                                   );
                                                   getVisheshVyaktiListData();
                                                   print("argsData  ${VisheshVyaktiDataList[index].toJson()}");
-                                                } else if (value == "हटाएं") {
+                                                } else if (value == "DeleteMenu") {
                                                   setState(() {
                                                     deletevisheshvyakti(context, VisheshVyaktiDataList[index].gruhasamparkVisheshID);
                                                   });
-                                                } else if (value == "माहिती पहा") {
+                                                } else if (value == "ViewMenu") {
                                                   await Navigator.of(context).pushNamed(
                                                     ViewVisheshVyaktiScreen.routeName,
                                                     arguments: VisheshVyaktiDataList[index],
@@ -1229,7 +1229,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
                                                 color: Colors.grey,
                                               ),
                                               itemBuilder: (BuildContext context) {
-                                                return ['सुधार', 'हटाएं', 'माहिती पहा'].map((String abc) {
+                                                return ['EditMenu', 'DeleteMenu', 'ViewMenu'].map((String abc) {
                                                   return PopupMenuItem(
                                                     value: abc,
                                                     child: ListTile(
@@ -1237,14 +1237,14 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
                                                       contentPadding: EdgeInsets.zero,
                                                       visualDensity: VisualDensity.compact,
                                                       leading: Icon(
-                                                        abc == 'सुधार'
+                                                        abc == 'EditMenu'
                                                             ? Icons.edit
-                                                            : abc == 'हटाएं'
+                                                            : abc == 'DeleteMenu'
                                                                 ? Icons.delete
-                                                                : Icons.info, // Icon for "माहिती पहा"
+                                                                : Icons.info,
                                                         color: Colors.purple,
                                                       ),
-                                                      title: Text(abc),
+                                                      title: Text(Statics.getLabel(abc)),
                                                     ),
                                                   );
                                                 }).toList();
@@ -1265,7 +1265,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
                                         SizedBox(
                                           height: 5,
                                         ),
-                                        Text(VisheshVyaktiDataList[index].visheshNote!),
+                                        Text(Statics.getLocalizedVisheshType(VisheshVyaktiDataList[index].visheshNote)),
                                         SizedBox(
                                           height: 5,
                                         ),
@@ -1319,7 +1319,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "स्वयंसेवक   :",
+                "${Statics.getLabel('swayamsevakTypeLabel')}   :",
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               Container(
@@ -1337,7 +1337,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                       isDense: true,
-                      labelText: "फोन द्वारे शोधा",
+                      labelText: Statics.getLabel('searchUsingMobile'),
                       contentPadding: EdgeInsets.only(left: 12, right: 12, top: 15, bottom: 10),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
@@ -1349,7 +1349,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 30.0),
             child: Text(
-              "उपलब्ध नाही",
+              Statics.getLabel('notAvailableLabel'),
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
             ),
           ),
@@ -1358,7 +1358,7 @@ class _VisheshVyaktiShodhScreenState extends State<VisheshVyaktiShodhScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
             onPressed: () {},
             child: Text(
-              "जोडा",
+              Statics.getLabel('Add'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
             ),
           )

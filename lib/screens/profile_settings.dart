@@ -22,6 +22,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
   int? _selprfrdLangvalue = null;
   String? _selprfrdLangCode = "";
   var _isLoading = false;
+  var _isChanged = false;
 
   List<StaticMasterBAL>? _prfrdLang;
 
@@ -79,6 +80,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
 
     setState(() {
       _isLoading = false;
+      _isChanged = true;
     });
   }
 
@@ -97,8 +99,8 @@ class _ProfileSettingsState extends State<ProfileSettings> {
       }
       setState(() {
         Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => ProfileSettings()));
       });
+      Navigator.of(context).pop(true);
     }
   }
 
@@ -107,10 +109,10 @@ class _ProfileSettingsState extends State<ProfileSettings> {
     return WillPopScope(
       onWillPop: () async {
         if (Navigator.of(context).canPop()) {
-          print("sdjhs:--- ${Navigator.of(context).canPop()}");
-          Navigator.of(context).pop();
+          print("sdjhs:--- ${Navigator.of(context).canPop()} ____________ $_isChanged");
+          Navigator.of(context).pop(_isChanged);
         } else {
-          Navigator.popAndPushNamed(context, HomeScreen.routeName);
+          Navigator.popAndPushNamed(context, HomeScreen.routeName, result: _isChanged);
         }
         return false;
       },

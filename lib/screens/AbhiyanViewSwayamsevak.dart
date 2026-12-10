@@ -704,7 +704,7 @@ class AbhiyanViewSwayamsevakScreenState extends State<AbhiyanViewSwayamsevakScre
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('सहभागी कार्यकर्ता माहिती'),
+        title: Text(Statics.getLabel('sahabhagiKaryakartaInfo')),
       ),
       body: ModalProgressHUD(
         inAsyncCall: _isSearching!,
@@ -724,7 +724,7 @@ class AbhiyanViewSwayamsevakScreenState extends State<AbhiyanViewSwayamsevakScre
                   Row(
                     children: [
                       Text(
-                        "अभियान  :",
+                        "${Statics.getLabel('Abhiyaan')}  :",
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                       ),
                     ],
@@ -1080,7 +1080,7 @@ class AbhiyanViewSwayamsevakScreenState extends State<AbhiyanViewSwayamsevakScre
                                           value: value,
                                           child: Padding(
                                             padding: const EdgeInsets.only(top: 3.0),
-                                            child: Text(value!),
+                                            child: Text(Statics.getLocalizedSansthaType(value)),
                                           ),
                                         );
                                       }).toList(),
@@ -1094,7 +1094,7 @@ class AbhiyanViewSwayamsevakScreenState extends State<AbhiyanViewSwayamsevakScre
                                         textInputAction: TextInputAction.done,
                                         controller: _anyaSansthaCntrl,
                                         decoration: InputDecoration(
-                                          hintText: "संस्था कुठल्या विषयात काम करते",
+                                          hintText: Statics.getLabel('workAreaOfSansthaHint'),
                                         ),
                                         keyboardType: TextInputType.text,
                                         onSaved: (value) {
@@ -1180,10 +1180,10 @@ class AbhiyanViewSwayamsevakScreenState extends State<AbhiyanViewSwayamsevakScre
                                 .map((bg) => DropdownMenuItem(
                                     value: bg.levelID.toString(),
                                     child: Text(bg.levelName == "Bhaag"
-                                        ? "Bhaag / Jilha"
+                                        ? Statics.getLabel('BhaagKaaryakartaaCount')
                                         : bg.levelName == "Nagar"
-                                            ? "Nagar / Taluka"
-                                            : bg.levelName!)))
+                                            ? Statics.getLabel('NagarKaaryakartaaCount')
+                                            : (bg.localizedLevelName.isNotEmpty ? bg.localizedLevelName : bg.levelName!))))
                                 .toList(),
                           ),
                         ),
@@ -1234,7 +1234,7 @@ class AbhiyanViewSwayamsevakScreenState extends State<AbhiyanViewSwayamsevakScre
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          "दायित्व             :",
+                          "${Statics.getLabel('Daayitva')}             :",
                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                         Container(
@@ -1258,7 +1258,7 @@ class AbhiyanViewSwayamsevakScreenState extends State<AbhiyanViewSwayamsevakScre
                                 value: value,
                                 child: Padding(
                                   padding: const EdgeInsets.only(top: 3.0),
-                                  child: Text(value!),
+                                  child: Text(Statics.getLocalizedAbhiyaanDaayitva(value)),
                                 ),
                               );
                             }).toList(),

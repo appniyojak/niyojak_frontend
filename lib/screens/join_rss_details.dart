@@ -370,7 +370,7 @@ class _JoinRSSDetailsState extends State<JoinRSSDetails> {
           _remarkCntrl.text = remark;
           _statusValue = statusValue;
         });
-        Statics.showToast("Data fetched successfully");
+        Statics.showToast(Statics.getLabel('dataLoadedSuccessfully'));
       } else {
         Statics.showErrorDialog(context, Statics.getLabel('ValidEmailBodyValidationMessage'));
 

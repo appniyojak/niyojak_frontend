@@ -105,13 +105,13 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
   void onMenuSelected(MenuChoices choice) async {
     if (choice.menuType == "SendMail") {
       if (strEmail.length == 0) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       UrlLauncher.launch("mailto:" + strEmail.join(','));
     } else if (choice.menuType == "SendSMS") {
       if (strMobile.length == 0) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       UrlLauncher.launch("sms:" + strMobile.join(','));
@@ -197,7 +197,7 @@ class _ShaakhaaPatState extends State<ShaakhaaPat> {
                     print("dataSnapshot $dataSnapshot");
                     return Center(
                         child: Text(
-                      'Server Error, Please Try Again Later',
+                      Statics.getLabel('serverErrorTryAgain'),
                       style: TextStyle(color: Colors.red),
                     ));
                   }

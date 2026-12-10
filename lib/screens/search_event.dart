@@ -1411,7 +1411,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      _fromDate != null ? DateFormat('dd-MMM-yyyy').format(_fromDate!) : 'तारीख निवडा',
+                                      _fromDate != null ? DateFormat('dd-MMM-yyyy').format(_fromDate!) : Statics.getLabel('selectDate'),
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: _fromDate != null ? FontWeight.w600 : FontWeight.w400,
@@ -1464,7 +1464,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      _toDate != null ? DateFormat('dd-MMM-yyyy').format(_toDate!) : 'तारीख निवडा',
+                                      _toDate != null ? DateFormat('dd-MMM-yyyy').format(_toDate!) : Statics.getLabel('selectDate'),
                                       style: TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: _toDate != null ? FontWeight.w600 : FontWeight.w400,
@@ -1778,7 +1778,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
             Icon(Icons.search_rounded, size: 48, color: Colors.grey.shade400),
             const SizedBox(height: 10),
             Text(
-              'माहिती आणण्यासाठी कृपया शोधा',
+              Statics.getLabel('pleaseSearchToFetchData'),
               style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
             ),
             const SizedBox(height: 14),
@@ -1789,7 +1789,7 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
-              child: const Text('माहिती मिळवा'),
+              child: Text(Statics.getLabel('fetchInfoBtn')),
             ),
           ],
         ),
@@ -1818,14 +1818,14 @@ class _SearchEventState extends State<SearchEvent> with TickerProviderStateMixin
               ),
               const SizedBox(height: 6),
               Text(
-                '$tabTitle मध्ये सध्या कोणतेही कार्यक्रम उपलब्ध नाहीत.',
+                Statics.getLabel('noEventsInTab').replaceAll('{tab}', '$tabTitle'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
                 icon: const Icon(Icons.tune, size: 16),
-                label: const Text('फिल्टर बदला'),
+                label: Text(Statics.getLabel('changeFilterBtn')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF9C2AA0),
                   side: const BorderSide(color: Color(0xFF9C2AA0)),

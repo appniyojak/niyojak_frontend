@@ -421,7 +421,7 @@ class _ShakhaPustika extends State<ShakhaPustika> with TickerProviderStateMixin 
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            Statics.getLabel('SearchToSeeResults') ?? 'Search to see results',
+            Statics.getLabel('SearchToSeeResults'),
             style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
             textAlign: TextAlign.center,
           ),

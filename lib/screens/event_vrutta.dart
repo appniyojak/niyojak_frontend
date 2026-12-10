@@ -231,7 +231,7 @@ class _EventVruttaState extends State<EventVrutta> {
       }
     } catch (e) {
       log("Error picking file: $e");
-      Statics.showToast("Could not pick file");
+      Statics.showToast(Statics.getLabel('couldNotPickFileMsg'));
     }
   }
 
@@ -824,7 +824,7 @@ class _EventVruttaState extends State<EventVrutta> {
         ),
         IconButton(
           icon: Icon(Icons.visibility_rounded, size: 18, color: _saffron),
-          tooltip: 'View Members',
+          tooltip: Statics.getLabel('ViewMembers'),
           padding: EdgeInsets.zero,
           style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
           constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
@@ -1299,7 +1299,7 @@ class _EventVruttaState extends State<EventVrutta> {
                             onTap: () async {
                               await Clipboard.setData(ClipboardData(text: initialPlainText));
                               if (context.mounted) {
-                                Statics.showToast('Text copied to clipboard');
+                                Statics.showToast(Statics.getLabel('textCopiedToClipboard'));
                               }
                             },
                             child: Padding(
@@ -1707,7 +1707,7 @@ class _EventVruttaState extends State<EventVrutta> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: "Refresh",
+            tooltip: Statics.getLabel('refresh'),
             onPressed: _getVruttaList,
           ),
         ],
@@ -1796,7 +1796,7 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
   void _sendSms() {
     final mobiles = _selectedMobiles;
     if (mobiles.isEmpty) {
-      Statics.showToast("Please select atleast one Member");
+      Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
       return;
     }
     launchUrl(Uri.parse("sms:${mobiles.join(',')}"));
@@ -1805,7 +1805,7 @@ class _NamesDialogContentState extends State<_NamesDialogContent> {
   void _showSendNotificationDialog() {
     final swIds = _selectedSwayamsevakIDs;
     if (swIds.isEmpty) {
-      Statics.showToast("Please select atleast one Member");
+      Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
       return;
     }
     bool isSending = false;

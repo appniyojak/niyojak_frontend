@@ -284,7 +284,7 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                             DataTable(
                               columnSpacing: 20,
                               headingTextStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black),
-                              columns: _detailscolumns == null ? <DataColumn>[DataColumn(label: Text("No Data Found"))] : _detailscolumns!,
+                              columns: _detailscolumns == null ? <DataColumn>[DataColumn(label: Text(Statics.getLabel('NoDataFound')))] : _detailscolumns!,
                               rows: _detailsrows == null ? <DataRow>[] : _detailsrows!,
                             ),
                           ],
@@ -426,9 +426,9 @@ class SwayamsevakDaayitvaState extends State<SwayamsevakDaayitva> {
                                                   child: Text(bg.levelID == 13
                                                       ? Statics.getLabel("upnagarUpkhanda", returnKey: true)
                                                       : bg.levelName == "Bhaag"
-                                                          ? "Bhaag / Jilha"
+                                                          ? Statics.getLabel('BhaagKaaryakartaaCount')
                                                           : bg.levelName == "Nagar"
-                                                              ? "Nagar / Taluka"
+                                                              ? Statics.getLabel('NagarKaaryakartaaCount')
                                                               : (bg.localizedLevelName.isNotEmpty ? bg.localizedLevelName : bg.levelName!))))
                                               .toList(),
                                           onChanged: (value) {

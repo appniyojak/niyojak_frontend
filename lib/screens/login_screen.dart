@@ -111,7 +111,7 @@ class _LogInScreenState extends State<LogInScreen> {
                     // showOTPCard ? LogInOTPCard(switchCard) :
                     LogInCard(),
                     Text(
-                      'Version - ${Statics.packageInfo['versionNumber']}${Statics.patchSuffix}',
+                      '${Statics.getLabel('versionLabel')} - ${Statics.packageInfo['versionNumber']}${Statics.patchSuffix}',
                       style: TextStyle(fontSize: 22),
                     ),
                   ],

@@ -59,7 +59,7 @@ class _AddAbhiyaanPramukhScreenState extends State<AddAbhiyaanPramukhScreen> {
             context: context,
             builder: (ctnx) => AlertDialog(
               title: Text(Statics.getLabel('AskConfirmation')),
-              content: Text("स्वयंसेवक उपस्थित नाहीत, या अभियानासाठी नवीन अभियान स्वयंसेवक जोडायचा आहे का ?"),
+              content: Text(Statics.getLabel('noSwayamsevakAddNewAbhiyaanPrompt')),
               actions: <Widget>[
                 TextButton(
                   child: Text(Statics.getLabel('ConfirmationNo')),
@@ -188,7 +188,7 @@ class _AddAbhiyaanPramukhScreenState extends State<AddAbhiyaanPramukhScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("अभियान कार्यकर्ता जोडा"),
+        title: Text(Statics.getLabel('addAbhiyaanKaryakarta')),
       ),
       body: ModalProgressHUD(
         inAsyncCall: _isSearching,
@@ -346,7 +346,7 @@ class _AddAbhiyaanPramukhScreenState extends State<AddAbhiyaanPramukhScreen> {
                             context: context,
                             builder: (ctnx) => AlertDialog(
                               title: Text(Statics.getLabel('AskConfirmation')),
-                              content: Text("निवडलेले स्वयंसेवक प्रमुख म्हणून जोडायचे आहे का?"),
+                              content: Text(Statics.getLabel('confirmAddSelectedSwayamsevakAsPramukh')),
                               actions: <Widget>[
                                 TextButton(
                                   child: Text(Statics.getLabel('ConfirmationNo')),

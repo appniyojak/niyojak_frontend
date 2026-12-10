@@ -377,22 +377,22 @@ class _ShaakhaaReportTabScreenState extends State<ShaakhaaReportTabScreen> {
                   percent: pct,
                   subPeriods: [
                     SubPeriod(
-                      e.week1Range.isNotEmpty ? e.week1Range : '${Statics.getLabel("weekOnly")} १',
+                      e.week1Range.isNotEmpty ? e.week1Range : '${Statics.getLabel("weekOnly")} 1',
                       '${e.week1} ${Statics.getLabel("daysonly")}',
                       (double.tryParse(e.week1Percent) ?? 0).toStringAsFixed(2),
                     ),
                     SubPeriod(
-                      e.week2Range.isNotEmpty ? e.week2Range : '${Statics.getLabel("weekOnly")} २',
+                      e.week2Range.isNotEmpty ? e.week2Range : '${Statics.getLabel("weekOnly")} 2',
                       '${e.week2} ${Statics.getLabel("daysonly")}',
                       (double.tryParse(e.week2Percent) ?? 0).toStringAsFixed(2),
                     ),
                     SubPeriod(
-                      e.week3Range.isNotEmpty ? e.week3Range : '${Statics.getLabel("weekOnly")} ३',
+                      e.week3Range.isNotEmpty ? e.week3Range : '${Statics.getLabel("weekOnly")} 3',
                       '${e.week3} ${Statics.getLabel("daysonly")}',
                       (double.tryParse(e.week3Percent) ?? 0).toStringAsFixed(2),
                     ),
                     SubPeriod(
-                      e.week4Range.isNotEmpty ? e.week4Range : '${Statics.getLabel("weekOnly")} ४',
+                      e.week4Range.isNotEmpty ? e.week4Range : '${Statics.getLabel("weekOnly")} 4',
                       '${e.week4} ${Statics.getLabel("daysonly")}',
                       (double.tryParse(e.week4Percent) ?? 0).toStringAsFixed(2),
                     ),
@@ -851,7 +851,7 @@ class _ShaakhaaReportTabScreenState extends State<ShaakhaaReportTabScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // ── Geo hierarchy dropdowns ──────────────────
-                          FilterLabel('१. ${Statics.getLabel("selectStar")}'),
+                          FilterLabel('1. ${Statics.getLabel("selectStar")}'),
 
                           GeoDropdownWidget(
                             level: GeoLevel.Mahaanagar,
@@ -946,7 +946,7 @@ class _ShaakhaaReportTabScreenState extends State<ShaakhaaReportTabScreen> {
                                   spacing: 2,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    FilterLabel('२. ${Statics.getLabel("duration")}'),
+                                    FilterLabel('2. ${Statics.getLabel("duration")}'),
                                     AppDropdown<DurationTypes>(
                                       value: _kalavadha,
                                       items: DurationTypes.values.where((e) => e != DurationTypes.today && e != DurationTypes.yesterday).toList(),
@@ -972,7 +972,7 @@ class _ShaakhaaReportTabScreenState extends State<ShaakhaaReportTabScreen> {
                                     spacing: 2,
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      FilterLabel('३. ${Statics.getLabel("Vayogat")}'),
+                                      FilterLabel('3. ${Statics.getLabel("Vayogat")}'),
                                       AppDropdown<StaticMasterBAL>(
                                         value: _selectedVayogat,
                                         items: _vayogatOptions,
@@ -997,7 +997,7 @@ class _ShaakhaaReportTabScreenState extends State<ShaakhaaReportTabScreen> {
 
                           // Vayogat dropdown — populated from DB with Total prepended
                           if (_kalavadha == DurationTypes.daily) ...[
-                            FilterLabel('४. ${Statics.getLabel("selectDate")}'),
+                            FilterLabel('4. ${Statics.getLabel("selectDate")}'),
                             AppDropdown(
                               child: TextFormField(
                                 controller: dateController,
@@ -1764,7 +1764,7 @@ class _AllLevelChartSectionState extends State<AllLevelChartSection> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  'अन्य सभी $total कार्यक्रम देखें',
+                  Statics.getLabel('viewAllOtherPrograms').replaceAll('{count}', '$total'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 14,
@@ -2222,14 +2222,14 @@ class _Top10ShaakhaaSectionState extends State<_Top10ShaakhaaSection> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
             child: Row(
-              children: const [
-                Icon(Icons.emoji_events_rounded, color: Color(0xFFFF6B00), size: 20),
-                SizedBox(width: 6),
-                Icon(Icons.star_rounded, color: Color(0xFFFFBF00), size: 16),
-                SizedBox(width: 6),
+              children: [
+                const Icon(Icons.emoji_events_rounded, color: Color(0xFFFF6B00), size: 20),
+                const SizedBox(width: 6),
+                const Icon(Icons.star_rounded, color: Color(0xFFFFBF00), size: 16),
+                const SizedBox(width: 6),
                 Text(
-                  'शीर्ष 10 उत्कृष्ट शाखा',
-                  style: TextStyle(
+                  Statics.getLabel('top10BestShaakhaa'),
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF1C1C1E),
@@ -2244,9 +2244,9 @@ class _Top10ShaakhaaSectionState extends State<_Top10ShaakhaaSection> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Expanded(child: _buildTab('शाखा', _Top10Tab.shaakhaa)),
+                Expanded(child: _buildTab(Statics.getLabel('Shaakhaa'), _Top10Tab.shaakhaa)),
                 const SizedBox(width: 8),
-                Expanded(child: _buildTab('साप्ताहिक मिलन', _Top10Tab.saptahikMilan)),
+                Expanded(child: _buildTab(Statics.getLabel('SaptahikMilan'), _Top10Tab.saptahikMilan)),
               ],
             ),
           ),
@@ -2258,11 +2258,11 @@ class _Top10ShaakhaaSectionState extends State<_Top10ShaakhaaSection> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                _buildChip('उपस्थिति', RankTab.upasthiti),
+                _buildChip(Statics.getLabel('attendanceTabLabel'), RankTab.upasthiti),
                 const SizedBox(width: 8),
-                _buildChip('नवीन भरती', RankTab.naveenBharti),
+                _buildChip(Statics.getLabel('newAdmission'), RankTab.naveenBharti),
                 const SizedBox(width: 8),
-                _buildChip('कार्यक्रम', RankTab.kaaryakram),
+                _buildChip(Statics.getLabel('karyakramWiseSeq'), RankTab.kaaryakram),
               ],
             ),
           ),
@@ -2276,9 +2276,9 @@ class _Top10ShaakhaaSectionState extends State<_Top10ShaakhaaSection> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'रैंकिंग के लिए विशिष्ट कार्यक्रम चुनें:',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93)),
+                  Text(
+                    Statics.getLabel('selectProgramForRanking'),
+                    style: const TextStyle(fontSize: 11, color: Color(0xFF8E8E93)),
                   ),
                   const SizedBox(height: 6),
                   Container(
@@ -2333,12 +2333,12 @@ class _Top10ShaakhaaSectionState extends State<_Top10ShaakhaaSection> {
               ),
             )
           else if (top10.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
               child: Center(
                 child: Text(
-                  'कोई डेटा उपलब्ध नहीं',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF8E8E93)),
+                  Statics.getLabel('NoDataFound'),
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF8E8E93)),
                 ),
               ),
             )
@@ -2450,7 +2450,7 @@ class _RankRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  item.trailname.isNotEmpty ? item.trailname : 'कुल आधार',
+                  item.trailname.isNotEmpty ? item.trailname : Statics.getLabel('totalBasis'),
                   style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
                 ),
               ],

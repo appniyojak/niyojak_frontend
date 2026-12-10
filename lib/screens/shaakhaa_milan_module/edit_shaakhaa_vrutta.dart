@@ -347,7 +347,7 @@ class _EditShaakhaaVruttaState extends State<EditShaakhaaVrutta> {
     if (date != null) {
       var _formattedDate = DateTime.parse(DateFormat('yyyy-MM-dd').format(date));
       if (_formattedDate.isAfter(_todaysDate)) {
-        Statics.showToast("Vrutta Date cannot be a Future Date.");
+        Statics.showToast(Statics.getLabel('vruttaDateFutureErrorMsg'));
         return;
       }
     }

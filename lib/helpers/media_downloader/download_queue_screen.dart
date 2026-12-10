@@ -230,7 +230,12 @@ class _OverallProgressHeader extends StatelessWidget {
       color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.4),
       child: Row(
         children: [
-          Text('Downloading ${items.length} file${items.length == 1 ? '' : 's'}', style: Theme.of(context).textTheme.bodyMedium),
+          Text(
+            items.length == 1
+                ? Statics.getLabel('downloadingSingleFile')
+                : Statics.getLabel('downloadingMultipleFiles').replaceAll('{count}', '${items.length}'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: TweenAnimationBuilder<double>(
@@ -273,16 +278,16 @@ class _DownloadTile extends StatelessWidget {
                   : const _PulsingIcon(icon: Icons.schedule, color: Colors.grey),
       title: Text(displayTitle),
       subtitle: justCompleted
-          ? const Text('Downloaded', style: TextStyle(color: Colors.green))
+          ? Text(Statics.getLabel('downloadedLabel'), style: TextStyle(color: Colors.green))
           : status == 'failed'
-              ? Text(errorMessage ?? 'Failed', style: const TextStyle(color: Colors.red))
+              ? Text(errorMessage ?? Statics.getLabel('failedLabel'), style: const TextStyle(color: Colors.red))
               : status == 'downloading'
                   ? _SmoothProgressBar(progress: progress)
                   : const _WaitingLabel(),
       trailing: status == 'failed' // || status == 'pending'
           ? IconButton(
               icon: const Icon(Icons.refresh, color: Colors.orange),
-              tooltip: 'Retry',
+              tooltip: Statics.getLabel('retryLabel'),
               onPressed: () => MediaDownloadService.instance.retryNow(row['taskId'] as String),
             )
           : status == 'downloading'
@@ -342,10 +347,10 @@ class _WaitingLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: const [
-        _PulsingDot(),
-        SizedBox(width: 6),
-        Text('Waiting to start', style: TextStyle(color: Colors.grey)),
+      children: [
+        const _PulsingDot(),
+        const SizedBox(width: 6),
+        Text(Statics.getLabel('waitingToStartLabel'), style: const TextStyle(color: Colors.grey)),
       ],
     );
   }
@@ -422,7 +427,7 @@ class DownloadBadge extends StatelessWidget {
         final failed = counts['failed'] ?? 0;
 
         return IconButton(
-          tooltip: 'Downloads',
+          tooltip: Statics.getLabel('downloads'),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const DownloadsScreen()),
           ),

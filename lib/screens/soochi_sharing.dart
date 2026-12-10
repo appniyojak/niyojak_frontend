@@ -185,13 +185,13 @@ class _SoochiSharingState extends State<SoochiSharing> {
     _syncEmailAndMobile();
     if (choice.menuType == "SendMail") {
       if (strEmail.isEmpty) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       UrlLauncher.launchUrl(Uri.parse("mailto:" + strEmail.join(',')));
     } else if (choice.menuType == "SendSMS") {
       if (strMobile.isEmpty) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       UrlLauncher.launchUrl(Uri.parse("sms:" + strMobile.join(',')));
@@ -730,7 +730,7 @@ class _SoochiSharingState extends State<SoochiSharing> {
                       if (dataSnapshot.hasError) {
                         return Center(
                             child: Text(
-                          'Server Error, Please Try Again Later',
+                          Statics.getLabel('serverErrorTryAgain'),
                           style: TextStyle(color: Colors.red),
                         ));
                       }

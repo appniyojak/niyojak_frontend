@@ -204,7 +204,7 @@ class _SearchSoochiScreenState extends State<SearchSoochiScreen> {
                   if (dataSnapshot.hasError) {
                     return Center(
                         child: Text(
-                      'Server Error, Please Try Again Later',
+                      Statics.getLabel('serverErrorTryAgain'),
                       style: TextStyle(color: Colors.red),
                     ));
                   }

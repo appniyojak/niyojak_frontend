@@ -975,7 +975,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
           iconEnabledColor: iconColor ?? Colors.white,
           // Customizable icon color
           hint: Text(
-            value != null && viewName == true ? value.value ?? "No Value" : hintText,
+            value != null && viewName == true ? value.value ?? Statics.getLabel('noValueLabel') : hintText,
             style: TextStyle(color: textColor ?? Colors.white),
           ),
           value: value,
@@ -985,7 +985,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
               DropdownMenuItem<T>(
                 value: item,
                 child: Text(
-                  item.value ?? "No Value",
+                  item.value ?? Statics.getLabel('noValueLabel'),
                   style: TextStyle(color: textColor ?? Colors.black), // Dropdown items color
                 ),
               ))
@@ -1691,7 +1691,13 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                                     },
                                     cells: [
                                       DataCell(Text(data.selectedDropdownValueName ?? '')),
-                                      DataCell(Text(data.prakarName ?? '')),
+                                      DataCell(Text(
+                                        data.isShaakhaa == 1
+                                            ? Statics.getLabel('Shaakhaa')
+                                            : data.isShaakhaa == 0
+                                                ? Statics.getLabel('SaptahikMilan')
+                                                : (data.prakarName ?? ''),
+                                      )),
                                       DataCell(Text(
                                         data.isShaakhaa == 1
                                             ? data.shaakhaa ?? ''
@@ -1746,7 +1752,13 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                                               SizedBox(height: 12),
                                               _buildInfoRow("${Statics.getLabel('Vayogat')}", selectedData.selectedDropdownValueName),
                                               SizedBox(height: 12),
-                                              _buildInfoRow("${Statics.getLabel('shaakhaPrakar')}", selectedData.prakarName),
+                                              _buildInfoRow(
+                                                  "${Statics.getLabel('shaakhaPrakar')}",
+                                                  selectedData.isShaakhaa == 1
+                                                      ? Statics.getLabel('Shaakhaa')
+                                                      : selectedData.isShaakhaa == 0
+                                                          ? Statics.getLabel('SaptahikMilan')
+                                                          : selectedData.prakarName),
                                               SizedBox(height: 12),
                                               _buildInfoRow(
                                                   "${Statics.getLabel('SankalpCompletionYear')}",
@@ -5462,7 +5474,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                     ),
                     child: Center(
                       child: Text(
-                        "प्राथमिक माहिती संग्रह",
+                        Statics.getLabel('primaryInfoCollection'),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -5870,7 +5882,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
   //             .map((item) => DropdownMenuItem<T>(
   //                   value: item,
   //                   child: Text(
-  //                     item.value ?? "No Value",
+  //                     item.value ?? Statics.getLabel('noValueLabel'),
   //                     style: TextStyle(color: textColor ?? Colors.black),
   //                   ),
   //                 ))

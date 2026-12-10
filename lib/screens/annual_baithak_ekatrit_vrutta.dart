@@ -555,7 +555,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                 },
                                 icon: Icon(_expandAll ? Icons.unfold_less : Icons.unfold_more, size: 18, color: Colors.purple),
                                 label: Text(
-                                  _expandAll ? 'सर्व बंद करा' : 'सर्व उघडा',
+                                  _expandAll ? Statics.getLabel('CollapseAll') : Statics.getLabel('ExpandAll'),
                                   style: TextStyle(color: Colors.purple, fontWeight: FontWeight.w600),
                                 ),
                               ),
@@ -776,7 +776,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                   fontsize: 18,
                                   view: true,
                                   btnAction: () {
-                                    redirctToList("mandal", _baithakType.toString(), context.read<GeoHierarchyController>().deepestSelectedGeoUnitId, "मंडळ");
+                                    redirctToList("mandal", _baithakType.toString(), context.read<GeoHierarchyController>().deepestSelectedGeoUnitId, Statics.getLabel('Mandal'));
                                   }),
                               NewFourColumnRow(
                                 txtString: Statics.getLabel('MandalSankhya'),
@@ -1470,7 +1470,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                     "${Statics.getLabel('Vayogat')}",
                                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                   ),
-                                  Text('सध्या स्थिती', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                  Text(Statics.getLabel('currentStatusCol'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                   Text(Statics.getLabel('TotalSankalpitShaakhaa'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                   // Container(height: 40,child: Text(Statics.getLabel('TotalSankalpitSanghMandali'),textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                 ],
@@ -1593,7 +1593,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                 height: 5,
                               ),
                               SingleColumnRow(
-                                  txtString: 'शिशु', value: _ekatritVrutta['ShishuAverageShaakhaa'].toString() == "null" ? "0" : _ekatritVrutta['ShishuAverageShaakhaa'].toString(), fontsize: 15),
+                                  txtString: Statics.getLabel('Shishu'), value: _ekatritVrutta['ShishuAverageShaakhaa'].toString() == "null" ? "0" : _ekatritVrutta['ShishuAverageShaakhaa'].toString(), fontsize: 15),
                               SizedBox(
                                 height: 5,
                               ),
@@ -1632,7 +1632,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                         "${Statics.getLabel('Vayogat')}",
                                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                       )),
-                                  Container(height: 40, child: Text('सध्या स्थिती', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+                                  Container(height: 40, child: Text(Statics.getLabel('currentStatusCol'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                   Container(height: 40, child: Text(Statics.getLabel('sankalp'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                 ],
                               ),
@@ -1745,7 +1745,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                         "${Statics.getLabel('Vayogat')}",
                                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                       )),
-                                  Container(height: 40, child: Text('सध्या स्थिती', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+                                  Container(height: 40, child: Text(Statics.getLabel('currentStatusCol'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                   Container(height: 40, child: Text(Statics.getLabel('sankalp'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                 ],
                               ),
@@ -1842,7 +1842,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                   "${Statics.getLabel('Vayogat')}",
                                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                 ),
-                                Text('सध्या स्थिती', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                Text(Statics.getLabel('currentStatusCol'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                 // Container(height: 40,child: Text(Statics.getLabel('sankalp'),textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                 Text(Statics.getLabel('TotalSankalpitSaaptaahikMilan'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                               ]),
@@ -1937,7 +1937,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                               SingleColumnRow(txtString: Statics.getLabel('averageMahavidyaalayeen'), value: _ekatritVrutta['TarunVidyaarthiAverageNagariyaSaaptaahik'].toString(), fontsize: 15),
                               SingleColumnRow(txtString: Statics.getLabel('averageTarunVyavasaayee'), value: _ekatritVrutta['TarunVyavasaayeeAverageNagariyaSaaptaahik'].toString(), fontsize: 15),
                               SingleColumnRow(txtString: Statics.getLabel('averageProudh'), value: _ekatritVrutta['ProudhAverageNagariyaSaaptaahik'].toString(), fontsize: 15),
-                              SingleColumnRow(txtString: 'शिशु', value: _ekatritVrutta['ShishuAverageNagariyaSaaptaahik'].toString(), fontsize: 15),
+                              SingleColumnRow(txtString: Statics.getLabel('Shishu'), value: _ekatritVrutta['ShishuAverageNagariyaSaaptaahik'].toString(), fontsize: 15),
                               SingleColumnRow(txtString: "${Statics.getLabel('Total')}", value: _ekatritVrutta['TotalAverageNagariyaSaaptaahik'].toString(), fontsize: 15),
                             ],
                           ),
@@ -1970,7 +1970,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                   value: _ekatritVrutta['ProudhAverageGraaminSaaptaahik'].toString() == "null" ? "0" : _ekatritVrutta['ProudhAverageGraaminSaaptaahik'].toString(),
                                   fontsize: 15),
                               SingleColumnRow(
-                                  txtString: 'शिशु',
+                                  txtString: Statics.getLabel('Shishu'),
                                   value: _ekatritVrutta['ShishuAverageGraaminSaaptaahik'].toString() == "null" ? "0" : _ekatritVrutta['ShishuAverageGraaminSaaptaahik'].toString(),
                                   fontsize: 15),
                               SingleColumnRow(
@@ -2006,7 +2006,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                     "${Statics.getLabel('Vayogat')}",
                                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                   ),
-                                  Text('सध्या स्थिती', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                  Text(Statics.getLabel('currentStatusCol'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                   // Container(height: 40,child: Text(Statics.getLabel('sankalp'),textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                   Text(Statics.getLabel('TotalSankalpitMasikMilan'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                 ],
@@ -2091,7 +2091,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                     "${Statics.getLabel('Vayogat')}",
                                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                   ),
-                                  Text('सध्या स्थिती', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                  Text(Statics.getLabel('currentStatusCol'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                   // Container(height: 40,child: Text(Statics.getLabel('sankalp'),textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                   Text(Statics.getLabel('TotalSankalpitSanghMandali'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                                 ],
@@ -2168,7 +2168,7 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                                         "${Statics.getLabel('Vayogat')}",
                                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                                       )),
-                                  Container(height: 40, child: Text('सध्या स्थिती', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+                                  Container(height: 40, child: Text(Statics.getLabel('currentStatusCol'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                   Container(height: 40, child: Text(Statics.getLabel('sankalp'), textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
                                 ],
                               ),
@@ -2455,7 +2455,8 @@ class _AnnualBaithakEkatritVruttaState extends State<AnnualBaithakEkatritVrutta>
                               SingleColumnRow(txtString: Statics.getLabel('sewaVastiIdentifiedShaakhaaCount'), value: _ekatritVrutta['SewaVastiIdentifiedShaakhaaCount'].toString(), fontsize: 15),
                               SingleColumnRow(txtString: Statics.getLabel('sevaPramukhIdentifiedShaakhaaCount'), value: _ekatritVrutta['SewaPramukhIdentifiedShaakhaaCount'].toString(), fontsize: 15),
                               SingleColumnRow(
-                                  txtString: Statics.getLabel('SewaUpakramCount') + " ${(_baithakType == Statics.abPratinidhiSabhaa ? '(२३ ऑक्टोबर-१८ फेब्रुवारी)' : '(१९ फेब्रुवारी - २२ जून)')}",
+                                  txtString: Statics.getLabel('SewaUpakramCount') +
+                                      " ${(_baithakType == Statics.abPratinidhiSabhaa ? Statics.getLabel('sewaUpakramOctFebRange') : Statics.getLabel('sewaUpakramFebJunRange'))}",
                                   value: _ekatritVrutta['SewaUpakramCount'].toString() == "null" ? "0" : _ekatritVrutta['SewaUpakramCount'].toString(),
                                   fontsize: 15),
                             ],

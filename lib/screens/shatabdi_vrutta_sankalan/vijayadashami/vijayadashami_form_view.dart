@@ -974,7 +974,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                                     )),
                                     Padding(
                                       padding: const EdgeInsets.all(8),
-                                      child: Text(item.name ?? "Unknown"),
+                                      child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                     ),
                                   ],
                                 );
@@ -1058,7 +1058,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                                     )),
                                     Padding(
                                       padding: const EdgeInsets.all(8),
-                                      child: Text(item.name ?? "Unknown"),
+                                      child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                     ),
                                   ],
                                 );
@@ -1168,7 +1168,6 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
     ) onSubmit,
   }) async {
     print("showVisheshAtithiSelectionPopup onTap >>>>>>>>>>>>>>> $sajjanshaktiIds");
-    print("showVisheshAtithiSelectionPopup onTap >>>>>>>>>>>>>>> $anyaprabhaviIds");
     _linkedNagarValuePopup = "";
 
     List<Vastisarsajjanshakti> filteredSajjanshakti = vastisarsajjanshaktiList.where((e) {
@@ -1409,7 +1408,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                                         )),
                                         Padding(
                                           padding: const EdgeInsets.all(8),
-                                          child: Text(item.name ?? "Unknown"),
+                                          child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                         ),
                                       ],
                                     );
@@ -1486,7 +1485,7 @@ class _VijayadashamiFormViewState extends State<VijayadashamiFormView> {
                                         )),
                                         Padding(
                                           padding: const EdgeInsets.all(8),
-                                          child: Text(item.name ?? "Unknown"),
+                                          child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                         ),
                                       ],
                                     );

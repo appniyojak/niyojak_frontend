@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../helpers/static_data.dart' as Statics;
+
 class HomeScreenCard extends StatefulWidget {
   final IconData leadingIcon;
   final String cardTitle;
@@ -36,7 +38,7 @@ class _HomeScreenCardState extends State<HomeScreenCard> {
               width: double.infinity,
               height: 100,
               padding: EdgeInsets.symmetric(horizontal: 15, vertical: 4),
-              child: Text('List of ${widget.cardTitle}'),
+              child: Text(Statics.getLabel('listOfTitle').replaceAll('{title}', widget.cardTitle)),
             ),
         ],
       ),

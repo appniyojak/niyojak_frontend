@@ -94,7 +94,7 @@ class _ViewPustikaScreenState extends State<ViewPustikaScreen> {
               elevation: 1,
               centerTitle: true,
               title: Text(
-                '${Statics.getLabel('ShakhaPustika')} माहिती',
+                '${Statics.getLabel('ShakhaPustika')} ${Statics.getLabel('Information')}',
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               ),
             )
@@ -508,7 +508,7 @@ class _ViewPustikaScreenState extends State<ViewPustikaScreen> {
 
                   // Optional: Show a little popup message to confirm it copied
                   if (context.mounted) {
-                    Statics.showToast('Text copied to clipboard');
+                    Statics.showToast(Statics.getLabel('textCopiedToClipboard'));
                   }
                 },
                 child: Row(

@@ -225,10 +225,10 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
   bool _isSearching = false;
   int _selectedDataStatus = 0; // 0 = all, 1 = proper, 2 = improper
 
-  static const List<({int value, String key, String fallback, Color activeColor})> _dataFilterOptions = [
-    (value: 0, key: 'all', fallback: 'सर्व', activeColor: Color(0xFF9C2AA0)),
-    (value: 1, key: 'proper', fallback: 'माहिती पूर्ण', activeColor: Color(0xFF1E8E3E)),
-    (value: 2, key: 'improper', fallback: 'माहिती अपूर्ण', activeColor: Color(0xFFC62828)),
+  static const List<({int value, String key, Color activeColor})> _dataFilterOptions = [
+    (value: 0, key: 'all', activeColor: Color(0xFF9C2AA0)),
+    (value: 1, key: 'proper', activeColor: Color(0xFF1E8E3E)),
+    (value: 2, key: 'improper', activeColor: Color(0xFFC62828)),
   ];
 
   SearchSajjanAnyaRespModel? response;
@@ -342,8 +342,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
         mainAxisSize: MainAxisSize.min,
         children: _dataFilterOptions.map((opt) {
           final isSelected = _selectedDataStatus == opt.value;
-          final label = Statics.getLabel(opt.key, returnKey: true);
-          final displayLabel = (label.isEmpty || label == opt.key || label == '--') ? opt.fallback : label;
+          final displayLabel = Statics.getLabel(opt.key);
 
           return Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -583,7 +582,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             foregroundColor: Colors.white,
             icon: const Icon(Icons.edit_location_alt_rounded),
             label: Text(
-              Statics.getLabel('ChangeGeo', returnKey: true) == '--' ? 'Change Geo' : Statics.getLabel('ChangeGeo'),
+              Statics.getLabel('ChangeGeo'),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),
@@ -1030,7 +1029,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               isDense: true,
-              hintText: Statics.getLabel('SearchByNameOrMobile', returnKey: true) == '--' ? 'नाव किंवा मोबाईल नंबर शोधा' : Statics.getLabel('SearchByNameOrMobile'),
+              hintText: Statics.getLabel('SearchByNameOrMobile'),
               hintStyle: TextStyle(fontSize: 13.5, color: Colors.grey.shade500),
               prefixIcon: Icon(Icons.search_rounded, size: 20, color: Theme.of(context).primaryColor),
               suffixIcon: _searchController.text.isNotEmpty
@@ -1159,7 +1158,7 @@ class _SearchSajjanAnyaMainTabState extends State<SearchSajjanAnyaMainTab> with 
                         onPressed: _onChangeGeoPressed,
                         icon: const Icon(Icons.edit_location_alt_rounded, size: 16),
                         label: Text(
-                          Statics.getLabel('ChangeGeo', returnKey: true) == '--' ? 'Change Geo' : Statics.getLabel('ChangeGeo'),
+                          Statics.getLabel('ChangeGeo'),
                           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -1713,7 +1712,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
     final anyaPkids = widget.selectedItems.where((e) => !e.isSajjan && e.pkid != null).map((e) => e.pkid!).toList();
 
     if (sajjanPkids.isEmpty && anyaPkids.isEmpty) {
-      Statics.showToast("No valid members selected");
+      Statics.showToast(Statics.getLabel('noValidMembersSelectedMsg'));
       return;
     }
 
@@ -1832,7 +1831,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                                     ),
                                   ),
                                   Text(
-                                    _isSummaryExpanded ? 'संक्षिप्त करा' : 'तपशील पहा',
+                                    _isSummaryExpanded ? Statics.getLabel('showLess') : Statics.getLabel('viewDetails'),
                                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: primary),
                                   ),
                                   const SizedBox(width: 4),
@@ -2029,9 +2028,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                                         const SizedBox(width: 6),
                                         Expanded(
                                           child: Text(
-                                            Statics.getLabel('SelectVastiOrGraamValidation', returnKey: true) == '--'
-                                                ? 'वस्ती किंवा ग्राम निवडणे आवश्यक आहे'
-                                                : Statics.getLabel('SelectVastiOrGraamValidation'),
+                                            Statics.getLabel('SelectVastiOrGraamValidation'),
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
@@ -2056,7 +2053,7 @@ class _ChangeGeoDialogState extends State<_ChangeGeoDialog> {
                                         const SizedBox(width: 6),
                                         Expanded(
                                           child: Text(
-                                            'निवडलेले स्थान: ${selectedTargetName ?? "-"}',
+                                            '${Statics.getLabel("SelectedLocation")}: ${selectedTargetName ?? "-"}',
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,

@@ -832,7 +832,7 @@ class _CreateNotificationViewState extends State<CreateNotificationView> {
                     textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
                     onPressed: () async {
                       if (customMessageController.text == "") {
-                        Statics.showToast("कस्टम मेसेज एंटर करा");
+                        Statics.showToast(Statics.getLabel('enterCustomMessage'));
                         return null;
                       } else {
                         onSubmit(customMessageController.text, type, _selectedDayitvaItems, _selectedPreritSanstha);

@@ -56,19 +56,19 @@ class AllLevelProgrammeBarsSection extends StatelessWidget {
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
-                  'कार्यक्रमों के अनुसार स्थिति (%)',
-                  style: TextStyle(
+                  Statics.getLabel('programWiseStatusPercent'),
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF1C1C1E),
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  'पूर्ण भरने वाली शाखाओं के आधार पर प्रतिशत',
-                  style: TextStyle(
+                  Statics.getLabel('percentageBasedOnFullShaakhaas'),
+                  style: const TextStyle(
                     fontSize: 11,
                     color: Color(0xFF8E8E93),
                   ),

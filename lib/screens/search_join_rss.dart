@@ -496,7 +496,7 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                                 height: Statics.getDeviceSize(context).height * 0.30,
                                 width: Statics.getDeviceSize(context).width,
                                 alignment: Alignment.center,
-                                child: Text('No Data Found'),
+                                child: Text(Statics.getLabel('NoDataFound')),
                               )
                             else
                               Container(
@@ -925,7 +925,7 @@ class _SearchJoinRssState extends State<SearchJoinRss> {
                         if (dataSnapshot.hasError) {
                           return Center(
                               child: Text(
-                            'Server Error, Please Try Again Later',
+                            Statics.getLabel('serverErrorTryAgain'),
                             style: TextStyle(color: Colors.red),
                           ));
                         }

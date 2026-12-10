@@ -1424,7 +1424,13 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                           },
                                           cells: [
                                             DataCell(Text(data.selectedDropdownValueName ?? '')),
-                                            DataCell(Text(data.prakarName ?? '')),
+                                            DataCell(Text(
+                                              data.isShaakhaa == 1
+                                                  ? Statics.getLabel('Shaakhaa')
+                                                  : data.isShaakhaa == 0
+                                                      ? Statics.getLabel('SaptahikMilan')
+                                                      : (data.prakarName ?? ''),
+                                            )),
                                             DataCell(Text(
                                               data.isShaakhaa == 1
                                                   ? data.shaakhaa ?? ''
@@ -1479,7 +1485,13 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                               SizedBox(height: 12),
                                               _buildInfoRow("${Statics.getLabel('Vayogat')}", selectedData.selectedDropdownValueName),
                                               SizedBox(height: 12),
-                                              _buildInfoRow("${Statics.getLabel('shaakhaPrakar')}", selectedData.prakarName),
+                                              _buildInfoRow(
+                                                  "${Statics.getLabel('shaakhaPrakar')}",
+                                                  selectedData.isShaakhaa == 1
+                                                      ? Statics.getLabel('Shaakhaa')
+                                                      : selectedData.isShaakhaa == 0
+                                                          ? Statics.getLabel('SaptahikMilan')
+                                                          : selectedData.prakarName),
                                               SizedBox(height: 12),
                                               _buildInfoRow(
                                                   "${Statics.getLabel('SankalpCompletionYear')}",
@@ -5211,7 +5223,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
         child: DropdownButton<T>(
           iconEnabledColor: iconColor ?? Colors.black,
           hint: Text(
-            value != null && viewName == true ? value.value ?? "No Value" : hintText,
+            value != null && viewName == true ? value.value ?? Statics.getLabel('noValueLabel') : hintText,
             style: TextStyle(color: textColor ?? Colors.black),
           ),
           value: value,
@@ -5220,7 +5232,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
               .map((item) => DropdownMenuItem<T>(
                     value: item,
                     child: Text(
-                      item.value ?? "No Value",
+                      item.value ?? Statics.getLabel('noValueLabel'),
                       style: TextStyle(color: textColor ?? Colors.black),
                     ),
                   ))
@@ -6328,7 +6340,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                           name: "${Statics.getLabel('avgPersent')}",
                           keyboardType: TextInputType.number,
                           height: 50,
-                          hintTextString: "उदा. ० ते १००",
+                          hintTextString: Statics.getLabel('example0to100'),
                           maxInput: 3),
                       SizedBox(height: 10),
                       Align(

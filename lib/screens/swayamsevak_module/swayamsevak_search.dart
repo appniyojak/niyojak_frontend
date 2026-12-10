@@ -1624,12 +1624,12 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   ];
 
   Map<String, String> _sanghashikshanItems = {
-    'संघ शिक्षण न झालेले': 'None',
-    'प्रारंभिक': 'prarambhik',
-    'प्राथमिक': 'Praathamik',
-    'प्रथम वर्ष / संघ शिक्षा वर्ग': 'Pratham',
-    'द्वितीय वर्ष / कार्यकर्ता विकास वर्ग प्रथम': 'Dwitiya',
-    'तृतीय वर्ष / कार्यकर्ता विकास वर्ग द्वितीय': 'Trutiya',
+    'sanghShikshanNone': 'None',
+    'Prarambhik': 'prarambhik',
+    'Praathamik': 'Praathamik',
+    'prathamVarshaShikshaVarga': 'Pratham',
+    'dwitiyaVarshaKVV1': 'Dwitiya',
+    'trutiyaVarshaKVV2': 'Trutiya',
   };
 
   String _sortingOnValue = "name";
@@ -2101,7 +2101,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
     FocusManager.instance.primaryFocus?.unfocus();
     // NEW: nothing selected -> stop here
     if (_selectedSwayamsevaks.isEmpty) {
-      Statics.showToast("Please select Swayamsevak first");
+      Statics.showToast(Statics.getLabel('selectSwayamsevakFirstMsg'));
       return;
     }
     setState(() {
@@ -2608,13 +2608,13 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
   void onMenuSelected(MenuChoices choice) async {
     if (choice.menuType == "SendMail") {
       if (strEmail.isEmpty) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       UrlLauncher.launch("mailto:" + strEmail.join(','));
     } else if (choice.menuType == "SendSMS") {
       if (strMobile.isEmpty) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       print(strMobile.length);
@@ -2646,7 +2646,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
       Navigator.of(context).pushNamed(EditSwayamsevakBasicInfo.routeName, arguments: Statics.ScreenArguments(0, Statics.getLabel('EditMenu')));
     } else if (choice.menuType == 'AddinSoochi') {
       if (strSwId.isEmpty) {
-        Statics.showToast("Please select atleast one Member");
+        Statics.showToast(Statics.getLabel('selectAtLeastOneMemberMsg'));
         return;
       }
       Navigator.of(context).pushNamed(EditSwayamsevakSoochiInfo.routeName, arguments: Statics.ScreenArgumentsForSoochi(strSwId.join(','), Statics.getLabel('addinSoochi')));
@@ -5258,7 +5258,7 @@ class _SwayamSevakSearchState extends State<SwayamSevakSearch> with SingleTicker
                           items: _sanghashikshanItems.keys.map((String key) {
                             return DropdownMenuItem<String>(
                               value: _sanghashikshanItems[key],
-                              child: Text(key),
+                              child: Text(Statics.getLabel(key)),
                             );
                           }).toList(),
                           onChanged: (value) {

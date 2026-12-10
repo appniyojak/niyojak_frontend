@@ -131,7 +131,7 @@ class SyncManager {
         _showConsolidatedConflictDialog(conflicts);
       } else if (totalSynced > 0) {
         Fluttertoast.showToast(
-          msg: 'Drafts synced successfully ($totalSynced items)',
+          msg: Statics.getLabel('syncedDraftsCountMsg').replaceAll('{count}', totalSynced.toString()),
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
           backgroundColor: const Color(0xFF2E7D32),

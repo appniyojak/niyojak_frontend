@@ -22,7 +22,7 @@ class UpdateVersion extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Update Version",
+          Statics.getLabel('updateVersionTitle'),
           style: TextStyle(fontSize: 24),
         ),
       ),

@@ -71,7 +71,7 @@ class _AddEditVisheshVyaktiScreenState
         child: Scaffold(
           appBar: AppBar(
             title: Text(
-              "विशिष्ट व्यक्ती",
+              Statics.getLabel('VisheshVyakti'),
               style: TextStyle(fontSize: 20),
             ),
             leading: IconButton(
@@ -104,7 +104,7 @@ class _AddEditVisheshVyaktiScreenState
                         textInputAction: TextInputAction.done,
                         decoration: InputDecoration(
                             isDense: true,
-                            labelText: "पूर्ण नाव",
+                            labelText: Statics.getLabel('FullName'),
                             contentPadding: EdgeInsets.only(
                                 left: 12, right: 12, top: 14, bottom: 12),
                             border: OutlineInputBorder(
@@ -176,7 +176,7 @@ class _AddEditVisheshVyaktiScreenState
                           if (value == null || value.isEmpty) {
                             return Statics.getLabel('mandatoryInformation');
                           } else if (value.length != 10) {
-                            return 'कृपया 10 अंकों का मोबाइल नंबर दर्ज करें';
+                            return Statics.getLabel('enter10DigitMobileMsg');
                           }
                           return null;
                         },
@@ -244,7 +244,7 @@ class _AddEditVisheshVyaktiScreenState
                                       child: Padding(
                                         padding:
                                             const EdgeInsets.only(top: 3.0),
-                                        child: Text(value),
+                                        child: Text(Statics.getLocalizedSansthaType(value)),
                                       ),
                                     );
                                   }).toList(),
@@ -258,8 +258,7 @@ class _AddEditVisheshVyaktiScreenState
                                     textInputAction: TextInputAction.done,
                                     controller: anyaSansthaController,
                                     decoration: InputDecoration(
-                                      hintText:
-                                          "संस्था कुठल्या विषयात काम करते",
+                                      hintText: Statics.getLabel('workAreaOfSansthaHint'),
                                     ),
                                     keyboardType: TextInputType.text,
                                     onSaved: (value) {
@@ -393,7 +392,7 @@ class _AddEditVisheshVyaktiScreenState
                                   value: value,
                                   child: Padding(
                                     padding: const EdgeInsets.only(top: 3.0),
-                                    child: Text(value),
+                                    child: Text(Statics.getLocalizedVisheshType(value)),
                                   ),
                                 );
                               }).toList(),
@@ -445,34 +444,28 @@ class _AddEditVisheshVyaktiScreenState
                         print("selectedVisheshValue==> $selectedVisheshValue");
 
                         if (nameController.text.isEmpty) {
-                          print("पूर्ण नाव प्रविष्ट करा");
-                          Statics.showToast("पूर्ण नाव प्रविष्ट करा");
+                          Statics.showToast(Statics.getLabel('enterFullNameMsg'));
                           return null;
                         } else if (mobileController.text.isEmpty) {
-                          print("मोबाइल क्रमांक प्रविष्ट करा");
-                          Statics.showToast("मोबाइल क्रमांक प्रविष्ट करा");
+                          Statics.showToast(Statics.getLabel('mobileNumberValidationMessage'));
                           return null;
                         } else if (selectedSansthaValue == "" ||
                             selectedSansthaValue == "अन्य" &&
                                 anyaSansthaController == "") {
-                          print(" संस्था प्रविष्ट करा");
-                          Statics.showToast(" संस्था प्रविष्ट करा");
+                          Statics.showToast(Statics.getLabel('selectOrEnterOrgTypeMsg'));
                           return null;
                         } else if (selectedSansthaValue.isNotEmpty &&
                             selectedSansthaValue != "" &&
                             sansthaNameController.text.isEmpty) {
-                          print("संस्थेचे नाव प्रविष्ट करा");
-                          Statics.showToast("संस्थेचे नाव प्रविष्ट करा");
+                          Statics.showToast(Statics.getLabel('enterOrgNameMsg'));
                           return null;
                         } else if (selectedSansthaValue.isNotEmpty &&
                             selectedSansthaValue != "" &&
                             sansthaPadhController.text.isEmpty) {
-                          print("संस्थेमध्ये पद प्रविष्ट करा");
-                          Statics.showToast("संस्थेमध्ये पद प्रविष्ट करा");
+                          Statics.showToast(Statics.getLabel('enterOrgPostMsg'));
                           return null;
                         } else if (selectedVisheshValue == "") {
-                          print("विशेष प्रविष्ट करा");
-                          Statics.showToast("विशेष प्रविष्ट करा");
+                          Statics.showToast(Statics.getLabel('selectSpecialInfoMsg'));
                           return null;
                         } else {
                           if (!_formKey.currentState!.validate()) {

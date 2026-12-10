@@ -78,7 +78,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                     child: LogInOTPCard(),
                   ),
                   Text(
-                    'Version - ${Statics.packageInfo['versionNumber']}${Statics.patchSuffix}',
+                    '${Statics.getLabel('versionLabel')} - ${Statics.packageInfo['versionNumber']}${Statics.patchSuffix}',
                     style: TextStyle(fontSize: 24),
                   ),
                 ],
@@ -144,7 +144,7 @@ class _LogInOTPCardState extends State<LogInOTPCard> {
         getOtpModel = GetOtpModel.fromJson(responseBody);
         log("getOtpModel?.status >>>>>>>>>>>>>>>>>>");
         if (getOtpModel?.swayamsevakID?.toString() == "0") {
-          showToast("तुम्ही नवीन वापरकर्ता आहात. कृपया नेहमीच्या लॉगिन प्रक्रियेद्वारे लॉगिन करा.");
+          showToast(Statics.getLabel('newUserLoginNormallyMsg'));
           return;
         } else if (getOtpModel?.status != "1") {
           showToast(getOtpModel?.message ?? "----------");

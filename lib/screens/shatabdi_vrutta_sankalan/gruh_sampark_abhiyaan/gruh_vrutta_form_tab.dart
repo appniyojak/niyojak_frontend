@@ -1277,7 +1277,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "वृत्त भरणे",
+                        Statics.getLabel('vruttaFillTitle'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -1487,7 +1487,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                             )),
                             Padding(
                               padding: const EdgeInsets.all(8),
-                              child: Text(item.fullName ?? "Unknown"),
+                              child: Text(item.fullName ?? Statics.getLabel('unknownLabel')),
                             ),
                           ],
                         );
@@ -1742,7 +1742,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                         //               )),
                         //               Padding(
                         //                 padding: const EdgeInsets.all(8),
-                        //                 child: Text(item.name ?? "Unknown"),
+                        //                 child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                         //               ),
                         //             ],
                         //           );
@@ -1822,7 +1822,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                         //               )),
                         //               Padding(
                         //                 padding: const EdgeInsets.all(8),
-                        //                 child: Text(item.name ?? "Unknown"),
+                        //                 child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                         //               ),
                         //             ],
                         //           );
@@ -3142,7 +3142,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                                                 )),
                                                 Padding(
                                                   padding: const EdgeInsets.all(8),
-                                                  child: Text(item.name ?? "Unknown"),
+                                                  child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                                 ),
                                               ],
                                             );
@@ -3219,7 +3219,7 @@ class _GruhVruttaTabState extends State<GruhVruttaTab> with AutomaticKeepAliveCl
                                                 )),
                                                 Padding(
                                                   padding: const EdgeInsets.all(8),
-                                                  child: Text(item.name ?? "Unknown"),
+                                                  child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                                 ),
                                               ],
                                             );

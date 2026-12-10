@@ -893,7 +893,7 @@ class _AddAbhiyaanKaryakartaScreenState extends State<AddAbhiyaanKaryakartaScree
                                           value: value,
                                           child: Padding(
                                             padding: const EdgeInsets.only(top: 3.0),
-                                            child: Text(value),
+                                            child: Text(Statics.getLocalizedSansthaType(value)),
                                           ),
                                         );
                                       }).toList(),

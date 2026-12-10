@@ -27,7 +27,7 @@ class AbhiyaanSwayamsevak extends StatefulWidget {
 }
 
 class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
-  List<MenuChoices> choices = [MenuChoices("EditMenu", Icons.add, "सहभागी कार्यकर्ता जोडा")];
+  List<MenuChoices> get choices => [MenuChoices("EditMenu", Icons.add, Statics.getLabel('addSahabhagiKaryakarta'))];
   List<AbhiyanSwayamsevakList> abhiyaanSwayamsevakDataList = [];
   String? selectedSwayamAbhiyanValue = "";
   bool? _isSearching = false;
@@ -560,7 +560,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
 
   Future<void> _getCsv() async {
     if (abhiyaanSwayamsevakDataList.isEmpty) {
-      Statics.showToast("No data available");
+      Statics.showToast(Statics.getLabel('NoDataFound'));
       return null;
     }
 
@@ -1050,7 +1050,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
                       value: value,
                       child: Padding(
                         padding: const EdgeInsets.only(top: 3.0),
-                        child: Text(value),
+                        child: Text(Statics.getLocalizedAbhiyaanDaayitva(value)),
                       ),
                     );
                   }).toList(),
@@ -1132,7 +1132,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
           child: Text(
-            "एकुण सहभागी कार्यकर्ते संख्या   :  ${abhiyaanSwayamsevakDataList.length}",
+            "${Statics.getLabel('totalSahabhagiKaryakarteCount')}   :  ${abhiyaanSwayamsevakDataList.length}",
             style: TextStyle(fontSize: 16),
           ),
         ),
@@ -1140,7 +1140,7 @@ class _AbhiyaanSwayamsevakState extends State<AbhiyaanSwayamsevak> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
           child: Text(
-            "सहभागी सज्जन शक्ति संख्या       :  ${abhiyaanSwayamsevakDataList.where((element) => element.swayamsevakID == 0).length}",
+            "${Statics.getLabel('sahabhagiSajjanShaktiCount')}       :  ${abhiyaanSwayamsevakDataList.where((element) => element.swayamsevakID == 0).length}",
             style: TextStyle(fontSize: 16),
           ),
         ),

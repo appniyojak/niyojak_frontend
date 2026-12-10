@@ -88,7 +88,7 @@ class CalenderCard extends StatelessWidget {
         showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text('Select'),
+            title: Text(Statics.getLabel('selectLabel')),
             content: Row(
               children: [
                 Container(
@@ -156,7 +156,7 @@ class CalenderCard extends StatelessWidget {
             ),
             actions: <Widget>[
               MaterialButton(
-                child: Text('Submit'),
+                child: Text(Statics.getLabel('Submit')),
                 onPressed: () async {
                   if (_swValue == "") {
                     return Statics.showToast(Statics.getLabel('MemberValidationMessage'));
@@ -175,7 +175,7 @@ class CalenderCard extends StatelessWidget {
                 },
               ),
               MaterialButton(
-                child: Text('Cancel'),
+                child: Text(Statics.getLabel('Cancel')),
                 onPressed: () {
                   _swValue = null;
                   _swController.text = "";

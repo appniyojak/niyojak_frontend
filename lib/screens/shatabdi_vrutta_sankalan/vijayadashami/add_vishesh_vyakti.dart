@@ -492,6 +492,7 @@ class _AddVishisthaAtithiState extends State<AddVishisthaAtithi> {
                                   selectedTypes.add(1);
                                 }
                               });
+                              log("selectedTypes >>>>>>>>> $selectedTypes");
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -526,6 +527,7 @@ class _AddVishisthaAtithiState extends State<AddVishisthaAtithi> {
                                   selectedTypes.add(0);
                                 }
                               });
+                              log("selectedTypes >>>>>>>>> $selectedTypes");
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1236,7 +1238,7 @@ class _AddVishisthaAtithiState extends State<AddVishisthaAtithi> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        Statics.getLabel("anyaPrabhaviLokInfo"),
+                        Statics.getLabel("anyaPrabhaviLok"),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,

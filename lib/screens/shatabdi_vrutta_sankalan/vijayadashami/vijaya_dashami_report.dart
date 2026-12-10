@@ -743,11 +743,11 @@ class _VijayadashamiFormReportState extends State<VijayadashamiFormReport> {
         );
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Excel file saved and opened: $_path')),
+        SnackBar(content: Text(Statics.getLabel('excelSavedAndOpenedMsg').replaceAll('{path}', _path))),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export file: $e')),
+        SnackBar(content: Text(Statics.getLabel('failedToExportFileMsg').replaceAll('{error}', '$e'))),
       );
     }
     // final converter = xls.ExcelToPdfConverter(wb);

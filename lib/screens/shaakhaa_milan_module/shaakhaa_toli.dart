@@ -73,7 +73,7 @@ class _ShaakhaaToliState extends State<ShaakhaaToli> {
                 height: 10,
               ),
               Text(
-                "ShaakhaaName:" + strShaakhaaName,
+                "${Statics.getLabel('ShaakhaaNameVistar')}: " + strShaakhaaName,
                 style: TextStyle(
                   fontSize: 18,
                 ),
@@ -94,7 +94,7 @@ class _ShaakhaaToliState extends State<ShaakhaaToli> {
                   if (dataSnapshot.hasError) {
                     return Center(
                         child: Text(
-                      'Server Error, Please Try Again Later',
+                      Statics.getLabel('serverErrorTryAgain'),
                       style: TextStyle(color: Colors.red),
                     ));
                   }

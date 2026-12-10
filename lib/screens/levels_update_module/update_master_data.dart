@@ -167,12 +167,12 @@ class _UpdateMasterDataScreenState extends State<UpdateMasterDataScreen> {
                                 textDirection: TextDirection.ltr,
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(),
-                                  hintText: "मराठीत नाव",
-                                  labelText: "मराठीत नाव",
+                                  hintText: Statics.getLabel('nameInMarathiLabel'),
+                                  labelText: Statics.getLabel('nameInMarathiLabel'),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return "कृपया मराठी नाव प्रविष्ट करा";
+                                    return Statics.getLabel('enterNameInMarathiValidation');
                                   }
                                   return null;
                                 },
@@ -184,12 +184,12 @@ class _UpdateMasterDataScreenState extends State<UpdateMasterDataScreen> {
                                 textDirection: TextDirection.ltr,
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(),
-                                  hintText: "हिंदी में नाम",
-                                  labelText: "हिंदी में नाम",
+                                  hintText: Statics.getLabel('nameInHindiLabel'),
+                                  labelText: Statics.getLabel('nameInHindiLabel'),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return "कृपया हिंदी नाम दर्ज करें";
+                                    return Statics.getLabel('enterNameInHindiValidation');
                                   }
                                   return null;
                                 },
@@ -201,12 +201,12 @@ class _UpdateMasterDataScreenState extends State<UpdateMasterDataScreen> {
                                 textDirection: TextDirection.ltr,
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(),
-                                  hintText: "Name in English",
-                                  labelText: "Name in English",
+                                  hintText: Statics.getLabel('nameInEnglishLabel'),
+                                  labelText: Statics.getLabel('nameInEnglishLabel'),
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return "Please enter the name in English";
+                                    return Statics.getLabel('enterNameInEnglishValidation');
                                   }
                                   return null;
                                 },

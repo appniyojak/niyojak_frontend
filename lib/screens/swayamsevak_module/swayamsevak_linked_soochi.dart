@@ -129,7 +129,7 @@ class _SwayamSevakLinkedSooochiState extends State<SwayamSevakLinkedSooochi> {
                           DataTable(
                             columnSpacing: 20,
                             headingTextStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black),
-                            columns: _memberIncolumns == null ? <DataColumn>[DataColumn(label: Text("No Data Found"))] : _memberIncolumns!,
+                            columns: _memberIncolumns == null ? <DataColumn>[DataColumn(label: Text(Statics.getLabel('NoDataFound')))] : _memberIncolumns!,
                             rows: _memberInrows == null ? <DataRow>[] : _memberInrows!,
                           ),
                         ],
@@ -152,7 +152,7 @@ class _SwayamSevakLinkedSooochiState extends State<SwayamSevakLinkedSooochi> {
                           DataTable(
                             columnSpacing: 20,
                             headingTextStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black),
-                            columns: _sharedcolumns == null ? <DataColumn>[DataColumn(label: Text("No Data Found"))] : _sharedcolumns!,
+                            columns: _sharedcolumns == null ? <DataColumn>[DataColumn(label: Text(Statics.getLabel('NoDataFound')))] : _sharedcolumns!,
                             rows: _sharedrows == null ? <DataRow>[] : _sharedrows!,
                           ),
                         ],

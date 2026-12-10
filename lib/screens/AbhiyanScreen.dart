@@ -2196,7 +2196,7 @@ class _AbhiyanScreenState extends State<AbhiyanScreen> with SingleTickerProvider
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "स्वयंसेवक   :",
+                "${Statics.getLabel('swayamsevakTypeLabel')}   :",
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               Container(
@@ -2214,7 +2214,7 @@ class _AbhiyanScreenState extends State<AbhiyanScreen> with SingleTickerProvider
                   textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                       isDense: true,
-                      labelText: "फोन द्वारे शोधा",
+                      labelText: Statics.getLabel('searchUsingMobile'),
                       contentPadding: EdgeInsets.only(left: 12, right: 12, top: 15, bottom: 10),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
@@ -2226,7 +2226,7 @@ class _AbhiyanScreenState extends State<AbhiyanScreen> with SingleTickerProvider
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 30.0),
             child: Text(
-              "उपलब्ध नाही",
+              Statics.getLabel('notAvailableLabel'),
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.normal),
             ),
           ),
@@ -2235,7 +2235,7 @@ class _AbhiyanScreenState extends State<AbhiyanScreen> with SingleTickerProvider
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
             onPressed: () {},
             child: Text(
-              "जोडा",
+              Statics.getLabel('Add'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
             ),
           )

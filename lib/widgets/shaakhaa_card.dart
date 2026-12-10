@@ -288,7 +288,7 @@ class ShaakhaaCard extends StatelessWidget {
                             LatLng(shaakhaaItem.shaakhaaLatitude ?? 0, shaakhaaItem.shaakhaaLongitude ?? 0)));
                         Navigator.of(context).pushNamed(MapDisplay.routeName, arguments: _latLng);
                       } else {
-                        Statics.showMessageDialog(context, "Co-Ordinates Not present");
+                        Statics.showMessageDialog(context, Statics.getLabel('coordinatesNotPresentMsg'));
                       }
                     } else if (value == 'SewaVasti') {
                       Navigator.of(context).pushNamed(ShaakhaaSevaVastiLink.routeName, arguments: Statics.ScreenArguments(shaakhaaItem.shaakhaaID ?? 0, shaakhaaItem.geoUnitName.toString()));

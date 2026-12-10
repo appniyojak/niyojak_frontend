@@ -2050,7 +2050,7 @@ class _HinduSanmelanFormState extends State<HinduSanmelanForm> with AutomaticKee
                   label: Text(Statics.getLabel('Search'), style: const TextStyle(color: Colors.white)),
                   onPressed: () async {
                     if (selectedItem != null || selectedPerson != null || selectedPrabhavi != null) {
-                      Statics.showToast("test");
+                      Statics.showToast(Statics.getLabel('clearSelectionFirstMsg'));
                       return;
                     }
                     await submitForm();

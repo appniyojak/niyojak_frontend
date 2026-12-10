@@ -269,7 +269,7 @@ class _KaryakramCreationScreenState extends State<KaryakramCreationScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!((([2, 3, 4].contains(_selectedKaryakramLevelId)) && _selctedLevel == Statics.getLabel('Bhaag')) ||
         _selctedLevel == karyakramLevelsList.firstWhere((e) => e.values.first == _selectedKaryakramLevelId).keys.first)) {
-      Statics.showToast("Please select the required GeoUnit");
+      Statics.showToast(Statics.getLabel('selectRequiredGeoUnitMsg'));
       return;
     }
 

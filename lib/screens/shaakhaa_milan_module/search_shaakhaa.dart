@@ -340,11 +340,11 @@ class _SearchSShaakhaaScreenState extends State<SearchShaakhaaScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Input Value'),
+          title: Text(Statics.getLabel('inputValueTitle')),
           content: Text(strInput),
           actions: <Widget>[
             TextButton(
-              child: Text('bandKara'),
+              child: Text(Statics.getLabel('bandKara')),
               onPressed: () {
                 Navigator.of(context).pop();
               },

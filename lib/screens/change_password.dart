@@ -43,9 +43,9 @@ class _ChangePasswordState extends State<ChangePassword> {
         if (message == "Please enter correct password") {
           Statics.showToast(message);
         } else if (message == "Incorrect Old Password") {
-          Statics.showToast(message);
+          Statics.showToast(Statics.getLabel('incorrectOldPasswordMsg'));
         } else {
-          Statics.showToast(message);
+          Statics.showToast(Statics.getLabel('passwordchangeSuccess'));
           Navigator.of(context).pushReplacementNamed('/');
         }
       }

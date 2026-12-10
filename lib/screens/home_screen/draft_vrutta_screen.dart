@@ -38,35 +38,35 @@ class _ColumnDef {
 // Fixed superset — every column always shown, '-' where not applicable to
 // a given row's vayogat/frequency. Matches your confirmed answer.
 const _kColumns = <_ColumnDef>[
-  _ColumnDef('VruttaDate', 'दिनांक', _CellType.date),
-  _ColumnDef('ShishuCount', 'शिशु', _CellType.int),
-  _ColumnDef('NewShishuCount', 'नवीन शिशु', _CellType.int),
-  _ColumnDef('BaalVidyaarthiCount', 'बाल', _CellType.int),
-  _ColumnDef('NewBaalVidyaarthiCount', 'नवीन बाल', _CellType.int),
-  _ColumnDef('TarunVidyaarthiCount', 'त.वि.', _CellType.int),
-  _ColumnDef('NewTarunVidyaarthiCount', 'नवीन त.वि.', _CellType.int),
-  _ColumnDef('TarunVyavasaayeeCount', 'त.व्य.', _CellType.int),
-  _ColumnDef('NewTarunVyavasaayeeCount', 'नवीन त.व्य.', _CellType.int),
-  _ColumnDef('ProudhaVyavasaayeeCount', 'प्रौ.', _CellType.int),
-  _ColumnDef('NewProudhaVyavasaayeeCount', 'नवीन प्रौ.', _CellType.int),
-  _ColumnDef('matruskatiCount', 'मातृ.', _CellType.int),
-  _ColumnDef('newmatruskatiCount', 'नवीन मातृ.', _CellType.int),
-  _ColumnDef('PravasiKaryakartaCount', 'प्रवासी कार्य.', _CellType.int),
-  _ColumnDef('AnyaPravasiKaryakartaCount', 'अन्य प्र. कार्य', _CellType.int),
-  _ColumnDef('AbhyaagatCount', 'अभ्यागत', _CellType.int),
-  _ColumnDef('IsDoneDeepBreathing', 'दीर्घश्वसन', _CellType.bool),
-  _ColumnDef('IsDoneUrdhvapad', 'उर्ध्वपाद', _CellType.bool),
-  _ColumnDef('IsDoneDandaPrahaar', 'दंडप्रहार', _CellType.bool),
-  _ColumnDef('IsDoneSooryaNamaskaar', 'सूर्यनमस्कार', _CellType.bool),
-  _ColumnDef('IsDoneSanchalanAbhyaas', 'संचलन अभ्यास', _CellType.bool),
-  _ColumnDef('IsDoneBoodhKatha', 'बोध कथा', _CellType.bool),
-  _ColumnDef('IsDoneBoudhikDays', 'बौद्धिक दिवस', _CellType.bool),
-  _ColumnDef('IsDoneSewaDays', 'सेवा दिवस', _CellType.bool),
-  _ColumnDef('IsDoneSaanghikGeet', 'सांघिक गीत', _CellType.bool),
-  _ColumnDef('IsDoneAmrutaVachan', 'अमृतवचन', _CellType.bool),
-  _ColumnDef('IsDoneSubhaashit', 'सुभाषित', _CellType.bool),
-  _ColumnDef('IsOptionalShaaririk', 'वैकल्पिक शारीरिक विषय', _CellType.bool),
-  _ColumnDef('IsOptionalOther', 'अन्य वैकल्पिक कार्यक्रम', _CellType.bool),
+  _ColumnDef('VruttaDate', 'date', _CellType.date),
+  _ColumnDef('ShishuCount', 'Shishu', _CellType.int),
+  _ColumnDef('NewShishuCount', 'vruttaColNewShishu', _CellType.int),
+  _ColumnDef('BaalVidyaarthiCount', 'Baal', _CellType.int),
+  _ColumnDef('NewBaalVidyaarthiCount', 'vruttaColNewBaal', _CellType.int),
+  _ColumnDef('TarunVidyaarthiCount', 'vruttaColTV', _CellType.int),
+  _ColumnDef('NewTarunVidyaarthiCount', 'vruttaColNewTV', _CellType.int),
+  _ColumnDef('TarunVyavasaayeeCount', 'vruttaColTVyav', _CellType.int),
+  _ColumnDef('NewTarunVyavasaayeeCount', 'vruttaColNewTVyav', _CellType.int),
+  _ColumnDef('ProudhaVyavasaayeeCount', 'vruttaColProudha', _CellType.int),
+  _ColumnDef('NewProudhaVyavasaayeeCount', 'vruttaColNewProudha', _CellType.int),
+  _ColumnDef('matruskatiCount', 'vruttaColMatru', _CellType.int),
+  _ColumnDef('newmatruskatiCount', 'vruttaColNewMatru', _CellType.int),
+  _ColumnDef('PravasiKaryakartaCount', 'vruttaColPravasi', _CellType.int),
+  _ColumnDef('AnyaPravasiKaryakartaCount', 'vruttaColAnyaPravasi', _CellType.int),
+  _ColumnDef('AbhyaagatCount', 'vruttaColAbhyaagat', _CellType.int),
+  _ColumnDef('IsDoneDeepBreathing', 'vruttaColDeepBreathing', _CellType.bool),
+  _ColumnDef('IsDoneUrdhvapad', 'vruttaColUrdhvapad', _CellType.bool),
+  _ColumnDef('IsDoneDandaPrahaar', 'vruttaColDandaPrahaar', _CellType.bool),
+  _ColumnDef('IsDoneSooryaNamaskaar', 'vruttaColSooryaNamaskaar', _CellType.bool),
+  _ColumnDef('IsDoneSanchalanAbhyaas', 'vruttaColSanchalanAbhyaas', _CellType.bool),
+  _ColumnDef('IsDoneBoodhKatha', 'vruttaColBoodhKatha', _CellType.bool),
+  _ColumnDef('IsDoneBoudhikDays', 'BoudhikDays', _CellType.bool),
+  _ColumnDef('IsDoneSewaDays', 'SewaDays', _CellType.bool),
+  _ColumnDef('IsDoneSaanghikGeet', 'SaanghikGeet', _CellType.bool),
+  _ColumnDef('IsDoneAmrutaVachan', 'AmrutaVachan', _CellType.bool),
+  _ColumnDef('IsDoneSubhaashit', 'Subhaashit', _CellType.bool),
+  _ColumnDef('IsOptionalShaaririk', 'OptionalShaaririkVishay', _CellType.bool),
+  _ColumnDef('IsOptionalOther', 'vruttaColOtherOptional', _CellType.bool),
 ];
 
 extension _ColorShade on Color {
@@ -235,7 +235,7 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
       if (vruttaResult.hasConflicts) {
         Statics.showMessageDialog(context, Statics.getLabel("conflictedSyncData").replaceAll("{length}", "${vruttaResult.conflictCount}"));
       } else if (vruttaResult.syncedCount > 0) {
-        Statics.showToast('Synced ${vruttaResult.syncedCount} drafts successfully');
+        Statics.showToast(Statics.getLabel('syncedDraftsCountMsg').replaceAll('{count}', '${vruttaResult.syncedCount}'));
       }
     } catch (e) {
       log('Sync exception: $e');
@@ -280,7 +280,7 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
   void _editDraft(Map<String, dynamic> row, {bool isnew = false}) async {
     final vruttaId = row['pkid'] ?? row['ShaakhaaID'];
     if (vruttaId == null) {
-      Statics.showToast('This draft has not synced yet — edit not available offline');
+      Statics.showToast(Statics.getLabel('draftEditNotAvailableOfflineMsg'));
       return;
     }
     ShaakhaaList? _shaakhaa;
@@ -408,7 +408,7 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
                   columns: [
                     const DataColumn(label: Text('')),
                     DataColumn(label: Text(Statics.getLabel('Shaakhaa')), headingRowAlignment: MainAxisAlignment.center), // NEW — leading column
-                    ..._kColumns.map((c) => DataColumn(label: Text(c.label), headingRowAlignment: MainAxisAlignment.center)),
+                    ..._kColumns.map((c) => DataColumn(label: Text(Statics.getLabel(c.label)), headingRowAlignment: MainAxisAlignment.center)),
                     DataColumn(label: Text(Statics.getLabel('Status')), headingRowAlignment: MainAxisAlignment.center),
                   ],
                   rows: List.generate(rows.length, (i) => _buildRow(rows[i], i, accent, isnew: isnew)),
@@ -451,22 +451,22 @@ class _VruttaDraftScreenState extends State<VruttaDraftScreen> {
     if (!isFlagged) {
       return Row(
         mainAxisSize: MainAxisSize.min,
-        children: const [
-          Icon(Icons.schedule, size: 14, color: Colors.grey),
-          SizedBox(width: 4),
-          Text('Pending', style: TextStyle(color: Colors.grey, fontSize: 11.5)),
+        children: [
+          const Icon(Icons.schedule, size: 14, color: Colors.grey),
+          const SizedBox(width: 4),
+          Text(Statics.getLabel('pendingStatusLabel'), style: const TextStyle(color: Colors.grey, fontSize: 11.5)),
         ],
       );
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: Colors.deepOrange.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.cloud_done_outlined, size: 13, color: Colors.deepOrange),
-          SizedBox(width: 4),
-          Text('Already online', style: TextStyle(color: Colors.deepOrange, fontWeight: FontWeight.w600, fontSize: 11)),
+          const Icon(Icons.cloud_done_outlined, size: 13, color: Colors.deepOrange),
+          const SizedBox(width: 4),
+          Text(Statics.getLabel('alreadyOnlineLabel'), style: const TextStyle(color: Colors.deepOrange, fontWeight: FontWeight.w600, fontSize: 11)),
         ],
       ),
     );

@@ -341,11 +341,11 @@ class _SankalitDataNamesViewState extends State<SankalitDataNamesView> {
 
       await OpenFilex.open(path);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Excel file saved and opened successfully: $path')),
+        SnackBar(content: Text(Statics.getLabel('excelSavedAndOpenedMsg').replaceAll('{path}', path))),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export file: $e')),
+        SnackBar(content: Text(Statics.getLabel('failedToExportFileMsg').replaceAll('{error}', '$e'))),
       );
     }
   }

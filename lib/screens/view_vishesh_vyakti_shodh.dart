@@ -82,7 +82,7 @@ class _ViewVisheshVyaktiScreenState extends State<ViewVisheshVyaktiScreen> {
         child: Scaffold(
           appBar: AppBar(
             title: Text(
-              "विशिष्ट व्यक्ती",
+              Statics.getLabel('VisheshVyakti'),
               style: TextStyle(fontSize: 20),
             ),
             leading: IconButton(
@@ -100,7 +100,7 @@ class _ViewVisheshVyaktiScreenState extends State<ViewVisheshVyaktiScreen> {
                 children: [
                   SizedBox(height: 20),
                   buildTextField(
-                      "पूर्ण नाव", nameController, TextInputType.text),
+                      Statics.getLabel('FullName'), nameController, TextInputType.text),
                   SizedBox(height: 20),
                   buildTextField(Statics.getLabel('Address'), addressController,
                       TextInputType.text),
@@ -203,7 +203,7 @@ class _ViewVisheshVyaktiScreenState extends State<ViewVisheshVyaktiScreen> {
                       value: value,
                       child: Padding(
                           padding: const EdgeInsets.only(top: 3.0),
-                          child: Text(value)),
+                          child: Text(Statics.getLocalizedSansthaType(value))),
                     );
                   }).toList(),
                 ),
@@ -216,7 +216,7 @@ class _ViewVisheshVyaktiScreenState extends State<ViewVisheshVyaktiScreen> {
                     textInputAction: TextInputAction.done,
                     controller: anyaSansthaController,
                     decoration: InputDecoration(
-                        hintText: "संस्था कुठल्या विषयात काम करते"),
+                        hintText: Statics.getLabel('workAreaOfSansthaHint')),
                     keyboardType: TextInputType.text,
                   ),
                 ),
@@ -268,7 +268,7 @@ class _ViewVisheshVyaktiScreenState extends State<ViewVisheshVyaktiScreen> {
                   value: value,
                   child: Padding(
                       padding: const EdgeInsets.only(top: 3.0),
-                      child: Text(value)),
+                      child: Text(Statics.getLocalizedVisheshType(value))),
                 );
               }).toList(),
             ),
@@ -301,31 +301,31 @@ class _ViewVisheshVyaktiScreenState extends State<ViewVisheshVyaktiScreen> {
     return ElevatedButton(
       onPressed: () {
         if (nameController.text.isEmpty) {
-          showSnackbar("कृपया नाव लिहा");
+          showSnackbar(Statics.getLabel('enterFullNameMsg'));
         } else if (addressController.text.isEmpty) {
-          showSnackbar("कृपया पत्ता लिहा");
+          showSnackbar(Statics.getLabel('enterAddressMsg'));
         } else if (mobileController.text.isEmpty) {
-          showSnackbar("कृपया मोबाईल नंबर लिहा");
+          showSnackbar(Statics.getLabel('mobileNumberValidationMessage'));
         } else if (mobileController.text.length != 10) {
-          showSnackbar("कृपया १० अंकी मोबाईल नंबर लिहा");
+          showSnackbar(Statics.getLabel('enter10DigitMobileMsg'));
         } else if (selectedSansthaValue.isEmpty) {
-          showSnackbar("कृपया संस्थेचा प्रकार निवडा");
+          showSnackbar(Statics.getLabel('selectOrEnterOrgTypeMsg'));
         } else if (selectedSansthaValue == "अन्य" &&
             anyaSansthaController.text.isEmpty) {
-          showSnackbar("कृपया संस्थेचा प्रकार लिहा");
+          showSnackbar(Statics.getLabel('enterOrgTypeMsg'));
         } else if (sansthaNameController.text.isEmpty) {
-          showSnackbar("कृपया संस्थेचे नाव लिहा");
+          showSnackbar(Statics.getLabel('enterOrgNameMsg'));
         } else if (sansthaPadhController.text.isEmpty) {
-          showSnackbar("कृपया संस्थेत पद लिहा");
+          showSnackbar(Statics.getLabel('enterOrgPostMsg'));
         } else if (selectedVisheshValue.isEmpty) {
-          showSnackbar("कृपया विशेष माहिती निवडा");
+          showSnackbar(Statics.getLabel('selectSpecialInfoMsg'));
         } else {
           // editVisheshVyakti();
           // Navigator.of(context).pop(true);
           Navigator.of(context).pop();
         }
       },
-      child: Text("जतन करा"),
+      child: Text(Statics.getLabel('saveBtnLabel')),
     );
   }
 

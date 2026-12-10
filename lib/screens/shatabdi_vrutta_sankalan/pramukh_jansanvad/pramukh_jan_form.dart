@@ -1093,7 +1093,7 @@ class _PramukhJansanvadFormTabState extends State<PramukhJansanvadFormTab> with 
                                             ),
                                             Padding(
                                               padding: const EdgeInsets.all(8),
-                                              child: Text(item.name ?? "Unknown"),
+                                              child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                             ),
                                             Padding(
                                               padding: const EdgeInsets.all(8),
@@ -1188,7 +1188,7 @@ class _PramukhJansanvadFormTabState extends State<PramukhJansanvadFormTab> with 
                                             ),
                                             Padding(
                                               padding: const EdgeInsets.all(8),
-                                              child: Text(item.name ?? "Unknown"),
+                                              child: Text(item.name ?? Statics.getLabel('unknownLabel')),
                                             ),
                                             Padding(
                                               padding: const EdgeInsets.all(8),

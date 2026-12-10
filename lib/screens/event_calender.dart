@@ -146,7 +146,7 @@ class _EventCalenderState extends State<EventCalender> {
                       if (dataSnapshot.hasError) {
                         return Center(
                             child: Text(
-                          'Server Error, Please Try Again Later',
+                          Statics.getLabel('serverErrorTryAgain'),
                           style: TextStyle(color: Colors.red),
                         ));
                       }

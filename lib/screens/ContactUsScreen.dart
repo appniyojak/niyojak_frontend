@@ -151,7 +151,7 @@ class _ContactUsState extends State<ContactUs> {
                                     color: Colors.black26,
                                   ),
                                   Text(
-                                    "Select Image",
+                                    Statics.getLabel('selectImageLabel'),
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       color: Colors.black26,

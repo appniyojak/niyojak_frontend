@@ -371,7 +371,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
     (i) => _startYear + i,
   );
 
-  String vayogat = "एकूण";
+  String vayogat = Statics.getLabel('Total');
   late int toYear = allYears.last;
   late int fromYear = (toYear - (_maxSpan - 1)) < _startYear ? _startYear : toYear - (_maxSpan - 1);
 
@@ -495,7 +495,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
         doCrop: doCrop,
         folderName: 'TulnatmakReport',
         filePrefix: 'tulnatmak',
-        onError: (e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export failed: $e'))),
+        onError: (e) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Statics.getLabel('failedToExportFileMsg').replaceAll('{error}', '$e')))),
       );
     } catch (e) {
       print("Error processing screenshot or PDF extraction: $e");
@@ -538,12 +538,12 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
               children: [
                 // ── Page Title ──
                 Text(
-                  Statics.getLabel("उपस्थिती व भरती विश्लेषण", returnKey: true),
+                  Statics.getLabel("attendanceAndEnrollmentAnalysis"),
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  "वर्षनिहाय तुलना अहवाल",
+                  Statics.getLabel("yearWiseComparisonReport"),
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 14),
@@ -591,7 +591,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // ── Geo hierarchy dropdowns ──────────────────
-                    FilterLabel('१. ${Statics.getLabel("selectStar")}'),
+                    FilterLabel('1. ${Statics.getLabel("selectStar")}'),
 
                     GeoDropdownWidget(
                       level: GeoLevel.Mahaanagar,
@@ -676,7 +676,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
 
                     if (ctrl.deepestSelectedLevelId != 1) ...[
                       const SizedBox(),
-                      FilterLabel('२. ${Statics.getLabel("Vayogat")}'),
+                      FilterLabel('2. ${Statics.getLabel("Vayogat")}'),
                       AppDropdown<StaticMasterBAL>(
                         value: _selectedVayogat,
                         items: _vayogatOptions,
@@ -697,7 +697,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
                       children: [
                         Expanded(
                           child: _yearSelect(
-                            label: "प्रारंभ वर्ष (से)",
+                            label: Statics.getLabel("startYearFrom"),
                             value: fromYear,
                             options: allYears,
                             onChanged: _handleFromYear,
@@ -705,7 +705,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
                         ),
                         Expanded(
                           child: _yearSelect(
-                            label: "अंत वर्ष (तक)",
+                            label: Statics.getLabel("endYearTo"),
                             value: toYear,
                             options: allYears.where((y) => y >= fromYear).toList(),
                             //options: allYears.where((y) => y >= fromYear && y <= fromYear + (_maxSpan - 1)).toList(),
@@ -901,7 +901,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
               children: [
                 Expanded(
                   child: _kpiCard(
-                    label: "उपस्थिती (YoY)",
+                    label: Statics.getLabel("attendanceYoY"),
                     showUp: !totalIsNeg,
                     valueText: data.totalGrowth.isEmpty ? "0" : data.totalGrowth,
                     // valueColor: totalIsNeg ? const Color(0xFFB91C1C) : const Color(0xFF15803D),
@@ -910,7 +910,7 @@ class _ShaakhaaTulnatmakReportTabState extends State<ShaakhaaTulnatmakReportTab>
                 const SizedBox(width: 12),
                 Expanded(
                   child: _kpiCard(
-                    label: "नवीन भरती (YoY)",
+                    label: Statics.getLabel("newEnrollmentYoY"),
                     showUp: !newIsNeg,
                     valueText: data.newGrowth.isEmpty ? "0" : data.newGrowth,
                     // valueColor: newIsNeg ? const Color(0xFFB91C1C) : const Color(0xFF15803D),
