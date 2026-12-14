@@ -12,6 +12,7 @@ import '../../../models/response_model/get_vasti_data_by_id_model.dart';
 import '../../../models/response_model/vasti_sarvekshan_dropdown_model.dart';
 import '../../../models/response_model/vasti_up_data_model.dart';
 import '../../../utils/globals.dart';
+import '../../widgets/contact_picker_button.dart';
 
 class EditSajjanAnyaScreen extends StatefulWidget {
   static const routeName = '/edit-sajjan-anya-data-screen';
@@ -342,7 +343,8 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
       await resetSajjanShaktiAndAnyaPrabhaviLokData();
       Navigator.of(context).pop(true);
     } else if (_result.status == 400) {
-      Statics.showMessageDialog(context, Statics.getLabel("alreadyExistMobile"));
+      Statics.showMessageDialog(context,
+          Statics.getLabel("alreadyExistMobile").replaceAll("{number}", sajjanShaktiType == 1 ? (sajjanShaktiDataList.first.doorabhaash ?? "") : (anyaPrabhaviLokDataList.first.doorabhaash ?? "")));
     }
   }
 
@@ -413,12 +415,27 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                         controller: sajjanShaktiAddressController,
                         maxLines: 4,
                       ),
-                      textControllerField2(
-                        name: Statics.getLabel('doorBhash'),
-                        controller: sajjanShaktiPhoneController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                        isRequired: true,
+                      Row(
+                        spacing: 8,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: textControllerField2(
+                              name: Statics.getLabel('doorBhash'),
+                              controller: sajjanShaktiPhoneController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                              isRequired: true,
+                            ),
+                          ),
+                          ContactPickerButton(
+                            nameController: sajjanShaktiNameController,
+                            mobileController: sajjanShaktiPhoneController,
+                            selectNameOrNumber: true,
+                            allowBoth: true,
+                            margin: EdgeInsets.only(top: 6),
+                          ),
+                        ],
                       ),
                       SizedBox(height: 5),
                       Row(
@@ -603,12 +620,27 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
                         name: "${Statics.getLabel('Address')}",
                         controller: anyaPrabhaviLokAddressController,
                       ),
-                      textControllerField2(
-                        name: "${Statics.getLabel('doorBhash')}",
-                        controller: anyaPrabhaviLokMobileNoController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                        isRequired: true,
+                      Row(
+                        spacing: 8,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: textControllerField2(
+                              name: "${Statics.getLabel('doorBhash')}",
+                              controller: anyaPrabhaviLokMobileNoController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                              isRequired: true,
+                            ),
+                          ),
+                          ContactPickerButton(
+                            nameController: anyaPrabhaviLokNaavController,
+                            mobileController: anyaPrabhaviLokMobileNoController,
+                            selectNameOrNumber: true,
+                            allowBoth: true,
+                            margin: EdgeInsets.only(top: 6),
+                          ),
+                        ],
                       ),
                       SizedBox(height: 5),
                       Row(

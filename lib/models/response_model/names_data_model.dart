@@ -7,15 +7,19 @@ class DataDetailsGroup {
 
 class DataDetails {
   String? value;
+  String? name;
+  String? mobile;
   int? id;
   String? vdate;
   String? type;
   int? isnew;
 
-  DataDetails({this.value, this.id, this.vdate, this.type, this.isnew});
+  DataDetails({this.value, this.name, this.mobile, this.id, this.vdate, this.type, this.isnew});
 
   DataDetails.fromJson(Map<String, dynamic> json) {
     value = json['Value'];
+    name = json['name'];
+    mobile = json['mobile'];
     id = json['id'];
     vdate = json['vdate'];
     type = json['Type'];
@@ -25,6 +29,8 @@ class DataDetails {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['Value'] = this.value;
+    data['name'] = this.name;
+    data['mobile'] = this.mobile;
     data['id'] = this.id;
     data['vdate'] = this.vdate;
     data['Type'] = this.type;

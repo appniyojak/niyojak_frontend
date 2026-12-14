@@ -24,6 +24,7 @@ Future<void> showCheckMobileNoExistsDialog({
   IconData headerIcon = Icons.how_to_reg_rounded,
   Color? bgColor,
   bool showAddOtherButton = true,
+  bool showEditButton = true,
   String? addOtherButtonText,
   String? closeButtonText,
 }) async {
@@ -67,6 +68,7 @@ Future<void> showCheckMobileNoExistsDialog({
                 onAfterEditSajjanAnya: onAfterEditSajjanAnya,
                 closeButtonText: closeButtonText,
                 addOtherButtonText: addOtherButtonText,
+                showEditButton: showEditButton,
                 onAddOther: showAddOtherButton
                     ? () {
                         showCheckMobileNoExistsDialog(
@@ -253,6 +255,7 @@ void _showExistingMobileDetailsDialog({
   VoidCallback? onAddOther,
   String? addOtherButtonText,
   String? closeButtonText,
+  bool showEditButton = true,
 }) {
   final sw = resp.swayamsevakBasicInfo;
   final sajjan = resp.sajjan;
@@ -317,7 +320,7 @@ void _showExistingMobileDetailsDialog({
                 ),
               ),
               const Spacer(),
-              if (onEdit != null)
+              if (showEditButton && onEdit != null)
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: accentColor,
@@ -328,10 +331,10 @@ void _showExistingMobileDetailsDialog({
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   onPressed: onEdit,
-                  icon: const Icon(Icons.edit_rounded, size: 15),
+                  icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 15),
                   label: Text(
                     Statics.getLabel('Edit'),
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 12.5, color: Colors.white, fontWeight: FontWeight.w600),
                   ),
                 ),
             ],

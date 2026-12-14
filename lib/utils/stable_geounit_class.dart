@@ -24,6 +24,7 @@ enum GeoHierarchyFetchMode {
   mandalOnly,
   vastiOnly,
   upnagarOnly,
+  shaakhaaOnly,
   fromCache, // NEW: generic, used by all future API-driven features
 }
 
@@ -702,6 +703,18 @@ class GeoHierarchyController extends ChangeNotifier {
         );
 
       //////////////////////////////////////////
+      /// SHAAKHAA ONLY TRAIL
+      //////////////////////////////////////////
+
+      case GeoHierarchyFetchMode.shaakhaaOnly:
+        return await Statics.getGeoUnitsByLevelAndParentForShaakhaa(
+          levelId,
+          parentId,
+          parentType,
+          '',
+        );
+
+      //////////////////////////////////////////
       /// UPNAGAR ONLY TRAIL
       //////////////////////////////////////////
 
@@ -873,10 +886,7 @@ class GeoHierarchyController extends ChangeNotifier {
         }
         // Selected Upnagars narrow their parent Nagars, while any selected
         // Nagars without Upnagars keep their direct children.
-        final nagarsWithUpnagars = (state.items[GeoLevel.upnagarUpkhanda] ?? const <GeoUnitMasterBAL>[])
-            .map((e) => e.parentNagarID?.toString())
-            .whereType<String>()
-            .toSet();
+        final nagarsWithUpnagars = (state.items[GeoLevel.upnagarUpkhanda] ?? const <GeoUnitMasterBAL>[]).map((e) => e.parentNagarID?.toString()).whereType<String>().toSet();
         return [
           ...upnagars.map((id) => (parentId: id, parentType: 'upnagarUpkhanda')),
           ...nagars.where((id) => !nagarsWithUpnagars.contains(id)).map((id) => (parentId: id, parentType: 'Nagar')),
@@ -1016,9 +1026,7 @@ class GeoHierarchyController extends ChangeNotifier {
   }) async {
     final cleanSet = values.where((e) => e.trim().isNotEmpty).toSet();
     final currentItems = state.items[level] ?? const <GeoUnitMasterBAL>[];
-    final orderedSelected = currentItems.isNotEmpty
-        ? currentItems.map((e) => e.geoUnitID.toString()).where((id) => cleanSet.contains(id)).toList()
-        : cleanSet.toList();
+    final orderedSelected = currentItems.isNotEmpty ? currentItems.map((e) => e.geoUnitID.toString()).where((id) => cleanSet.contains(id)).toList() : cleanSet.toList();
 
     if (orderedSelected.isEmpty) {
       state.selectedMultiValues.remove(level);
@@ -1822,10 +1830,7 @@ class GeoMultiSelectDropdownWidget extends StatelessWidget {
         final nagars = lookup(GeoLevel.Nagar);
         return {
           for (final item in controller.getItems(level))
-            if (upnagars[item.parentUpaNagarID] != null)
-              item.geoUnitID: upnagars[item.parentUpaNagarID]!
-            else if (nagars[item.parentNagarID] != null)
-              item.geoUnitID: nagars[item.parentNagarID]!,
+            if (upnagars[item.parentUpaNagarID] != null) item.geoUnitID: upnagars[item.parentUpaNagarID]! else if (nagars[item.parentNagarID] != null) item.geoUnitID: nagars[item.parentNagarID]!,
         };
       case GeoLevel.Graam:
         final parents = lookup(GeoLevel.Mandal);
@@ -1838,10 +1843,7 @@ class GeoMultiSelectDropdownWidget extends StatelessWidget {
         final graams = lookup(GeoLevel.Graam);
         return {
           for (final item in controller.getItems(level))
-            if (vastis[item.parentVastiID] != null)
-              item.geoUnitID: vastis[item.parentVastiID]!
-            else if (graams[item.parentGraamID] != null)
-              item.geoUnitID: graams[item.parentGraamID]!,
+            if (vastis[item.parentVastiID] != null) item.geoUnitID: vastis[item.parentVastiID]! else if (graams[item.parentGraamID] != null) item.geoUnitID: graams[item.parentGraamID]!,
         };
     }
   }

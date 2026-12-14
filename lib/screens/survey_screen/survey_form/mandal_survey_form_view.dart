@@ -14,6 +14,8 @@ import '../../../models/response_model/vasti_sarvekshan_dropdown_model.dart';
 import '../../../providers/bals.dart';
 import '../../../utils/globals.dart';
 import '../../../utils/stable_geounit_class.dart';
+import '../../../widgets/check_mobile_exists_dialog.dart';
+import '../../shatabdi_vrutta_sankalan/pramukh_jansanvad/add_sajjan_anya_pramukh_jan_screen.dart';
 
 class MandalSurveyFormScreen extends StatefulWidget {
   static const String routeName = '/mandal-survey';
@@ -25,6 +27,8 @@ class MandalSurveyFormScreen extends StatefulWidget {
 }
 
 class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with SingleTickerProviderStateMixin {
+  final _controller = createGeoController();
+
   final TextEditingController sanghaKaryaVastiPramukhNameController = TextEditingController();
   final TextEditingController sanghaKaryaVastiStithiController = TextEditingController();
   final TextEditingController vastiChatahuSimaController = TextEditingController();
@@ -304,9 +308,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
   Future<void> initData() async {
     final dm = await MyAppGlobals.getLevelLDB();
 
-    final controller = context.read<GeoHierarchyController>();
-
-    await controller.initialize(dm, fetchMode: GeoHierarchyFetchMode.mandalOnly);
+    await _controller.initialize(dm, fetchMode: GeoHierarchyFetchMode.mandalOnly);
 
     setState(() {});
     await populateDropdown();
@@ -3562,36 +3564,83 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    InkWell(
-                      onTap: () {
-                        if (isVastiSearch) {
-                          showSajjanShaktiPopup(
-                            context,
-                            onDataChanged: () {
-                              setState(() {});
-                            },
-                          );
-                        } else {
-                          showPopupForVastiValidation(context);
-                        }
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 5),
-                        width: 100,
-                        decoration: BoxDecoration(border: Border.all(color: Colors.purpleAccent.shade100), color: Colors.purpleAccent.withOpacity(0.7), borderRadius: BorderRadius.circular(15)),
-                        child: Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add, color: Colors.white, size: 15),
-                              Text(
-                                "${Statics.getLabel('AddButton')}",
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                              ),
-                            ],
+                    PopupMenuButton<String>(
+                      child: GestureDetector(
+                        onTap: isVastiSearch ? null : () => showPopupForVastiValidation(context),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 5),
+                          width: 100,
+                          decoration: BoxDecoration(border: Border.all(color: Colors.purpleAccent.shade100), color: Colors.purpleAccent.withOpacity(0.7), borderRadius: BorderRadius.circular(15)),
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.add, color: Colors.white, size: 15),
+                                Text(
+                                  "${Statics.getLabel('AddButton')}",
+                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
+                      onSelected: (value) {
+                        if (value == 'singleEntry') {
+                          showCheckMobileNoExistsDialog(
+                            context: context,
+                            showEditButton: false,
+                            onNotFound: (mobile, name) async {
+                              final _res = await _submit1BtnFun(hitGetApi: false);
+                              if (_res)
+                                Navigator.of(context).pushNamed(
+                                  AddSajjanAnyaPrakukhJanScreen.routeName,
+                                  arguments: {
+                                    'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(),
+                                    'headerText': Statics.getLabel("addNewSajjAnyaBtn"),
+                                    'isBulkMode': false,
+                                    'sajjanShaktiType': 1,
+                                    'prefilledMobile': mobile,
+                                    if (name != null && name.trim().isNotEmpty) 'prefilledName': name.trim(),
+                                  },
+                                ).then((res) {
+                                  if (res == true) searchVastiData(_controller.deepestSelectedGeoUnitId);
+                                });
+                            },
+                            onAfterEditSajjanAnya: () => searchVastiData(_controller.deepestSelectedGeoUnitId),
+                          );
+                        } else if (value == 'bulkUpload') {
+                          Navigator.of(context).pushNamed(
+                            AddSajjanAnyaPrakukhJanScreen.routeName,
+                            arguments: {
+                              'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(),
+                              'headerText': Statics.getLabel("addNewSajjAnyaBtn"),
+                              'isBulkMode': true,
+                              'sajjanShaktiType': 1,
+                            },
+                          ).then((res) {
+                            if (res == true) searchVastiData(_controller.deepestSelectedGeoUnitId);
+                          });
+                        }
+                      },
+                      itemBuilder: (ctx) => [
+                        PopupMenuItem<String>(
+                          value: 'singleEntry',
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.person_add_alt_1_rounded, color: Colors.purple),
+                            title: Text(Statics.getLabel('singleEntry')),
+                          ),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'bulkUpload',
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.upload_file_rounded, color: Colors.purple),
+                            title: Text(Statics.getLabel('bulkUpload')),
+                          ),
+                        ),
+                      ],
                     )
                   ],
                 ),
@@ -3845,34 +3894,84 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    InkWell(
-                      onTap: () {
-                        if (isVastiSearch) {
-                          showAnyaPrabhaviPopup(context, onDataChanged: () {
-                            setState(() {});
+                    PopupMenuButton<String>(
+                      onSelected: (value) {
+                        if (value == 'singleEntry') {
+                          showCheckMobileNoExistsDialog(
+                            context: context,
+                            showEditButton: false,
+                            onNotFound: (mobile, name) async {
+                              final _res = await _submit1BtnFun(hitGetApi: false);
+                              if (_res)
+                                Navigator.of(context).pushNamed(
+                                  AddSajjanAnyaPrakukhJanScreen.routeName,
+                                  arguments: {
+                                    'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(),
+                                    'headerText': Statics.getLabel("addNewSajjAnyaBtn"),
+                                    'isBulkMode': false,
+                                    'sajjanShaktiType': 0,
+                                    'prefilledMobile': mobile,
+                                    if (name != null && name.trim().isNotEmpty) 'prefilledName': name.trim(),
+                                  },
+                                ).then((res) {
+                                  if (res == true) searchVastiData(_controller.deepestSelectedGeoUnitId);
+                                });
+                            },
+                            onAfterEditSajjanAnya: () => searchVastiData(_controller.deepestSelectedGeoUnitId),
+                          );
+                        } else if (value == 'bulkUpload') {
+                          Navigator.of(context).pushNamed(
+                            AddSajjanAnyaPrakukhJanScreen.routeName,
+                            arguments: {
+                              'geoUnitId': (_controller.deepestSelectedGeoUnitId ?? 0).toString(),
+                              'headerText': Statics.getLabel("addNewSajjAnyaBtn"),
+                              'isBulkMode': true,
+                              'sajjanShaktiType': 0,
+                            },
+                          ).then((res) {
+                            if (res == true) searchVastiData(_controller.deepestSelectedGeoUnitId);
                           });
-                        } else {
-                          showPopupForVastiValidation(context);
                         }
                       },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(vertical: 5),
-                        width: 100,
-                        decoration: BoxDecoration(border: Border.all(color: Colors.purpleAccent.shade100), color: Colors.purpleAccent.withOpacity(0.7), borderRadius: BorderRadius.circular(15)),
-                        child: Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.add, color: Colors.white, size: 15),
-                              Text(
-                                "${Statics.getLabel('AddButton')}",
-                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                              ),
-                            ],
+                      itemBuilder: (ctx) => [
+                        PopupMenuItem<String>(
+                          value: 'singleEntry',
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.person_add_alt_1_rounded, color: Colors.purple),
+                            title: Text(Statics.getLabel('singleEntry')),
+                          ),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'bulkUpload',
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.upload_file_rounded, color: Colors.purple),
+                            title: Text(Statics.getLabel('bulkUpload')),
+                          ),
+                        ),
+                      ],
+                      child: GestureDetector(
+                        onTap: isVastiSearch ? null : () => showPopupForVastiValidation(context),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 5),
+                          width: 100,
+                          decoration: BoxDecoration(border: Border.all(color: Colors.purpleAccent.shade100), color: Colors.purpleAccent.withOpacity(0.7), borderRadius: BorderRadius.circular(15)),
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.add, color: Colors.white, size: 15),
+                                Text(
+                                  "${Statics.getLabel('AddButton')}",
+                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
                 SizedBox(height: 10),
@@ -4648,57 +4747,262 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                 //===========================  SUBMIT BUTTON ===============================================================================================================================================================================================
                 Divider(thickness: 2),
                 InkWell(
-                  onTap: () {
-                    if (isVastiSearch) {
-                      // if (gaavSamitiYesNo == 0 || gaavSamitiYesNo == 1) {
-                      //   print("1");
+                  onTap: _submit1BtnFun,
+                  child: Container(
+                    width: double.infinity,
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.purpleAccent,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.purpleAccent.withOpacity(0.5),
+                          offset: const Offset(0, 4),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Text(
+                        "${Statics.getLabel('prathamikSubmit')}",
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                      String sarpanchName = sarpanchNameController.text.trim();
-                      if (sarpanchName.isEmpty) {
-                        print("2");
+  Widget graamMandalDropdown() {
+    return ChangeNotifierProvider.value(
+      value: _controller,
+      child: Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
+        return Column(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                  border: Border.all(
+                    color: Colors.grey,
+                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(15))),
+              child: ExpansionPanelList(
+                expansionCallback: (int index, bool isExpanded) {
+                  setState(() {
+                    _isExpanded = isExpanded;
+                  });
+                },
+                dividerColor: Colors.black,
+                expandIconColor: Colors.purpleAccent,
+                elevation: 0,
+                children: [
+                  ExpansionPanel(
+                    backgroundColor: Colors.transparent,
+                    headerBuilder: (BuildContext context, bool isExpanded) {
+                      return ListTile(
+                        title: Text(Statics.getLabel('gaavNivada'), style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                        trailing: IconButton(
+                            onPressed: () {
+                              resetData();
+                              ctrl.loadHierarchyForUser(fetchMode: GeoHierarchyFetchMode.mandalOnly);
+                            },
+                            icon: Icon(
+                              Icons.refresh,
+                              color: Colors.purpleAccent,
+                            )),
+                      );
+                    },
+                    body: Container(
+                      margin: EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        spacing: 10,
+                        children: [
+                          // GeoDropdownWidget(
+                          //   level: GeoLevel.Mahaanagar,
+                          //   title: 'Mahaanagar',
+                          //   controller: ctrl,
+                          //   fetchMode: GeoHierarchyFetchMode.mandalOnly,
+                          // ),
 
-                        Statics.showToast("${Statics.getLabel('sarpanchNavValidation')}");
-                        return;
-                      }
-                      // if (beforsanghaonnowisoff != 0 && beforsanghaonnowisoff != 1) {
-                      //   print("3");
-                      //
-                      //   Statics.showToast("${Statics.getLabel('purviShakhaValidation')}");
-                      //   return;
-                      // }
-                      // if (anyaVividhKshetracheKame != 0 && anyaVividhKshetracheKame != 1) {
-                      //   print("4");
-                      //
-                      //   Statics.showToast("${Statics.getLabel('anyaVividhValidation')}");
-                      //   return;
-                      // }
-                      // if (gavatilMumbaikar != 0 && gavatilMumbaikar != 1) {
-                      //   print("5");
-                      //
-                      //   Statics.showToast("${Statics.getLabel('mumbaikarValidation')}");
-                      //   return;
-                      // }
-                      // if (vadiGharLoksankhyaEnteredDataList!.isEmpty) {
-                      //   print("6");
-                      //
-                      //   Statics.showToast("${Statics.getLabel('vadipadyachiInfoValidation')}");
-                      //   return;
-                      // }
-                      // if (maleController.text == "" && femaleController.text == "") {
-                      //   print(maleController.text);
-                      //   print(femaleController.text);
-                      //   print("7");
-                      //
-                      //   Statics.showToast("${Statics.getLabel('maleFemaleCountValidation')}");
-                      //   return;
-                      // }
-                      // print("8");
-                      if (sarpanchDoorbhasController.text.trim().isNotEmpty && sarpanchDoorbhasController.text.length != 10) {
-                        Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
-                        return;
-                      }
-                      submitStep1Form();
-                      /*} else {
+                          // if (ctrl.hasItems(GeoLevel.vibhaag))
+                          GeoDropdownWidget(
+                            level: GeoLevel.Vibhaag,
+                            title: 'Vibhaag',
+                            controller: ctrl,
+                            fetchMode: GeoHierarchyFetchMode.mandalOnly,
+                          ),
+
+                          if (ctrl.hasItems(GeoLevel.Bhaag))
+                            GeoDropdownWidget(
+                              level: GeoLevel.Bhaag,
+                              title: 'Bhaag',
+                              controller: ctrl,
+                              fetchMode: GeoHierarchyFetchMode.mandalOnly,
+                            ),
+
+                          if (ctrl.hasItems(GeoLevel.Nagar))
+                            GeoDropdownWidget(
+                              level: GeoLevel.Nagar,
+                              title: 'Nagar',
+                              controller: ctrl,
+                              fetchMode: GeoHierarchyFetchMode.mandalOnly,
+                            ),
+
+                          /// CONDITIONAL
+                          if (ctrl.hasItems(GeoLevel.upnagarUpkhanda))
+                            GeoDropdownWidget(
+                              level: GeoLevel.upnagarUpkhanda,
+                              title: 'upnagarUpkhanda',
+                              controller: ctrl,
+                            ),
+
+                          if (ctrl.hasItems(GeoLevel.Mandal))
+                            GeoDropdownWidget(
+                              level: GeoLevel.Mandal,
+                              title: 'Mandal',
+                              controller: ctrl,
+                            ),
+
+                          if (ctrl.hasItems(GeoLevel.Graam))
+                            GeoDropdownWidget(
+                              level: GeoLevel.Graam,
+                              title: 'Graam',
+                              controller: ctrl,
+                            ),
+                          if (ctrl.deepestSelectedLevelId == 3)
+                            Align(
+                              alignment: Alignment.center,
+                              child: ElevatedButton(
+                                style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(Colors.purpleAccent)),
+                                onPressed: () => searchVastiData(ctrl.deepestSelectedGeoUnitId),
+                                child: Text("${Statics.getLabel('Filters')}", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                              ),
+                            )
+                        ],
+                      ),
+                    ),
+                    isExpanded: _isExpanded,
+                  ),
+                ],
+              ),
+            ),
+            if (isVastiSearch == false)
+              SizedBox(
+                height: 10,
+              ),
+            if (isVastiSearch == false)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    "${Statics.getLabel('Note')} :- ${Statics.getLabel('GaavSelectionImportant')}",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Container(
+                    height: 2,
+                    width: 300,
+                    color: Colors.red,
+                  ),
+                ],
+              ),
+            if (ctrl.deepestSelectedLevelId == 3 && ctrl.deepestSelectedGeoUnitName != null && ctrl.deepestSelectedGeoUnitName != "" && isVastiSearch == true)
+              SizedBox(
+                height: 20,
+              ),
+            if (ctrl.deepestSelectedLevelId == 3 && ctrl.deepestSelectedGeoUnitName != null && ctrl.deepestSelectedGeoUnitName != "" && isVastiSearch == true)
+              Container(
+                  height: 40,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.purpleAccent, width: 1),
+                    borderRadius: BorderRadius.all(Radius.circular(15)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        "${Statics.getLabel('gaav')} ->  ",
+                        style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                      Text(
+                        " ${ctrl.deepestSelectedGeoUnitName}",
+                        style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 17),
+                      ),
+                    ],
+                  )),
+          ],
+        );
+      }),
+    );
+  }
+
+  Future<bool> _submit1BtnFun({bool hitGetApi = true}) async {
+    if (isVastiSearch) {
+      // if (gaavSamitiYesNo == 0 || gaavSamitiYesNo == 1) {
+      //   print("1");
+
+      String sarpanchName = sarpanchNameController.text.trim();
+      if (sarpanchName.isEmpty) {
+        print("2");
+
+        Statics.showMessageDialog(context, "${Statics.getLabel('sarpanchNavValidation')}");
+        return false;
+      }
+      // if (beforsanghaonnowisoff != 0 && beforsanghaonnowisoff != 1) {
+      //   print("3");
+      //
+      //   Statics.showToast("${Statics.getLabel('purviShakhaValidation')}");
+      //   return;
+      // }
+      // if (anyaVividhKshetracheKame != 0 && anyaVividhKshetracheKame != 1) {
+      //   print("4");
+      //
+      //   Statics.showToast("${Statics.getLabel('anyaVividhValidation')}");
+      //   return;
+      // }
+      // if (gavatilMumbaikar != 0 && gavatilMumbaikar != 1) {
+      //   print("5");
+      //
+      //   Statics.showToast("${Statics.getLabel('mumbaikarValidation')}");
+      //   return;
+      // }
+      // if (vadiGharLoksankhyaEnteredDataList!.isEmpty) {
+      //   print("6");
+      //
+      //   Statics.showToast("${Statics.getLabel('vadipadyachiInfoValidation')}");
+      //   return;
+      // }
+      // if (maleController.text == "" && femaleController.text == "") {
+      //   print(maleController.text);
+      //   print(femaleController.text);
+      //   print("7");
+      //
+      //   Statics.showToast("${Statics.getLabel('maleFemaleCountValidation')}");
+      //   return;
+      // }
+      // print("8");
+      if (sarpanchDoorbhasController.text.trim().isNotEmpty && sarpanchDoorbhasController.text.length != 10) {
+        Statics.showMessageDialog(context, "${Statics.getLabel('mobileNumberLimit')}");
+        return false;
+      }
+      submitStep1Form(hitGetApi: hitGetApi);
+      return true;
+      /*} else {
                         showDialog(
                           context: context,
                           builder: (context) => AlertDialog(
@@ -4738,218 +5042,20 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                           ),
                         );
                       }*/
-                    } else {
-                      showPopupForVastiValidation(context);
-                    }
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    height: 40,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.purpleAccent,
-                      borderRadius: BorderRadius.circular(15),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.purpleAccent.withOpacity(0.5),
-                          offset: const Offset(0, 4),
-                          blurRadius: 6,
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text(
-                        "${Statics.getLabel('prathamikSubmit')}",
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    } else {
+      showPopupForVastiValidation(context);
+      return false;
+    }
   }
 
-  Widget graamMandalDropdown() {
-    return Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
-      return Column(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-                border: Border.all(
-                  color: Colors.grey,
-                ),
-                borderRadius: BorderRadius.all(Radius.circular(15))),
-            child: ExpansionPanelList(
-              expansionCallback: (int index, bool isExpanded) {
-                setState(() {
-                  _isExpanded = isExpanded;
-                });
-              },
-              dividerColor: Colors.black,
-              expandIconColor: Colors.purpleAccent,
-              elevation: 0,
-              children: [
-                ExpansionPanel(
-                  backgroundColor: Colors.transparent,
-                  headerBuilder: (BuildContext context, bool isExpanded) {
-                    return ListTile(
-                      title: Text(Statics.getLabel('gaavNivada'), style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-                      trailing: IconButton(
-                          onPressed: () {
-                            resetData();
-                            ctrl.loadHierarchyForUser(fetchMode: GeoHierarchyFetchMode.mandalOnly);
-                          },
-                          icon: Icon(
-                            Icons.refresh,
-                            color: Colors.purpleAccent,
-                          )),
-                    );
-                  },
-                  body: Container(
-                    margin: EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      spacing: 10,
-                      children: [
-                        // GeoDropdownWidget(
-                        //   level: GeoLevel.Mahaanagar,
-                        //   title: 'Mahaanagar',
-                        //   controller: ctrl,
-                        //   fetchMode: GeoHierarchyFetchMode.mandalOnly,
-                        // ),
-
-                        // if (ctrl.hasItems(GeoLevel.vibhaag))
-                        GeoDropdownWidget(
-                          level: GeoLevel.Vibhaag,
-                          title: 'Vibhaag',
-                          controller: ctrl,
-                          fetchMode: GeoHierarchyFetchMode.mandalOnly,
-                        ),
-
-                        if (ctrl.hasItems(GeoLevel.Bhaag))
-                          GeoDropdownWidget(
-                            level: GeoLevel.Bhaag,
-                            title: 'Bhaag',
-                            controller: ctrl,
-                            fetchMode: GeoHierarchyFetchMode.mandalOnly,
-                          ),
-
-                        if (ctrl.hasItems(GeoLevel.Nagar))
-                          GeoDropdownWidget(
-                            level: GeoLevel.Nagar,
-                            title: 'Nagar',
-                            controller: ctrl,
-                            fetchMode: GeoHierarchyFetchMode.mandalOnly,
-                          ),
-
-                        /// CONDITIONAL
-                        if (ctrl.hasItems(GeoLevel.upnagarUpkhanda))
-                          GeoDropdownWidget(
-                            level: GeoLevel.upnagarUpkhanda,
-                            title: 'upnagarUpkhanda',
-                            controller: ctrl,
-                          ),
-
-                        if (ctrl.hasItems(GeoLevel.Mandal))
-                          GeoDropdownWidget(
-                            level: GeoLevel.Mandal,
-                            title: 'Mandal',
-                            controller: ctrl,
-                          ),
-
-                        if (ctrl.hasItems(GeoLevel.Graam))
-                          GeoDropdownWidget(
-                            level: GeoLevel.Graam,
-                            title: 'Graam',
-                            controller: ctrl,
-                          ),
-                        if (ctrl.deepestSelectedLevelId == 3)
-                          Align(
-                            alignment: Alignment.center,
-                            child: ElevatedButton(
-                              style: ButtonStyle(backgroundColor: MaterialStatePropertyAll(Colors.purpleAccent)),
-                              onPressed: () => searchVastiData(ctrl.deepestSelectedGeoUnitId),
-                              child: Text("${Statics.getLabel('Filters')}", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                            ),
-                          )
-                      ],
-                    ),
-                  ),
-                  isExpanded: _isExpanded,
-                ),
-              ],
-            ),
-          ),
-          if (isVastiSearch == false)
-            SizedBox(
-              height: 10,
-            ),
-          if (isVastiSearch == false)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  "${Statics.getLabel('Note')} :- ${Statics.getLabel('GaavSelectionImportant')}",
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Container(
-                  height: 2,
-                  width: 300,
-                  color: Colors.red,
-                ),
-              ],
-            ),
-          if (ctrl.deepestSelectedLevelId == 3 && ctrl.deepestSelectedGeoUnitName != null && ctrl.deepestSelectedGeoUnitName != "" && isVastiSearch == true)
-            SizedBox(
-              height: 20,
-            ),
-          if (ctrl.deepestSelectedLevelId == 3 && ctrl.deepestSelectedGeoUnitName != null && ctrl.deepestSelectedGeoUnitName != "" && isVastiSearch == true)
-            Container(
-                height: 40,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.purpleAccent, width: 1),
-                  borderRadius: BorderRadius.all(Radius.circular(15)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      "${Statics.getLabel('gaav')} ->  ",
-                      style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    Text(
-                      " ${ctrl.deepestSelectedGeoUnitName}",
-                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 17),
-                    ),
-                  ],
-                )),
-        ],
-      );
-    });
-  }
-
-  Future<void> submitStep1Form() async {
+  Future<void> submitStep1Form({bool hitGetApi = true}) async {
     setState(() {
       _isStep1Completed = true;
     });
 
     Map<String, dynamic> formData = {
       "cuserid": int.parse(Statics.userDetails['userID']),
-      "vastiid": int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+      "vastiid": int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
       "VastisarvadiGharLoksankhya": vadiGharLoksankhyaEnteredDataList,
       "vastiShakhaSamiti": gaavSamitiYesNo,
       "VastisarKuthalyavarsi": kuthalaVarshiDataList,
@@ -4992,7 +5098,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
     String formattedJson = const JsonEncoder.withIndent('  ').convert(formData);
     log("Step 1 Form Data (JSON):\n$formattedJson");
     String response = await Statics.vastiSarvekshanStep1FormSubmit(context, jsonEncode(formData));
-    setState(() {
+    /*setState(() {
       _isStep1Completed = response == "success";
       _isStep2Completed = response == "success";
       sarpanchDoorbhasController.clear();
@@ -5031,8 +5137,8 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
       durjanShaktiDataList = [];
       hinduVeerYadiDataList = [];
     });
-    await Future.delayed(Duration.zero);
-    searchVastiData(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId);
+    await Future.delayed(Duration.zero);*/
+    if (hitGetApi) searchVastiData(_controller.deepestSelectedGeoUnitId);
   }
 
 //=================================================== ANYA PRABHAVI Prabhav Kshetra FORM ====================================================================================
@@ -5321,7 +5427,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                 //     pkid: VastisarVividhKshetracheKamPkId,
                                 //     isactive:
                                 //         isActiveVastisarVividhKshetracheKam,
-                                //     vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                                //     vastiid: int.tryParse(_controller?? "0") ?? 0,
                                 //     vadiCheNav: vadicheNaavController.text,
                                 //     andajeGhar: andajeGhareController.text,
                                 //     andajeLoksankhya: loksankhyaController.text,
@@ -5355,7 +5461,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                   VastisarVadiGharLoksankhya data = VastisarVadiGharLoksankhya(
                                     pkid: VastisarVividhKshetracheKamPkId,
                                     isactive: isActiveVastisarVividhKshetracheKam,
-                                    vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                                    vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                                     vadiCheNav: vadicheNaavController.text,
                                     andajeGhar: andajeGhareController.text,
                                     andajeLoksankhya: loksankhyaController.text,
@@ -5613,7 +5719,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                               : "-",
                       isShaakhaa: currentType,
                       pkid: selectedPkId,
-                      vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                      vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                       shaakhaa: currentType == 1 ? kuthalaVarshiVayogatShaakhaYearController.text.trim() : "",
                       saptahik: currentType == 0 ? kuthalaVarshiVayogatSaptahikYearController.text.trim() : "",
                       isactive: selectedisActive,
@@ -5793,7 +5899,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                   VastisarSewaPrakalpa data = VastisarSewaPrakalpa(
                                     pkid: sewaprakalpaPkId,
                                     isactive: isActiveSewaprakalpa,
-                                    vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                                    vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                                     sewaPrakalpaPrakaarId: selectedSewaprakalpaPrakaarID,
                                     otherSewaPrakalpaPrakaar: isOtherSewaprakalpaPrakaarConroller.text,
                                     selectedDropdownValueName: selectedSewaprakalpaPrakaarName,
@@ -5920,7 +6026,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                   VastisarVividhKshetracheKam data = VastisarVividhKshetracheKam(
                                     pkid: VastisarVividhKshetracheKamPkId,
                                     isactive: isActiveVastisarVividhKshetracheKam,
-                                    vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                                    vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                                     kaam: vividhkshetraKaamConroller.text,
                                     chalavnariSansthaSanghatamn: vividhkshetraChalavnareSansthaSanghatanConroller.text,
                                   );
@@ -6069,7 +6175,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                             VastisarVividhAdhyatmikKendra data = VastisarVividhAdhyatmikKendra(
                               pkid: pkIdVividhAAdhyatmikKendra,
                               isactive: isActiveVividhAAdhyatmikKendra,
-                              vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                              vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                               selectedDropdownValueName: selectedVividhAAdhyatmikKendraName,
                               aadhyatmikKendraId: selectedVividhAAdhyatmikKendraID,
                               gaavPramukhName: gavPramukhAdhyatmikKendraController.text,
@@ -6201,7 +6307,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                                   VastisarGavatilMumbaikar data = VastisarGavatilMumbaikar(
                                     pkid: VastisarVividhKshetracheKamPkId,
                                     isactive: isActiveVastisarVividhKshetracheKam,
-                                    vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                                    vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                                     sthaan: gavatilMumbaikarSthanNameConroller.text,
                                     pramukhachrNaav: gavatilMumbaikarPramukhNameConroller.text,
                                     doorbhash: gavatilMumbaikarDoorbhashConroller.text,
@@ -6353,7 +6459,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                           // onPressed: () {
                           //   VastisarReligion newReligion = VastisarReligion(
                           //     pkid: pkIdReligion ?? 0,
-                          //     vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                          //     vastiid: int.tryParse(_controller?? "0") ?? 0,
                           //     konatyarilijanaceid: religionId,
                           //     selectedDropdownValueName: religionName,
                           //     andaje: religionAveragePersentCount.text.trim(),
@@ -6383,7 +6489,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
 
                             VastisarReligion newReligion = VastisarReligion(
                               pkid: pkIdReligion ?? 0,
-                              vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                              vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                               konatyarilijanaceid: religionId,
                               selectedDropdownValueName: religionName,
                               andaje: religionAveragePersentCount.text.trim(),
@@ -6568,7 +6674,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                       sankhya: upasnaSthalCountController.text.trim(),
                       isactive: isActiveUpasanaSthal,
                       otherupaasanasthala: anyaUpasnaSthalNameController.text,
-                      vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                      vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                       pkid: upasnaSthalPkid,
                     );
                     if (editIndex != null) {
@@ -7041,7 +7147,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                     if (_result == 0) {
                       final newData = AbhiyaanKaryakartaModel(
                         pkid: editIndex == null ? 0 : abhiyaanKaryakartaList[editIndex].pkid,
-                        geounitid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                        geounitid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                         isvasti: 0,
                         name: _fullNameCntrl.text.trim(),
                         mobileno: _mobileCntrl.text.trim(),
@@ -7374,7 +7480,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                 //       samparkasutranava: sajjanShaktiContactPersonNameController.text.trim(),
                 //       samparkasutraMobileNumber: sajjanShaktiContactPersonDoorbhashController.text.trim(),
                 //       isactive: isActiveSajjanShakti,
-                //       vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                //       vastiid: int.tryParse(_controller?? "0") ?? 0,
                 //       pkid: pkidSajjanShakti
                 //   );
                 //   if (editIndex != null) {
@@ -7420,7 +7526,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                       samparkasutranava: sajjanShaktiContactPersonNameController.text.trim(),
                       samparkasutraMobileNumber: sajjanShaktiContactPersonDoorbhashController.text.trim(),
                       isactive: isActiveSajjanShakti,
-                      vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                      vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                       pkid: pkidSajjanShakti,
                       isfemale: isFemale,
                     );
@@ -7757,7 +7863,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
   //               //     otherupshrenee: anyaPrabhaviLokAnyaUppshreniController.text,
   //               //     otherupshrenee2:  anyaPrabhaviLokAnyaUppshreni1Controller.text,
   //               //     isactive:  isActiveAnyaPrabhavilok,
-  //               //     vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+  //               //     vastiid: int.tryParse(_controller?? "0") ?? 0,
   //               //   );
   //               //   if (editIndex != null) {
   //               //     anyaPrabhaviLokDataList[editIndex] = data;
@@ -7809,7 +7915,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
   //                     otherupshrenee2:
   //                         anyaPrabhaviLokAnyaUppshreni1Controller.text,
   //                     isactive: isActiveAnyaPrabhavilok,
-  //                     vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+  //                     vastiid: int.tryParse(_controller?? "0") ?? 0,
   //                   );
   //                   if (editIndex != null) {
   //                     anyaPrabhaviLokDataList[editIndex] = data;
@@ -7896,13 +8002,19 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                   children: [
                     textControllerField2(name: "${Statics.getLabel('Name')}", controller: anyaPrabhaviLokNaavController, height: 50, imp: " *"),
                     textControllerField2(name: "${Statics.getLabel('Address')}", controller: anyaPrabhaviLokAddressController, height: 50),
-                    textControllerField2(
-                      name: "${Statics.getLabel('doorBhash')}",
-                      controller: anyaPrabhaviLokMobileNoController,
-                      height: 50,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
-                      imp: " *",
+                    Row(
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('doorBhash')}",
+                            controller: anyaPrabhaviLokMobileNoController,
+                            height: 50,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                            imp: " *",
+                          ),
+                        ),
+                      ],
                     ),
                     SizedBox(height: 5),
                     Row(
@@ -8147,7 +8259,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                       otherupshrenee: anyaPrabhaviLokAnyaUppshreniController.text,
                       otherupshrenee2: anyaPrabhaviLokAnyaUppshreni1Controller.text,
                       isactive: isActiveAnyaPrabhavilok,
-                      vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                      vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                       isfemale: isFemale,
                     );
                     if (editIndex != null) {
@@ -8334,7 +8446,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                       otherSajareSan: vastitSajarHonareAnyaSanController.text,
                       isactive: isActiveSajareHonareSan,
                       pkid: pkidSajareHonareSan ?? 0,
-                      vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                      vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                     );
                     if (editIndex != null) {
                       vastitSajarHonareSanDataList[editIndex] = data;
@@ -8468,7 +8580,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                 // onPressed: () {
                 //   VastisarVastitasajaraSamajikkaryakram data = VastisarVastitasajaraSamajikkaryakram(
                 //       id: selectedSamajikKaryakramId,
-                //       vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                //       vastiid: int.tryParse(_controller?? "0") ?? 0,
                 //       pkid: pkidSamajikKaryakram,
                 //       isactive: isActiveSamajikKaryakram,
                 //       selectedDropdownValueName: selectedSamajikKaryakramName,
@@ -8498,7 +8610,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                   } else {
                     VastisarVastitasajaraSamajikkaryakram data = VastisarVastitasajaraSamajikkaryakram(
                         id: selectedSamajikKaryakramId,
-                        vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                        vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                         pkid: pkidSamajikKaryakram,
                         isactive: isActiveSamajikKaryakram,
                         selectedDropdownValueName: selectedSamajikKaryakramName,
@@ -8706,7 +8818,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                         name: durjanShaktiNaavController.text,
                         pkid: pkidDurjanShaktiGunha,
                         isactive: isActivedDurjanShaktiGunha,
-                        vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                        vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                         selectedDropdownValueName: selectedDurjanShaktiPrakarName,
                         selectedDropdownValueName1: selectedDurjanShaktiShikashaName,
                         selectedDropdownValueName2: selectedDurjanShaktiGunhaName,
@@ -8826,7 +8938,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                 ),
                 onPressed: () {
                   VastisarHinduvirayadi data = VastisarHinduvirayadi(
-                    vastiid: int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+                    vastiid: int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
                     isactive: isActiveHinduVeerYadi,
                     pkid: pkidHinduVeerYadi,
                     name: hinduVeerYadiNameControler.text,
@@ -9540,7 +9652,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
 
   void submitStep3Form() {
     Map<String, dynamic> formData = {
-      "vastiid": int.tryParse(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId ?? "0") ?? 0,
+      "vastiid": int.tryParse(_controller.deepestSelectedGeoUnitId ?? "0") ?? 0,
       "cuserid": int.parse(Statics.userDetails['userID']),
       "VastisarVastitilasamajika": vastiPrashnaGarjaDataList,
       "Vastisardhaarmiknetrtav": dharmikNetrutvaDataList,
@@ -9592,7 +9704,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
       durjanShaktiDataList = [];
       hinduVeerYadiDataList = [];
     });
-    searchVastiData(context.read<GeoHierarchyController>().deepestSelectedGeoUnitId);
+    searchVastiData(_controller.deepestSelectedGeoUnitId);
   }
 
   //====================================================================================================================================================================================================================

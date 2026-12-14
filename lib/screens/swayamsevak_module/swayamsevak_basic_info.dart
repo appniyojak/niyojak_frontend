@@ -52,6 +52,9 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
 
   bool _isfetingData = false;
 
+  bool _isShaakhaaPresent = false;
+  String? shaakhaaSelected;
+
   SwayamsevakBAL? swDetails;
 
   DateTime? _birthDate;
@@ -72,8 +75,11 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
     userGeoUnitId = dm.geoUnitID;
     ddm = dm;
 
+    shaakhaaSelected = null;
+    _isShaakhaaPresent = false;
+
     await _homeGeoController.initialize(dm);
-    await _linkedGeoController.initialize(dm);
+    await _linkedGeoController.initialize(dm, fetchMode: GeoHierarchyFetchMode.shaakhaaOnly);
     setState(() {});
     initData();
   }
@@ -121,7 +127,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
   // }
 
   void getSwDetails(var theId) async {
-    await Future.wait([_homeGeoController.loadHierarchyForUser(), _linkedGeoController.loadHierarchyForUser()]);
+    await Future.wait([_homeGeoController.loadHierarchyForUser(), _linkedGeoController.loadHierarchyForUser(fetchMode: GeoHierarchyFetchMode.shaakhaaOnly)]);
     if (mounted)
       setState(() {
         _isfetingData = true;
@@ -156,12 +162,12 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
         if (_trail != null) await _homeGeoController.setHierarchyFromTrail(trail: _trail);
       }
 
-      final _linkedShaakhaaValue = swDetails?.linkedShaakhaaID == null ? null : swDetails?.linkedShaakhaaID.toString();
+      shaakhaaSelected = swDetails?.linkedShaakhaaID == null ? null : swDetails?.linkedShaakhaaID.toString();
 
-      if (_linkedShaakhaaValue != null) {
-        final _trail = await _linkedGeoController.getTrailFromGeoUnitId(_linkedShaakhaaValue);
+      if (shaakhaaSelected != null) {
+        final _trail = await _linkedGeoController.getTrailFromGeoUnitId(shaakhaaSelected!);
 
-        if (_trail != null) await _linkedGeoController.setHierarchyFromTrail(trail: _trail);
+        if (_trail != null) await _linkedGeoController.setHierarchyFromTrail(trail: _trail, fetchMode: GeoHierarchyFetchMode.shaakhaaOnly);
       }
     }
     if (mounted)
@@ -201,7 +207,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
         "Email": email.isEmpty ? null : email,
         "BirthDateStr": (_birthDate != null ? DateFormat('dd-MM-yyyy').format(_birthDate!) : null),
         "LinkedGeoUnitID": _homeGeoController.deepestSelectedGeoUnitId ?? swDetails?.linkedGeoUnitID,
-        "LinkedShaakhaaID": _linkedGeoController.deepestSelectedLevelId != 1 ? null : _linkedGeoController.deepestSelectedGeoUnitId,
+        "LinkedShaakhaaID": shaakhaaSelected, //_linkedGeoController.deepestSelectedLevelId != 1 ? null : _linkedGeoController.deepestSelectedGeoUnitId,
         "CanUseApp": _canUseApp,
       },
       "ModifiedBy": Statics.userDetails["userID"].toString()
@@ -259,7 +265,7 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
       Statics.showMessageDialog(context, Statics.getLabel('SelectLinkedGeoUnit'));
       return;
     }
-    if (_linkedGeoController.deepestSelectedLevelId != 1) {
+    if (shaakhaaSelected == null && _isShaakhaaPresent && _linkedGeoController.deepestSelectedLevelId != 1) {
       // Invalid!
       showDialog(
         context: context,
@@ -271,7 +277,9 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
               child: Text(Statics.getLabel('clear')),
               onPressed: () async {
                 Navigator.of(ctx).pop();
-                _linkedGeoController.loadHierarchyForUser();
+                shaakhaaSelected = null;
+                _isShaakhaaPresent = false;
+                _linkedGeoController.loadHierarchyForUser(fetchMode: GeoHierarchyFetchMode.shaakhaaOnly);
               },
             ),
             TextButton(
@@ -329,7 +337,6 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
 
   @override
   void dispose() {
-    super.dispose();
     nameController.dispose();
     mobileController.dispose();
     emailController.dispose();
@@ -337,6 +344,9 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
 
     _homeGeoController.dispose();
     _linkedGeoController.dispose();
+    shaakhaaSelected = null;
+    _isShaakhaaPresent = false;
+    super.dispose();
   }
 
   @override
@@ -395,6 +405,8 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                       ContactPickerButton(
                         mobileController: mobileController,
                         nameController: nameController,
+                        selectNameOrNumber: true,
+                        allowBoth: true,
                       ),
                     ]),
                     SizedBox(
@@ -464,7 +476,13 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                     ),
                     _card(
                       header: Legend(legendString: 'LinkedShaakhaa', fontsize: 18),
-                      onResetTap: _linkedGeoController.loadHierarchyForUser,
+                      onResetTap: () {
+                        setState(() {
+                          shaakhaaSelected = null;
+                          _isShaakhaaPresent = false;
+                        });
+                        _linkedGeoController.loadHierarchyForUser(fetchMode: GeoHierarchyFetchMode.shaakhaaOnly);
+                      },
                       body: _buildDropDownExpasion(controller: _linkedGeoController, showShaakhaa: true),
                     ),
                     SizedBox(height: 12),
@@ -534,10 +552,18 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                   controller: ctrl,
                   isRequired: !showShaakhaa,
                   onChanged: showShaakhaa
-                      ? null
+                      ? (p0) {
+                          shaakhaaSelected = _linkedGeoController.deepestSelectedGeoUnitId;
+                        }
                       : ![GeoLevel.Vasti, GeoLevel.Graam].contains(node.level)
                           ? null
-                          : (p0) => _linkedGeoController.setHierarchyFromGeoUnitId(geoUnitId: controller.deepestSelectedGeoUnitId),
+                          : shaakhaaSelected != null
+                              ? null
+                              : (p0) async {
+                                  _isShaakhaaPresent = await Statics.isShaakhaaPresent(_homeGeoController.deepestSelectedGeoUnitId);
+                                  setState(() {});
+                                  if (_isShaakhaaPresent) _linkedGeoController.setHierarchyFromGeoUnitId(geoUnitId: controller.deepestSelectedGeoUnitId, fetchMode: GeoHierarchyFetchMode.shaakhaaOnly);
+                                },
                 ),
               );
             }).toList(),

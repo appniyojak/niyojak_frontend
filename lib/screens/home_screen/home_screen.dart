@@ -439,9 +439,7 @@ class _HomeScreenState extends State<HomeScreen> {
               headerBuilder: (_, __) => ListTile(
                 dense: true,
                 title: Text(
-                  selectedUnitName.isNotEmpty
-                      ? '${Statics.getLabel('selectStar')} ($selectedUnitName)'
-                      : Statics.getLabel('selectStar'),
+                  selectedUnitName.isNotEmpty ? '${Statics.getLabel('selectStar')} ($selectedUnitName)' : Statics.getLabel('selectStar'),
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -2929,7 +2927,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final geoUnit = session.isLoaded ? session.daayitvaGeoUnitName : (Statics.userDetails['DaayitvaGeoUnitName']?.toString() ?? '');
         final lvl = session.isLoaded ? session.levelName : (Statics.userDetails['LevelName']?.toString() ?? '');
         final daayitva = session.isLoaded ? session.daayitvaName : (userDaayitvaNameforshow ?? '');
-        final roleText = [geoUnit, lvl, daayitva].where((s) => s.trim().isNotEmpty).join(' ');
+        final roleText = [Statics.getLabel(geoUnit, returnKey: true), Statics.getLabel(lvl, returnKey: true), Statics.getLabel(daayitva, returnKey: true)].where((s) => s.trim().isNotEmpty).join(' ');
 
         if (showProgressSummary) {
           final profilePct = _userProfilePct ?? _shaktiVishleshanData?.profile ?? 0;
@@ -2970,7 +2968,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF6A1B9A),
+                            color: Color(0xFF111827),
+                            // color: Color(0xFF6A1B9A),
                           ),
                         ),
                     ],

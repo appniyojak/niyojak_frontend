@@ -19,6 +19,7 @@ import '../../../models/response_model/vasti_sarvekshan_dropdown_model.dart';
 import '../../../models/response_model/vasti_up_data_model.dart';
 import '../../../utils/globals.dart';
 import '../../../utils/stable_geounit_class.dart';
+import '../../../widgets/contact_picker_button.dart';
 
 class AddSajjanAnyaPrakukhJanScreen extends StatefulWidget {
   static const String routeName = '/add-sajjan-anya_pramukh-jan';
@@ -107,6 +108,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
       args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
       geoidPassed = (args?["geoUnitId"] ?? 0).toString();
       headerText = args?["headerText"];
+      sajjanShaktiType = args?["sajjanShaktiType"];
       if (args?['isBulkMode'] is bool) {
         isBulkMode = args!['isBulkMode'] as bool;
         _hideModeSwitch = true;
@@ -129,6 +131,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
     // await ();
     try {
       vastisarvekshanDropDownDataModel = await Statics.getVastiSurveyDropDownList(Statics.userDetails["userID"]);
+      if (!mounted) return;
       setState(() {});
     } catch (e) {
       print('Error fetching notification data: $e');
@@ -662,12 +665,27 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                         controller: sajjanShaktiAddressController,
                         maxLines: 4,
                       ),
-                      textControllerField2(
-                        name: Statics.getLabel('doorBhash'),
-                        controller: sajjanShaktiPhoneController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                        isRequired: true,
+                      Row(
+                        spacing: 8,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: textControllerField2(
+                              name: Statics.getLabel('doorBhash'),
+                              controller: sajjanShaktiPhoneController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                              isRequired: true,
+                            ),
+                          ),
+                          ContactPickerButton(
+                            nameController: sajjanShaktiNameController,
+                            mobileController: sajjanShaktiPhoneController,
+                            selectNameOrNumber: true,
+                            allowBoth: true,
+                            margin: EdgeInsets.only(top: 6),
+                          ),
+                        ],
                       ),
                       SizedBox(height: 5),
                       Row(
@@ -835,12 +853,27 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                         name: "${Statics.getLabel('Address')}",
                         controller: anyaPrabhaviLokAddressController,
                       ),
-                      textControllerField2(
-                        name: "${Statics.getLabel('doorBhash')}",
-                        controller: anyaPrabhaviLokMobileNoController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                        isRequired: true,
+                      Row(
+                        spacing: 8,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: textControllerField2(
+                              name: "${Statics.getLabel('doorBhash')}",
+                              controller: anyaPrabhaviLokMobileNoController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                              isRequired: true,
+                            ),
+                          ),
+                          ContactPickerButton(
+                            nameController: anyaPrabhaviLokNaavController,
+                            mobileController: anyaPrabhaviLokMobileNoController,
+                            selectNameOrNumber: true,
+                            allowBoth: true,
+                            margin: EdgeInsets.only(top: 6),
+                          ),
+                        ],
                       ),
                       SizedBox(height: 5),
                       Row(
@@ -1256,6 +1289,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
               GeoDropdownWidget(
                 level: GeoLevel.Mahaanagar,
                 title: 'Mahaanagar',
+                isRequired: true,
                 controller: ctrl,
                 onChanged: (p0) => setState(() {}),
               ),
@@ -1264,6 +1298,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
               GeoDropdownWidget(
                 level: GeoLevel.Vibhaag,
                 title: 'Vibhaag',
+                isRequired: true,
                 controller: ctrl,
                 onChanged: (p0) => setState(() {}),
               ),
@@ -1272,6 +1307,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 GeoDropdownWidget(
                   level: GeoLevel.Bhaag,
                   title: 'Bhaag',
+                  isRequired: true,
                   controller: ctrl,
                   onChanged: (p0) => setState(() {}),
                 ),
@@ -1280,6 +1316,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 GeoDropdownWidget(
                   level: GeoLevel.Nagar,
                   title: 'Nagar',
+                  isRequired: true,
                   controller: ctrl,
                   onChanged: (p0) => setState(() {}),
                 ),
@@ -1291,6 +1328,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 GeoDropdownWidget(
                   level: GeoLevel.upnagarUpkhanda,
                   title: 'upnagarUpkhanda',
+                  isRequired: true,
                   controller: ctrl,
                   onChanged: (p0) => setState(() {}),
                 ),
@@ -1301,6 +1339,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 GeoDropdownWidget(
                   level: GeoLevel.Mandal,
                   title: 'Mandal',
+                  isRequired: true,
                   controller: ctrl,
                   onChanged: (p0) => setState(() {}),
                 ),
@@ -1309,6 +1348,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 GeoDropdownWidget(
                   level: GeoLevel.Graam,
                   title: 'Graam',
+                  isRequired: true,
                   controller: ctrl,
                   onChanged: (p0) => setState(() => showTypeOfForm = true),
                 ),
@@ -1317,6 +1357,7 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                 GeoDropdownWidget(
                   level: GeoLevel.Vasti,
                   title: 'Vasti',
+                  isRequired: true,
                   controller: ctrl,
                   onChanged: (p0) => setState(() => showTypeOfForm = true),
                 ),

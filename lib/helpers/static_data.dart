@@ -1550,6 +1550,102 @@ Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevelAndParentForUpnagar(String leve
   return _geounitList;
 }
 
+Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevelAndParentForShaakhaa(String levelID, String parentID, String parentType, String pattern) async {
+  String? add = '';
+  if (levelID == "9") {
+    // add = "AND GeoUnitID in  (select ParentMahaanagarID from GeoUnitMaster where LevelID=2)";
+  } else if (levelID == "8") {
+    add = " AND  GeoUnitID in  (select ParentVibhaagID from GeoUnitMaster where LevelID=1)";
+  } else if (levelID == "7") {
+    add = " AND GeoUnitID in  (select ParentBhaagID from GeoUnitMaster where LevelID=1)";
+  } else if (levelID == "6") {
+    add = " AND GeoUnitID in  (select ParentNagarID from GeoUnitMaster where LevelID=1)";
+  } else if (levelID == "4") {
+    add = " AND GeoUnitID in  (select ParentMandalID from GeoUnitMaster where LevelID=1)";
+  } else if (levelID == "3") {
+    add = " AND GeoUnitID in  (select ParentgraamID from GeoUnitMaster where LevelID=1)";
+  } else if (levelID == "2") {
+    add = " AND GeoUnitID in  (select ParentvastiID from GeoUnitMaster where LevelID=1)";
+  }
+
+  if (parentID == '') parentID = '0';
+  String strSql = "Select * from GeoUnitMaster WHERE LevelID=" +
+      levelID +
+      add +
+      (parentType != ""
+          ? parentType == "Praant"
+              ? " AND ParentPraantID=" + parentID
+              : parentType == "Mahaanagar"
+                  ? " AND ParentMahaanagarID=" + parentID
+                  : parentType == "Vibhaag"
+                      ? " AND COALESCE(ParentVibhaagID,0)=" + parentID
+                      : parentType == "Bhaag"
+                          ? " AND ParentBhaagID=" + parentID
+                          : parentType == "Shahar"
+                              ? " AND ParentShaharID=" + parentID
+                              : parentType == "Nagar"
+                                  ? " AND ParentNagarID=" + parentID
+                                  : parentType == "upnagarUpkhanda"
+                                      ? " AND ParentUpaNagarID=" + parentID
+                                      : parentType == "Mandal"
+                                          ? " AND ParentMandalID=" + parentID
+                                          : parentType == "Graam"
+                                              ? " AND ParentGraamID=" + parentID
+                                              : parentType == "Vasti"
+                                                  ? " AND ParentVastiID=" + parentID
+                                                  : ""
+          : "") +
+      (pattern == "" ? "" : " AND GeoUnitMaster.GeoUnitName LIKE \'$pattern%\'") +
+      " ORDER BY GeoUnitMaster.DisplaySequence;";
+  // print("strSql ==> $strSql");
+  var result = await DatabaseHelper.getData(strSql);
+
+  // print(strSql);
+
+  List<GeoUnitMasterBAL> _geounitList = <GeoUnitMasterBAL>[];
+  result.forEach((data) {
+    var info = GeoUnitMasterBAL(
+      data['GeoUnitID'],
+      data['PraantID'],
+      data['LevelID'],
+      data['isnew'] ?? 0,
+      data['anya'] ?? 0,
+      data['GeoUnitName'],
+      "",
+      "",
+      data['GeoUnitName'],
+      data['DisplaySequence'],
+      null,
+      data['ParentKshetraID'],
+      data['ParentPraantID'],
+      data['ParentMahaanagarID'],
+      data['ParentVibhaagID'],
+      data['ParentBhaagID'],
+      data['ParentNagarID'],
+      data['ParentShaharID'],
+      data['ParentMandalID'],
+      data['ParentVastiID'],
+      data['ParentGraamID'],
+      data['ParentUpaNagarID'],
+      data['issankalpit'],
+      data['canEdit'],
+      data['GeoUnitNameEnglish'],
+      data['GeoUnitNameMarathi'],
+      data['GeoUnitNameHindi'],
+    );
+    _geounitList.add(info);
+  });
+  return _geounitList;
+}
+
+Future<bool> isShaakhaaPresent(String? geounitid) async {
+  if (geounitid == null || geounitid.isEmpty) return false;
+  final strSql = "select * from GeoUnitMaster where LevelID=1 and (ParentGraamID=$geounitid OR ParentVastiID=$geounitid)";
+  var result = await DatabaseHelper.getData(strSql);
+
+  return result.length != 0;
+}
+
 //===================================================================================================================================================================
 
 Future<List<GeoUnitMasterBAL>> getGeoUnitsByLevelAndParent(String levelID, String parentID, String parentType, String pattern, {bool isAbhiyaan = false, bool isSankalpit = false}) async {

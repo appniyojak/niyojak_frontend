@@ -141,10 +141,10 @@ class _SwayamsevakTransferCardState extends State<SwayamsevakTransferCard> {
                     Wrap(
                       spacing: 1,
                       children: [
-                        Text('${Statics.getLabel("isFrom")}:' + widget.swTransferItem["SourceBhaagName"]),
-                        Text(', ${Statics.getLabel("toPlace")}:' + widget.swTransferItem["DestinationBhaagName"]),
-                        Text(', ${Statics.getLabel("initiatedOnDate")}:' + widget.swTransferItem["TransferInitiatedDateStr"]),
-                        Text(', ${Statics.getLabel("transferStatus")}:' + widget.swTransferItem["StatusCode"]),
+                        Text('${Statics.getLabel("isFrom")}:' + widget.swTransferItem["SourceBhaagName"] + " , "),
+                        Text('${Statics.getLabel("toPlace")}:' + widget.swTransferItem["DestinationBhaagName"] + " , "),
+                        Text('${Statics.getLabel("initiatedOnDate")}:' + widget.swTransferItem["TransferInitiatedDateStr"] + " , "),
+                        Text('${Statics.getLabel("transferStatus")}:' + widget.swTransferItem["StatusCode"]),
                       ],
                     ),
                   SizedBox(

@@ -10,10 +10,12 @@ import '../helpers/static_data.dart' as Statics;
 class PickedContact {
   final String mobile;
   final String name;
+  final String? selectedOption;
 
   const PickedContact({
     required this.mobile,
     required this.name,
+    this.selectedOption,
   });
 }
 
@@ -26,14 +28,198 @@ String normalizeIndianMobile(String raw) {
   return digits;
 }
 
+/// Prompts the user to pick [fullName] only, [mobile] only, or (when
+/// [allowBoth] is true) both, or re-pick another contact.
+/// Returns `'name'`, `'mobile'`, `'both'`, `'re_pick'`, or `null`.
+Future<String?> showContactFieldChoiceDialog({
+  required BuildContext context,
+  required String fullName,
+  required String mobile,
+  bool allowBoth = false,
+  String? title,
+  String? message,
+  String? chooseDifferentText,
+}) {
+  return showDialog<String>(
+    context: context,
+    barrierDismissible: true,
+    builder: (dialogCtx) {
+      Widget optionCard({
+        required IconData icon,
+        required String label,
+        required String value,
+        required String choiceKey,
+      }) {
+        return InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => Navigator.of(dialogCtx).pop(choiceKey),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.purple.shade200),
+              color: Colors.purple.shade50.withValues(alpha: 0.35),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: const Color(0xFF8E24AA), size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        value,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: Color(0xFF8E24AA)),
+              ],
+            ),
+          ),
+        );
+      }
+
+      final showBothOption = allowBoth && fullName.isNotEmpty && mobile.isNotEmpty;
+      final defaultMessage = showBothOption
+          ? Statics.getLabel('selectContactFieldBothMsg')
+          : Statics.getLabel('selectContactFieldMsg');
+
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          title ?? Statics.getLabel('selectContactFieldTitle'),
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              message ?? defaultMessage,
+              style: TextStyle(fontSize: 13.5, color: Colors.grey.shade700),
+            ),
+            const SizedBox(height: 12),
+            if (fullName.isNotEmpty) ...[
+              optionCard(
+                icon: Icons.person_outline,
+                label: Statics.getLabel('Name'),
+                value: fullName,
+                choiceKey: 'name',
+              ),
+              const SizedBox(height: 10),
+            ],
+            if (mobile.isNotEmpty)
+              optionCard(
+                icon: Icons.phone_android,
+                label: Statics.getLabel('mobileNumberLabel'),
+                value: mobile,
+                choiceKey: 'mobile',
+              ),
+            if (showBothOption) ...[
+              const SizedBox(height: 10),
+              optionCard(
+                icon: Icons.people_outline,
+                label: Statics.getLabel('bothNameAndNumber'),
+                value: '$fullName • $mobile',
+                choiceKey: 'both',
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop('re_pick'),
+            child: Text(chooseDifferentText ?? Statics.getLabel('chooseDifferent')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(null),
+            child: Text(
+              Statics.getLabel('Cancel'),
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Applies the user's [choice] (`'name'`, `'mobile'`, or `'both'`) to the
+/// provided controllers without overwriting unselected fields.
+void applyContactFieldChoice({
+  required String choice,
+  required PickedContact contact,
+  TextEditingController? singleFieldController,
+  TextEditingController? mobileController,
+  TextEditingController? nameController,
+  bool overwriteName = true,
+}) {
+  void setControllerText(TextEditingController ctrl, String text) {
+    ctrl.text = text;
+    ctrl.selection = TextSelection.collapsed(offset: text.length);
+  }
+
+  switch (choice) {
+    case 'name':
+      final target = nameController ?? singleFieldController;
+      if (target != null && contact.name.isNotEmpty) {
+        setControllerText(target, contact.name);
+      }
+      break;
+    case 'mobile':
+      final target = mobileController ?? singleFieldController;
+      if (target != null && contact.mobile.isNotEmpty) {
+        setControllerText(target, contact.mobile);
+      }
+      break;
+    case 'both':
+      if (mobileController != null || nameController != null) {
+        if (mobileController != null && contact.mobile.isNotEmpty) {
+          setControllerText(mobileController, contact.mobile);
+        }
+        if (nameController != null && contact.name.isNotEmpty) {
+          if (overwriteName || nameController.text.trim().isEmpty) {
+            setControllerText(nameController, contact.name);
+          }
+        }
+      } else if (singleFieldController != null) {
+        final combined = [
+          if (contact.name.isNotEmpty) contact.name,
+          if (contact.mobile.isNotEmpty) contact.mobile,
+        ].join(' - ');
+        if (combined.isNotEmpty) {
+          setControllerText(singleFieldController, combined);
+        }
+      }
+      break;
+  }
+}
+
 /// Opens the device phonebook, normalizes the selected number to 10 digits,
 /// optionally shows a confirmation dialog with customizable [confirmTitle] and
-/// [confirmMessage], populates [mobileController] / [nameController] if
-/// provided, and returns the selected [PickedContact] (or `null` if cancelled).
+/// [confirmMessage], populates [mobileController] / [nameController] (or
+/// [singleFieldController] when [selectNameOrNumber] is true), and returns the
+/// selected [PickedContact] (or `null` if cancelled).
 Future<PickedContact?> pickFromContacts({
   required BuildContext context,
   TextEditingController? mobileController,
   TextEditingController? nameController,
+  TextEditingController? singleFieldController,
+  bool selectNameOrNumber = false,
+  bool allowBoth = false,
   bool overwriteName = true,
   bool showConfirmDialog = false,
   String? confirmTitle,
@@ -48,11 +234,71 @@ Future<PickedContact?> pickFromContacts({
     final contact = await contactPicker.selectPhoneNumber();
     if (contact == null || !context.mounted) return null;
 
-    final rawPhone = (contact.selectedPhoneNumber?.trim().isNotEmpty == true)
-        ? contact.selectedPhoneNumber!
-        : (contact.phoneNumbers?.isNotEmpty == true ? contact.phoneNumbers!.first : '');
+    final rawPhone = (contact.selectedPhoneNumber?.trim().isNotEmpty == true) ? contact.selectedPhoneNumber! : (contact.phoneNumbers?.isNotEmpty == true ? contact.phoneNumbers!.first : '');
     final normalized = normalizeIndianMobile(rawPhone);
     final fullName = (contact.fullName ?? '').trim();
+
+    if (selectNameOrNumber) {
+      if (normalized.isEmpty && fullName.isEmpty) {
+        Statics.showToast(Statics.getLabel('noPhoneInContact'));
+        return null;
+      }
+
+      final preview = PickedContact(mobile: normalized, name: fullName);
+      onPreviewPicked?.call(preview);
+
+      final choice = await showContactFieldChoiceDialog(
+        context: context,
+        fullName: fullName,
+        mobile: normalized,
+        allowBoth: allowBoth,
+        title: confirmTitle,
+        message: confirmMessage,
+        chooseDifferentText: chooseDifferentText,
+      );
+
+      if (!context.mounted) return null;
+      if (choice == 're_pick') {
+        return pickFromContacts(
+          context: context,
+          mobileController: mobileController,
+          nameController: nameController,
+          singleFieldController: singleFieldController,
+          selectNameOrNumber: selectNameOrNumber,
+          allowBoth: allowBoth,
+          overwriteName: overwriteName,
+          showConfirmDialog: showConfirmDialog,
+          confirmTitle: confirmTitle,
+          confirmMessage: confirmMessage,
+          confirmProceedText: confirmProceedText,
+          chooseDifferentText: chooseDifferentText,
+          onPreviewPicked: onPreviewPicked,
+          onContactPicked: onContactPicked,
+        );
+      }
+
+      if (choice != 'name' && choice != 'mobile' && choice != 'both') {
+        return null;
+      }
+
+      final result = PickedContact(
+        mobile: normalized,
+        name: fullName,
+        selectedOption: choice,
+      );
+
+      applyContactFieldChoice(
+        choice: choice!,
+        contact: result,
+        singleFieldController: singleFieldController,
+        mobileController: mobileController,
+        nameController: nameController,
+        overwriteName: overwriteName,
+      );
+
+      onContactPicked?.call(result);
+      return result;
+    }
 
     if (normalized.length != 10) {
       Statics.showToast(Statics.getLabel('noPhoneInContact'));
@@ -151,10 +397,14 @@ Future<PickedContact?> pickFromContacts({
 }
 
 /// Reusable phonebook contact-picker icon button that populates [mobileController]
-/// and optionally [nameController], with optional confirmation dialog support.
+/// and optionally [nameController], or [singleFieldController] when
+/// [selectNameOrNumber] is true, with optional confirmation dialog support.
 class ContactPickerButton extends StatelessWidget {
   final TextEditingController? mobileController;
   final TextEditingController? nameController;
+  final TextEditingController? singleFieldController;
+  final bool selectNameOrNumber;
+  final bool allowBoth;
   final bool enabled;
   final bool overwriteName;
   final bool showConfirmDialog;
@@ -167,6 +417,7 @@ class ContactPickerButton extends StatelessWidget {
   final Color iconColor;
   final double iconSize;
   final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
   final double borderRadius;
   final void Function(PickedContact preview)? onPreviewPicked;
   final void Function(PickedContact contact)? onContactPicked;
@@ -175,6 +426,9 @@ class ContactPickerButton extends StatelessWidget {
     super.key,
     this.mobileController,
     this.nameController,
+    this.singleFieldController,
+    this.selectNameOrNumber = false,
+    this.allowBoth = false,
     this.enabled = true,
     this.overwriteName = true,
     this.showConfirmDialog = false,
@@ -187,6 +441,7 @@ class ContactPickerButton extends StatelessWidget {
     this.iconColor = Colors.white,
     this.iconSize = 22,
     this.padding = const EdgeInsets.all(10),
+    this.margin,
     this.borderRadius = 10,
     this.onPreviewPicked,
     this.onContactPicked,
@@ -203,6 +458,9 @@ class ContactPickerButton extends StatelessWidget {
                   context: context,
                   mobileController: mobileController,
                   nameController: nameController,
+                  singleFieldController: singleFieldController,
+                  selectNameOrNumber: selectNameOrNumber,
+                  allowBoth: allowBoth,
                   overwriteName: overwriteName,
                   showConfirmDialog: showConfirmDialog,
                   confirmTitle: confirmTitle,
@@ -215,6 +473,7 @@ class ContactPickerButton extends StatelessWidget {
             : null,
         child: Container(
           padding: padding,
+          margin: margin,
           decoration: BoxDecoration(
             color: enabled ? backgroundColor : backgroundColor.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(borderRadius),
