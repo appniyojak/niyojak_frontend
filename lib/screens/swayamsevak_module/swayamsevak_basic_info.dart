@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -133,47 +134,52 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
         _isfetingData = true;
       });
     var data;
-    bool isConnected = await Statics.isInternetConnected();
-    if (!isConnected) {
-      Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
-    } else {
-      data = await SwayamsevakProvider().getSwayamSevakByID(theId.toString(), "BasicInfo");
-      if (!mounted) return;
+    try {
+      bool isConnected = await Statics.isInternetConnected();
+      if (!isConnected) {
+        Statics.showMessageDialog(context, Statics.getLabel('internetNotConnected'));
+      } else {
+        data = await SwayamsevakProvider().getSwayamSevakByID(theId.toString(), "BasicInfo");
+        if (!mounted) return;
+        if (mounted)
+          setState(() {
+            swDetails = data;
+            if (swDetails != null) {
+              nameController.text = (swDetails?.fullName ?? "").toString();
+              mobileController.text = (swDetails?.mobileNumber ?? "").toString();
+              emailController.text = (swDetails?.email ?? "").toString();
+
+              _birthDate = ((swDetails?.birthDate != null && swDetails?.birthDate != "") ? (DateFormat('dd/MM/yyyy').parse(swDetails!.birthDate!.split(" ").first)) : null);
+              birthDateController.text = ((swDetails?.birthDate != null && swDetails?.birthDate != "") ? DateFormat('dd/MM/yyyy').format(_birthDate!).toString() : '');
+
+              _canUseApp = swDetails?.canUseApp ?? true;
+            }
+          });
+
+        final _geoUnitID = swDetails?.linkedGeoUnitID == null ? null : swDetails?.linkedGeoUnitID.toString();
+
+        if (_geoUnitID != null) {
+          final _trail = await _homeGeoController.getTrailFromGeoUnitId(_geoUnitID);
+
+          if (_trail != null) await _homeGeoController.setHierarchyFromTrail(trail: _trail);
+        }
+
+        shaakhaaSelected = swDetails?.linkedShaakhaaID == null ? null : swDetails?.linkedShaakhaaID.toString();
+
+        if (shaakhaaSelected != null) {
+          final _trail = await _linkedGeoController.getTrailFromGeoUnitId(shaakhaaSelected!);
+
+          if (_trail != null) await _linkedGeoController.setHierarchyFromTrail(trail: _trail, fetchMode: GeoHierarchyFetchMode.shaakhaaOnly);
+        }
+      }
+    } catch (e, st) {
+      log("Erro >>>>>>>>>> $e", error: e, stackTrace: st);
+    } finally {
       if (mounted)
         setState(() {
-          swDetails = data;
-          if (swDetails != null) {
-            nameController.text = (swDetails?.fullName ?? "").toString();
-            mobileController.text = (swDetails?.mobileNumber ?? "").toString();
-            emailController.text = (swDetails?.email ?? "").toString();
-
-            _birthDate = ((swDetails?.birthDate != null && swDetails?.birthDate != "") ? (DateFormat('dd/MM/yyyy').parse(swDetails!.birthDate!.split(" ").first)) : null);
-            birthDateController.text = ((swDetails?.birthDate != null && swDetails?.birthDate != "") ? DateFormat('dd/MM/yyyy').format(_birthDate!).toString() : '');
-
-            _canUseApp = swDetails?.canUseApp ?? true;
-          }
+          _isfetingData = false;
         });
-
-      final _geoUnitID = swDetails?.linkedGeoUnitID == null ? null : swDetails?.linkedGeoUnitID.toString();
-
-      if (_geoUnitID != null) {
-        final _trail = await _homeGeoController.getTrailFromGeoUnitId(_geoUnitID);
-
-        if (_trail != null) await _homeGeoController.setHierarchyFromTrail(trail: _trail);
-      }
-
-      shaakhaaSelected = swDetails?.linkedShaakhaaID == null ? null : swDetails?.linkedShaakhaaID.toString();
-
-      if (shaakhaaSelected != null) {
-        final _trail = await _linkedGeoController.getTrailFromGeoUnitId(shaakhaaSelected!);
-
-        if (_trail != null) await _linkedGeoController.setHierarchyFromTrail(trail: _trail, fetchMode: GeoHierarchyFetchMode.shaakhaaOnly);
-      }
     }
-    if (mounted)
-      setState(() {
-        _isfetingData = false;
-      });
   }
 
   _pickDate() async {
@@ -553,7 +559,8 @@ class SwayamsevakBasicInfoState extends State<SwayamsevakBasicInfo> {
                   isRequired: !showShaakhaa,
                   onChanged: showShaakhaa
                       ? (p0) {
-                          shaakhaaSelected = _linkedGeoController.deepestSelectedGeoUnitId;
+                          // shaakhaaSelected = _linkedGeoController.deepestSelectedLevelId != 1 ? null : _linkedGeoController.deepestSelectedGeoUnitId;
+                          shaakhaaSelected = _linkedGeoController.getSelectedValue(GeoLevel.Shaakhaa);
                         }
                       : ![GeoLevel.Vasti, GeoLevel.Graam].contains(node.level)
                           ? null

@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../helpers/static_data.dart' as Statics;
+import '../models/response_model/names_data_model.dart';
 import '../models/response_model/swayamsevak_nivas_sthan_count_model.dart';
+import '../screens/home_screen/data_details_screen.dart';
 
 /// Collapsible Swayamsevak / Shakti Vishleshan analytics card shown on HomeScreen.
 class ShaktiVishleshanCard extends StatefulWidget {
   final SwayamsevakNivasSthanCountModel? data;
+  final String? selectedGeoUnit;
   final bool isLoading;
   final VoidCallback? onRetry;
   final Widget? filterSection;
@@ -16,6 +19,7 @@ class ShaktiVishleshanCard extends StatefulWidget {
   const ShaktiVishleshanCard({
     super.key,
     required this.data,
+    required this.selectedGeoUnit,
     this.isLoading = false,
     this.onRetry,
     this.filterSection,
@@ -39,12 +43,61 @@ class _ShaktiVishleshanCardState extends State<ShaktiVishleshanCard> {
     final floored = raw.map((e) => e.floor()).toList();
     int remainder = 100 - floored.fold<int>(0, (a, b) => a + b);
 
-    final order = List.generate(values.length, (i) => i)
-      ..sort((a, b) => (raw[b] - floored[b]).compareTo(raw[a] - floored[a]));
+    final order = List.generate(values.length, (i) => i)..sort((a, b) => (raw[b] - floored[b]).compareTo(raw[a] - floored[a]));
     for (int i = 0; i < remainder; i++) {
       floored[order[i % order.length]]++;
     }
     return floored;
+  }
+
+  showNamesList({required String type}) async {
+    setState(() {
+      // isLoading = true;
+      // errorMessage = null;
+    });
+    try {
+      final req = {
+        "AppUserID": int.tryParse(Statics.userDetails['userID'] ?? "0") ?? 0,
+        "TargetGeoUnitID": int.tryParse((widget.selectedGeoUnit ?? 0).toString()),
+        "type": type,
+      };
+
+      final response = await Statics.shaktiHomeScreenNamesData(req, context: context);
+
+      if (response == null) {
+        Statics.showToast(Statics.getLabel("NoDataFound"));
+        return;
+      }
+
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => DataDetailsScreen(infoName: type, groupedData: _getGroupedDataModels(response), from: "shakti"),
+        ),
+      );
+      return;
+    } catch (e) {
+      print(e);
+      return null;
+    } finally {}
+  }
+
+  List<DataDetailsGroup> _getGroupedDataModels(List<DataDetails> response) {
+    List<DataDetailsGroup> groupedList = [];
+
+    for (var item in response) {
+      // Check if this groupType already exists in our list
+      int existingGroupIndex = groupedList.indexWhere((group) => group.groupType == item.type);
+
+      if (existingGroupIndex == -1) {
+        // If it doesn't exist, create a new group and add it to the list
+        groupedList.add(DataDetailsGroup(groupType: item.type.toString(), items: [item]));
+      } else {
+        // If it does exist, add the item to the existing group's list
+        groupedList[existingGroupIndex].items.add(item);
+      }
+    }
+
+    return groupedList;
   }
 
   @override
@@ -185,9 +238,10 @@ class _ShaktiVishleshanCardState extends State<ShaktiVishleshanCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _HeaderCountRow(
-                label: Statics.getLabel('totalSwayamsevaksLabel'),
+                label: Statics.getLabel('swayamsevakinfo'),
                 count: _fmt(d.totalSwayamsevaks),
                 countSize: 18,
+                onListPressed: () => showNamesList(type: "swayamsevakinfo"),
               ),
               const SizedBox(height: 12),
               _StackedPercentBar(
@@ -233,35 +287,47 @@ class _ShaktiVishleshanCardState extends State<ShaktiVishleshanCard> {
         ),
         const SizedBox(height: 20),
 
-        // 2. Category Breakdown Bars
-        _CategoryProgressRow(
-          label: Statics.getLabel('sanghatanShreniKaryakarta'),
-          count: d.sangatan,
-          maxValue: categoryDenominator,
-          color: const Color(0xFF0D74B8),
+        // 2. Other Karyakarta Counts (Category Breakdown Bars)
+        _SectionBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _HeaderCountRow(
+                label: Statics.getLabel('swayamsevakotheinfo'),
+                onListPressed: () => showNamesList(type: "swayamsevakotheinfo"),
+              ),
+              const SizedBox(height: 14),
+              _CategoryProgressRow(
+                label: Statics.getLabel('sanghatanShreniKaryakarta'),
+                count: d.sangatan,
+                maxValue: categoryDenominator,
+                color: const Color(0xFF0D74B8),
+              ),
+              const SizedBox(height: 16),
+              _CategoryProgressRow(
+                label: Statics.getLabel('jagranShreniKaryakarta'),
+                count: d.jagran,
+                maxValue: categoryDenominator,
+                color: const Color(0xFFD97706),
+              ),
+              const SizedBox(height: 16),
+              _CategoryProgressRow(
+                label: Statics.getLabel('gatividhiAayaamKaryakarta'),
+                count: d.gatividhiAndAayaam,
+                maxValue: categoryDenominator,
+                color: const Color(0xFF0D9488),
+              ),
+              const SizedBox(height: 16),
+              _CategoryProgressRow(
+                label: Statics.getLabel('vividhKshetraKaryakarta'),
+                count: d.restall,
+                maxValue: categoryDenominator,
+                color: const Color(0xFFE11D48),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 18),
-        _CategoryProgressRow(
-          label: Statics.getLabel('jagranShreniKaryakarta'),
-          count: d.jagran,
-          maxValue: categoryDenominator,
-          color: const Color(0xFFD97706),
-        ),
-        const SizedBox(height: 18),
-        _CategoryProgressRow(
-          label: Statics.getLabel('gatividhiAayaamKaryakarta'),
-          count: d.gatividhiAndAayaam,
-          maxValue: categoryDenominator,
-          color: const Color(0xFF0D9488),
-        ),
-        const SizedBox(height: 18),
-        _CategoryProgressRow(
-          label: Statics.getLabel('vividhKshetraKaryakarta'),
-          count: d.restall,
-          maxValue: categoryDenominator,
-          color: const Color(0xFFE11D48),
-        ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 20),
 
         // 3. Join RSS Breakdown
         _SectionBox(
@@ -269,8 +335,9 @@ class _ShaktiVishleshanCardState extends State<ShaktiVishleshanCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _HeaderCountRow(
-                label: Statics.getLabel('utsukShaktiJoinRss'),
+                label: Statics.getLabel('swayamsevakrssinfo'),
                 count: _fmt(d.totaljoinrss),
+                onListPressed: () => showNamesList(type: "swayamsevakrssinfo"),
               ),
               const SizedBox(height: 12),
               _StackedPercentBar(
@@ -325,8 +392,9 @@ class _ShaktiVishleshanCardState extends State<ShaktiVishleshanCard> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _HeaderCountRow(
-                label: Statics.getLabel('SajjanShakti'),
+                label: Statics.getLabel('swayamsevaksajjaninfo'),
                 count: _fmt(d.total),
+                onListPressed: () => showNamesList(type: "swayamsevaksajjaninfo"),
               ),
               const SizedBox(height: 12),
               _StackedPercentBar(
@@ -370,10 +438,11 @@ class _ShaktiVishleshanCardState extends State<ShaktiVishleshanCard> {
 
         // 5. Prabhavi Shakti Bar
         _CategoryProgressRow(
-          label: Statics.getLabel('prabhaviShaktiLabel'),
+          label: Statics.getLabel('swayamsevakanyainfo'),
           count: d.anya,
           maxValue: prabhaviMax,
           color: const Color(0xFF8B5CF6),
+          onListPressed: () => showNamesList(type: "swayamsevakanyainfo"),
         ),
       ],
     );
@@ -401,18 +470,21 @@ class _SectionBox extends StatelessWidget {
 
 class _HeaderCountRow extends StatelessWidget {
   final String label;
-  final String count;
+  final String? count;
   final double countSize;
+  final VoidCallback? onListPressed;
 
   const _HeaderCountRow({
     required this.label,
-    required this.count,
+    this.count,
     this.countSize = 16.5,
+    this.onListPressed,
   });
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 8,
       children: [
         Expanded(
           child: Text(
@@ -424,15 +496,32 @@ class _HeaderCountRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          count,
-          style: TextStyle(
-            fontSize: countSize,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF111827),
+        if (count != null)
+          Text(
+            count!,
+            style: TextStyle(
+              fontSize: countSize,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF111827),
+            ),
           ),
-        ),
+        if (onListPressed != null)
+          InkWell(
+            onTap: onListPressed,
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3E8FF),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(
+                Icons.list_rounded,
+                color: Color(0xFF7E22CE),
+                size: 18,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -615,12 +704,14 @@ class _CategoryProgressRow extends StatelessWidget {
   final int count;
   final double maxValue;
   final Color color;
+  final VoidCallback? onListPressed;
 
   const _CategoryProgressRow({
     required this.label,
     required this.count,
     required this.maxValue,
     required this.color,
+    this.onListPressed,
   });
 
   @override
@@ -633,6 +724,7 @@ class _CategoryProgressRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          spacing: 8,
           children: [
             Expanded(
               child: Text(
@@ -644,7 +736,6 @@ class _CategoryProgressRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
             Text(
               formatted,
               style: const TextStyle(
@@ -653,6 +744,23 @@ class _CategoryProgressRow extends StatelessWidget {
                 color: Color(0xFF111827),
               ),
             ),
+            if (onListPressed != null)
+              InkWell(
+                onTap: onListPressed,
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3E8FF),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.list_rounded,
+                    color: Color(0xFF7E22CE),
+                    size: 18,
+                  ),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 9),

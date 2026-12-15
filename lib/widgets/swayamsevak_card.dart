@@ -1070,6 +1070,8 @@ class SwayamsevakCard extends StatefulWidget {
 class _SwayamsevakCardState extends State<SwayamsevakCard> {
   late bool _isChecked;
   String? daayitvaName;
+  String? daayitvaCode;
+  String? _subNames;
 
   @override
   void initState() {
@@ -1101,7 +1103,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       canTransfer: true,
       // _checkTransferPermission(levelName, daayitvaName),
       canEdit: true,
-      canResetPassword: levelID >= 4 && widget.swItem["CanUseApp"] == true,
+      canResetPassword: levelID >= 4 && widget.swItem.canUseApp == true,
       canDelete: levelID >= 4,
       // _checkDeletePermission(levelName, daayitvaName),
       isDevUser: mobileNumber == '9322406725-1234',
@@ -1190,7 +1192,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       );
 
       if (confirmed == true) {
-        final inputData = json.encode({"SwayamsevakID": widget.swItem["SwayamsevakID"]});
+        final inputData = json.encode({"SwayamsevakID": widget.swItem.swayamsevakID});
         final data = await Statics.deleteSwayamsevakDataForApp(inputData);
         if (data.contains("Deleted Successfully")) {
           Statics.showToast(Statics.getLabel('SwayamsevakDeletedSuccessfully'));
@@ -1209,7 +1211,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
   // ============================================================================
 
   Future<void> _changeEditStatus(bool newValue) async {
-    final userId = widget.swItem["SwayamsevakID"].toString();
+    final userId = widget.swItem.swayamsevakID.toString();
     final editStatus = newValue ? 1 : 0;
     final inputData = '{"userid":"$userId","can_edit":$editStatus}';
     await SwayamsevakProvider().changeSwayamsewakCanEditStatus(inputData);
@@ -1220,7 +1222,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
   // ============================================================================
 
   void _handleMenuSelection(String value, PermissionSet permissions) {
-    final swayamsevakID = widget.swItem["SwayamsevakID"];
+    final swayamsevakID = widget.swItem.swayamsevakID ?? 0;
     switch (value) {
       case "ResetPassword":
         Statics.showConfirmationBox(context, Statics.getLabel('ConfirmResetpassword'), "ResetPassword", swayamsevakID.toString());
@@ -1252,7 +1254,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
   /// Add/extend cases here as your route map grows.
   void _handlePendingModuleTap(PendingModule module) {
     Navigator.of(context).pop(); // close the bottom sheet first
-    final swayamsevakID = widget.swItem["SwayamsevakID"];
+    final swayamsevakID = widget.swItem.swayamsevakID ?? 0;
     String? tabNo;
     final match = regExp.firstMatch(module.name);
     if (match != null) {
@@ -1311,9 +1313,11 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
   @override
   Widget build(BuildContext context) {
     final permissions = _getPermissions();
-    final canEdit = widget.swItem["can_edit"] == true;
+    final canEdit = widget.swItem.canEdit == true;
     final bool isComplete = widget.percentage >= 100.0;
-    daayitvaName = widget.swItem["DaayitvaName"] ?? widget.swItem["GatividhiName"] ?? widget.swItem["AayaamName"] ?? widget.swItem["SansthaaName"] ?? widget.swItem["SocialOrganizationName"];
+    daayitvaName = widget.swItem.daayitvaName;
+    daayitvaCode = widget.swItem.daayitvaCode;
+    _subNames = widget.swItem.gatividhiName ?? widget.swItem.aayaamName ?? widget.swItem.sansthaaName ?? widget.swItem.socialOrganizationName;
 
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -1382,7 +1386,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
                           children: [
                             Expanded(
                               child: Text(
-                                widget.swItem["FullName"] ?? "",
+                                widget.swItem.fullName ?? "",
                                 style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: Colors.black87, height: 1.3),
                               ),
                             ),
@@ -1390,7 +1394,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
                           ],
                         ),
                         SizedBox(height: 8),
-                        if ((daayitvaName ?? "").toString().isNotEmpty) ...[
+                        if ((daayitvaCode ?? "").toString().isNotEmpty) ...[
                           _buildInfoChips(),
                           SizedBox(height: 8),
                         ],
@@ -1604,9 +1608,11 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       spacing: 6,
       runSpacing: 6,
       children: [
-        _buildChip(widget.swItem["DaayitvaGeoUnitName"], Icons.location_on),
-        _buildChip(widget.swItem["LevelName"] != null ? Statics.getLabel(widget.swItem["LevelName"], returnKey: true) : null, Icons.layers),
-        _buildChip(daayitvaName ?? "--", Icons.work),
+        _buildChip(Statics.getLabel(daayitvaCode ?? "--", returnKey: true), Icons.language),
+        if (_subNames != null && _subNames!.isNotEmpty) _buildChip(_subNames ?? "--", Icons.label_important),
+        if (daayitvaName != null && daayitvaName!.isNotEmpty) _buildChip(daayitvaName ?? "--", Icons.work),
+        if (widget.swItem.levelName != null && widget.swItem.levelName!.isNotEmpty) _buildChip(Statics.getLabel(widget.swItem.levelName.toString(), returnKey: true), Icons.layers),
+        if (widget.swItem.daayitvaGeoUnitName != null && widget.swItem.daayitvaGeoUnitName!.isNotEmpty) _buildChip(widget.swItem.daayitvaGeoUnitName, Icons.location_on),
       ],
     );
   }
@@ -1616,8 +1622,8 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       spacing: 6,
       runSpacing: 6,
       children: [
-        if (widget.swItem["vastigram"] != null && widget.swItem["vastigram"].toString().isNotEmpty) _buildChip(widget.swItem["vastigram"], Icons.location_on, chipColor: Colors.orange),
-        if (widget.swItem["shaakha"] != null && widget.swItem["shaakha"].toString().isNotEmpty) _buildChip(widget.swItem["shaakha"], Icons.work, chipColor: Colors.orange),
+        if (widget.swItem.vastigram != null && widget.swItem.vastigram.toString().isNotEmpty) _buildChip(widget.swItem.vastigram, Icons.location_on, chipColor: Colors.orange),
+        if (widget.swItem.shaakha != null && widget.swItem.shaakha.toString().isNotEmpty) _buildChip(widget.swItem.shaakha, Icons.work, chipColor: Colors.orange),
       ],
     );
   }
@@ -1649,14 +1655,14 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       children: [
         _buildContactButton(
           icon: Icons.phone,
-          label: widget.swItem["MobileNumber"].toString(),
-          onTap: () => UrlLauncher.launch("tel://${widget.swItem["MobileNumber"]}"),
+          label: widget.swItem.mobileNumber.toString(),
+          onTap: () => UrlLauncher.launch("tel://${widget.swItem.mobileNumber}"),
         ),
         if (widget.swItem['Email'].toString().isNotEmpty)
           _buildContactButton(
             icon: Icons.email,
-            label: widget.swItem["Email"].toString(),
-            onTap: () => UrlLauncher.launch("mailto:${widget.swItem["Email"]}"),
+            label: widget.swItem.email.toString(),
+            onTap: () => UrlLauncher.launch("mailto:${widget.swItem.email}"),
           ),
       ],
     );
@@ -1714,7 +1720,7 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
             child: Switch(
               value: canEdit,
               onChanged: (bool newValue) async {
-                setState(() => widget.swItem["can_edit"] = newValue);
+                setState(() => widget.swItem.canEdit = newValue);
                 await _changeEditStatus(newValue);
               },
               activeColor: Colors.green,

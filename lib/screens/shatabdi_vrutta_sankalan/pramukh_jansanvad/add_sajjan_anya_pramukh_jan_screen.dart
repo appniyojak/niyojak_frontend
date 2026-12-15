@@ -314,9 +314,9 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
     String formattedJson = const JsonEncoder.withIndent('  ').convert(formData);
     log("Form Data (JSON):\n$formattedJson");
     final _result = await Statics.saveVishishthaAtithiData(context, formData);
-    await resetSajjanShaktiAndAnyaPrabhaviLokData();
-    setState(() {});
     if (_result) {
+      await resetSajjanShaktiAndAnyaPrabhaviLokData();
+      setState(() {});
       Navigator.of(context).pop(true);
     }
   }
@@ -817,12 +817,26 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                         controller: sajjanShaktiContactPersonNameController,
                         isRequired: true,
                       ),
-                      textControllerField2(
-                        name: Statics.getLabel('samparakSootraDoorbhash'),
-                        controller: sajjanShaktiContactPersonDoorbhashController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                        isRequired: true,
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Expanded(
+                            child: textControllerField2(
+                              name: Statics.getLabel('samparakSootraDoorbhash'),
+                              controller: sajjanShaktiContactPersonDoorbhashController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                              isRequired: true,
+                            ),
+                          ),
+                          ContactPickerButton(
+                            nameController: sajjanShaktiContactPersonNameController,
+                            mobileController: sajjanShaktiContactPersonDoorbhashController,
+                            selectNameOrNumber: true,
+                            allowBoth: true,
+                            margin: EdgeInsets.only(top: 6),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -1101,12 +1115,26 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                         controller: anyaPrabhaviLokSamparkSutraNaavController,
                         isRequired: true,
                       ),
-                      textControllerField2(
-                        name: "${Statics.getLabel('samparakSootraDoorbhash')}",
-                        controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                        isRequired: true,
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Expanded(
+                            child: textControllerField2(
+                              name: "${Statics.getLabel('samparakSootraDoorbhash')}",
+                              controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                              isRequired: true,
+                            ),
+                          ),
+                          ContactPickerButton(
+                            nameController: anyaPrabhaviLokSamparkSutraNaavController,
+                            mobileController: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                            selectNameOrNumber: true,
+                            allowBoth: true,
+                            margin: EdgeInsets.only(top: 6),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -1754,12 +1782,26 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                   SizedBox(height: 12),
                   textControllerField2(name: Statics.getLabel('Name'), controller: naavCtrl, isRequired: true),
                   textControllerField2(name: Statics.getLabel('Address'), controller: pattaCtrl, maxLines: 4),
-                  textControllerField2(
-                      name: Statics.getLabel('doorBhash'),
-                      controller: doorbhashCtrl,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                      isRequired: true),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: textControllerField2(
+                            name: Statics.getLabel('doorBhash'),
+                            controller: doorbhashCtrl,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                            isRequired: true),
+                      ),
+                      ContactPickerButton(
+                        nameController: naavCtrl,
+                        mobileController: doorbhashCtrl,
+                        selectNameOrNumber: true,
+                        allowBoth: true,
+                        margin: EdgeInsets.only(top: 6),
+                      ),
+                    ],
+                  ),
                   Row(
                     children: [
                       Expanded(
@@ -1829,12 +1871,26 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                       onSelectionChanged: (v) => setSheetState(() => localPrabhavKshetra = v),
                     ),
                   textControllerField2(name: Statics.getLabel('samparkSootraNaav'), controller: samparkNaavCtrl, isRequired: true),
-                  textControllerField2(
-                      name: Statics.getLabel('samparakSootraDoorbhash'),
-                      controller: samparkDoorbhashCtrl,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                      isRequired: true),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: textControllerField2(
+                            name: Statics.getLabel('samparakSootraDoorbhash'),
+                            controller: samparkDoorbhashCtrl,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                            isRequired: true),
+                      ),
+                      ContactPickerButton(
+                        nameController: samparkNaavCtrl,
+                        mobileController: samparkDoorbhashCtrl,
+                        selectNameOrNumber: true,
+                        allowBoth: true,
+                        margin: EdgeInsets.only(top: 6),
+                      ),
+                    ],
+                  ),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -1969,12 +2025,26 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                   SizedBox(height: 12),
                   textControllerField2(name: Statics.getLabel('Name'), controller: naavCtrl, isRequired: true),
                   textControllerField2(name: Statics.getLabel('Address'), controller: pattaCtrl),
-                  textControllerField2(
-                      name: Statics.getLabel('doorBhash'),
-                      controller: doorbhashCtrl,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                      isRequired: true),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: textControllerField2(
+                            name: Statics.getLabel('doorBhash'),
+                            controller: doorbhashCtrl,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                            isRequired: true),
+                      ),
+                      ContactPickerButton(
+                        nameController: naavCtrl,
+                        mobileController: doorbhashCtrl,
+                        selectNameOrNumber: true,
+                        allowBoth: true,
+                        margin: EdgeInsets.only(top: 6),
+                      ),
+                    ],
+                  ),
                   Row(
                     children: [
                       Expanded(
@@ -2054,12 +2124,26 @@ class _AddSajjanAnyaPrakukhJanScreenState extends State<AddSajjanAnyaPrakukhJanS
                       onSelectionChanged: (v) => setSheetState(() => localSamparkSthiti = v),
                     ),
                   textControllerField2(name: Statics.getLabel('samparkSootraNaav'), controller: samparkNaavCtrl, isRequired: true),
-                  textControllerField2(
-                      name: Statics.getLabel('samparakSootraDoorbhash'),
-                      controller: samparkDoorbhashCtrl,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                      isRequired: true),
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(
+                        child: textControllerField2(
+                            name: Statics.getLabel('samparakSootraDoorbhash'),
+                            controller: samparkDoorbhashCtrl,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                            isRequired: true),
+                      ),
+                      ContactPickerButton(
+                        nameController: samparkNaavCtrl,
+                        mobileController: samparkDoorbhashCtrl,
+                        selectNameOrNumber: true,
+                        allowBoth: true,
+                        margin: EdgeInsets.only(top: 6),
+                      ),
+                    ],
+                  ),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(

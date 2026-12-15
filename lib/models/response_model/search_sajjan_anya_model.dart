@@ -5,8 +5,10 @@ class SearchSajjanAnyaRespModel {
   String? message;
   List<Vastisarsajjanshakti>? sajjanlist;
   List<VastisarAnyaprabhavilokam>? annyalist;
+  Vastisarsajjanshakti? sajjan;
+  VastisarAnyaprabhavilokam? annya;
 
-  SearchSajjanAnyaRespModel({this.status, this.message, this.sajjanlist, this.annyalist});
+  SearchSajjanAnyaRespModel({this.status, this.message, this.sajjanlist, this.annyalist, this.sajjan, this.annya});
 
   SearchSajjanAnyaRespModel.fromJson(Map<String, dynamic> json) {
     status = json['Status'];
@@ -23,6 +25,8 @@ class SearchSajjanAnyaRespModel {
         annyalist!.add(new VastisarAnyaprabhavilokam.fromJson(v));
       });
     }
+    sajjan = json['sajjan'] != null ? new Vastisarsajjanshakti.fromJson(json['sajjan']) : null;
+    annya = json['annya'] != null ? new VastisarAnyaprabhavilokam.fromJson(json['annya']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -34,6 +38,12 @@ class SearchSajjanAnyaRespModel {
     }
     if (this.annyalist != null) {
       data['annyalist'] = this.annyalist!.map((v) => v.toJson()).toList();
+    }
+    if (this.sajjan != null) {
+      data['sajjan'] = this.sajjan!.toJson();
+    }
+    if (this.annya != null) {
+      data['annya'] = this.annya!.toJson();
     }
     return data;
   }

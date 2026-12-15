@@ -5525,7 +5525,7 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
     String formattedJson = const JsonEncoder.withIndent('  ').convert(formData);
     log("Step 1 Form Data (JSON):\n$formattedJson");
 
-    String result = await Statics.vastiSarvekshanStep1FormSubmit(context, jsonEncode(formData));
+    String result = await Statics.vastiSarvekshanStep1FormSubmit(context, jsonEncode(formData), hitGetApi: hitGetApi);
     if (result == "success") {
       /*setState(() {
         sanghaKaryaVastiStithiController.clear();
@@ -7866,11 +7866,25 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                       controller: sajjanShaktiNameController,
                     ),
                     textControllerField2(name: "${Statics.getLabel('Address')}", controller: sajjanShaktiAddressController),
-                    textControllerField2(
-                      name: "${Statics.getLabel('doorBhash')}",
-                      controller: sajjanShaktiPhoneController,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('doorBhash')}",
+                            controller: sajjanShaktiPhoneController,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                          ),
+                        ),
+                        ContactPickerButton(
+                          nameController: sajjanShaktiNameController,
+                          mobileController: sajjanShaktiPhoneController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
+                      ],
                     ),
                     //
                     Row(
@@ -7989,11 +8003,25 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                     const SizedBox(height: 5),
                     textControllerField2(name: "${Statics.getLabel('samparkSootraNaav')}", controller: sajjanShaktiContactPersonNameController),
                     const SizedBox(height: 5),
-                    textControllerField2(
-                      name: "${Statics.getLabel('samparakSootraDoorbhash')}",
-                      controller: sajjanShaktiContactPersonDoorbhashController,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('samparakSootraDoorbhash')}",
+                            controller: sajjanShaktiContactPersonDoorbhashController,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                          ),
+                        ),
+                        ContactPickerButton(
+                          nameController: sajjanShaktiContactPersonNameController,
+                          mobileController: sajjanShaktiContactPersonDoorbhashController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -8234,12 +8262,26 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                   children: [
                     textControllerField2(name: "${Statics.getLabel('Name')}", controller: anyaPrabhaviLokNaavController, height: 50),
                     textControllerField2(name: "${Statics.getLabel('Address')}", controller: anyaPrabhaviLokAddressController, height: 50),
-                    textControllerField2(
-                      name: "${Statics.getLabel('doorBhash')}",
-                      controller: anyaPrabhaviLokMobileNoController,
-                      height: 50,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('doorBhash')}",
+                            controller: anyaPrabhaviLokMobileNoController,
+                            height: 50,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                          ),
+                        ),
+                        ContactPickerButton(
+                          nameController: anyaPrabhaviLokNaavController,
+                          mobileController: anyaPrabhaviLokMobileNoController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
+                      ],
                     ),
                     SizedBox(height: 5),
                     //
@@ -8403,11 +8445,25 @@ class _VastiSurveyFormScreenState extends State<VastiSurveyFormScreen> with Sing
                     ),
                     // textControllerField(${Statics.getLabel('anyaVisheshMahiti')}, anyaPrabhaviLokAnyaVisheshMahitiController, context, height: 80),
                     textControllerField2(name: "${Statics.getLabel('samparkSootraNaav')}", controller: anyaPrabhaviLokSamparkSutraNaavController, height: 50),
-                    textControllerField2(
-                      name: "${Statics.getLabel('samparakSootraDoorbhash')}",
-                      controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('samparakSootraDoorbhash')}",
+                            controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                          ),
+                        ),
+                        ContactPickerButton(
+                          nameController: anyaPrabhaviLokSamparkSutraNaavController,
+                          mobileController: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
+                      ],
                     ),
                   ],
                 ),

@@ -57,7 +57,6 @@ import '../models/response_model/search_abhiyaan_karyakarta_model.dart';
 import '../models/response_model/search_sajjan_anya_model.dart';
 import '../models/response_model/shaakhaa_milan_report_models.dart';
 import '../models/response_model/shaakhaa_milan_tulnatmak_model.dart';
-import '../models/response_model/swayamsevak_nivas_sthan_count_model.dart';
 import '../models/response_model/shaakhaa_report_models.dart';
 import '../models/response_model/shaakhaa_vistaar_vrutta_resp_model.dart';
 import '../models/response_model/shaakhaa_vistar_detail_resp_model.dart';
@@ -65,9 +64,10 @@ import '../models/response_model/shaakhaa_vistar_list_resp_model.dart';
 import '../models/response_model/shaakhaa_vistar_report_repo_model.dart';
 import '../models/response_model/shaakhaa_vrutta_report_home_resp_model.dart';
 import '../models/response_model/shakha_pustika_byid_responsemodel.dart';
-import '../models/response_model/upastit_report_resp_model.dart';
 import '../models/response_model/shakha_pustika_list_response_model.dart';
+import '../models/response_model/swayamsevak_nivas_sthan_count_model.dart';
 import '../models/response_model/taluka_mandal_model.dart';
+import '../models/response_model/upastit_report_resp_model.dart';
 import '../models/response_model/upkhanda_upnagar_report_data_model.dart';
 import '../models/response_model/vasti_sarvekshan_dropdown_model.dart';
 import '../models/response_model/vasti_sarvekshan_resp_model.dart';
@@ -363,6 +363,7 @@ const String urlSVRMyShaakhaaRanking = baseUrlAPI + '/shakhaavruttareport_myshak
 const String urlSVRTulnatmak = baseUrlAPI + '/shakhaavruttareport_tulnatmak';
 
 const String urlHomeScreenNames = baseUrlAPI + '/RefreshHomeScreenForAppNames';
+const String urlShaktiHomeScreenNames = baseUrlAPI + '/swayamsevaknivissthannames';
 const String urlHomeShaakhaaVruttaNames = baseUrlAPI + '/yestardayShaakhaaVruttanames';
 
 const String urlSearchSwayamsevakNew = baseUrlAPI + '/SearchSwayamsevak';
@@ -378,6 +379,7 @@ const String urlsevavastiexceldownload = baseUrlAPI + '/sevavastiexceldownload';
 const String urlsyncshaakhaavruttadata = baseUrlAPI + '/syncshaaandvistarvruttadata';
 
 const String urlGetSajjanAndAnya = baseUrlAPI + '/getsajjanshaktiAnyaprabhavilokam';
+const String urlGetSajjanAndAnyaById = baseUrlAPI + '/getsajjanshaktiAnyaprabhavilokambyid';
 const String urlDeleteSajjanAnya = baseUrlAPI + '/deletesajjanshaktiAnyaprabhavilokam';
 const String urlUpdateSajjan = baseUrlAPI + '/updatesajjanshaktibyid';
 const String urlUpdateAnyaPrabhavi = baseUrlAPI + '/updateAnyaprabhavilokambyid';
@@ -3175,6 +3177,40 @@ Future<SearchSajjanAnyaRespModel?> getSajjanAndAnyaSearchData(Map<String, dynami
   return null;
 }
 
+Future<SearchSajjanAnyaRespModel?> getSajjanAnyaByID(Map<String, dynamic> inputData) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) {
+    // No internet — serve whatever we already have locally
+    log("No internet — falling back to local OfflineShaakhaPustika data");
+    return null;
+  }
+
+  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+  log("API >>>>>>>>>>>>>> $urlGetSajjanAndAnyaById");
+  //print(json.encode(requestModel.toJson()));
+  log("requestmodel:${inputData}");
+  var response = await http.post(
+    Uri.parse(urlGetSajjanAndAnyaById),
+    headers: jHeaders,
+    body: json.encode(inputData),
+  );
+  log("byid response:${response.statusCode}");
+  if (response.statusCode == 200) {
+    final body = response.body;
+    log("search response size: ${body.length} chars"); // don't log the full body
+
+    // small payloads: parse inline; big ones: parse in a background isolate
+    final respData = body.length > 100000 ? await compute(_parseSearchResponse, body) : _parseSearchResponse(body);
+
+    return (respData.status == "Success" || respData.status == "200") ? respData : null;
+  }
+
+  // API call failed even though internet is available (server error, etc.)
+  // Fall back to local cache too, rather than showing nothing
+  log("API call failed with status ${response.statusCode} — falling back to local data");
+  return null;
+}
+
 Future<({bool success, String message})> deleteSajjanAndAnyaData(Map<String, dynamic> inputData) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
@@ -4446,16 +4482,19 @@ Future<bool> saveVishishthaAtithiData(BuildContext context, Map<String, dynamic>
 
   var response = await http.post(Uri.parse(savesajjanskhatianyapravbhavilok), headers: jHeaders, body: jsonEncode(inputJson));
 
-  print("Response: ${response.body}");
-  print("response.statusCode: ${response.statusCode}");
+  log("savesajjanskhatianyapravbhavilok: $savesajjanskhatianyapravbhavilok");
+  log("Response: ${response.body}");
+  log("response.statusCode: ${response.statusCode}");
+
+  final _data = jsonDecode(response.body);
 
   Navigator.of(context, rootNavigator: true).pop();
 
-  if (response.statusCode == 200) {
+  if (response.statusCode == 200 && _data["Status"].toString() == "200" && _data["dublicatesajjannumber"]?.toString().isEmpty == true && _data["dublicateanyanumber"]?.toString().isEmpty == true) {
     Statics.showToast(Statics.getLabel('dataSavedSuccessfully'));
     return true;
   } else {
-    print("Error: ${response.statusCode} - ${response.body}");
+    Statics.showMessageDialog(context, Statics.getLabel("alreadyExistMobile").replaceAll("{number}", "${_data["dublicatesajjannumber"]}, ${_data["dublicateanyanumber"]}"));
     return false;
   }
 }
@@ -6226,7 +6265,7 @@ void showLoaderDialog(BuildContext context) {
   );
 }
 
-Future<String> vastiSarvekshanStep1FormSubmit(context, String inputJson) async {
+Future<String> vastiSarvekshanStep1FormSubmit(context, String inputJson, {bool hitGetApi = true}) async {
   bool? connected = await isInternetConnected();
   if (connected != true) {
     return "";
@@ -6241,16 +6280,16 @@ Future<String> vastiSarvekshanStep1FormSubmit(context, String inputJson) async {
     print("responseBody  Status --=> ${responseBody["Status"]}");
     if (responseBody["Status"] == "200") {
       log("response --> $response");
-      Fluttertoast.showToast(msg: getLabel('dataSavedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      if (hitGetApi) Fluttertoast.showToast(msg: getLabel('dataSavedSuccessfully'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
       return "success";
     } else {
-      Fluttertoast.showToast(msg: responseBody['msg'] ?? getLabel('errorOccurred'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+      if (hitGetApi) Fluttertoast.showToast(msg: responseBody['msg'] ?? getLabel('errorOccurred'), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
       Navigator.of(context, rootNavigator: true).pop();
       return "failed";
     }
   } catch (e) {
-    Fluttertoast.showToast(msg: getLabel('errorWithDetails').replaceAll('{error}', e.toString()), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
+    if (hitGetApi) Fluttertoast.showToast(msg: getLabel('errorWithDetails').replaceAll('{error}', e.toString()), toastLength: Toast.LENGTH_SHORT, gravity: ToastGravity.BOTTOM);
     Navigator.of(context, rootNavigator: true).pop();
     return "error";
   }
@@ -8575,6 +8614,34 @@ Future<List<DataDetails>?> refreshHomeScreenNamesData(Map<String, dynamic> input
       final Map<String, dynamic> data = jsonDecode(response.body);
       HomeScreenNamesRespModel model = HomeScreenNamesRespModel.fromJson(data);
       log("fetchTulnatmak >>>>>>>>>>>>>>>>> ${(jsonEncode(data))}");
+      return model.data;
+    } else {
+      print("Error: ${response.statusCode} - ${response.body}");
+      return null;
+    }
+  } catch (e, stack) {
+    print("Exception: $e \n$stack");
+    return null;
+  } finally {
+    if (context != null) Navigator.of(context, rootNavigator: true).pop();
+  }
+}
+
+Future<List<DataDetails>?> shaktiHomeScreenNamesData(Map<String, dynamic> inputJson, {BuildContext? context}) async {
+  bool? connected = await isInternetConnected();
+  if (connected != true) return null;
+  if (context != null) showLoaderDialog(context);
+
+  Map<String, String> jHeaders = {'Content-Type': 'application/json', 'Accept': '*/*'};
+
+  log(urlShaktiHomeScreenNames);
+  print("req >>>>>>>>>>>> ${jsonEncode(inputJson)}");
+  try {
+    var response = await http.post(Uri.parse(urlShaktiHomeScreenNames), headers: jHeaders, body: jsonEncode(inputJson));
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> data = jsonDecode(response.body);
+      HomeScreenNamesRespModel model = HomeScreenNamesRespModel.fromJson(data);
+      log("shaktiHomeScreenNamesData >>>>>>>>>>>>>>>>> ${(jsonEncode(data))}");
       return model.data;
     } else {
       print("Error: ${response.statusCode} - ${response.body}");

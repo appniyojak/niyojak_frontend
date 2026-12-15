@@ -39,6 +39,7 @@ class SwayamsevakSearchItemModel {
   String? shaakha;
   int? praantID;
   int? isPravaasiDaayitva;
+  String? daayitvaCode;
   String? aayaamName;
   String? gatividhiName;
   String? sansthaaName;
@@ -67,6 +68,7 @@ class SwayamsevakSearchItemModel {
     this.shaakha,
     this.praantID,
     this.isPravaasiDaayitva,
+    this.daayitvaCode,
     this.aayaamName,
     this.gatividhiName,
     this.sansthaaName,
@@ -99,6 +101,7 @@ class SwayamsevakSearchItemModel {
       shaakha: json['shaakha']?.toString(),
       praantID: json['PraantID'] is int ? json['PraantID'] : int.tryParse('${json['PraantID']}'),
       isPravaasiDaayitva: json['IsPravaasiDaayitva'] is int ? json['IsPravaasiDaayitva'] : int.tryParse('${json['IsPravaasiDaayitva']}'),
+      daayitvaCode: json['DaayitvaCode']?.toString(),
       aayaamName: json['AayaamName']?.toString(),
       gatividhiName: json['GatividhiName']?.toString(),
       sansthaaName: json['SansthaaName']?.toString(),
@@ -130,6 +133,7 @@ class SwayamsevakSearchItemModel {
       'shaakha': shaakha,
       'PraantID': praantID,
       'IsPravaasiDaayitva': isPravaasiDaayitva,
+      'DaayitvaCode': daayitvaCode,
       'AayaamName': aayaamName,
       'GatividhiName': gatividhiName,
       'SansthaaName': sansthaaName,
@@ -177,6 +181,8 @@ class SwayamsevakSearchItemModel {
         return praantID;
       case 'IsPravaasiDaayitva':
         return isPravaasiDaayitva;
+      case 'DaayitvaCode':
+        return daayitvaCode;
       case 'AayaamName':
         return aayaamName;
       case 'GatividhiName':

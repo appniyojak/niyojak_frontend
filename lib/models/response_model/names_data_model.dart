@@ -13,8 +13,11 @@ class DataDetails {
   String? vdate;
   String? type;
   int? isnew;
+  String? daayitvaName;
+  String? daayitvalevel;
+  String? sthar;
 
-  DataDetails({this.value, this.name, this.mobile, this.id, this.vdate, this.type, this.isnew});
+  DataDetails({this.value, this.name, this.mobile, this.id, this.vdate, this.type, this.isnew, this.daayitvaName, this.daayitvalevel, this.sthar});
 
   DataDetails.fromJson(Map<String, dynamic> json) {
     value = json['Value'];
@@ -24,6 +27,9 @@ class DataDetails {
     vdate = json['vdate'];
     type = json['Type'];
     isnew = json['isnew'] ?? 0;
+    daayitvaName = json['DaayitvaName'];
+    daayitvalevel = json['Daayitvalevel'];
+    sthar = json['sthar'];
   }
 
   Map<String, dynamic> toJson() {
@@ -35,6 +41,9 @@ class DataDetails {
     data['vdate'] = this.vdate;
     data['Type'] = this.type;
     data['isnew'] = this.isnew;
+    data['DaayitvaName'] = this.daayitvaName;
+    data['Daayitvalevel'] = this.daayitvalevel;
+    data['sthar'] = this.sthar;
     return data;
   }
 }

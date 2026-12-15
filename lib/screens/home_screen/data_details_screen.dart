@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart' as UrlLauncher;
 
 import '../../helpers/static_data.dart' as Statics;
 import '../../models/response_model/names_data_model.dart';
 import '../../widgets/swayamsevak_card.dart';
+import '../edit_join_rss.dart';
+import '../search_sajjan_and_anya_module/edit_sajjan_anya_screen.dart';
 import '../shaakhaa_milan_module/edit_shaakhaa_vrutta.dart';
 import '../shatabdi_vrutta_sankalan/shaakhaa_saptah_vistar/shakhaa_saptah_form_screen.dart';
 import '../swayamsevak_module/edit_module/edit_swayamsevak_basic_info.dart';
@@ -372,25 +375,27 @@ class _DataGroupTile extends StatelessWidget {
 
                 final bool showArrow = isShaakhaa && (hasValidId || onTap != null);
 
-                return ListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  onTap: itemTap,
-                  leading: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: Colors.indigo.shade50,
-                    child: Icon(icon ?? Icons.person_outline, size: 14, color: Colors.indigo.shade400),
-                  ),
-                  title: Text(
-                    person.value ?? '—',
-                    style: const TextStyle(fontSize: 13, color: Colors.black87),
-                  ),
-                  trailing: isShaakhaa
-                      ? showArrow
-                          ? const Icon(Icons.keyboard_arrow_right_rounded)
-                          : null
-                      : _buildMenuButton(context, person.id ?? 0, _getPermissions()),
-                );
+                return from == "shakti"
+                    ? matchSectionCard(context: context, person: person)
+                    : ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                        onTap: itemTap,
+                        leading: CircleAvatar(
+                          radius: 14,
+                          backgroundColor: Colors.indigo.shade50,
+                          child: Icon(icon ?? Icons.person_outline, size: 14, color: Colors.indigo.shade400),
+                        ),
+                        title: Text(
+                          person.value ?? '—',
+                          style: const TextStyle(fontSize: 13, color: Colors.black87),
+                        ),
+                        trailing: isShaakhaa
+                            ? showArrow
+                                ? const Icon(Icons.keyboard_arrow_right_rounded)
+                                : null
+                            : _buildMenuButton(context, person.id ?? 0, _getPermissions()),
+                      );
               },
             ),
           ),
@@ -424,6 +429,100 @@ class _DataGroupTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget matchSectionCard({required BuildContext context, required DataDetails person}) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12, left: 12, right: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        spacing: 8,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 14,
+            backgroundColor: Colors.indigo.shade50,
+            child: Icon(icon ?? Icons.person_outline, size: 14, color: Colors.indigo.shade400),
+          ),
+          Expanded(
+              child: Column(
+            spacing: 2.5,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                person.name ?? '—',
+                style: const TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.w800),
+              ),
+              if (person.mobile != null && person.mobile!.isNotEmpty)
+                InkWell(
+                  onTap: () => UrlLauncher.launch("tel://${person.mobile}"),
+                  child: _dataList(Icons.phone, person.mobile, iconColor: Colors.blue, textColor: Colors.blue, decoration: TextDecoration.underline, decorationColor: Colors.blue),
+                ),
+              if (person.daayitvaName != null && person.daayitvaName!.isNotEmpty) _dataList(Icons.work, person.daayitvaName),
+              if (person.daayitvalevel != null && person.daayitvalevel!.isNotEmpty) _dataList(Icons.layers, person.daayitvalevel),
+              if (person.sthar != null && person.sthar!.isNotEmpty) _dataList(Icons.location_on, person.sthar),
+            ],
+          )),
+          if (person.value != null)
+            PopupMenuButton<String>(
+              padding: EdgeInsets.zero,
+              color: Colors.purple.shade50,
+              position: PopupMenuPosition.under,
+              borderRadius: BorderRadius.circular(16),
+              onSelected: (value) {
+                if (person.value == "swayamsevak") {
+                  Navigator.of(context).pushNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(person.id ?? 0, value));
+                } else if (person.value == "joinrss") {
+                  Navigator.of(context).pushNamed(EditJoinRss.routeName, arguments: Statics.ScreenArguments(person.id ?? 0, value));
+                } else if (person.value == "sajjanshakti") {
+                  Navigator.of(context).pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 1, "id": person.id ?? 0});
+                } else if (person.value == "anyaprabhavi") {
+                  Navigator.of(context).pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "id": person.id ?? 0});
+                }
+              },
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              itemBuilder: (context) => [_buildMenuItem('EditMenu', Icons.edit, Statics.getLabel('EditMenu')), _buildMenuItem('ViewMenu', Icons.visibility, Statics.getLabel('ViewMenu'))],
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.deepPurple.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.deepPurple.withOpacity(0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.more_vert, size: 16, color: Colors.deepPurple),
+                    SizedBox(width: 2),
+                    Text(Statics.getLabel("menu"), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.deepPurple)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dataList(IconData icon, String? value, {Color? iconColor, Color? textColor, TextDecoration? decoration, Color? decorationColor}) {
+    return Row(
+      spacing: 4,
+      children: [
+        Icon(icon, size: 13, color: iconColor ?? Colors.black),
+        Flexible(
+          child: Text(
+            value ?? '—',
+            style: TextStyle(fontSize: 13, color: textColor ?? Colors.black, decoration: decoration, decorationColor: decorationColor),
+          ),
+        ),
+      ],
     );
   }
 }

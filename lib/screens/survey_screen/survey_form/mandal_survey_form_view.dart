@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 
 import '../../../helpers/static_data.dart' as Statics;
 import '../../../models/response_model/abhiyaan_karyakarta_model.dart';
-import '../../../models/response_model/dropdown_level_responsemodel.dart';
 import '../../../models/response_model/get_vasti_data_by_id_model.dart';
 import '../../../models/response_model/vasti_sarvekshan_dropdown_model.dart';
 import '../../../providers/bals.dart';
@@ -5000,7 +4999,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
         Statics.showMessageDialog(context, "${Statics.getLabel('mobileNumberLimit')}");
         return false;
       }
-      submitStep1Form(hitGetApi: hitGetApi);
+      await submitStep1Form(hitGetApi: hitGetApi);
       return true;
       /*} else {
                         showDialog(
@@ -5097,7 +5096,7 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
     };
     String formattedJson = const JsonEncoder.withIndent('  ').convert(formData);
     log("Step 1 Form Data (JSON):\n$formattedJson");
-    String response = await Statics.vastiSarvekshanStep1FormSubmit(context, jsonEncode(formData));
+    String response = await Statics.vastiSarvekshanStep1FormSubmit(context, jsonEncode(formData), hitGetApi: hitGetApi);
     /*setState(() {
       _isStep1Completed = response == "success";
       _isStep2Completed = response == "success";
@@ -7312,12 +7311,25 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                       imp: " *",
                     ),
                     textControllerField2(name: "${Statics.getLabel('Address')}", controller: sajjanShaktiAddressController),
-                    textControllerField2(
-                      name: "${Statics.getLabel('doorBhash')}",
-                      controller: sajjanShaktiPhoneController,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
-                      imp: " *",
+                    Row(
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('doorBhash')}",
+                            controller: sajjanShaktiPhoneController,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                            imp: " *",
+                          ),
+                        ),
+                        ContactPickerButton(
+                          nameController: sajjanShaktiNameController,
+                          mobileController: sajjanShaktiPhoneController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
+                      ],
                     ),
                     Row(
                       children: [
@@ -7437,12 +7449,26 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                       imp: " *",
                     ),
                     const SizedBox(height: 5),
-                    textControllerField2(
-                      name: "${Statics.getLabel('samparakSootraDoorbhash')}",
-                      controller: sajjanShaktiContactPersonDoorbhashController,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
-                      imp: " *",
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('samparakSootraDoorbhash')}",
+                            controller: sajjanShaktiContactPersonDoorbhashController,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                            imp: " *",
+                          ),
+                        ),
+                        ContactPickerButton(
+                          nameController: sajjanShaktiContactPersonNameController,
+                          mobileController: sajjanShaktiContactPersonDoorbhashController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -8014,6 +8040,13 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                             imp: " *",
                           ),
                         ),
+                        ContactPickerButton(
+                          nameController: anyaPrabhaviLokNaavController,
+                          mobileController: anyaPrabhaviLokMobileNoController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
                       ],
                     ),
                     SizedBox(height: 5),
@@ -8188,12 +8221,26 @@ class _MandalSurveyFormScreenState extends State<MandalSurveyFormScreen> with Si
                     ),
                     // textControllerField(${Statics.getLabel('anyaVisheshMahiti')}, anyaPrabhaviLokAnyaVisheshMahitiController, context, height: 80),
                     textControllerField2(name: "${Statics.getLabel('samparkSootraNaav')}", controller: anyaPrabhaviLokSamparkSutraNaavController, height: 50, imp: " *"),
-                    textControllerField2(
-                      name: "${Statics.getLabel('samparakSootraDoorbhash')}",
-                      controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
-                      keyboardType: TextInputType.number,
-                      maxInput: 10,
-                      imp: " *",
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: textControllerField2(
+                            name: "${Statics.getLabel('samparakSootraDoorbhash')}",
+                            controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                            keyboardType: TextInputType.number,
+                            maxInput: 10,
+                            imp: " *",
+                          ),
+                        ),
+                        ContactPickerButton(
+                          nameController: anyaPrabhaviLokSamparkSutraNaavController,
+                          mobileController: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                          selectNameOrNumber: true,
+                          allowBoth: true,
+                          margin: EdgeInsets.only(top: 6),
+                        ),
+                      ],
                     ),
                   ],
                 ),

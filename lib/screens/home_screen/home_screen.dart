@@ -424,103 +424,160 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildShaktiGeoFilterSection() {
+    const filterLevels = <(GeoLevel, String)>[
+      (GeoLevel.Mahaanagar, 'Mahaanagar'),
+      (GeoLevel.Vibhaag, 'Vibhaag'),
+      (GeoLevel.Bhaag, 'Bhaag'),
+      (GeoLevel.Nagar, 'Nagar'),
+      (GeoLevel.upnagarUpkhanda, 'upnagarUpkhanda'),
+      (GeoLevel.Mandal, 'Mandal'),
+      (GeoLevel.Graam, 'Graam'),
+      (GeoLevel.Vasti, 'Vasti'),
+    ];
+
     return ChangeNotifierProvider.value(
       value: _shaktiVishleshanController,
       child: Consumer<GeoHierarchyController>(builder: (_, ctrl, __) {
         final selectedUnitName = ctrl.deepestSelectedGeoUnitBAL?.localizedGeoUnitName ?? '';
-        return ExpansionPanelList(
-          elevation: 1,
-          expandedHeaderPadding: EdgeInsets.zero,
-          expansionCallback: (_, isExpanded) => setState(() => _isShaktiFilterExpanded = isExpanded),
-          children: [
-            ExpansionPanel(
-              isExpanded: _isShaktiFilterExpanded,
-              canTapOnHeader: true,
-              headerBuilder: (_, __) => ListTile(
-                dense: true,
-                title: Text(
-                  selectedUnitName.isNotEmpty ? '${Statics.getLabel('selectStar')} ($selectedUnitName)' : Statics.getLabel('selectStar'),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        final visibleLevels = filterLevels.where((entry) {
+          final level = entry.$1;
+          return level == GeoLevel.Mahaanagar || level == GeoLevel.Vibhaag || ctrl.hasItems(level);
+        }).toList();
+
+        return Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFDFDFE),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFEAECEF)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => setState(() => _isShaktiFilterExpanded = !_isShaktiFilterExpanded),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3E8FF),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.tune_rounded,
+                          color: Color(0xFF7E22CE),
+                          size: 17,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              Statics.getLabel('selectStar'),
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF1F2937),
+                              ),
+                            ),
+                            if (selectedUnitName.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                selectedUnitName,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF7E22CE),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        _isShaktiFilterExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                        color: const Color(0xFF6B7280),
+                        size: 22,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              body: Container(
-                margin: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: _clearButton(() async {
-                        await ctrl.loadHierarchyForUser();
-                        if (mounted) setState(() => _isShaktiFilterExpanded = false);
-                        _getSwayamsevakNivasSthanCount();
-                      }),
-                    ),
-                    GeoDropdownWidget(
-                      level: GeoLevel.Mahaanagar,
-                      title: 'Mahaanagar',
-                      controller: ctrl,
-                    ),
-                    GeoDropdownWidget(
-                      level: GeoLevel.Vibhaag,
-                      title: 'Vibhaag',
-                      controller: ctrl,
-                    ),
-                    if (ctrl.hasItems(GeoLevel.Bhaag))
-                      GeoDropdownWidget(
-                        level: GeoLevel.Bhaag,
-                        title: 'Bhaag',
-                        controller: ctrl,
+              if (_isShaktiFilterExpanded) ...[
+                const Divider(height: 1, color: Color(0xFFEAECEF)),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (int i = 0; i < visibleLevels.length; i++) ...[
+                        GeoDropdownWidget(
+                          level: visibleLevels[i].$1,
+                          title: visibleLevels[i].$2,
+                          controller: ctrl,
+                          decoration: styledDropdownDecoration(Statics.getLabel(visibleLevels[i].$2)),
+                        ),
+                        if (i < visibleLevels.length - 1) const SizedBox(height: 10),
+                      ],
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF7E22CE),
+                                side: const BorderSide(color: Color(0xFFD8B4FE)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              onPressed: () async {
+                                await ctrl.loadHierarchyForUser();
+                                if (mounted) setState(() => _isShaktiFilterExpanded = false);
+                                _getSwayamsevakNivasSthanCount();
+                              },
+                              icon: const Icon(Icons.cleaning_services_rounded, size: 16),
+                              label: Text(
+                                Statics.getLabel('clear'),
+                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF7E22CE),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              onPressed: () {
+                                setState(() => _isShaktiFilterExpanded = false);
+                                _getSwayamsevakNivasSthanCount();
+                              },
+                              child: Text(
+                                Statics.getLabel('Submit'),
+                                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    if (ctrl.hasItems(GeoLevel.Nagar))
-                      GeoDropdownWidget(
-                        level: GeoLevel.Nagar,
-                        title: 'Nagar',
-                        controller: ctrl,
-                      ),
-                    if (ctrl.hasItems(GeoLevel.upnagarUpkhanda))
-                      GeoDropdownWidget(
-                        level: GeoLevel.upnagarUpkhanda,
-                        title: 'upnagarUpkhanda',
-                        controller: ctrl,
-                      ),
-                    if (ctrl.hasItems(GeoLevel.Mandal))
-                      GeoDropdownWidget(
-                        level: GeoLevel.Mandal,
-                        title: 'Mandal',
-                        controller: ctrl,
-                      ),
-                    if (ctrl.hasItems(GeoLevel.Graam))
-                      GeoDropdownWidget(
-                        level: GeoLevel.Graam,
-                        title: 'Graam',
-                        controller: ctrl,
-                      ),
-                    if (ctrl.hasItems(GeoLevel.Vasti))
-                      GeoDropdownWidget(
-                        level: GeoLevel.Vasti,
-                        title: 'Vasti',
-                        controller: ctrl,
-                      ),
-                    const SizedBox(height: 12),
-                    MaterialButton(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                      color: Theme.of(context).primaryColor,
-                      textColor: Theme.of(context).primaryTextTheme.labelMedium?.color,
-                      onPressed: () {
-                        setState(() => _isShaktiFilterExpanded = false);
-                        _getSwayamsevakNivasSthanCount();
-                      },
-                      child: Text(
-                        Statics.getLabel('Submit'),
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
         );
       }),
     );
@@ -2887,6 +2944,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 isLoading: _isShaktiVishleshanLoading,
                 onRetry: _getSwayamsevakNivasSthanCount,
                 filterSection: _buildShaktiGeoFilterSection(),
+                selectedGeoUnit: _shaktiVishleshanController.deepestSelectedGeoUnitId,
               ),
               const SizedBox(height: 15),
 
