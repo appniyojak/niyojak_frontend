@@ -131,12 +131,13 @@ class AttendanceSwayamsevak {
   String? fullName;
   String? mobileNumber;
   String? dname;
+  String? sthar;
   String? reason;
   int? expectedIsPresent;
   int? isnew;
   final AttendanceStatus status;
 
-  AttendanceSwayamsevak({this.swayamsevakID, this.fullName, this.mobileNumber, this.dname, this.reason, this.expectedIsPresent, this.isnew, required this.status});
+  AttendanceSwayamsevak({this.swayamsevakID, this.fullName, this.mobileNumber, this.dname, this.sthar, this.reason, this.expectedIsPresent, this.isnew, required this.status});
 
   factory AttendanceSwayamsevak.fromJson(Map<String, dynamic> json, AttendanceStatus status) {
     final rawExpected = json['ExpectedIsPresent'] ?? json['expectedIsPresent'];
@@ -146,6 +147,7 @@ class AttendanceSwayamsevak {
       fullName: json['FullName'] ?? '--',
       mobileNumber: json['MobileNumber'] ?? '',
       dname: json['dname'] ?? '',
+      sthar: json['sthar'] ?? '',
       reason: json['reason'] ?? '',
       expectedIsPresent: rawExpected is int ? rawExpected : (rawExpected != null ? int.tryParse('$rawExpected') : null),
       isnew: rawisnew is int ? rawisnew : (rawisnew != null ? int.tryParse('$rawisnew') : null),
@@ -185,6 +187,7 @@ class AttendanceSwayamsevak {
     data['FullName'] = this.fullName;
     data['MobileNumber'] = this.mobileNumber;
     data['dname'] = this.dname;
+    data['sthar'] = this.sthar;
     data['reason'] = this.reason;
     data['ExpectedIsPresent'] = this.expectedIsPresent;
     return data;

@@ -461,18 +461,34 @@ class _EventDetailsState extends State<EventDetails> {
         ),
       ),
     );
-    if (result != null && mounted) {
-      setState(() {
-        _lat = result.latitude.toStringAsFixed(6);
-        _lng = result.longitude.toStringAsFixed(6);
-        if (result.address.isNotEmpty) {
-          _venueCtrl.text = result.address;
-        }
-        event?.lat = _lat;
-        event?.lng = _lng;
-        event?.venue = _venueCtrl.text;
-      });
+    if (result == null || !mounted) return;
+
+    final existingVenue = _venueCtrl.text.trim();
+    final selectedAddress = result.address.trim();
+    var shouldReplaceVenue = existingVenue.isEmpty;
+
+    if (existingVenue.isNotEmpty && selectedAddress.isNotEmpty && existingVenue != selectedAddress) {
+      final choice = await showVenueReplaceConfirmationDialog(
+        context: context,
+        existingVenue: existingVenue,
+        selectedAddress: selectedAddress,
+      );
+      if (!mounted || (choice != 'keep' && choice != 'replace')) {
+        return;
+      }
+      shouldReplaceVenue = choice == 'replace';
     }
+
+    setState(() {
+      _lat = result.latitude.toStringAsFixed(6);
+      _lng = result.longitude.toStringAsFixed(6);
+      if (shouldReplaceVenue && selectedAddress.isNotEmpty) {
+        _venueCtrl.text = selectedAddress;
+      }
+      event?.lat = _lat;
+      event?.lng = _lng;
+      event?.venue = _venueCtrl.text;
+    });
   }
 
   Widget _buildVenueSection(bool isViewOnly) {
@@ -1510,7 +1526,7 @@ class _EventDetailsState extends State<EventDetails> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            fileName,
+                            Statics.getLabel("Document", returnKey: true) + " ${index + 1}", //fileName,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -1558,7 +1574,7 @@ class _EventDetailsState extends State<EventDetails> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            fileName,
+                            Statics.getLabel("Document", returnKey: true) + " $index", //fileName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1934,4 +1950,110 @@ class _EventDetailsState extends State<EventDetails> {
       ),
     );
   }
+}
+
+/// Prompts the user to either keep [existingVenue] or replace it with
+/// [selectedAddress] when a map location is picked over an already-filled venue.
+/// Returns `'keep'`, `'replace'`, or `null` if dismissed/cancelled.
+Future<String?> showVenueReplaceConfirmationDialog({
+  required BuildContext context,
+  required String existingVenue,
+  required String selectedAddress,
+}) {
+  return showDialog<String>(
+    context: context,
+    barrierDismissible: true,
+    builder: (dialogCtx) {
+      Widget optionCard({
+        required IconData icon,
+        required String label,
+        required String value,
+        required String choiceKey,
+      }) {
+        return InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => Navigator.of(dialogCtx).pop(choiceKey),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.purple.shade200),
+              color: Colors.purple.shade50.withValues(alpha: 0.35),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: const Color(0xFF8E24AA), size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        value,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: Color(0xFF8E24AA)),
+              ],
+            ),
+          ),
+        );
+      }
+
+      return AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          Statics.getLabel('replaceVenueTitle'),
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                Statics.getLabel('replaceVenueMsg'),
+                style: TextStyle(fontSize: 13.5, color: Colors.grey.shade700),
+              ),
+              const SizedBox(height: 12),
+              optionCard(
+                icon: Icons.edit_note_rounded,
+                label: Statics.getLabel('keepCurrentVenue'),
+                value: existingVenue,
+                choiceKey: 'keep',
+              ),
+              const SizedBox(height: 10),
+              optionCard(
+                icon: Icons.location_on_rounded,
+                label: Statics.getLabel('replaceWithSelectedLocation'),
+                value: selectedAddress,
+                choiceKey: 'replace',
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(null),
+            child: Text(
+              Statics.getLabel('Cancel'),
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }

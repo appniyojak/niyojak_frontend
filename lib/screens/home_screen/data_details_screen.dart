@@ -42,23 +42,48 @@ class DataDetailsScreen extends StatelessWidget {
       for (final group in groupedData) {
         // Group Header
         sheet.appendRow([
-          group.groupType,
+          "",
+        ]);
+        sheet.appendRow([
+          Statics.getLabel(group.groupType, returnKey: true),
         ]);
 
         // Column Headers
-        sheet.appendRow([
-          'Index',
-          'Value',
-        ]);
+        if (from == "shakti") {
+          sheet.appendRow([
+            'Index',
+            Statics.getLabel('name', returnKey: true),
+            Statics.getLabel('Mobile', returnKey: true),
+            Statics.getLabel('daayitvaName', returnKey: true),
+            Statics.getLabel('Level', returnKey: true),
+            Statics.getLabel('CurrentTrail', returnKey: true),
+          ]);
+        } else {
+          sheet.appendRow([
+            'Index',
+            'Value',
+          ]);
+        }
 
         int index = 1;
 
         // Data
         for (final item in group.items) {
-          sheet.appendRow([
-            index++,
-            item.value ?? '-',
-          ]);
+          if (from == "shakti") {
+            sheet.appendRow([
+              index++,
+              item.name ?? '-',
+              item.mobile ?? '-',
+              item.daayitvaName ?? '-',
+              item.daayitvalevel ?? '-',
+              item.sthar ?? '-',
+            ]);
+          } else {
+            sheet.appendRow([
+              index++,
+              item.value ?? '-',
+            ]);
+          }
         }
 
         // Total Row
@@ -471,41 +496,44 @@ class _DataGroupTile extends StatelessWidget {
             ],
           )),
           if (person.value != null)
-            PopupMenuButton<String>(
-              padding: EdgeInsets.zero,
-              color: Colors.purple.shade50,
-              position: PopupMenuPosition.under,
-              borderRadius: BorderRadius.circular(16),
-              onSelected: (value) {
-                if (person.value == "swayamsevak") {
-                  Navigator.of(context).pushNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(person.id ?? 0, value));
-                } else if (person.value == "joinrss") {
-                  Navigator.of(context).pushNamed(EditJoinRss.routeName, arguments: Statics.ScreenArguments(person.id ?? 0, value));
-                } else if (person.value == "sajjanshakti") {
-                  Navigator.of(context).pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 1, "id": person.id ?? 0});
-                } else if (person.value == "anyaprabhavi") {
-                  Navigator.of(context).pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "id": person.id ?? 0});
-                }
-              },
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              itemBuilder: (context) => [_buildMenuItem('EditMenu', Icons.edit, Statics.getLabel('EditMenu')), _buildMenuItem('ViewMenu', Icons.visibility, Statics.getLabel('ViewMenu'))],
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.deepPurple.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.deepPurple.withOpacity(0.3)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.more_vert, size: 16, color: Colors.deepPurple),
-                    SizedBox(width: 2),
-                    Text(Statics.getLabel("menu"), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.deepPurple)),
-                  ],
+            if (person.value == "joinrss" && group.groupType == "swayamsevakTypeLabel")
+              IconButton(onPressed: () => Navigator.of(context).pushNamed(EditJoinRss.routeName, arguments: Statics.ScreenArguments(person.id ?? 0, "ViewMenu")), icon: Icon(Icons.remove_red_eye))
+            else
+              PopupMenuButton<String>(
+                padding: EdgeInsets.zero,
+                color: Colors.purple.shade50,
+                position: PopupMenuPosition.under,
+                borderRadius: BorderRadius.circular(16),
+                onSelected: (value) {
+                  if (person.value == "swayamsevak") {
+                    Navigator.of(context).pushNamed(EditSwayamsevakScreen.routeName, arguments: Statics.ScreenArgumentsNew(person.id ?? 0, value));
+                  } else if (person.value == "joinrss") {
+                    Navigator.of(context).pushNamed(EditJoinRss.routeName, arguments: Statics.ScreenArguments(person.id ?? 0, value));
+                  } else if (person.value == "sajjanshakti") {
+                    Navigator.of(context).pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 1, "id": person.id ?? 0, "viewType": value});
+                  } else if (person.value == "anyaprabhavi") {
+                    Navigator.of(context).pushNamed(EditSajjanAnyaScreen.routeName, arguments: {'sajjanAnyaType': 0, "id": person.id ?? 0, "viewType": value});
+                  }
+                },
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                itemBuilder: (context) => [_buildMenuItem('EditMenu', Icons.edit, Statics.getLabel('EditMenu')), _buildMenuItem('ViewMenu', Icons.visibility, Statics.getLabel('ViewMenu'))],
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.deepPurple.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.deepPurple.withOpacity(0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.more_vert, size: 16, color: Colors.deepPurple),
+                      SizedBox(width: 2),
+                      Text(Statics.getLabel("menu"), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.deepPurple)),
+                    ],
+                  ),
                 ),
               ),
-            ),
         ],
       ),
     );

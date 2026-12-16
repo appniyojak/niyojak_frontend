@@ -295,6 +295,7 @@ void _showExistingMobileDetailsDialog({
     required List<Widget> rows,
     VoidCallback? onEdit,
   }) {
+    showEditButton = resp.isoutside == 0;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),

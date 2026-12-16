@@ -467,15 +467,16 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
     try {
       final List<List<dynamic>> rows = [
         [
-          Statics.getLabel('Status'),
           Statics.getLabel('FullName'),
-          Statics.getLabel('mobileNumberLabel'),
+          Statics.getLabel('Status'),
           Statics.getLabel('Daayitva'),
+          Statics.getLabel('Level'),
           Statics.getLabel('NewLabel'),
           // if (_isUpasthit == 1) ...[
           Statics.getLabel('Apekshit'),
           Statics.getLabel('ReasonLabel'),
           // ],
+          Statics.getLabel('mobileNumberLabel'),
         ],
       ];
 
@@ -483,17 +484,19 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
         final name = (person.fullName ?? '').trim();
         final mobile = (person.mobileNumber ?? '').trim();
         final daayitva = (person.dname ?? '').trim();
+        final level = (person.sthar ?? '').trim();
         final reason = (person.reason ?? '').trim();
         rows.add([
-          person.status.label,
           name.isEmpty ? '--' : name,
-          mobile.isEmpty ? '--' : mobile,
-          daayitva.isEmpty ? '--' : daayitva,
+          person.status.label,
+          daayitva.isEmpty ? '--' : Statics.getLabel(daayitva, returnKey: true),
+          level.isEmpty ? '--' : Statics.getLabel(level, returnKey: true),
           person.isnew == 1 ? Statics.getLabel('ConfirmationYes') : '-',
           // if (_isUpasthit == 1) ...[
           person.expectedIsPresent == null ? '--' : person.expectedLabel,
           reason.isEmpty ? '--' : reason,
           // ],
+          mobile.isEmpty ? '--' : mobile,
         ]);
       }
 
@@ -1403,7 +1406,7 @@ class _EventAttendanceStatusScreenState extends State<EventAttendanceStatusScree
                     if (person.dname != null && person.dname!.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
-                        person.dname!,
+                        Statics.getLabel(person.dname!, returnKey: true),
                         style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
                       ),
                     ],

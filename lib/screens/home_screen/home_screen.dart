@@ -543,7 +543,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 if (mounted) setState(() => _isShaktiFilterExpanded = false);
                                 _getSwayamsevakNivasSthanCount();
                               },
-                              icon: const Icon(Icons.cleaning_services_rounded, size: 16),
+                              // icon: const Icon(Icons.cleaning_services_rounded, size: 16),
                               label: Text(
                                 Statics.getLabel('clear'),
                                 style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
@@ -565,7 +565,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 _getSwayamsevakNivasSthanCount();
                               },
                               child: Text(
-                                Statics.getLabel('Submit'),
+                                Statics.getLabel('Search'),
                                 style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                               ),
                             ),

@@ -26,8 +26,12 @@ class EditSajjanAnyaScreen extends StatefulWidget {
 class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
   List<Vastisarsajjanshakti> sajjanShaktiDataList = [];
 
-  late Vastisarsajjanshakti _sajjan;
-  late VastisarAnyaprabhavilokam _anya;
+  Vastisarsajjanshakti? _sajjan;
+  VastisarAnyaprabhavilokam? _anya;
+
+  bool _isLoading = true;
+
+  bool _isViewOnly = false;
 
   bool _isFirstCall = true;
   Map<String, dynamic>? args;
@@ -90,6 +94,9 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
   }
 
   _getSajjanAnyaData(int? id, int type) async {
+    setState(() {
+      _isLoading = true;
+    });
     final _inputData = {
       "cuserid": Statics.userDetails["userID"],
       "sajjanAnyaId": id,
@@ -105,6 +112,7 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
     if (_isFirstCall == true) {
       args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
       sajjanShaktiType = int.tryParse((args?["sajjanAnyaType"] ?? 0).toString()) ?? 1;
+      _isViewOnly = args?["viewType"] == "ViewMenu";
 
       if (args != null && args!["sajjanAnyaModel"] != null) setFormData(args!["sajjanAnyaModel"], sajjanShaktiType ?? 1);
 
@@ -114,61 +122,67 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
   }
 
   setFormData(Map<String, dynamic> data, int type) async {
+    setState(() {
+      _isLoading = true;
+    });
     log("PRINTING DATA >>>>>>>>>>> ${jsonEncode(data)}");
     if (type == 1) {
       _sajjan = Vastisarsajjanshakti.fromJson(data);
-      sajjanShaktiNameController.text = _sajjan.name ?? "";
-      sajjanShaktiAddressController.text = _sajjan.address ?? "";
-      sajjanShaktiPhoneController.text = _sajjan.doorabhaash ?? "";
-      isFemale = _sajjan.isfemale;
-      sajjanShaktiShreniName = _sajjan.selectedDropdownValueName;
-      sajjanShaktiShreniId = _sajjan.shreneeid;
-      sajjanShaktiShreniEditId = _sajjan.shreneeid;
-      sajjanShaktiAnyaShreniNameController.text = _sajjan.otherShreniName ?? "";
-      sajjanShaktiSansthecheNaavController.text = _sajjan.sanstheCheNaav ?? "";
-      sajjanShaktiSansthKuthalyaPadavarController.text = _sajjan.sansthechaKuthalaPadavar ?? "";
-      sajjanShaktiSamparkStithiName = _sajjan.selectedDropdownValueName1;
-      sajjanShaktiSamparkStithiId = _sajjan.samparksthitiid;
-      sajjanShaktiSamparkStithiEditId = _sajjan.samparksthitiid;
-      sajjanShaktiVisheshName = _sajjan.selectedDropdownValueName3;
-      sajjanShaktiVisheshId = _sajjan.visheshId;
-      sajjanShaktiVisheshEditId = _sajjan.visheshId;
-      sajjanShaktiAnyaVisheshNameController.text = _sajjan.otherVisheshName ?? "";
-      sajjanShaktiPrabhavKeshtraName = _sajjan.selectedDropdownValueName2;
-      sajjanShaktiPrabhavKeshtraId = _sajjan.prabhaavkshetrid;
-      sajjanShaktiPrabhavKeshtraEditId = _sajjan.prabhaavkshetrid;
-      sajjanShaktiContactPersonNameController.text = _sajjan.samparkasutranava ?? "";
-      sajjanShaktiContactPersonDoorbhashController.text = _sajjan.samparkasutraMobileNumber ?? "";
+      sajjanShaktiNameController.text = _sajjan?.name ?? "";
+      sajjanShaktiAddressController.text = _sajjan?.address ?? "";
+      sajjanShaktiPhoneController.text = _sajjan?.doorabhaash ?? "";
+      isFemale = _sajjan?.isfemale;
+      sajjanShaktiShreniName = _sajjan?.selectedDropdownValueName;
+      sajjanShaktiShreniId = _sajjan?.shreneeid;
+      sajjanShaktiShreniEditId = _sajjan?.shreneeid;
+      sajjanShaktiAnyaShreniNameController.text = _sajjan?.otherShreniName ?? "";
+      sajjanShaktiSansthecheNaavController.text = _sajjan?.sanstheCheNaav ?? "";
+      sajjanShaktiSansthKuthalyaPadavarController.text = _sajjan?.sansthechaKuthalaPadavar ?? "";
+      sajjanShaktiSamparkStithiName = _sajjan?.selectedDropdownValueName1;
+      sajjanShaktiSamparkStithiId = _sajjan?.samparksthitiid;
+      sajjanShaktiSamparkStithiEditId = _sajjan?.samparksthitiid;
+      sajjanShaktiVisheshName = _sajjan?.selectedDropdownValueName3;
+      sajjanShaktiVisheshId = _sajjan?.visheshId;
+      sajjanShaktiVisheshEditId = _sajjan?.visheshId;
+      sajjanShaktiAnyaVisheshNameController.text = _sajjan?.otherVisheshName ?? "";
+      sajjanShaktiPrabhavKeshtraName = _sajjan?.selectedDropdownValueName2;
+      sajjanShaktiPrabhavKeshtraId = _sajjan?.prabhaavkshetrid;
+      sajjanShaktiPrabhavKeshtraEditId = _sajjan?.prabhaavkshetrid;
+      sajjanShaktiContactPersonNameController.text = _sajjan?.samparkasutranava ?? "";
+      sajjanShaktiContactPersonDoorbhashController.text = _sajjan?.samparkasutraMobileNumber ?? "";
     } else {
       _anya = VastisarAnyaprabhavilokam.fromJson(data);
-      anyaPrabhaviLokNaavController.text = _anya.name ?? "";
-      anyaPrabhaviLokAddressController.text = _anya.address ?? "";
-      anyaPrabhaviLokMobileNoController.text = _anya.doorabhaash ?? "";
-      isFemale = _anya.isfemale;
-      anyaPrabhaviLokShreniIdEdit = _anya.shreneeid;
-      anyaPrabhaviLokUpShreniIdEdit = _anya.upshreneeid;
-      anyaPrabhaviLokUpShreni1IdEdit = _anya.upshreneeid2;
-      anyaPrabhaviLokShreniId = _anya.shreneeid;
-      anyaPrabhaviLokShreniName = _anya.selectedDropdownValueName ?? "";
-      anyaPrabhaviLokUpShreniId = _anya.upshreneeid;
-      anyaPrabhaviLokUpShreniName = _anya.selectedDropdownValueName1 ?? "";
-      anyaPrabhaviLokUpShreni1Id = _anya.upshreneeid2;
-      anyaPrabhaviLokUpShreni1Name = _anya.selectedDropdownValueName2 ?? "";
-      anyaPrabhaviLokAnyaUppshreniController.text = _anya.otherupshrenee ?? "";
-      anyaPrabhaviLokAnyaUppshreni1Controller.text = _anya.otherupshrenee2 ?? "";
-      anyaPrabhaviLokVisheshId = _anya.visheshid;
-      anyaPrabhaviLokVisheshName = _anya.selectedDropdownValueName3;
-      selectedAnyaPrabhaviLokVisheshIDEdit = _anya.visheshid;
-      anyaPrabhaviLokPrabhavKshetraId = _anya.prabhaavkshetrid;
-      anyaPrabhaviLokPrabhavKshetraName = _anya.selectedDropdownValueName4;
-      selectedAnyaPrabhaviLokPrabhavKshetraIDEdit = _anya.prabhaavkshetrid;
-      anyaPrabhaviLokAnyaVisheshMahitiController.text = _anya.anyavisesamahiti ?? _anya.othervishesh ?? "";
-      anyaPrabhaviLokSamparkStithiId = _anya.samparksthitiid;
-      anyaPrabhaviLokSamparkStithiName = _anya.selectedDropdownValueName5;
-      selectedAnyaPrabhaviLokSamparkStithiIDEdit = _anya.samparksthitiid;
-      anyaPrabhaviLokSamparkSutraNaavController.text = _anya.samparkasutranav ?? "";
-      anyaPrabhaviLokSamparkSutraDoorbhashController.text = _anya.samparkaSutraDoorbhash ?? "";
+      anyaPrabhaviLokNaavController.text = _anya?.name ?? "";
+      anyaPrabhaviLokAddressController.text = _anya?.address ?? "";
+      anyaPrabhaviLokMobileNoController.text = _anya?.doorabhaash ?? "";
+      isFemale = _anya?.isfemale;
+      anyaPrabhaviLokShreniIdEdit = _anya?.shreneeid;
+      anyaPrabhaviLokUpShreniIdEdit = _anya?.upshreneeid;
+      anyaPrabhaviLokUpShreni1IdEdit = _anya?.upshreneeid2;
+      anyaPrabhaviLokShreniId = _anya?.shreneeid;
+      anyaPrabhaviLokShreniName = _anya?.selectedDropdownValueName ?? "";
+      anyaPrabhaviLokUpShreniId = _anya?.upshreneeid;
+      anyaPrabhaviLokUpShreniName = _anya?.selectedDropdownValueName1 ?? "";
+      anyaPrabhaviLokUpShreni1Id = _anya?.upshreneeid2;
+      anyaPrabhaviLokUpShreni1Name = _anya?.selectedDropdownValueName2 ?? "";
+      anyaPrabhaviLokAnyaUppshreniController.text = _anya?.otherupshrenee ?? "";
+      anyaPrabhaviLokAnyaUppshreni1Controller.text = _anya?.otherupshrenee2 ?? "";
+      anyaPrabhaviLokVisheshId = _anya?.visheshid;
+      anyaPrabhaviLokVisheshName = _anya?.selectedDropdownValueName3;
+      selectedAnyaPrabhaviLokVisheshIDEdit = _anya?.visheshid;
+      anyaPrabhaviLokPrabhavKshetraId = _anya?.prabhaavkshetrid;
+      anyaPrabhaviLokPrabhavKshetraName = _anya?.selectedDropdownValueName4;
+      selectedAnyaPrabhaviLokPrabhavKshetraIDEdit = _anya?.prabhaavkshetrid;
+      anyaPrabhaviLokAnyaVisheshMahitiController.text = _anya?.anyavisesamahiti ?? _anya?.othervishesh ?? "";
+      anyaPrabhaviLokSamparkStithiId = _anya?.samparksthitiid;
+      anyaPrabhaviLokSamparkStithiName = _anya?.selectedDropdownValueName5;
+      selectedAnyaPrabhaviLokSamparkStithiIDEdit = _anya?.samparksthitiid;
+      anyaPrabhaviLokSamparkSutraNaavController.text = _anya?.samparkasutranav ?? "";
+      anyaPrabhaviLokSamparkSutraDoorbhashController.text = _anya?.samparkaSutraDoorbhash ?? "";
     }
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   Future<void> fetchVastiSurveyDropdownData() async {
@@ -375,717 +389,726 @@ class _EditSajjanAnyaScreenState extends State<EditSajjanAnyaScreen> {
       appBar: AppBar(
         title: Text(Statics.getLabel('Edit'), style: TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(8),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            children: [
-              SizedBox(height: 15),
-              if (sajjanShaktiType == 1 && !isBulkMode)
-                Container(
-                  padding: EdgeInsets.all(10),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10)), border: Border.all(color: Colors.purpleAccent)),
-                  child: Column(
-                    children: [
-                      Text(
-                        "${Statics.getLabel('SajjanShakti')}",
-                        style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.w600, fontSize: 20),
-                      ),
-                      SizedBox(height: 10),
-                      Text(
-                        [
-                          _sajjan.mahanagar,
-                          _sajjan.vibhag,
-                          _sajjan.bhaag,
-                          _sajjan.nagar,
-                          _sajjan.upnagar,
-                          _sajjan.mandal,
-                          _sajjan.vastigram,
-                        ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          color: Colors.purpleAccent,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: true,
-                      ),
-                      Divider(
-                        color: Colors.grey,
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      textControllerField2(
-                        name: Statics.getLabel('Name'),
-                        controller: sajjanShaktiNameController,
-                        isRequired: true,
-                      ),
-                      textControllerField2(
-                        name: Statics.getLabel('Address'),
-                        controller: sajjanShaktiAddressController,
-                        maxLines: 4,
-                      ),
-                      Row(
-                        spacing: 8,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      body: _isLoading
+          ? Center(child: CircularProgressIndicator(color: Colors.purple))
+          : _sajjan == null && _anya == null
+              ? Center(child: Text(Statics.getLabel("NoDataFound")))
+              : AbsorbPointer(
+                  absorbing: _isViewOnly,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
                         children: [
-                          Expanded(
-                            child: textControllerField2(
-                              name: Statics.getLabel('doorBhash'),
-                              controller: sajjanShaktiPhoneController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                              isRequired: true,
-                            ),
-                          ),
-                          ContactPickerButton(
-                            nameController: sajjanShaktiNameController,
-                            mobileController: sajjanShaktiPhoneController,
-                            selectNameOrNumber: true,
-                            allowBoth: true,
-                            margin: EdgeInsets.only(top: 6),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 5),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: RadioListTile<int>(
-                              contentPadding: EdgeInsets.zero,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              title: Text("${Statics.getLabel('Male')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                              value: 0,
-                              groupValue: isFemale,
-                              onChanged: (value) => setState(() {
-                                isFemale = value;
-                              }),
-                            ),
-                          ),
-                          Expanded(
-                            child: RadioListTile<int>(
-                              contentPadding: EdgeInsets.zero,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              title: Text("${Statics.getLabel('Female')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                              value: 1,
-                              groupValue: isFemale,
-                              onChanged: (value) => setState(() {
-                                isFemale = value;
-                              }),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 5),
-                      if (vastisarvekshanDropDownDataModel != null)
-                        vastisarvekshanDropdown2(
-                          question: Statics.getLabel('Category'),
-                          dataModel: vastisarvekshanDropDownDataModel!,
-                          filterTypeName: "सज्जन शक्ति श्रेणी",
-                          hintText: Statics.getLabel('Category'),
-                          onItemSelected: (id, value, isOther) {
-                            sajjanShaktiShreniName = value;
-                            sajjanShaktiShreniId = id;
-                            print("id = $id --- Name = $value");
-                          },
-                          selectedValue: sajjanShaktiShreniEditDataId,
-                          onSelectionChanged: (newValue) {
-                            setState(() {
-                              sajjanShaktiShreniEditDataId = newValue;
-                            });
-                            print("Selection changes called >>>>>>>>>>");
-                          },
-                          editId: sajjanShaktiShreniEditId,
-                        ),
-                      if (sajjanShaktiShreniEditDataId?.isOther == 1)
-                        textControllerField2(
-                          name: Statics.getLabel('OtherCategory'),
-                          controller: sajjanShaktiAnyaShreniNameController,
-                        ),
-                      textControllerField2(
-                        name: Statics.getLabel('OrganizationName'),
-                        controller: sajjanShaktiSansthecheNaavController,
-                      ),
-                      textControllerField2(
-                        name: Statics.getLabel('sansthetKuthalaPadavar'),
-                        controller: sajjanShaktiSansthKuthalyaPadavarController,
-                      ),
-                      if (vastisarvekshanDropDownDataModel != null)
-                        vastisarvekshanDropdown2(
-                          question: Statics.getLabel('samparkStithi'),
-                          dataModel: vastisarvekshanDropDownDataModel!,
-                          filterTypeName: "सज्जन शक्ति संपर्क स्थिति",
-                          hintText: Statics.getLabel('samparkStithi'),
-                          onItemSelected: (id, value, isOther) {
-                            sajjanShaktiSamparkStithiName = value;
-                            sajjanShaktiSamparkStithiId = id;
-                            print("id = $id --- Name = $value");
-                          },
-                          selectedValue: sajjanShaktiSamparkStithiEditDataId,
-                          onSelectionChanged: (newValue) {
-                            setState(() {
-                              sajjanShaktiSamparkStithiEditDataId = newValue;
-                            });
-                          },
-                          editId: sajjanShaktiSamparkStithiEditId,
-                        ),
-                      if (vastisarvekshanDropDownDataModel != null)
-                        vastisarvekshanDropdown2(
-                          question: Statics.getLabel('special'),
-                          dataModel: vastisarvekshanDropDownDataModel!,
-                          filterTypeName: "सज्जन शक्ति विशेष",
-                          hintText: Statics.getLabel('special'),
-                          onItemSelected: (id, value, isOther) {
-                            sajjanShaktiVisheshName = value;
-                            sajjanShaktiVisheshId = id;
-                            print("id = $id --- Name = $value");
-                          },
-                          selectedValue: sajjanShaktiVisheshEditDataId,
-                          onSelectionChanged: (newValue) {
-                            setState(() {
-                              sajjanShaktiVisheshEditDataId = newValue;
-                            });
-                          },
-                          editId: sajjanShaktiVisheshEditId,
-                        ),
-                      if (sajjanShaktiVisheshEditDataId?.isOther == 1)
-                        textControllerField2(
-                          name: Statics.getLabel('otherSpecial'),
-                          controller: sajjanShaktiAnyaVisheshNameController,
-                        ),
-                      if (vastisarvekshanDropDownDataModel != null)
-                        vastisarvekshanDropdown2(
-                          question: Statics.getLabel('prabhavKshetra'),
-                          dataModel: vastisarvekshanDropDownDataModel!,
-                          filterTypeName: "सज्जन शक्ति प्रभाव क्षेत्र",
-                          hintText: Statics.getLabel('prabhavKshetra'),
-                          onItemSelected: (id, value, isOther) {
-                            sajjanShaktiPrabhavKeshtraName = value;
-                            sajjanShaktiPrabhavKeshtraId = id;
-                            print("id = $id --- Name = $value");
-                          },
-                          selectedValue: sajjanShaktiPrabhavKeshtraEditDataId,
-                          onSelectionChanged: (newValue) {
-                            setState(() {
-                              sajjanShaktiPrabhavKeshtraEditDataId = newValue;
-                            });
-                          },
-                          editId: sajjanShaktiPrabhavKeshtraEditId,
-                        ),
-                      textControllerField2(
-                        name: Statics.getLabel('samparkSootraNaav'),
-                        controller: sajjanShaktiContactPersonNameController,
-                        isRequired: true,
-                      ),
-                      Row(
-                        spacing: 8,
-                        children: [
-                          Expanded(
-                            child: textControllerField2(
-                              name: Statics.getLabel('samparakSootraDoorbhash'),
-                              controller: sajjanShaktiContactPersonDoorbhashController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                              isRequired: true,
-                            ),
-                          ),
-                          ContactPickerButton(
-                            nameController: sajjanShaktiContactPersonNameController,
-                            mobileController: sajjanShaktiContactPersonDoorbhashController,
-                            selectNameOrNumber: true,
-                            allowBoth: true,
-                            margin: EdgeInsets.only(top: 6),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              if (sajjanShaktiType == 0 && !isBulkMode)
-                Container(
-                  padding: EdgeInsets.all(10),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10)), border: Border.all(color: Colors.purpleAccent)),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        "${Statics.getLabel('anyaPrabhaviLok')}",
-                        style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.w600, fontSize: 20),
-                      ),
-                      SizedBox(height: 10),
-                      Text(
-                        [
-                          _anya.mahanagar,
-                          _anya.vibhag,
-                          _anya.bhaag,
-                          _anya.nagar,
-                          _anya.upnagar,
-                          _anya.mandal,
-                          _anya.vastigram,
-                        ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          color: Colors.purpleAccent,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: true,
-                      ),
-                      Divider(
-                        color: Colors.grey,
-                      ),
-                      SizedBox(height: 10),
-                      textControllerField2(
-                        name: "${Statics.getLabel('Name')}",
-                        controller: anyaPrabhaviLokNaavController,
-                        isRequired: true,
-                      ),
-                      textControllerField2(
-                        name: "${Statics.getLabel('Address')}",
-                        controller: anyaPrabhaviLokAddressController,
-                      ),
-                      Row(
-                        spacing: 8,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: textControllerField2(
-                              name: "${Statics.getLabel('doorBhash')}",
-                              controller: anyaPrabhaviLokMobileNoController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                              isRequired: true,
-                            ),
-                          ),
-                          ContactPickerButton(
-                            nameController: anyaPrabhaviLokNaavController,
-                            mobileController: anyaPrabhaviLokMobileNoController,
-                            selectNameOrNumber: true,
-                            allowBoth: true,
-                            margin: EdgeInsets.only(top: 6),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 5),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: RadioListTile<int>(
-                              contentPadding: EdgeInsets.zero,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              title: Text("${Statics.getLabel('Male')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                              value: 0,
-                              groupValue: isFemale,
-                              onChanged: (value) => setState(() {
-                                isFemale = value;
-                              }),
-                            ),
-                          ),
-                          Expanded(
-                            child: RadioListTile<int>(
-                              contentPadding: EdgeInsets.zero,
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              title: Text("${Statics.getLabel('Female')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                              value: 1,
-                              groupValue: isFemale,
-                              onChanged: (value) => setState(() {
-                                isFemale = value;
-                              }),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 5),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          /// ---- Left side label ----
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                "${Statics.getLabel('Category')}/\n${Statics.getLabel('upshreni')}",
-                                maxLines: 2,
-                                softWrap: true,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Container(
-                                margin: EdgeInsets.only(right: 6),
-                                child: Text(
-                                  "  *",
-                                  style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          /// ---- Separator ----
-                          Text(
-                            ":",
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black87,
-                            ),
-                          ),
-
-                          /// ---- Right side (Dropdown + conditions) ----
-                          Expanded(
-                            child: Container(
-                              padding: EdgeInsets.only(left: 10),
+                          SizedBox(height: 15),
+                          if (sajjanShaktiType == 1 && !isBulkMode)
+                            Container(
+                              padding: EdgeInsets.all(10),
+                              decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10)), border: Border.all(color: Colors.purpleAccent)),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  /// Dropdown
+                                  Text(
+                                    "${Statics.getLabel('SajjanShakti')}",
+                                    style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.w600, fontSize: 20),
+                                  ),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    [
+                                      _sajjan?.mahanagar,
+                                      _sajjan?.vibhag,
+                                      _sajjan?.bhaag,
+                                      _sajjan?.nagar,
+                                      _sajjan?.upnagar,
+                                      _sajjan?.mandal,
+                                      _sajjan?.vastigram,
+                                    ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                      color: Colors.purpleAccent,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                    softWrap: true,
+                                  ),
+                                  Divider(
+                                    color: Colors.grey,
+                                  ),
+                                  SizedBox(
+                                    height: 10,
+                                  ),
+                                  textControllerField2(
+                                    name: Statics.getLabel('Name'),
+                                    controller: sajjanShaktiNameController,
+                                    isRequired: true,
+                                  ),
+                                  textControllerField2(
+                                    name: Statics.getLabel('Address'),
+                                    controller: sajjanShaktiAddressController,
+                                    maxLines: 4,
+                                  ),
+                                  Row(
+                                    spacing: 8,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: textControllerField2(
+                                          name: Statics.getLabel('doorBhash'),
+                                          controller: sajjanShaktiPhoneController,
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                                          isRequired: true,
+                                        ),
+                                      ),
+                                      ContactPickerButton(
+                                        nameController: sajjanShaktiNameController,
+                                        mobileController: sajjanShaktiPhoneController,
+                                        selectNameOrNumber: true,
+                                        allowBoth: true,
+                                        margin: EdgeInsets.only(top: 6),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 5),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: RadioListTile<int>(
+                                          contentPadding: EdgeInsets.zero,
+                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          title: Text("${Statics.getLabel('Male')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                                          value: 0,
+                                          groupValue: isFemale,
+                                          onChanged: (value) => setState(() {
+                                            isFemale = value;
+                                          }),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: RadioListTile<int>(
+                                          contentPadding: EdgeInsets.zero,
+                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          title: Text("${Statics.getLabel('Female')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                                          value: 1,
+                                          groupValue: isFemale,
+                                          onChanged: (value) => setState(() {
+                                            isFemale = value;
+                                          }),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 5),
                                   if (vastisarvekshanDropDownDataModel != null)
-                                    vastisarvekshanDropdown3(
-                                      filterTypeName: "श्रेणी",
-                                      hintText: "${Statics.getLabel('selectShrenihint')}",
-                                      anyaPrabhaviLokShreniId: anyaPrabhaviLokShreniIdEdit,
-                                      anyaPrabhaviLokUpShreniId: anyaPrabhaviLokUpShreniIdEdit,
-                                      anyaPrabhaviLokUpShreni1Id: anyaPrabhaviLokUpShreni1IdEdit,
-                                      onValueSelected: (id, name, value) {
-                                        anyaPrabhaviLokShreniId = id;
-                                        anyaPrabhaviLokShreniName = name;
-                                        setState(() {
-                                          selectedShreni = value;
-                                          selectedUpShreni = null;
-                                          selectedUpShreni2 = null;
-                                        });
+                                    vastisarvekshanDropdown2(
+                                      question: Statics.getLabel('Category'),
+                                      dataModel: vastisarvekshanDropDownDataModel!,
+                                      filterTypeName: "सज्जन शक्ति श्रेणी",
+                                      hintText: Statics.getLabel('Category'),
+                                      onItemSelected: (id, value, isOther) {
+                                        sajjanShaktiShreniName = value;
+                                        sajjanShaktiShreniId = id;
                                         print("id = $id --- Name = $value");
                                       },
-                                      onDependentValueSelected: (id, name, value) {
-                                        anyaPrabhaviLokUpShreniId = id;
-                                        anyaPrabhaviLokUpShreniName = name;
+                                      selectedValue: sajjanShaktiShreniEditDataId,
+                                      onSelectionChanged: (newValue) {
                                         setState(() {
-                                          selectedUpShreni = value;
-                                          selectedUpShreni2 = null;
+                                          sajjanShaktiShreniEditDataId = newValue;
                                         });
-                                        print("id = $id --- Name = $value");
+                                        print("Selection changes called >>>>>>>>>>");
                                       },
-                                      onThirdLevelValueSelected: (id, name, value) {
-                                        anyaPrabhaviLokUpShreni1Id = id;
-                                        anyaPrabhaviLokUpShreni1Name = name;
-                                        setState(() {
-                                          selectedUpShreni2 = value;
-                                        });
-                                        print("id = $id --- Name = $value");
-                                      },
-                                      viewName: true,
+                                      editId: sajjanShaktiShreniEditId,
                                     ),
-
-                                  const SizedBox(height: 10),
-
-                                  /// Other Upshreni (1st level)
-                                  if (selectedUpShreni?.isOther == 1)
+                                  if (sajjanShaktiShreniEditDataId?.isOther == 1)
                                     textControllerField2(
-                                      name: "${Statics.getLabel('otherUpshreni')}",
-                                      controller: anyaPrabhaviLokAnyaUppshreniController,
+                                      name: Statics.getLabel('OtherCategory'),
+                                      controller: sajjanShaktiAnyaShreniNameController,
                                     ),
-
-                                  if (selectedUpShreni?.isOther == 1) const SizedBox(height: 10),
-
-                                  /// Other Upshreni (2nd level)
-                                  if (selectedUpShreni2?.isOther == 1)
+                                  textControllerField2(
+                                    name: Statics.getLabel('OrganizationName'),
+                                    controller: sajjanShaktiSansthecheNaavController,
+                                  ),
+                                  textControllerField2(
+                                    name: Statics.getLabel('sansthetKuthalaPadavar'),
+                                    controller: sajjanShaktiSansthKuthalyaPadavarController,
+                                  ),
+                                  if (vastisarvekshanDropDownDataModel != null)
+                                    vastisarvekshanDropdown2(
+                                      question: Statics.getLabel('samparkStithi'),
+                                      dataModel: vastisarvekshanDropDownDataModel!,
+                                      filterTypeName: "सज्जन शक्ति संपर्क स्थिति",
+                                      hintText: Statics.getLabel('samparkStithi'),
+                                      onItemSelected: (id, value, isOther) {
+                                        sajjanShaktiSamparkStithiName = value;
+                                        sajjanShaktiSamparkStithiId = id;
+                                        print("id = $id --- Name = $value");
+                                      },
+                                      selectedValue: sajjanShaktiSamparkStithiEditDataId,
+                                      onSelectionChanged: (newValue) {
+                                        setState(() {
+                                          sajjanShaktiSamparkStithiEditDataId = newValue;
+                                        });
+                                      },
+                                      editId: sajjanShaktiSamparkStithiEditId,
+                                    ),
+                                  if (vastisarvekshanDropDownDataModel != null)
+                                    vastisarvekshanDropdown2(
+                                      question: Statics.getLabel('special'),
+                                      dataModel: vastisarvekshanDropDownDataModel!,
+                                      filterTypeName: "सज्जन शक्ति विशेष",
+                                      hintText: Statics.getLabel('special'),
+                                      onItemSelected: (id, value, isOther) {
+                                        sajjanShaktiVisheshName = value;
+                                        sajjanShaktiVisheshId = id;
+                                        print("id = $id --- Name = $value");
+                                      },
+                                      selectedValue: sajjanShaktiVisheshEditDataId,
+                                      onSelectionChanged: (newValue) {
+                                        setState(() {
+                                          sajjanShaktiVisheshEditDataId = newValue;
+                                        });
+                                      },
+                                      editId: sajjanShaktiVisheshEditId,
+                                    ),
+                                  if (sajjanShaktiVisheshEditDataId?.isOther == 1)
                                     textControllerField2(
-                                      name: "${Statics.getLabel('otherUpshreni2')}",
-                                      controller: anyaPrabhaviLokAnyaUppshreni1Controller,
+                                      name: Statics.getLabel('otherSpecial'),
+                                      controller: sajjanShaktiAnyaVisheshNameController,
                                     ),
-
-                                  if (selectedUpShreni2?.isOther == 1) const SizedBox(height: 10),
+                                  if (vastisarvekshanDropDownDataModel != null)
+                                    vastisarvekshanDropdown2(
+                                      question: Statics.getLabel('prabhavKshetra'),
+                                      dataModel: vastisarvekshanDropDownDataModel!,
+                                      filterTypeName: "सज्जन शक्ति प्रभाव क्षेत्र",
+                                      hintText: Statics.getLabel('prabhavKshetra'),
+                                      onItemSelected: (id, value, isOther) {
+                                        sajjanShaktiPrabhavKeshtraName = value;
+                                        sajjanShaktiPrabhavKeshtraId = id;
+                                        print("id = $id --- Name = $value");
+                                      },
+                                      selectedValue: sajjanShaktiPrabhavKeshtraEditDataId,
+                                      onSelectionChanged: (newValue) {
+                                        setState(() {
+                                          sajjanShaktiPrabhavKeshtraEditDataId = newValue;
+                                        });
+                                      },
+                                      editId: sajjanShaktiPrabhavKeshtraEditId,
+                                    ),
+                                  textControllerField2(
+                                    name: Statics.getLabel('samparkSootraNaav'),
+                                    controller: sajjanShaktiContactPersonNameController,
+                                    isRequired: true,
+                                  ),
+                                  Row(
+                                    spacing: 8,
+                                    children: [
+                                      Expanded(
+                                        child: textControllerField2(
+                                          name: Statics.getLabel('samparakSootraDoorbhash'),
+                                          controller: sajjanShaktiContactPersonDoorbhashController,
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                                          isRequired: true,
+                                        ),
+                                      ),
+                                      ContactPickerButton(
+                                        nameController: sajjanShaktiContactPersonNameController,
+                                        mobileController: sajjanShaktiContactPersonDoorbhashController,
+                                        selectNameOrNumber: true,
+                                        allowBoth: true,
+                                        margin: EdgeInsets.only(top: 6),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          if (sajjanShaktiType == 0 && !isBulkMode)
+                            Container(
+                              padding: EdgeInsets.all(10),
+                              decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(10)), border: Border.all(color: Colors.purpleAccent)),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    "${Statics.getLabel('anyaPrabhaviLok')}",
+                                    style: TextStyle(color: Colors.purpleAccent, fontWeight: FontWeight.w600, fontSize: 20),
+                                  ),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    [
+                                      _anya?.mahanagar,
+                                      _anya?.vibhag,
+                                      _anya?.bhaag,
+                                      _anya?.nagar,
+                                      _anya?.upnagar,
+                                      _anya?.mandal,
+                                      _anya?.vastigram,
+                                    ].where((value) => value != null && value.toString().trim().isNotEmpty).join(' -> '),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                      color: Colors.purpleAccent,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                    softWrap: true,
+                                  ),
+                                  Divider(
+                                    color: Colors.grey,
+                                  ),
+                                  SizedBox(height: 10),
+                                  textControllerField2(
+                                    name: "${Statics.getLabel('Name')}",
+                                    controller: anyaPrabhaviLokNaavController,
+                                    isRequired: true,
+                                  ),
+                                  textControllerField2(
+                                    name: "${Statics.getLabel('Address')}",
+                                    controller: anyaPrabhaviLokAddressController,
+                                  ),
+                                  Row(
+                                    spacing: 8,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: textControllerField2(
+                                          name: "${Statics.getLabel('doorBhash')}",
+                                          controller: anyaPrabhaviLokMobileNoController,
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                                          isRequired: true,
+                                        ),
+                                      ),
+                                      ContactPickerButton(
+                                        nameController: anyaPrabhaviLokNaavController,
+                                        mobileController: anyaPrabhaviLokMobileNoController,
+                                        selectNameOrNumber: true,
+                                        allowBoth: true,
+                                        margin: EdgeInsets.only(top: 6),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 5),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: RadioListTile<int>(
+                                          contentPadding: EdgeInsets.zero,
+                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          title: Text("${Statics.getLabel('Male')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                                          value: 0,
+                                          groupValue: isFemale,
+                                          onChanged: (value) => setState(() {
+                                            isFemale = value;
+                                          }),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: RadioListTile<int>(
+                                          contentPadding: EdgeInsets.zero,
+                                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          title: Text("${Statics.getLabel('Female')}", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                                          value: 1,
+                                          groupValue: isFemale,
+                                          onChanged: (value) => setState(() {
+                                            isFemale = value;
+                                          }),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: 5),
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      /// ---- Left side label ----
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            "${Statics.getLabel('Category')}/\n${Statics.getLabel('upshreni')}",
+                                            maxLines: 2,
+                                            softWrap: true,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          Container(
+                                            margin: EdgeInsets.only(right: 6),
+                                            child: Text(
+                                              "  *",
+                                              style: const TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
 
-                      SizedBox(height: 5),
+                                      /// ---- Separator ----
+                                      Text(
+                                        ":",
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
 
-                      vastisarvekshanDropDownDataModel != null
-                          ? vastisarvekshanDropdown2(
-                              hintText: "${Statics.getLabel('selectVishesh')}",
-                              filterTypeName: "अन्यप्रभावीलोकंविशेष",
-                              onItemSelected: (valueId, valueName, isOther) {
-                                anyaPrabhaviLokVisheshId = valueId;
-                                anyaPrabhaviLokVisheshName = valueName;
-                                print("id = $valueId --- Name = $valueName");
-                              },
-                              dataModel: vastisarvekshanDropDownDataModel!,
-                              question: "${Statics.getLabel('special')}",
-                              editId: selectedAnyaPrabhaviLokVisheshIDEdit,
-                              selectedValue: selectedAnyaPrabhaviLokVishesh,
-                              onSelectionChanged: (newValue) {
-                                setState(() {
-                                  selectedAnyaPrabhaviLokVishesh = newValue;
-                                });
-                              },
-                            )
-                          : Container(),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      vastisarvekshanDropDownDataModel != null
-                          ? vastisarvekshanDropdown2(
-                              hintText: "${Statics.getLabel('prabhavKshetraSelect')}",
-                              filterTypeName: "अन्यप्रभावीलोकंप्रभावक्षेत्र",
-                              onItemSelected: (valueId, valueName, isOther) {
-                                anyaPrabhaviLokPrabhavKshetraId = valueId;
-                                anyaPrabhaviLokPrabhavKshetraName = valueName;
-                                print("id = $valueId --- Name = $valueName");
-                              },
-                              dataModel: vastisarvekshanDropDownDataModel!,
-                              question: "${Statics.getLabel('prabhavKshetra')}",
-                              editId: selectedAnyaPrabhaviLokPrabhavKshetraIDEdit,
-                              selectedValue: selectedAnyaPrabhaviLokPrabhavKshetra,
-                              onSelectionChanged: (newValue) {
-                                setState(() {
-                                  selectedAnyaPrabhaviLokPrabhavKshetra = newValue;
-                                });
-                              },
-                            )
-                          : Container(),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      textControllerField2(
-                        name: "${Statics.getLabel('anyaVisheshMahiti')}",
-                        controller: anyaPrabhaviLokAnyaVisheshMahitiController,
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      vastisarvekshanDropDownDataModel != null
-                          ? vastisarvekshanDropdown2(
-                              hintText: "${Statics.getLabel('samparkSthitiSelect')}",
-                              filterTypeName: "अन्यप्रभावीलोकंसंपर्कस्थिति",
-                              onItemSelected: (valueId, valueName, isOther) {
-                                anyaPrabhaviLokSamparkStithiId = valueId;
-                                anyaPrabhaviLokSamparkStithiName = valueName;
-                                print("id = $valueId --- Name = $valueName");
-                              },
-                              dataModel: vastisarvekshanDropDownDataModel!,
-                              question: "${Statics.getLabel('samparkStithi')}",
-                              editId: selectedAnyaPrabhaviLokSamparkStithiIDEdit,
-                              selectedValue: selectedAnyaPrabhaviLokSamparkStithi,
-                              onSelectionChanged: (newValue) {
-                                setState(() {
-                                  selectedAnyaPrabhaviLokSamparkStithi = newValue;
-                                });
-                              },
-                            )
-                          : Container(),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      // textControllerField(${Statics.getLabel('anyaVisheshMahiti')}, anyaPrabhaviLokAnyaVisheshMahitiController, context, height: 80),
-                      textControllerField2(
-                        name: "${Statics.getLabel('samparkSootraNaav')}",
-                        controller: anyaPrabhaviLokSamparkSutraNaavController,
-                        isRequired: true,
-                      ),
-                      Row(
-                        spacing: 8,
-                        children: [
-                          Expanded(
-                            child: textControllerField2(
-                              name: "${Statics.getLabel('samparakSootraDoorbhash')}",
-                              controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
-                              isRequired: true,
+                                      /// ---- Right side (Dropdown + conditions) ----
+                                      Expanded(
+                                        child: Container(
+                                          padding: EdgeInsets.only(left: 10),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              /// Dropdown
+                                              if (vastisarvekshanDropDownDataModel != null)
+                                                vastisarvekshanDropdown3(
+                                                  filterTypeName: "श्रेणी",
+                                                  hintText: "${Statics.getLabel('selectShrenihint')}",
+                                                  anyaPrabhaviLokShreniId: anyaPrabhaviLokShreniIdEdit,
+                                                  anyaPrabhaviLokUpShreniId: anyaPrabhaviLokUpShreniIdEdit,
+                                                  anyaPrabhaviLokUpShreni1Id: anyaPrabhaviLokUpShreni1IdEdit,
+                                                  onValueSelected: (id, name, value) {
+                                                    anyaPrabhaviLokShreniId = id;
+                                                    anyaPrabhaviLokShreniName = name;
+                                                    setState(() {
+                                                      selectedShreni = value;
+                                                      selectedUpShreni = null;
+                                                      selectedUpShreni2 = null;
+                                                    });
+                                                    print("id = $id --- Name = $value");
+                                                  },
+                                                  onDependentValueSelected: (id, name, value) {
+                                                    anyaPrabhaviLokUpShreniId = id;
+                                                    anyaPrabhaviLokUpShreniName = name;
+                                                    setState(() {
+                                                      selectedUpShreni = value;
+                                                      selectedUpShreni2 = null;
+                                                    });
+                                                    print("id = $id --- Name = $value");
+                                                  },
+                                                  onThirdLevelValueSelected: (id, name, value) {
+                                                    anyaPrabhaviLokUpShreni1Id = id;
+                                                    anyaPrabhaviLokUpShreni1Name = name;
+                                                    setState(() {
+                                                      selectedUpShreni2 = value;
+                                                    });
+                                                    print("id = $id --- Name = $value");
+                                                  },
+                                                  viewName: true,
+                                                ),
+
+                                              const SizedBox(height: 10),
+
+                                              /// Other Upshreni (1st level)
+                                              if (selectedUpShreni?.isOther == 1)
+                                                textControllerField2(
+                                                  name: "${Statics.getLabel('otherUpshreni')}",
+                                                  controller: anyaPrabhaviLokAnyaUppshreniController,
+                                                ),
+
+                                              if (selectedUpShreni?.isOther == 1) const SizedBox(height: 10),
+
+                                              /// Other Upshreni (2nd level)
+                                              if (selectedUpShreni2?.isOther == 1)
+                                                textControllerField2(
+                                                  name: "${Statics.getLabel('otherUpshreni2')}",
+                                                  controller: anyaPrabhaviLokAnyaUppshreni1Controller,
+                                                ),
+
+                                              if (selectedUpShreni2?.isOther == 1) const SizedBox(height: 10),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+
+                                  SizedBox(height: 5),
+
+                                  vastisarvekshanDropDownDataModel != null
+                                      ? vastisarvekshanDropdown2(
+                                          hintText: "${Statics.getLabel('selectVishesh')}",
+                                          filterTypeName: "अन्यप्रभावीलोकंविशेष",
+                                          onItemSelected: (valueId, valueName, isOther) {
+                                            anyaPrabhaviLokVisheshId = valueId;
+                                            anyaPrabhaviLokVisheshName = valueName;
+                                            print("id = $valueId --- Name = $valueName");
+                                          },
+                                          dataModel: vastisarvekshanDropDownDataModel!,
+                                          question: "${Statics.getLabel('special')}",
+                                          editId: selectedAnyaPrabhaviLokVisheshIDEdit,
+                                          selectedValue: selectedAnyaPrabhaviLokVishesh,
+                                          onSelectionChanged: (newValue) {
+                                            setState(() {
+                                              selectedAnyaPrabhaviLokVishesh = newValue;
+                                            });
+                                          },
+                                        )
+                                      : Container(),
+                                  SizedBox(
+                                    height: 10,
+                                  ),
+                                  vastisarvekshanDropDownDataModel != null
+                                      ? vastisarvekshanDropdown2(
+                                          hintText: "${Statics.getLabel('prabhavKshetraSelect')}",
+                                          filterTypeName: "अन्यप्रभावीलोकंप्रभावक्षेत्र",
+                                          onItemSelected: (valueId, valueName, isOther) {
+                                            anyaPrabhaviLokPrabhavKshetraId = valueId;
+                                            anyaPrabhaviLokPrabhavKshetraName = valueName;
+                                            print("id = $valueId --- Name = $valueName");
+                                          },
+                                          dataModel: vastisarvekshanDropDownDataModel!,
+                                          question: "${Statics.getLabel('prabhavKshetra')}",
+                                          editId: selectedAnyaPrabhaviLokPrabhavKshetraIDEdit,
+                                          selectedValue: selectedAnyaPrabhaviLokPrabhavKshetra,
+                                          onSelectionChanged: (newValue) {
+                                            setState(() {
+                                              selectedAnyaPrabhaviLokPrabhavKshetra = newValue;
+                                            });
+                                          },
+                                        )
+                                      : Container(),
+                                  SizedBox(
+                                    height: 10,
+                                  ),
+                                  textControllerField2(
+                                    name: "${Statics.getLabel('anyaVisheshMahiti')}",
+                                    controller: anyaPrabhaviLokAnyaVisheshMahitiController,
+                                  ),
+                                  SizedBox(
+                                    height: 10,
+                                  ),
+                                  vastisarvekshanDropDownDataModel != null
+                                      ? vastisarvekshanDropdown2(
+                                          hintText: "${Statics.getLabel('samparkSthitiSelect')}",
+                                          filterTypeName: "अन्यप्रभावीलोकंसंपर्कस्थिति",
+                                          onItemSelected: (valueId, valueName, isOther) {
+                                            anyaPrabhaviLokSamparkStithiId = valueId;
+                                            anyaPrabhaviLokSamparkStithiName = valueName;
+                                            print("id = $valueId --- Name = $valueName");
+                                          },
+                                          dataModel: vastisarvekshanDropDownDataModel!,
+                                          question: "${Statics.getLabel('samparkStithi')}",
+                                          editId: selectedAnyaPrabhaviLokSamparkStithiIDEdit,
+                                          selectedValue: selectedAnyaPrabhaviLokSamparkStithi,
+                                          onSelectionChanged: (newValue) {
+                                            setState(() {
+                                              selectedAnyaPrabhaviLokSamparkStithi = newValue;
+                                            });
+                                          },
+                                        )
+                                      : Container(),
+                                  SizedBox(
+                                    height: 10,
+                                  ),
+                                  // textControllerField(${Statics.getLabel('anyaVisheshMahiti')}, anyaPrabhaviLokAnyaVisheshMahitiController, context, height: 80),
+                                  textControllerField2(
+                                    name: "${Statics.getLabel('samparkSootraNaav')}",
+                                    controller: anyaPrabhaviLokSamparkSutraNaavController,
+                                    isRequired: true,
+                                  ),
+                                  Row(
+                                    spacing: 8,
+                                    children: [
+                                      Expanded(
+                                        child: textControllerField2(
+                                          name: "${Statics.getLabel('samparakSootraDoorbhash')}",
+                                          controller: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                                          isRequired: true,
+                                        ),
+                                      ),
+                                      ContactPickerButton(
+                                        nameController: anyaPrabhaviLokSamparkSutraNaavController,
+                                        mobileController: anyaPrabhaviLokSamparkSutraDoorbhashController,
+                                        selectNameOrNumber: true,
+                                        allowBoth: true,
+                                        margin: EdgeInsets.only(top: 6),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          ContactPickerButton(
-                            nameController: anyaPrabhaviLokSamparkSutraNaavController,
-                            mobileController: anyaPrabhaviLokSamparkSutraDoorbhashController,
-                            selectNameOrNumber: true,
-                            allowBoth: true,
-                            margin: EdgeInsets.only(top: 6),
-                          ),
+                          if (_isViewOnly)
+                            SizedBox(height: 90, child: Center(child: Text(Statics.getLabel("canNotMakeChanges"))))
+                          else if ((sajjanShaktiType == 0 || sajjanShaktiType == 1) && !isBulkMode)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20.0),
+                              child: SizedBox(
+                                width: double.infinity,
+                                height: 45, // fixed button height
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.purpleAccent,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    bool isValid = true;
+
+                                    // Helper function
+                                    bool isEmpty(String? text) => text == null || text.trim().isEmpty;
+
+                                    if (sajjanShaktiType == 1) {
+                                      // 🔹 Required field checks
+                                      if (isEmpty(sajjanShaktiNameController.text)) {
+                                        log("Error in Sajjan >>> NAME");
+                                        Statics.showToast("${Statics.getLabel('impInfoRequired')}");
+                                        isValid = false;
+                                        // } else if (isEmpty(sajjanShaktiAddressController.text)) {
+                                        //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
+                                        //   isValid = false;
+                                      } else if (sajjanShaktiPhoneController.text.length != 10) {
+                                        log("Error in Sajjan >>> MOBILE");
+                                        Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
+                                        isValid = false;
+                                        // } else if (isEmpty(sajjanShaktiSansthecheNaavController.text)) {
+                                        //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
+                                        //   isValid = false;
+                                        // } else if (isEmpty(sajjanShaktiSansthKuthalyaPadavarController.text)) {
+                                        //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
+                                        //   isValid = false;
+                                      } else if (isEmpty(sajjanShaktiContactPersonNameController.text)) {
+                                        log("Error in Sajjan >>> CONTACT NAME");
+                                        Statics.showToast("${Statics.getLabel('impInfoRequired')}");
+                                        isValid = false;
+                                      } else if (sajjanShaktiContactPersonDoorbhashController.text.length != 10) {
+                                        log("Error in Sajjan >>> CONTACT MOBILE");
+                                        Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
+                                        isValid = false;
+                                      } else if (sajjanShaktiPrabhavKeshtraId == null || sajjanShaktiVisheshId == null || sajjanShaktiSamparkStithiId == null || sajjanShaktiShreniId == null) {
+                                        log("Error in Sajjan >>> PRABHAV KSHETRA");
+                                        Statics.showToast("${Statics.getLabel('impInfoRequired')}");
+                                        isValid = false;
+                                      }
+
+                                      if (isValid) {
+                                        sajjanShaktiDataList = [];
+                                        log("logging sajjanShaktiPhoneController >>>>>> ${sajjanShaktiPhoneController.text}");
+                                        Vastisarsajjanshakti newData = Vastisarsajjanshakti(
+                                          name: sajjanShaktiNameController.text.trim(),
+                                          address: sajjanShaktiAddressController.text.trim(),
+                                          doorabhaash: sajjanShaktiPhoneController.text.trim(),
+                                          shreneeid: sajjanShaktiShreniId,
+                                          selectedDropdownValueName: sajjanShaktiShreniName,
+                                          otherShreniName: sajjanShaktiAnyaShreniNameController.text.trim(),
+                                          sanstheCheNaav: sajjanShaktiSansthecheNaavController.text.trim(),
+                                          sansthechaKuthalaPadavar: sajjanShaktiSansthKuthalyaPadavarController.text.trim(),
+                                          samparksthitiid: sajjanShaktiSamparkStithiId,
+                                          selectedDropdownValueName1: sajjanShaktiSamparkStithiName,
+                                          visheshId: sajjanShaktiVisheshId,
+                                          selectedDropdownValueName2: sajjanShaktiVisheshName,
+                                          otherVisheshName: sajjanShaktiAnyaVisheshNameController.text.trim(),
+                                          prabhaavkshetrid: sajjanShaktiPrabhavKeshtraId,
+                                          selectedDropdownValueName3: sajjanShaktiPrabhavKeshtraName,
+                                          samparkasutranava: sajjanShaktiContactPersonNameController.text.trim(),
+                                          samparkasutraMobileNumber: sajjanShaktiContactPersonDoorbhashController.text.trim(),
+                                          isactive: 1,
+                                          vastiid: int.tryParse((args?["sajjanAnyaModel"]["vastiid"] ?? 0).toString()) ?? 0,
+                                          pkid: args?["sajjanAnyaModel"]["pkid"],
+                                          isfemale: isFemale,
+                                        );
+
+                                        sajjanShaktiDataList.add(newData);
+                                      }
+                                    }
+
+                                    if (sajjanShaktiType == 0) {
+                                      // 🔹 Required field checks
+                                      if (isEmpty(anyaPrabhaviLokNaavController.text)) {
+                                        log("Error in Anya >>> NAME");
+                                        Statics.showToast("${Statics.getLabel('impInfoRequired')}");
+                                        isValid = false;
+                                        // } else if (isEmpty(anyaPrabhaviLokAddressController.text)) {
+                                        //   Statics.showToast("${Statics.getLabel('impInfoRequired')}");
+                                        //   isValid = false;
+                                      } else if (anyaPrabhaviLokMobileNoController.text.length != 10) {
+                                        log("Error in Anya >>> MOBILE");
+                                        Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
+                                        isValid = false;
+                                      } else if (anyaPrabhaviLokSamparkStithiId == null ||
+                                          anyaPrabhaviLokPrabhavKshetraId == null ||
+                                          anyaPrabhaviLokVisheshId == null ||
+                                          // anyaPrabhaviLokUpShreni1Id == null ||
+                                          anyaPrabhaviLokUpShreniId == null ||
+                                          anyaPrabhaviLokShreniId == null) {
+                                        log("Error in Anya >>> SHREENI");
+                                        Statics.showToast("${Statics.getLabel('impInfoRequired')}");
+                                        isValid = false;
+                                      } else if (isEmpty(anyaPrabhaviLokSamparkSutraNaavController.text)) {
+                                        log("Error in Anya >>> CONTACT NAME");
+                                        Statics.showToast("${Statics.getLabel('impInfoRequired')}");
+                                        isValid = false;
+                                      } else if (anyaPrabhaviLokSamparkSutraDoorbhashController.text.length != 10) {
+                                        log("Error in Anya >>> CONTACT MOBILE");
+                                        Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
+                                        isValid = false;
+                                      }
+
+                                      if (isValid) {
+                                        anyaPrabhaviLokDataList = [];
+                                        VastisarAnyaprabhavilokam newData = VastisarAnyaprabhavilokam(
+                                          name: anyaPrabhaviLokNaavController.text,
+                                          address: anyaPrabhaviLokAddressController.text,
+                                          doorabhaash: anyaPrabhaviLokMobileNoController.text,
+                                          shreneeid: anyaPrabhaviLokShreniId,
+                                          selectedDropdownValueName: anyaPrabhaviLokShreniName,
+                                          upshreneeid: anyaPrabhaviLokUpShreniId,
+                                          selectedDropdownValueName1: anyaPrabhaviLokUpShreniName,
+                                          upshreneeid2: anyaPrabhaviLokUpShreni1Id,
+                                          selectedDropdownValueName2: anyaPrabhaviLokUpShreni1Name,
+                                          visheshid: anyaPrabhaviLokVisheshId,
+                                          selectedDropdownValueName3: anyaPrabhaviLokVisheshName,
+                                          prabhaavkshetrid: anyaPrabhaviLokPrabhavKshetraId,
+                                          selectedDropdownValueName4: anyaPrabhaviLokPrabhavKshetraName,
+                                          othervishesh: anyaPrabhaviLokAnyaVisheshMahitiController.text,
+                                          samparksthitiid: anyaPrabhaviLokSamparkStithiId,
+                                          selectedDropdownValueName5: anyaPrabhaviLokSamparkStithiName,
+                                          samparkasutranav: anyaPrabhaviLokSamparkSutraNaavController.text,
+                                          samparkaSutraDoorbhash: anyaPrabhaviLokSamparkSutraDoorbhashController.text,
+                                          anyavisesamahiti: anyaPrabhaviLokAnyaVisheshMahitiController.text,
+                                          otherupshrenee: anyaPrabhaviLokAnyaUppshreniController.text,
+                                          otherupshrenee2: anyaPrabhaviLokAnyaUppshreni1Controller.text,
+                                          isactive: 1,
+                                          isfemale: isFemale,
+                                          vastiid: int.tryParse((args?["sajjanAnyaModel"]["vastiid"] ?? 0).toString()) ?? 0,
+                                          pkid: args?["sajjanAnyaModel"]["pkid"],
+                                        );
+                                        anyaPrabhaviLokDataList.add(newData);
+                                      }
+                                    }
+
+                                    // ✅ Final form submit
+                                    if (isValid) {
+                                      submitForm();
+                                    }
+                                  },
+                                  child: Text(
+                                    Statics.getLabel('Submit'),
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                         ],
-                      ),
-                    ],
-                  ),
-                ),
-              if ((sajjanShaktiType == 0 || sajjanShaktiType == 1) && !isBulkMode)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20.0),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 45, // fixed button height
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.purpleAccent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: () {
-                        bool isValid = true;
-
-                        // Helper function
-                        bool isEmpty(String? text) => text == null || text.trim().isEmpty;
-
-                        if (sajjanShaktiType == 1) {
-                          // 🔹 Required field checks
-                          if (isEmpty(sajjanShaktiNameController.text)) {
-                            log("Error in Sajjan >>> NAME");
-                            Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                            // } else if (isEmpty(sajjanShaktiAddressController.text)) {
-                            //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
-                            //   isValid = false;
-                          } else if (sajjanShaktiPhoneController.text.length != 10) {
-                            log("Error in Sajjan >>> MOBILE");
-                            Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
-                            isValid = false;
-                            // } else if (isEmpty(sajjanShaktiSansthecheNaavController.text)) {
-                            //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
-                            //   isValid = false;
-                            // } else if (isEmpty(sajjanShaktiSansthKuthalyaPadavarController.text)) {
-                            //   Statics.showToast("${Statics.getLabel('allInfoRequired')}");
-                            //   isValid = false;
-                          } else if (isEmpty(sajjanShaktiContactPersonNameController.text)) {
-                            log("Error in Sajjan >>> CONTACT NAME");
-                            Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                          } else if (sajjanShaktiContactPersonDoorbhashController.text.length != 10) {
-                            log("Error in Sajjan >>> CONTACT MOBILE");
-                            Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
-                            isValid = false;
-                          } else if (sajjanShaktiPrabhavKeshtraId == null || sajjanShaktiVisheshId == null || sajjanShaktiSamparkStithiId == null || sajjanShaktiShreniId == null) {
-                            log("Error in Sajjan >>> PRABHAV KSHETRA");
-                            Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                          }
-
-                          if (isValid) {
-                            sajjanShaktiDataList = [];
-                            log("logging sajjanShaktiPhoneController >>>>>> ${sajjanShaktiPhoneController.text}");
-                            Vastisarsajjanshakti newData = Vastisarsajjanshakti(
-                              name: sajjanShaktiNameController.text.trim(),
-                              address: sajjanShaktiAddressController.text.trim(),
-                              doorabhaash: sajjanShaktiPhoneController.text.trim(),
-                              shreneeid: sajjanShaktiShreniId,
-                              selectedDropdownValueName: sajjanShaktiShreniName,
-                              otherShreniName: sajjanShaktiAnyaShreniNameController.text.trim(),
-                              sanstheCheNaav: sajjanShaktiSansthecheNaavController.text.trim(),
-                              sansthechaKuthalaPadavar: sajjanShaktiSansthKuthalyaPadavarController.text.trim(),
-                              samparksthitiid: sajjanShaktiSamparkStithiId,
-                              selectedDropdownValueName1: sajjanShaktiSamparkStithiName,
-                              visheshId: sajjanShaktiVisheshId,
-                              selectedDropdownValueName2: sajjanShaktiVisheshName,
-                              otherVisheshName: sajjanShaktiAnyaVisheshNameController.text.trim(),
-                              prabhaavkshetrid: sajjanShaktiPrabhavKeshtraId,
-                              selectedDropdownValueName3: sajjanShaktiPrabhavKeshtraName,
-                              samparkasutranava: sajjanShaktiContactPersonNameController.text.trim(),
-                              samparkasutraMobileNumber: sajjanShaktiContactPersonDoorbhashController.text.trim(),
-                              isactive: 1,
-                              vastiid: int.tryParse((args?["sajjanAnyaModel"]["vastiid"] ?? 0).toString()) ?? 0,
-                              pkid: args?["sajjanAnyaModel"]["pkid"],
-                              isfemale: isFemale,
-                            );
-
-                            sajjanShaktiDataList.add(newData);
-                          }
-                        }
-
-                        if (sajjanShaktiType == 0) {
-                          // 🔹 Required field checks
-                          if (isEmpty(anyaPrabhaviLokNaavController.text)) {
-                            log("Error in Anya >>> NAME");
-                            Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                            // } else if (isEmpty(anyaPrabhaviLokAddressController.text)) {
-                            //   Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            //   isValid = false;
-                          } else if (anyaPrabhaviLokMobileNoController.text.length != 10) {
-                            log("Error in Anya >>> MOBILE");
-                            Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
-                            isValid = false;
-                          } else if (anyaPrabhaviLokSamparkStithiId == null ||
-                              anyaPrabhaviLokPrabhavKshetraId == null ||
-                              anyaPrabhaviLokVisheshId == null ||
-                              // anyaPrabhaviLokUpShreni1Id == null ||
-                              anyaPrabhaviLokUpShreniId == null ||
-                              anyaPrabhaviLokShreniId == null) {
-                            log("Error in Anya >>> SHREENI");
-                            Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                          } else if (isEmpty(anyaPrabhaviLokSamparkSutraNaavController.text)) {
-                            log("Error in Anya >>> CONTACT NAME");
-                            Statics.showToast("${Statics.getLabel('impInfoRequired')}");
-                            isValid = false;
-                          } else if (anyaPrabhaviLokSamparkSutraDoorbhashController.text.length != 10) {
-                            log("Error in Anya >>> CONTACT MOBILE");
-                            Statics.showToast("${Statics.getLabel('mobileNumberLimit')}");
-                            isValid = false;
-                          }
-
-                          if (isValid) {
-                            anyaPrabhaviLokDataList = [];
-                            VastisarAnyaprabhavilokam newData = VastisarAnyaprabhavilokam(
-                              name: anyaPrabhaviLokNaavController.text,
-                              address: anyaPrabhaviLokAddressController.text,
-                              doorabhaash: anyaPrabhaviLokMobileNoController.text,
-                              shreneeid: anyaPrabhaviLokShreniId,
-                              selectedDropdownValueName: anyaPrabhaviLokShreniName,
-                              upshreneeid: anyaPrabhaviLokUpShreniId,
-                              selectedDropdownValueName1: anyaPrabhaviLokUpShreniName,
-                              upshreneeid2: anyaPrabhaviLokUpShreni1Id,
-                              selectedDropdownValueName2: anyaPrabhaviLokUpShreni1Name,
-                              visheshid: anyaPrabhaviLokVisheshId,
-                              selectedDropdownValueName3: anyaPrabhaviLokVisheshName,
-                              prabhaavkshetrid: anyaPrabhaviLokPrabhavKshetraId,
-                              selectedDropdownValueName4: anyaPrabhaviLokPrabhavKshetraName,
-                              othervishesh: anyaPrabhaviLokAnyaVisheshMahitiController.text,
-                              samparksthitiid: anyaPrabhaviLokSamparkStithiId,
-                              selectedDropdownValueName5: anyaPrabhaviLokSamparkStithiName,
-                              samparkasutranav: anyaPrabhaviLokSamparkSutraNaavController.text,
-                              samparkaSutraDoorbhash: anyaPrabhaviLokSamparkSutraDoorbhashController.text,
-                              anyavisesamahiti: anyaPrabhaviLokAnyaVisheshMahitiController.text,
-                              otherupshrenee: anyaPrabhaviLokAnyaUppshreniController.text,
-                              otherupshrenee2: anyaPrabhaviLokAnyaUppshreni1Controller.text,
-                              isactive: 1,
-                              isfemale: isFemale,
-                              vastiid: int.tryParse((args?["sajjanAnyaModel"]["vastiid"] ?? 0).toString()) ?? 0,
-                              pkid: args?["sajjanAnyaModel"]["pkid"],
-                            );
-                            anyaPrabhaviLokDataList.add(newData);
-                          }
-                        }
-
-                        // ✅ Final form submit
-                        if (isValid) {
-                          submitForm();
-                        }
-                      },
-                      child: Text(
-                        Statics.getLabel('Submit'),
-                        style: const TextStyle(
-                          fontSize: 20,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 

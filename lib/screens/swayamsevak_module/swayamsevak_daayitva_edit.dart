@@ -5,7 +5,6 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:intl/intl.dart';
 import 'package:modal_progress_hud_nsn/modal_progress_hud_nsn.dart';
 import 'package:provider/provider.dart';
 
@@ -1255,13 +1254,19 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                 controller: _startYearCtrl,
                                 decoration: textFieldDecor(Statics.getLabel('StartYear'), helperText: "${Statics.getLabel("example")}. 2022"),
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [YearInputFormatter(maxYearController: (_endYearCtrl.text.isNotEmpty && _endYearCtrl.text != "0") ? _endYearCtrl : null)],
                                 maxLength: 4,
                                 validator: (value) {
-                                  // if (value!.isNotEmpty && value.length < 4)
-                                  if (value == null || value.isEmpty)
+                                  if (value == null || value.isEmpty || value.length < 4) {
                                     return (Statics.getLabel('ValidStartYearValidationMessage'));
-                                  else if (value.isNotEmpty) if ((int.parse(value) > int.parse(DateFormat('yyyy').format(DateTime.now())))) {
+                                  }
+                                  final startYear = int.tryParse(value);
+                                  if (startYear == null || startYear > DateTime.now().year) {
                                     return (Statics.getLabel('ValidStartYearValidationMessage'));
+                                  }
+                                  final endYear = int.tryParse(_endYearCtrl.text.trim());
+                                  if (endYear != null && endYear < startYear) {
+                                    return (Statics.getLabel('EndYearLessThanStartYearValidationMessage'));
                                   }
                                   return null;
                                 },
@@ -1278,15 +1283,21 @@ class _SwayamSevakDaayitvaEditState extends State<SwayamSevakDaayitvaEdit> {
                                   controller: _endYearCtrl,
                                   decoration: textFieldDecor(Statics.getLabel('EndYear'), helperText: "${Statics.getLabel("example")}. 2023"),
                                   keyboardType: TextInputType.number,
+                                  inputFormatters: [YearInputFormatter(minYearController: (_startYearCtrl.text.isNotEmpty && _startYearCtrl.text != "0") ? _startYearCtrl : null)],
                                   maxLength: 4,
                                   validator: _isCurrent
                                       ? null
                                       : (value) {
-                                          // if (value!.isNotEmpty && value.length < 4)
-                                          if (value == null || value.isEmpty)
+                                          if (value == null || value.isEmpty || value.length < 4) {
                                             return (Statics.getLabel('ValidEndYearValidationMessage'));
-                                          else if (value.isNotEmpty) if ((int.parse(value) > int.parse(DateFormat('yyyy').format(DateTime.now())))) {
+                                          }
+                                          final endYear = int.tryParse(value);
+                                          if (endYear == null || endYear > DateTime.now().year) {
                                             return (Statics.getLabel('ValidEndYearValidationMessage'));
+                                          }
+                                          final startYear = int.tryParse(_startYearCtrl.text.trim());
+                                          if (startYear != null && endYear < startYear) {
+                                            return (Statics.getLabel('EndYearLessThanStartYearValidationMessage'));
                                           }
                                           return null;
                                         },

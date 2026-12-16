@@ -347,21 +347,99 @@ InputDecoration styledDropdownDecoration(String label, {bool showLabel = true}) 
   );
 }
 
+/// Dynamic year [TextInputFormatter] supporting static bounds ([minYear],
+/// [maxYear]) as well as dynamic bounds via [minYearProvider]/[maxYearProvider]
+/// or [minYearController]/[maxYearController].
+///
+/// While the user is typing a partial prefix (fewer than [maxLength] digits),
+/// any digit prefix whose possible [maxLength]-digit completions overlap
+/// `[effectiveMinYear, effectiveMaxYear]` is permitted so multi-digit entry
+/// works naturally without blocking intermediate keystrokes.
 class YearInputFormatter extends TextInputFormatter {
+  final int? minYear;
+  final int? maxYear;
+  final int? Function()? minYearProvider;
+  final int? Function()? maxYearProvider;
+  final TextEditingController? minYearController;
+  final TextEditingController? maxYearController;
+  final bool allowFutureYears;
+  final int maxLength;
+
+  YearInputFormatter({
+    this.minYear,
+    this.maxYear,
+    this.minYearProvider,
+    this.maxYearProvider,
+    this.minYearController,
+    this.maxYearController,
+    this.allowFutureYears = false,
+    this.maxLength = 4,
+  });
+
+  int? _resolveCompleteYear(
+    int? staticBound,
+    int? Function()? provider,
+    TextEditingController? controller,
+  ) {
+    final minThreshold = _pow10(maxLength - 1);
+    final fromProvider = provider?.call();
+    if (fromProvider != null && fromProvider >= minThreshold) return fromProvider;
+
+    final fromController = int.tryParse(controller?.text.trim() ?? '');
+    if (fromController != null && fromController >= minThreshold) return fromController;
+
+    if (staticBound != null && staticBound >= minThreshold) return staticBound;
+    return null;
+  }
+
+  static int _pow10(int exp) {
+    var result = 1;
+    for (var i = 0; i < exp; i++) {
+      result *= 10;
+    }
+    return result;
+  }
+
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    if (newValue.text.isEmpty) {
+    final text = newValue.text;
+    if (text.isEmpty) {
       return newValue;
     }
 
-    final year = int.tryParse(newValue.text);
-    if (year == null) {
+    if (text.length > maxLength || !RegExp(r'^\d+$').hasMatch(text)) {
       return oldValue;
     }
 
-    final currentYear = DateTime.now().year;
-    if (year > currentYear) {
+    final parsed = int.tryParse(text);
+    if (parsed == null) {
       return oldValue;
+    }
+
+    final resolvedMin = _resolveCompleteYear(minYear, minYearProvider, minYearController);
+    final resolvedMax = _resolveCompleteYear(maxYear, maxYearProvider, maxYearController) ??
+        (allowFutureYears ? null : DateTime.now().year);
+
+    // If dynamic min exceeds max (e.g. caller misconfiguration), avoid locking input.
+    final effectiveMin = (resolvedMin != null && (resolvedMax == null || resolvedMin <= resolvedMax)) ? resolvedMin : null;
+    final effectiveMax = resolvedMax;
+
+    final minPossible = int.parse(text.padRight(maxLength, '0'));
+    final maxPossible = int.parse(text.padRight(maxLength, '9'));
+
+    if (effectiveMin != null && maxPossible < effectiveMin) {
+      return oldValue;
+    }
+    if (effectiveMax != null && minPossible > effectiveMax) {
+      return oldValue;
+    }
+    if (text.length == maxLength) {
+      if (effectiveMin != null && parsed < effectiveMin) {
+        return oldValue;
+      }
+      if (effectiveMax != null && parsed > effectiveMax) {
+        return oldValue;
+      }
     }
 
     return newValue;

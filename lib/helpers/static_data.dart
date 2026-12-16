@@ -3198,6 +3198,7 @@ Future<SearchSajjanAnyaRespModel?> getSajjanAnyaByID(Map<String, dynamic> inputD
   if (response.statusCode == 200) {
     final body = response.body;
     log("search response size: ${body.length} chars"); // don't log the full body
+    log("response: ${jsonDecode(body)} "); // don't log the full body
 
     // small payloads: parse inline; big ones: parse in a background isolate
     final respData = body.length > 100000 ? await compute(_parseSearchResponse, body) : _parseSearchResponse(body);

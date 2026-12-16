@@ -1608,11 +1608,11 @@ class _SwayamsevakCardState extends State<SwayamsevakCard> {
       spacing: 6,
       runSpacing: 6,
       children: [
+        if (widget.swItem.daayitvaGeoUnitName != null && widget.swItem.daayitvaGeoUnitName!.isNotEmpty) _buildChip(widget.swItem.daayitvaGeoUnitName, Icons.location_on),
+        if (widget.swItem.levelName != null && widget.swItem.levelName!.isNotEmpty) _buildChip(Statics.getLabel(widget.swItem.levelName.toString(), returnKey: true), Icons.layers),
+        if (daayitvaName != null && daayitvaName!.isNotEmpty) _buildChip(daayitvaName ?? "--", Icons.work),
         _buildChip(Statics.getLabel(daayitvaCode ?? "--", returnKey: true), Icons.language),
         if (_subNames != null && _subNames!.isNotEmpty) _buildChip(_subNames ?? "--", Icons.label_important),
-        if (daayitvaName != null && daayitvaName!.isNotEmpty) _buildChip(daayitvaName ?? "--", Icons.work),
-        if (widget.swItem.levelName != null && widget.swItem.levelName!.isNotEmpty) _buildChip(Statics.getLabel(widget.swItem.levelName.toString(), returnKey: true), Icons.layers),
-        if (widget.swItem.daayitvaGeoUnitName != null && widget.swItem.daayitvaGeoUnitName!.isNotEmpty) _buildChip(widget.swItem.daayitvaGeoUnitName, Icons.location_on),
       ],
     );
   }

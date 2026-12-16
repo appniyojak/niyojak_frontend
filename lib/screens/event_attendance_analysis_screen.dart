@@ -178,7 +178,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
       ];
 
   List<dynamic> _detailToExcelRow(UpastitCountDetail row) => [
-        row.label,
+        Statics.getLabel(row.label, returnKey: true),
         row.totalApekshitCnt,
         row.totalUpasthitCnt,
         row.totalPresentCnt,
@@ -326,7 +326,8 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
   }
 
   Widget _buildKaryakshetraHeader() {
-    final geoLabel = _geoController.deepestSelectedGeoUnitName ?? Statics.getLabel("Praant");
+    final geoLabel = _geoController.deepestSelectedGeoUnitName;
+    final levelLabel = Statics.getLabel(_geoController.deepestSelectedLevelName ?? "Praant");
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -368,7 +369,7 @@ class _EventAttendanceAnalysisScreenState extends State<EventAttendanceAnalysisS
                       children: [
                         Flexible(
                           child: Text(
-                            geoLabel,
+                            geoLabel == null ? levelLabel : "$geoLabel - $levelLabel",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
